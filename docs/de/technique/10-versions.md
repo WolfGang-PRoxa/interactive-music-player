@@ -29,7 +29,7 @@ nur im Fenster der Anwendung; im Browser ist nur die Version zu sehen.
 
 | Einstellung | Vorgabe |
 |---|---|
-| Beim Start prüfen, danach in regelmäßigen Abständen | An, alle 6 Stunden |
+| Beim Start prüfen, danach in regelmäßigen Abständen | An, stündlich |
 | Automatisch im Hintergrund herunterladen | An |
 | Beim Schließen der Anwendung installieren | An |
 | Neuerungen nach einem Update anzeigen | An |

@@ -20,11 +20,10 @@ du volume, la fonction qui distingue le bot.
 `app-icon.svg` est la source de l'icône « verre » de l'application : le dessin
 de `src/web/public/favicons/favicon-glassmorphism.svg`, figé, sur fond
 transparent, avec la double croche retouchée (le commentaire en tête du fichier
-dit quoi). `app-icon-1024.png` en est le rendu. Les icônes de
-`desktop/src-tauri/icons/` s'en régénèrent avec
-`npx tauri icon ../branding/app-icon-1024.png -o <dossier>` lancé dans
-`desktop/`, en ne gardant que les fichiers listés dans `tauri.conf.json`. La
-fenêtre de lancement affiche `desktop/ui/logo.png`, sa version 256 px.
+dit quoi). `app-icon-1024.png` en est le rendu. Les icônes de l'application,
+`desktop/build/icon.png` (512 px) et `desktop/build/icon.ico`, s'en tirent ;
+electron-builder fait le reste. La fenêtre de lancement affiche
+`desktop/src/renderer/logo.png`, sa version 256 px.
 
-Ce dossier n'entre pas dans l'installeur Windows (voir
-`desktop/scripts/build-payload.js`).
+Ce dossier n'entre pas dans l'application livrée (voir
+`desktop/scripts/stage-bot.js`).

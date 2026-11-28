@@ -22,6 +22,29 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [0.1.0] - 2026-11-28
+
+The desktop app moves to Electron and updates itself; the dashboard's version menu is gone.
+
+### Added
+
+- The desktop app updates itself from the GitHub releases: it checks at startup and then every hour, downloads in the background and installs when it closes. A notification says when a version is ready, and "Restart to install", in the icon's menu or the dashboard, installs it right away after shutting the bot down gently.
+- In the app's window, the dashboard's general settings show an "App updates" block: status, "Check now", every update option, and whether closing the window keeps the app in the notification area. From a browser or a phone, only the version shows.
+- After an update, the dashboard opens its changelog once, on what's new. This can be turned off.
+- On its first launch, the app takes over the data of 0.0.7 (`.env`, playlists, settings, cache, uploads), the folder chosen in its wizard and starting with the session. Every copied file is checked before anything is deleted, and the old copy stays as a backup until "Delete the old copy", in the general settings.
+
+### Changed
+
+- The desktop app is rebuilt on Electron, in TypeScript. The bot runs on the app's own Node: no separate Node to download, and nothing to unpack on first launch.
+- The desktop app's data follows the standard of the author's apps: `.env`, playlists, settings and logs in `%APPDATA%\Interactive Music Player`, the cache, uploads and downloads in `%LOCALAPPDATA%\Interactive Music Player`, the program in `%LOCALAPPDATA%\Programs\interactive-music-player`. Nothing goes to Documents.
+- The bot starts faster: the dashboard's server opens in about half the time, before the YouTube libraries load, and the player gets ready while the bot connects to Discord.
+- The installer removes the 0.0.7 program without running its uninstaller, which offered to delete the data the new version takes over.
+
+### Removed
+
+- The dashboard's version menu, and with it switching back to an earlier version: the app now updates as a whole, from one release to the next.
+- The Linux `.deb` package, which the updater cannot update. The AppImage remains.
+
 ## [0.0.7] - 2026-11-28
 
 The version menu lists the installed release once, and uninstalling stops the app first.
@@ -489,7 +512,8 @@ The dashboard had no notion of who was acting: one shared token, in a cookie, gr
 
 - Audio playback in a Discord voice channel, automatic volume ducking when someone speaks, and a web dashboard to drive it all.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0
 [0.0.7]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.4...v0.0.5

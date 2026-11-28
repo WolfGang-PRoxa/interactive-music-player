@@ -20,6 +20,29 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [0.1.0] - 2026-11-28
+
+L'application de bureau passe à Electron et se met à jour toute seule ; le menu des versions du tableau de bord disparaît.
+
+### Ajouts
+
+- L'application de bureau se met à jour toute seule depuis les releases GitHub : elle vérifie au démarrage puis toutes les heures, télécharge en arrière-plan et installe à sa fermeture. Une notification dit quand une version est prête, et « Redémarrer pour installer », dans le menu de l'icône ou le tableau de bord, l'installe aussitôt après avoir éteint le bot en douceur.
+- Dans la fenêtre de l'application, les paramètres généraux du tableau de bord montrent un bloc « Mises à jour de l'application » : l'état, « Rechercher maintenant », chaque option de mise à jour, et si fermer la fenêtre garde l'application dans la zone de notification. Depuis un navigateur ou un téléphone, seule la version s'affiche.
+- Après une mise à jour, le tableau de bord ouvre une fois son journal des modifications, sur les nouveautés. Cela se désactive.
+- À son premier lancement, l'application reprend les données de la 0.0.7 (`.env`, playlists, réglages, cache, fichiers envoyés), le dossier choisi dans son assistant et le démarrage avec la session. Chaque fichier copié est vérifié avant toute suppression, et l'ancienne copie reste en sauvegarde jusqu'à « Supprimer l'ancienne copie », dans les paramètres généraux.
+
+### Améliorations
+
+- L'application de bureau est reconstruite sur Electron, en TypeScript. Le bot tourne avec le Node de l'application : plus de Node à télécharger à part, et rien à décompresser au premier lancement.
+- Les données de l'application de bureau suivent le standard des applications de l'auteur : `.env`, playlists, réglages et journaux dans `%APPDATA%\Interactive Music Player`, le cache, les fichiers envoyés et les téléchargements dans `%LOCALAPPDATA%\Interactive Music Player`, le programme dans `%LOCALAPPDATA%\Programs\interactive-music-player`. Rien ne va dans Documents.
+- Le bot démarre plus vite : le serveur du tableau de bord s'ouvre en deux fois moins de temps environ, avant le chargement des bibliothèques YouTube, et le lecteur se prépare pendant la connexion à Discord.
+- L'installeur retire le programme de la 0.0.7 sans lancer son désinstalleur, qui proposait d'effacer les données que la nouvelle version reprend.
+
+### Suppressions
+
+- Le menu des versions du tableau de bord, et avec lui le retour à une version précédente : l'application se met désormais à jour d'un bloc, d'une release à la suivante.
+- Le paquet `.deb` pour Linux, que les mises à jour ne savent pas mettre à jour. L'AppImage reste.
+
 ## [0.0.7] - 2026-11-28
 
 Le menu des versions ne montre plus deux fois la release installée, et la désinstallation arrête d'abord l'application.
@@ -487,7 +510,8 @@ Le tableau de bord n'avait aucune notion de qui agissait : un jeton partagé, da
 
 - Lecture audio dans un salon vocal Discord, atténuation automatique du volume quand quelqu'un parle, et tableau de bord web pour tout piloter.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0
 [0.0.7]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.4...v0.0.5

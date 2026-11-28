@@ -29,7 +29,7 @@ desde un navegador solo se ve la versión.
 
 | Ajuste | Predeterminado |
 |---|---|
-| Comprobar al arrancar y luego a intervalos regulares | Activado, cada 6 horas |
+| Comprobar al arrancar y luego a intervalos regulares | Activado, cada hora |
 | Descargar automáticamente, en segundo plano | Activado |
 | Instalar al cerrar la aplicación | Activado |
 | Mostrar las novedades tras una actualización | Activado |

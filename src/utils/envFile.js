@@ -8,8 +8,8 @@
  * les lignes des clés demandées changent, sur place ; une clé absente est
  * ajoutée à la fin plutôt que perdue.
  *
- * Même discipline que `desktop/src-tauri/src/env_file.rs`, côté application
- * de bureau.
+ * Même discipline que `desktop/src/main/envFile.ts`, côté application de
+ * bureau.
  *
  * La lecture passe par `dotenv.parse`, celle-là même qui charge le fichier au
  * démarrage : ce qui est affiché est exactement ce que le bot lira.

@@ -58,18 +58,18 @@ the [audio chain](docs/en/technique/02-lecture-audio.md),
 
 ## Desktop app _(Windows, Linux)_
 
-The easiest way: **the installer**. It brings Node.js, the bot and its
-dependencies — no prerequisites —, then the app walks you through the first
-setup, keeps the bot in the notification area and opens the dashboard in its
-own window. The dashboard is still reachable from any browser, as before.
+The easiest way: **the installer**. It brings the bot and its dependencies —
+no prerequisites, the bot runs on the app's own Node —, then the app walks you
+through the first setup, keeps the bot in the notification area and opens the
+dashboard in its own window. It then **updates itself** from the releases. The
+dashboard is still reachable from any browser, as before.
 
 Everything is attached to the [releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases):
 
-| System                         | File                                                |
-| ------------------------------ | --------------------------------------------------- |
-| Windows 10 and 11              | `…_x64-setup.exe`, the installer                    |
-| Linux (any distribution)       | `…_amd64.AppImage`: make it executable, then run it |
-| Debian, Ubuntu and derivatives | `…_amd64.deb`: `sudo apt install ./…_amd64.deb`     |
+| System                   | File                                                 |
+| ------------------------ | ---------------------------------------------------- |
+| Windows 10 and 11        | `…-setup.exe`, the installer                         |
+| Linux (any distribution) | `…-x86_64.AppImage`: make it executable, then run it |
 
 Each file is built by the _Application de bureau_ workflow, and
 `SHA256SUMS.txt` lists its fingerprint. All the details are in
@@ -207,10 +207,18 @@ another computer, see [Dashboard access](docs/en/GUIDE.md#dashboard-access).
 
 ## Updating
 
-**Desktop app**: download the installer of the new version from the
+**Desktop app**: it updates itself. It checks the
 [releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases)
-page and install it over the old one. `.env`, playlists, settings and logs are
-kept: an update replaces the bot's code and the runtime, never the data.
+at startup and then every hour, downloads the new version in the background and
+installs it when it closes — or right away with **Restart to install**, in the
+tray menu or the dashboard's general settings, where every option can be
+changed. `.env`, playlists, settings and logs are kept: an update replaces the
+app, never the data.
+
+Coming from 0.0.7 (the first desktop app, which could not update itself):
+install 0.1.0 once by hand. It removes the old program and takes over its data
+on first launch; the old copy stays as a backup until you delete it from the
+general settings.
 
 **From source**:
 
@@ -220,24 +228,25 @@ npm install
 npm run deploy    # only if slash commands changed
 ```
 
-The dashboard can also switch between published versions, from the versions
-menu. If YouTube suddenly refuses to play, `npm run update-ytdlp` updates
-yt-dlp without waiting for a new version of the bot.
+If YouTube suddenly refuses to play, `npm run update-ytdlp` updates yt-dlp
+without waiting for a new version of the bot.
 
 ---
 
 ## Where the data lives
 
-| What                                                 | From source  | Desktop app                                                      |
-| ---------------------------------------------------- | ------------ | ---------------------------------------------------------------- |
-| Configuration (`.env`)                               | project root | `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\` |
-| Settings, playback state, playlists, dashboard token | `data/`      | `bot\data\`                                                      |
-| Logs                                                 | `data/logs/` | `bot\data\logs\`                                                 |
-| Versions downloaded from the dashboard               | `versions/`  | `bot\versions\`                                                  |
+| What                                                 | From source  | Desktop app (Windows)                             |
+| ---------------------------------------------------- | ------------ | ------------------------------------------------- |
+| Configuration (`.env`)                               | project root | `%APPDATA%\Interactive Music Player\`             |
+| Settings, playback state, playlists, dashboard token | `data/`      | `%APPDATA%\Interactive Music Player\data\`        |
+| Logs                                                 | `data/logs/` | `%APPDATA%\Interactive Music Player\data\logs\`   |
+| Preload cache, uploaded files, downloads             | `data/`      | `%LOCALAPPDATA%\Interactive Music Player\`        |
+| App settings (updates, window)                       | —            | `%APPDATA%\Interactive Music Player\desktop.json` |
 
-On Linux, the desktop app's folder is
-`~/.local/share/com.wolfgangproxa.interactive-music-player/`. None of this is
-versioned, and nothing leaves the machine.
+On Linux, the desktop app uses `~/.config/Interactive Music Player/` and
+`~/.local/share/Interactive Music Player/`. The program itself lives apart
+(`%LOCALAPPDATA%\Programs\interactive-music-player\` on Windows) and is replaced
+by each update. None of this is versioned, and nothing leaves the machine.
 
 ---
 

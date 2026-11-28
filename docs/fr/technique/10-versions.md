@@ -29,7 +29,7 @@ fenêtre de l'application ; depuis un navigateur, on ne voit que la version.
 
 | Réglage | Par défaut |
 |---|---|
-| Vérifier au démarrage, puis à intervalle régulier | Activé, toutes les 6 heures |
+| Vérifier au démarrage, puis à intervalle régulier | Activé, toutes les heures |
 | Télécharger automatiquement, en arrière-plan | Activé |
 | Installer à la fermeture de l'application | Activé |
 | Afficher les nouveautés après une mise à jour | Activé |

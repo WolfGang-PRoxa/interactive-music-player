@@ -58,19 +58,19 @@ la [chaîne audio](docs/fr/technique/02-lecture-audio.md), le
 
 ## Application de bureau _(Windows, Linux)_
 
-Le plus simple : **l'installeur**. Il apporte Node.js, le bot et ses
-dépendances — aucun prérequis —, puis l'application guide la première
-configuration, garde le bot dans la zone de notification et ouvre le tableau de
-bord dans sa propre fenêtre. Celui-ci reste accessible dans n'importe quel
-navigateur, comme avant.
+Le plus simple : **l'installeur**. Il apporte le bot et ses dépendances —
+aucun prérequis, le bot tourne avec le Node de l'application —, puis
+l'application guide la première configuration, garde le bot dans la zone de
+notification et ouvre le tableau de bord dans sa propre fenêtre. Elle **se met
+ensuite à jour toute seule** depuis les releases. Le tableau de bord reste
+accessible dans n'importe quel navigateur, comme avant.
 
 Tout est joint aux [releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases) :
 
-| Système                    | Fichier                                                   |
-| -------------------------- | --------------------------------------------------------- |
-| Windows 10 et 11           | `…_x64-setup.exe`, l'installeur                           |
-| Linux (toute distribution) | `…_amd64.AppImage` : le rendre exécutable, puis le lancer |
-| Debian, Ubuntu et dérivées | `…_amd64.deb` : `sudo apt install ./…_amd64.deb`          |
+| Système                    | Fichier                                                    |
+| -------------------------- | ---------------------------------------------------------- |
+| Windows 10 et 11           | `…-setup.exe`, l'installeur                                |
+| Linux (toute distribution) | `…-x86_64.AppImage` : le rendre exécutable, puis le lancer |
 
 Chaque fichier est produit par le workflow _Application de bureau_, et
 `SHA256SUMS.txt` donne son empreinte. Tout le détail est dans
@@ -215,11 +215,19 @@ téléphone ou un autre poste, voir
 
 ## Mise à jour
 
-**Application de bureau** : téléchargez l'installeur de la nouvelle version sur
-la page des [releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases)
-et installez-le par-dessus l'ancienne. `.env`, playlists, réglages et journaux
-sont conservés : une mise à jour remplace le code du bot et le runtime, jamais
-les données.
+**Application de bureau** : elle se met à jour toute seule. Elle consulte les
+[releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases)
+au démarrage puis toutes les heures, télécharge la nouvelle version en
+arrière-plan et l'installe à sa fermeture — ou tout de suite avec **Redémarrer
+pour installer**, dans le menu de l'icône ou dans les paramètres généraux du
+tableau de bord, où chaque option se règle. `.env`, playlists, réglages et
+journaux sont conservés : une mise à jour remplace l'application, jamais les
+données.
+
+Depuis la 0.0.7 (la première application de bureau, qui ne savait pas se mettre
+à jour) : installez la 0.1.0 une fois à la main. Elle retire l'ancien programme
+et reprend ses données au premier lancement ; l'ancienne copie reste en
+sauvegarde jusqu'à ce que vous la supprimiez depuis les paramètres généraux.
 
 **Depuis le code source** :
 
@@ -229,24 +237,26 @@ npm install
 npm run deploy    # seulement si des commandes slash ont changé
 ```
 
-Le tableau de bord permet aussi de basculer entre les versions publiées, depuis
-le menu des versions. Si YouTube refuse soudain de lire, `npm run update-ytdlp`
-met yt-dlp à jour sans attendre une nouvelle version du bot.
+Si YouTube refuse soudain de lire, `npm run update-ytdlp` met yt-dlp à jour
+sans attendre une nouvelle version du bot.
 
 ---
 
 ## Où sont les données
 
-| Quoi                                                           | Depuis le code source | Application de bureau                                            |
-| -------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------- |
-| Configuration (`.env`)                                         | racine du projet      | `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\` |
-| Réglages, état de lecture, playlists, jeton du tableau de bord | `data/`               | `bot\data\`                                                      |
-| Journaux                                                       | `data/logs/`          | `bot\data\logs\`                                                 |
-| Versions téléchargées depuis le tableau de bord                | `versions/`           | `bot\versions\`                                                  |
+| Quoi                                                           | Depuis le code source | Application de bureau (Windows)                   |
+| -------------------------------------------------------------- | --------------------- | ------------------------------------------------- |
+| Configuration (`.env`)                                         | racine du projet      | `%APPDATA%\Interactive Music Player\`             |
+| Réglages, état de lecture, playlists, jeton du tableau de bord | `data/`               | `%APPDATA%\Interactive Music Player\data\`        |
+| Journaux                                                       | `data/logs/`          | `%APPDATA%\Interactive Music Player\data\logs\`   |
+| Cache de préchargement, fichiers envoyés, téléchargements      | `data/`               | `%LOCALAPPDATA%\Interactive Music Player\`        |
+| Réglages de l'application (mises à jour, fenêtre)              | —                     | `%APPDATA%\Interactive Music Player\desktop.json` |
 
-Sous Linux, le dossier de l'application de bureau est
-`~/.local/share/com.wolfgangproxa.interactive-music-player/`. Rien de tout cela
-n'est versionné, et rien ne quitte la machine.
+Sous Linux, l'application de bureau utilise `~/.config/Interactive Music Player/`
+et `~/.local/share/Interactive Music Player/`. Le programme vit à part
+(`%LOCALAPPDATA%\Programs\interactive-music-player\` sous Windows) et chaque
+mise à jour le remplace. Rien de tout cela n'est versionné, et rien ne quitte la
+machine.
 
 ---
 

@@ -29,7 +29,7 @@ is visible.
 
 | Setting | Default |
 |---|---|
-| Check at startup, then at regular intervals | On, every 6 hours |
+| Check at startup, then at regular intervals | On, every hour |
 | Download automatically, in the background | On |
 | Install when the app closes | On |
 | Show what's new after an update | On |

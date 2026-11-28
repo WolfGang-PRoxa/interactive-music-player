@@ -3,7 +3,8 @@
 # Desktop app
 
 The bot, packaged as a Windows and Linux app: an installer, an icon in the
-notification area, and the dashboard in its own window.
+notification area, the dashboard in its own window, and updates that install
+themselves.
 
 The bot stays what it is: a Node server. The app starts it, watches over it and
 stops it, but the dashboard still opens in any browser — on this PC at
@@ -16,34 +17,62 @@ before.
 
 |                            |                                                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **No prerequisites**       | Node.js is bundled; the installer brings the bot and all its dependencies                                      |
+| **No prerequisites**       | The bot runs on the app's own Node (Electron); the installer brings it with all its dependencies               |
 | **Guided first setup**     | Pasting the token is enough: it is checked with Discord, `.env` is written, the invite prepared                |
 | **Opens at once**          | The dashboard window appears as soon as the app starts; what needs Discord says to wait for the end of startup |
 | **Notification area**      | Closing the window stops nothing: the bot keeps running, the icon lets you reopen, restart, shut down          |
-| **Restart and versions**   | The app always starts the newest installed version; the dashboard's restart and version switch go through it   |
+| **Updates itself**         | Checks the releases at startup and every hour, downloads in the background, installs when the app closes       |
 | **Start with the session** | A checkbox in the icon's menu: the bot starts in the background, with no window                                |
 | **A single instance**      | Reopening the app shows the one already running                                                                |
 
 There is no startup window: the app opens straight on the dashboard. For the
-second or two before the bot's server answers, the window shows a waiting
-page; then the dashboard loads, with a banner until the bot is connected to
-Discord. Meanwhile, playback, queues and channels wait, and saying so is the
-dashboard's job.
+moment before the bot's server answers, the window shows a waiting page; then
+the dashboard loads, with a banner until the bot is connected to Discord.
 
 A status window only appears when there is no dashboard to show: first setup,
 a failure, or a bot that was shut down. Closing it while nothing is running
 quits the app. _Quit_ from the icon shuts the bot down gently — fade-out,
 playback state saved — before closing.
 
-### Which version starts
+### Updates
 
-Versions installed from the dashboard go to `bot\versions\<tag>\`, next to the
-code the installer deployed. On every launch, the app starts the newest of all
-of them (semver order); on a tie, the installer's code wins. Switching to an
-older version from the dashboard lasts until the app is closed.
+The whole app updates as one block — window, bot and dependencies — from the
+GitHub releases, through electron-updater. By default:
 
-Installing a version from the dashboard only brings the bot's code: the app
-itself — its window, its icons — is updated by its installer.
+| Setting                                         | Default    |
+| ----------------------------------------------- | ---------- |
+| Check automatically at startup, then every …    | every hour |
+| Download automatically (differential)           | on         |
+| Install when the app closes                     | on         |
+| Show what's new after an update (the changelog) | on         |
+
+These settings, _Check now_ and _Restart to install_ are in the dashboard's
+general settings, **only in the app's window**: from a browser or a phone, the
+dashboard just shows the version. The icon's menu also offers _Check for
+updates_ and, once a version is ready, _Restart to install_; a notification
+says when it is. Restarting to install first shuts the bot down gently, then
+the app installs silently and starts again.
+
+### Coming from 0.0.7
+
+0.0.7, the first desktop app (Tauri), could not update itself: 0.1.0 is
+installed once by hand. Its installer removes the old program files from
+`%LOCALAPPDATA%\Interactive Music Player\` and their registry keys, **without
+ever running the old uninstaller**, which offered to delete the data. On first
+launch, the app then:
+
+1. copies `.env` and `data\` from
+   `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\` to the new
+   folders, checks every copied file, and moves the cache, uploads and
+   downloads; nothing already there is overwritten;
+2. takes over the folder chosen in the old wizard and starting with the
+   session;
+3. deletes what can be rebuilt: the old code, `node_modules`, the downloaded
+   versions and the bundled Node.
+
+The old `.env` and `data\` stay as a backup until _Delete the old copy_, in the
+general settings. A copy that fails deletes nothing and is retried on the next
+launch.
 
 ---
 
@@ -55,12 +84,12 @@ SmartScreen therefore shows, on first launch, "Windows protected your PC" and
 an unknown publisher.
 
 To install anyway: **More info**, then **Run anyway**. The browser may also ask
-you to confirm the download (_Keep_).
+you to confirm the download (_Keep_). Updates install silently afterwards.
 
 On Linux, the AppImage only needs to be made executable (`chmod +x`, or
 _Properties → Allow executing_). Depending on the distribution, the
 notification area needs the _AppIndicator_ extension (GNOME) and the AppImage
-the `libfuse2` library. The `.deb` package installs what is needed.
+the `libfuse2` library.
 
 Each file is built by the public workflow
 [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml), from the
@@ -71,18 +100,16 @@ that produced it, in the _Actions_ tab.
 
 ## Where the files are
 
-| What                                    | Where                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| The bot, its configuration and its data | `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\`          |
-| `.env`                                  | in that same `bot\` folder                                                |
-| Playlists, settings, logs               | `bot\data\`                                                               |
-| Bundled Node.js                         | `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\runtime\`      |
-| App settings                            | `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\settings.json` |
+| What                                                 | Windows                                             |
+| ---------------------------------------------------- | --------------------------------------------------- |
+| The program (replaced by each update)                | `%LOCALAPPDATA%\Programs\interactive-music-player\` |
+| `.env`, playlists, settings, sessions, logs          | `%APPDATA%\Interactive Music Player\`               |
+| App settings (updates, window)                       | `%APPDATA%\Interactive Music Player\desktop.json`   |
+| Preload cache, uploaded files, downloads, Chromium's | `%LOCALAPPDATA%\Interactive Music Player\`          |
 
-On Linux, the same folder is `~/.local/share/com.wolfgangproxa.interactive-music-player/`.
-
-An update of the app replaces the bot's code and the runtime, never `.env`,
-`data\` or `versions\`.
+On Linux: `~/.config/Interactive Music Player/` and
+`~/.local/share/Interactive Music Player/`. Nothing goes to _Documents_, and an
+update never touches the data.
 
 ### Keeping an existing install
 
@@ -90,13 +117,14 @@ A clone of the repository, with its `.env` and its `data/`, can be run as is:
 in the wizard, _Use an existing install…_, then pick the folder that contains
 `src` and `package.json`. The app then runs that folder with the machine's Node
 if it has one — the one that installed its `node_modules` —, and installs the
-dependencies if they are missing.
+dependencies if they are missing. Such a folder is not updated by the app:
+`git pull` does that.
 
 _Back to the app's folder_, at the bottom of the window, undoes this choice.
 
 ### A bot already running
 
-If a bot already answers on the dashboard's port — started by `Start bot.vbs`,
+If a bot already answers on the dashboard's port — started from a terminal,
 for example —, the app attaches to it without starting a second one, and opens
 its dashboard; restarting or shutting it down stays in the icon's menu.
 
@@ -104,40 +132,41 @@ its dashboard; restarting or shutting it down stays in the icon's menu.
 
 ## Building
 
-The Windows installer is built on Windows, the AppImage and the `.deb` on
-Ubuntu, by the workflow
-[`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml): on every
-change to `desktop/` pushed to `main`, and on demand from the _Actions_ tab.
-Pushing a `v*` tag, or running the workflow by hand with _release_ filled in
-(`v0.0.1`…), also publishes the release, with the notes from
-`.github/releases/<tag>.md` and a `SHA256SUMS.txt` file.
+The Windows installer is built on Windows, the AppImage on Ubuntu, by the
+workflow [`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml):
+on every change to `desktop/` pushed to `main`, and on demand from the
+_Actions_ tab. Running it by hand with _release_ filled in (`v0.1.0`…) also
+publishes the release, with the notes from `.github/releases/<tag>.md`,
+`latest.yml` and `latest-linux.yml` for the updater, and a `SHA256SUMS.txt`
+file.
 
-Locally, with Node 24 and Rust:
+Locally, with Node 24:
 
 ```bash
 cd desktop
 npm ci
-npm run payload       # bundled Node + bot + dependencies → src-tauri/payload/
-npm run build         # Windows: NSIS installer → src-tauri/target/release/bundle/nsis/
-npm run build -- --bundles appimage,deb   # Linux → bundle/appimage/ and bundle/deb/
+npm run dist:win      # Windows: type check, tests, build, bot staging, NSIS installer → dist/
+npm run dist:linux    # Linux: the same, AppImage → dist/
 ```
 
-On Linux, Tauri first needs WebKitGTK and its neighbours: the exact list is in
-the workflow's _Bibliothèques système_ step.
-
-The payload is prepared on the target platform: npm downloads there the
-binaries specific to each one (FFmpeg, yt-dlp, DAVE encryption).
+`npm run stage` prepares the bundled bot in `desktop/.bot/`: its code tracked
+by Git and its production dependencies. It runs on the target platform: npm
+downloads there the binaries specific to each one (FFmpeg, yt-dlp, DAVE
+encryption).
 
 ### Developing
 
 ```bash
 cd desktop
 npm ci
-npm run dev
+npm run dev           # the app, reloaded on change
+npm test              # vitest
+npm run typecheck
 ```
 
-Without a payload, the app runs the repository itself, with the machine's Node.
-`IMP_BOT_ROOT` points to another bot folder.
+In development, the app runs the repository itself, with the machine's Node.
+`IMP_BOT_ROOT` points to another bot folder. Updates and the 0.0.7 takeover
+only apply to the installed app.
 
 ---
 
@@ -145,38 +174,48 @@ Without a payload, the app runs the repository itself, with the machine's Node.
 
 ```
 desktop/
-├── ui/                     Waiting page and status window: HTML and JS with no dependency
-├── scripts/
-│   └── build-payload.js    Prepares the archive bundled by the installer
-└── src-tauri/
-    ├── tauri.conf.json     Window, NSIS installer, resources
-    └── src/
-        ├── supervisor.rs   Bot lifecycle: preparation, launch, watch, shutdown
-        ├── layout.rs       Which bot folder, which Node
-        ├── payload.rs      Deploying the bundled archive
-        ├── versions.rs     Which installed version to start
-        ├── dashboard.rs    Dashboard port, address and commands
-        ├── discord.rs      Token check, invite
-        ├── env_file.rs     Reading and writing .env
-        ├── tray.rs         Notification area icon and menu
-        └── view.rs         The snapshot the status window draws
+├── electron-builder.yml    Installer, AppImage, release files
+├── build/                  Icons, installer.nsh (0.0.7 cleanup)
+├── scripts/stage-bot.js    Prepares the bundled bot
+├── src/
+│   ├── main/
+│   │   ├── index.ts        Windows, tray, IPC, updates and dashboard bridge
+│   │   ├── supervisor.ts   Bot lifecycle: preparation, launch, watch, shutdown
+│   │   ├── botLayout.ts    Which bot folder, which Node, which environment
+│   │   ├── updater.ts      Update checks, download, install
+│   │   ├── migration.ts    Taking over the 0.0.7 data
+│   │   ├── settings.ts     desktop.json
+│   │   ├── paths.ts        Light and heavy data folders
+│   │   ├── endpoint.ts     Dashboard port, address and commands
+│   │   ├── discord.ts      Token check, invite
+│   │   ├── envFile.ts      Reading and writing .env
+│   │   ├── autostart.ts    Starting with the session
+│   │   └── tray.ts         Notification area icon and menu
+│   ├── preload/            Bridges of the status window and the main window
+│   ├── renderer/           Status window and waiting page
+│   └── shared/view.ts      The snapshot the status window draws
+└── tests/                  vitest
 ```
 
 The status window decides nothing: the app sends it a full snapshot on every
-change, and it sends back the ID of the clicked button. The dashboard, for its
-part, is loaded from the bot's server and has no access to the app's commands.
+change, and it sends back the ID of the clicked button. The dashboard is loaded
+from the bot's server; the only app commands it reaches are the update settings
+(`window.impDesktop`), and the app answers them only for the dashboard it
+loaded itself.
 
 ### The contract with the bot
 
-The app sets two variables in the bot's environment:
+The app sets these variables in the bot's environment:
 
 - `AUTO_OPEN_DASHBOARD=false` — the dashboard opens in the app, not in a tab;
-- `IMP_SUPERVISOR=desktop` — to restart, the bot no longer starts a detached
-  instance itself, which would escape the app. It drops the wanted entry point
-  in `data/desktop-restart.json` and exits with code 75; the app relaunches that
-  entry point with `IMP_RESTART=1`. See
-  [`src/utils/supervisor.js`](../src/utils/supervisor.js).
+- `IMP_SUPERVISOR=desktop` — to restart, the bot exits with code 75 and the
+  app relaunches it with `IMP_RESTART=1`. See
+  [`src/utils/supervisor.js`](../src/utils/supervisor.js);
+- `IMP_PACKAGED=1` — a published version, shown as such in the dashboard;
+- `IMP_HEAVY_DIR` — the folder for the cache, uploads and downloads;
+- `ELECTRON_RUN_AS_NODE=1` — the app's executable behaves as Node.
 
-The rest goes through what already existed for the PowerShell launcher: the
-port that opens as soon as the bot's process starts (before Discord), `/api/clients` for the dashboard's
-address, and the WebSocket for `restartBot` and `shutdownBot`.
+The bot runs in the light data folder, where it finds `.env` and `data/`. The
+rest goes through the port that opens as soon as the bot's process starts
+(before Discord), `/api/clients` for the dashboard's address, and the
+WebSocket for `shutdownBot`.
