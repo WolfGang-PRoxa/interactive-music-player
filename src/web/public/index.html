@@ -2954,6 +2954,88 @@
               </div>
 
               <!--
+                        Mises à jour de l'application — seulement dans la
+                        fenêtre de l'application de bureau, qui expose
+                        `window.impDesktop` ; ailleurs (navigateur, téléphone)
+                        le bloc reste caché et seule la version s'affiche.
+                        Voir js/desktop.js et desktop/src/preload/dashboard.ts.
+                    -->
+              <div class="setting-item-group desktop-updates hidden" id="desktop-updates">
+                <div class="setting-item-row desktop-update-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_updates_label">Mises à jour de l'application :</span>
+                    <span class="setting-item-hint" id="desktop-update-status" aria-live="polite"></span>
+                  </div>
+                  <div class="desktop-update-actions">
+                    <button id="btn-desktop-check" class="maint-btn secondary">
+                      <span data-i18n="desktop_check_now">Rechercher maintenant</span>
+                    </button>
+                    <button id="btn-desktop-download" class="maint-btn secondary hidden">
+                      <span data-i18n="desktop_download">Télécharger</span>
+                    </button>
+                    <button id="btn-desktop-install" class="maint-btn primary" disabled>
+                      <span data-i18n="desktop_install">Redémarrer pour installer</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="setting-item-row">
+                  <span data-i18n="desktop_auto_check">Vérifier automatiquement</span>
+                  <div class="desktop-inline">
+                    <select id="desktop-interval-select" class="styled-select header-select">
+                      <option value="1" data-i18n="desktop_every_1">Toutes les heures</option>
+                      <option value="3" data-i18n="desktop_every_3">Toutes les 3 heures</option>
+                      <option value="6" data-i18n="desktop_every_6">Toutes les 6 heures</option>
+                      <option value="12" data-i18n="desktop_every_12">Toutes les 12 heures</option>
+                      <option value="24" data-i18n="desktop_every_24">Une fois par jour</option>
+                    </select>
+                    <label class="switch">
+                      <input type="checkbox" id="desktop-auto-check" />
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="setting-item-row">
+                  <span data-i18n="desktop_auto_download">Télécharger automatiquement</span>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-auto-download" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-item-row">
+                  <span data-i18n="desktop_install_on_quit">Installer à la fermeture de l'application</span>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-install-on-quit" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-item-row">
+                  <span data-i18n="desktop_show_notes">Afficher les nouveautés après une mise à jour</span>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-show-notes" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-item-row">
+                  <span data-i18n="desktop_close_to_tray">Fermer la fenêtre la garde dans la zone de notification</span>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-close-to-tray" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-item-row hidden" id="desktop-legacy-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_legacy_label">Ancienne copie (0.0.7) :</span>
+                    <span class="setting-item-hint" data-i18n="desktop_legacy_hint"
+                      >Sauvegarde des données reprises lors du passage à la 0.1.0</span
+                    >
+                  </div>
+                  <button id="btn-desktop-legacy" class="maint-btn danger">
+                    <span data-i18n="desktop_legacy_remove">Supprimer l'ancienne copie</span>
+                  </button>
+                </div>
+              </div>
+
+              <!--
                         Journal des modifications — sous la ligne de la version,
                         et pas ailleurs : c'est la question qui suit
                         immédiatement celle du numéro affiché juste au-dessus —
@@ -5028,6 +5110,7 @@
       <script src="js/docs.js"></script>
       <!-- Après docs.js : il emprunte son rendu du Markdown pour les entrées. -->
       <script src="js/changelog.js"></script>
+      <script src="js/desktop.js"></script>
       <script src="js/memoryBreakdown.js"></script>
       <!-- Après queue.js et playlists.js : ils traduisent les gestes vers leurs
          gestionnaires de glisser-déposer, qui doivent donc être en place.

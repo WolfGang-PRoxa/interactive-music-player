@@ -35,8 +35,10 @@ export interface DesktopSettings {
   /** Fermer la fenêtre la cache dans la zone de notification. */
   closeToTray: boolean;
   updates: UpdateSettings;
-  /** Dernière version lancée : sert à afficher les nouveautés une fois. */
+  /** Dernière version lancée : sert à repérer une mise à jour. */
   lastVersion: string | null;
+  /** Version dont les nouveautés restent à montrer dans le tableau de bord. */
+  notesPending: string | null;
   /** Position et taille de la fenêtre principale. */
   window: WindowBounds | null;
 }
@@ -49,6 +51,7 @@ export function defaultSettings(): DesktopSettings {
     closeToTray: true,
     updates: { autoCheck: true, intervalHours: 1, autoDownload: true, installOnQuit: true, showNotes: true },
     lastVersion: null,
+    notesPending: null,
     window: null,
   };
 }
@@ -81,6 +84,7 @@ export function normalize(raw: unknown): DesktopSettings {
       showNotes: bool(u.showNotes, base.updates.showNotes),
     },
     lastVersion: typeof r.lastVersion === 'string' ? r.lastVersion : null,
+    notesPending: typeof r.notesPending === 'string' ? r.notesPending : null,
     window: bounds(r.window),
   };
 }

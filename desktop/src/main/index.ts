@@ -7,18 +7,20 @@
  * navigateur, sur cette machine comme ailleurs.
  */
 
-import { app, BrowserWindow, dialog, ipcMain, Menu, screen, shell, type WebContents } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, screen, shell, type WebContents } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { adoptLegacyAutostart, isAutostartEnabled, setAutostart, BACKGROUND_FLAG } from './autostart';
 import { findInPath, isBotRoot, resolveLayout } from './botLayout';
 import { isExternalLink } from './links';
-import { legacyBotRoot, MARKER, migrate, needsMigration } from './migration';
+import { hasLegacyCopy, legacyBotRoot, MARKER, migrate, needsMigration, removeLegacyCopy } from './migration';
 import { folders } from './paths';
-import { SettingsStore } from './settings';
+import { INTERVAL_CHOICES, SettingsStore, type UpdateSettings } from './settings';
 import { Supervisor, type Host, type Phase } from './supervisor';
 import { AppTray } from './tray';
+import { Updater, type UpdateStatus } from './updater';
 import type { Snapshot } from '../shared/view';
 
 const dirs = folders();
@@ -303,6 +305,119 @@ const supervisor = new Supervisor({
       : undefined,
 });
 
+// ------------------------------------------------------------------
+//  Mises à jour
+// ------------------------------------------------------------------
+
+const updater = new Updater({
+  backend: autoUpdater,
+  packaged: app.isPackaged,
+  settings: () => settings.get().updates,
+  onStatus(status: UpdateStatus) {
+    tray?.update({ updateReady: status.state === 'downloaded' ? (status.version ?? '') : null });
+    if (dashboard && !waiting) dashboard.webContents.send('desktop:update-status', status);
+  },
+  onDownloaded(info) {
+    if (!Notification.isSupported()) return;
+    const notice = new Notification({
+      title: `Interactive Music Player ${info.version} est prêt`,
+      body: settings.get().updates.installOnQuit
+        ? "Il s'installera à la fermeture. Cliquez pour redémarrer et l'installer maintenant."
+        : 'Cliquez pour redémarrer et l’installer.',
+      icon: iconPath(),
+    });
+    notice.on('click', () => updater.install());
+    notice.show();
+  },
+  onInstall(install) {
+    // Le bot s'éteint d'abord en douceur (fondu, sauvegarde de la lecture) ;
+    // l'installeur relance ensuite l'application, qui le relance.
+    supervisor.quit(() => {
+      exiting = true;
+      install();
+    });
+  },
+});
+
+function notify(title: string, body: string): void {
+  if (Notification.isSupported()) new Notification({ title, body, icon: iconPath() }).show();
+}
+
+/** Depuis l'icône, la vérification répond toujours : rien de nouveau se dit aussi. */
+async function checkFromTray(): Promise<void> {
+  const status = await updater.check();
+  if (status.state === 'up-to-date') notify('Interactive Music Player est à jour', `Version ${version}.`);
+  else if (status.state === 'unavailable') notify('Mises à jour', status.message ?? '');
+  else if (status.state === 'error') notify('Vérification impossible', status.message ?? '');
+}
+
+// Après une mise à jour, les nouveautés s'ouvrent une fois dans le tableau de
+// bord (son journal des modifications), s'il le faut.
+if (previousVersion !== null && previousVersion !== version && settings.get().updates.showNotes) {
+  settings.update((s) => (s.notesPending = version));
+}
+
+// ------------------------------------------------------------------
+//  Pont du tableau de bord (preload/dashboard.ts)
+// ------------------------------------------------------------------
+
+/** Seul le tableau de bord chargé dans la fenêtre principale règle l'application. */
+function fromDashboard(sender: WebContents): boolean {
+  if (!dashboard || waiting || sender.id !== dashboard.webContents.id || !dashboardOrigin) return false;
+  try {
+    return new URL(sender.getURL()).origin === dashboardOrigin;
+  } catch {
+    return false;
+  }
+}
+
+function desktopState(): unknown {
+  const current = settings.get();
+  return {
+    version,
+    packaged: app.isPackaged,
+    updates: current.updates,
+    intervals: INTERVAL_CHOICES,
+    closeToTray: current.closeToTray,
+    status: updater.getStatus(),
+    legacyCopy: app.isPackaged && hasLegacyCopy(migrationFolders),
+  };
+}
+
+function handleDashboard(channel: string, handler: (...args: unknown[]) => unknown): void {
+  ipcMain.handle(channel, (event, ...args) => (fromDashboard(event.sender) ? handler(...args) : null));
+}
+
+handleDashboard('desktop:state', () => desktopState());
+handleDashboard('desktop:set-updates', (partial) => {
+  if (!partial || typeof partial !== 'object') return desktopState();
+  const p = partial as Partial<Record<keyof UpdateSettings, unknown>>;
+  settings.update((s) => {
+    for (const key of ['autoCheck', 'autoDownload', 'installOnQuit', 'showNotes'] as const) {
+      if (typeof p[key] === 'boolean') s.updates[key] = p[key];
+    }
+    if (typeof p.intervalHours === 'number') s.updates.intervalHours = p.intervalHours;
+  });
+  updater.settingsChanged();
+  return desktopState();
+});
+handleDashboard('desktop:set-close-to-tray', (value) => {
+  if (typeof value === 'boolean') settings.update((s) => (s.closeToTray = value));
+  return desktopState();
+});
+handleDashboard('desktop:check', () => updater.check());
+handleDashboard('desktop:download', () => updater.download());
+handleDashboard('desktop:install', () => updater.install());
+handleDashboard('desktop:remove-legacy', () => {
+  removeLegacyCopy(migrationFolders);
+  return desktopState();
+});
+handleDashboard('desktop:take-notes', () => {
+  const pending = settings.get().notesPending;
+  if (pending) settings.update((s) => (s.notesPending = null));
+  return pending;
+});
+
 /** Les boutons de la fenêtre d'état, par identifiant. */
 const ACTIONS: Record<string, (value: string | null) => unknown> = {
   start: () => supervisor.start(),
@@ -366,11 +481,12 @@ if (!app.requestSingleInstanceLock()) {
         setAutostart(!isAutostartEnabled());
         tray?.update({ autostart: isAutostartEnabled() });
       },
-      checkUpdates: () => {},
-      installUpdate: () => {},
+      checkUpdates: () => void checkFromTray(),
+      installUpdate: () => updater.install(),
       quit: () => supervisor.quit(),
     });
     tray.update({ autostart: isAutostartEnabled() });
     supervisor.start();
+    updater.start();
   });
 }

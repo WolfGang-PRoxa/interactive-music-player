@@ -3862,6 +3862,42 @@ input[type='range']::-moz-range-thumb:hover {
   color: var(--text-secondary, inherit);
 }
 
+/*
+ * Mises à jour de l'application de bureau (js/desktop.js). Les boutons passent
+ * sous le libellé quand la fenêtre est étroite, plutôt que de déborder.
+ */
+.desktop-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.desktop-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* La liste des intervalles garde la largeur de ses libellés, au lieu des
+   500 px des listes de la section. */
+.setting-item-row .desktop-inline .header-select-container,
+.desktop-inline select {
+  min-width: 0;
+  width: 13rem;
+  max-width: 40vw;
+}
+
+.desktop-update-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Un libellé long passe à la ligne ; l'interrupteur reste à sa droite. */
+.desktop-updates .setting-item-row > .switch {
+  flex-shrink: 0;
+}
+
 /* ═══════════════ Sources et formats de la boîte d'import ═══════════════ */
 
 /*

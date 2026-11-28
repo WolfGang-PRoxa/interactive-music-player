@@ -2,7 +2,16 @@
  * Pont de la fenêtre principale.
  *
  * La même fenêtre montre la page d'attente embarquée, puis le tableau de bord
- * servi par le bot. La page d'attente reçoit l'étape en cours.
+ * servi par le bot :
+ *
+ *  - `impStarting` : l'étape en cours, pour la page d'attente ;
+ *  - `impDesktop` : ce que le tableau de bord règle de l'application — mises
+ *    à jour, fermeture dans la zone de notification, ancienne copie de la
+ *    0.0.7. Le processus principal n'y répond que pour le tableau de bord
+ *    chargé dans cette fenêtre : une autre page n'obtient rien.
+ *
+ * Depuis un navigateur ou un téléphone, `impDesktop` n'existe pas : le
+ * tableau de bord n'y montre que la version.
  */
 
 import { contextBridge, ipcRenderer } from 'electron';
@@ -17,3 +26,22 @@ contextBridge.exposeInMainWorld('impStarting', {
     ipcRenderer.on('starting:state', (_event, state: StartingState) => callback(state));
   },
 });
+
+/** La page d'attente est un fichier embarqué : le pont des réglages ne sert qu'au tableau de bord. */
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  contextBridge.exposeInMainWorld('impDesktop', {
+    getState: (): Promise<unknown> => ipcRenderer.invoke('desktop:state'),
+    setUpdates: (partial: Record<string, unknown>): Promise<unknown> =>
+      ipcRenderer.invoke('desktop:set-updates', partial),
+    setCloseToTray: (value: boolean): Promise<unknown> => ipcRenderer.invoke('desktop:set-close-to-tray', value),
+    checkNow: (): Promise<unknown> => ipcRenderer.invoke('desktop:check'),
+    download: (): Promise<unknown> => ipcRenderer.invoke('desktop:download'),
+    install: (): Promise<boolean> => ipcRenderer.invoke('desktop:install'),
+    removeLegacyCopy: (): Promise<unknown> => ipcRenderer.invoke('desktop:remove-legacy'),
+    /** Version dont les nouveautés restent à montrer ; ne la rend qu'une fois. */
+    takePendingNotes: (): Promise<string | null> => ipcRenderer.invoke('desktop:take-notes'),
+    onUpdateStatus: (callback: (status: unknown) => void): void => {
+      ipcRenderer.on('desktop:update-status', (_event, status: unknown) => callback(status));
+    },
+  });
+}
