@@ -22,6 +22,13 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Fixed
+
+- The version menu no longer lists the release the desktop app installed twice: it was offered for download beside "installed with the app", and picking it would have installed a second copy.
+- Uninstalling the desktop app, or updating it with a new installer, first stops the app and its bot: an app still running in the notification area made the uninstall fail with "Unable to uninstall the program". This takes effect from the next update on.
+
 ## [0.0.6] - 2026-11-28
 
 The desktop app's links really open the browser, and the bot it installs is no longer shown as "DEV".

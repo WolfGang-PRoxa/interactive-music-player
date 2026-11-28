@@ -17,3 +17,18 @@
   nsExec::Exec '"$SYSDIR\ie4uinit.exe" -show'
   Pop $0
 !macroend
+
+; Avant de désinstaller — y compris quand un nouvel installeur retire la
+; version en place —, l'application est arrêtée avec le bot qu'elle a lancé.
+;
+; Fermer sa fenêtre ne la quitte pas : elle reste dans la zone de
+; notification, et le processus Node du bot vit avec elle. Si l'exécutable
+; tourne encore, la désinstallation ne peut pas le supprimer, et l'installeur
+; s'arrête sur « Impossible de désinstaller le programme ! ». `/T` emporte le
+; bot, enfant de l'application ; sans processus à arrêter, taskkill échoue
+; sans conséquence. Le nom suit mainBinaryName, dans tauri.conf.json.
+!macro NSIS_HOOK_PREUNINSTALL
+  nsExec::Exec 'taskkill /F /T /IM "Interactive Music Player.exe"'
+  Pop $0
+  Sleep 1000
+!macroend

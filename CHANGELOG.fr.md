@@ -20,6 +20,13 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Corrections
+
+- Le menu des versions ne liste plus deux fois la release installée par l'application de bureau : elle était proposée au téléchargement à côté de « installée avec l'application », et la choisir en aurait installé une seconde copie.
+- Désinstaller l'application de bureau, ou la mettre à jour avec un nouvel installeur, arrête d'abord l'application et son bot : une application restée dans la zone de notification faisait échouer la désinstallation (« Impossible de désinstaller le programme ! »). Effet à partir de la prochaine mise à jour.
+
 ## [0.0.6] - 2026-11-28
 
 Les liens de l'application de bureau ouvrent vraiment le navigateur, et le bot qu'elle installe n'est plus affiché comme « DEV ».
