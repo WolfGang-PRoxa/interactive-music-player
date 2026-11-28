@@ -381,7 +381,7 @@ function qualityDirection(from, to) {
 class PreloadManager {
   constructor() {
     this.player = null;
-    this.cacheDir = path.join(process.cwd(), 'data', 'cache');
+    this.cacheDir = require('../utils/dataDirs').cacheDir();
     this.activeDownloads = new Map(); // key -> { cancel: Function }
     this.lastTargets = new Map(); // guildId -> array of urls
     this.onProgress = null;

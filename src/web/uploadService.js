@@ -13,8 +13,9 @@ const { switchToQueueSourceIfNeeded, addToSetAsideQueue } = require('./websocket
 const { formatMs } = require('../utils/duration');
 const log = require('../utils/logger');
 const { settleIncoming } = require('./chunkedUpload');
+const dataDirs = require('../utils/dataDirs');
 
-const UPLOADS_DIR = path.join(process.cwd(), 'data', 'uploads');
+const UPLOADS_DIR = dataDirs.uploadsDir();
 
 /** Préfixe des transferts en cours, avant nommage définitif. */
 const INCOMING_PREFIX = '.incoming-';

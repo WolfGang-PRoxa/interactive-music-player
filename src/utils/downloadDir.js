@@ -28,8 +28,8 @@ const os = require('os');
 const path = require('path');
 const cp = require('child_process');
 
-/** Dossier par défaut, sous `data/` comme le cache et les imports. */
-const DEFAULT_DIR = path.join(process.cwd(), 'data', 'downloads');
+/** Dossier par défaut, à côté du cache et des imports (voir dataDirs). */
+const DEFAULT_DIR = require('./dataDirs').downloadsDir();
 
 /**
  * Vérifie qu'un chemin peut servir de destination.

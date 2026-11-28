@@ -33,8 +33,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const log = require('../utils/logger');
+const dataDirs = require('../utils/dataDirs');
 
-const DEFAULT_DIR = path.join(process.cwd(), 'data', 'uploads');
+const DEFAULT_DIR = dataDirs.uploadsDir();
 
 /** Préfixe des transferts en cours, commun avec uploadService. */
 const INCOMING_PREFIX = '.incoming-';

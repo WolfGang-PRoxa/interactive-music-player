@@ -10,7 +10,8 @@
  *   2. il existe réellement (realpath, ce qui neutralise les liens symboliques) ;
  *   3. il se trouve à l'intérieur d'une racine autorisée.
  *
- * Racines autorisées : data/uploads, data/cache, plus les dossiers listés dans
+ * Racines autorisées : les dossiers des imports et du cache (voir dataDirs),
+ * plus les dossiers listés dans
  * la variable d'environnement MEDIA_ROOTS (séparés par ';' ou ',') pour les
  * bibliothèques musicales locales.
  */
@@ -18,15 +19,14 @@
 const path = require('path');
 const fs = require('fs');
 const config = require('../config');
-
-const DATA_DIR = path.join(process.cwd(), 'data');
+const dataDirs = require('./dataDirs');
 
 const MEDIA_EXTENSIONS = new Set(
   [...config.supportedExtensions, ...config.supportedVideoExtensions].map((ext) => ext.toLowerCase()),
 );
 
 function buildAllowedRoots() {
-  const roots = [path.join(DATA_DIR, 'uploads'), path.join(DATA_DIR, 'cache')];
+  const roots = [dataDirs.uploadsDir(), dataDirs.cacheDir()];
 
   const extra = process.env.MEDIA_ROOTS;
   if (extra) {
