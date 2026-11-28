@@ -20,7 +20,9 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.0.7] - 2026-11-28
+
+Le menu des versions ne montre plus deux fois la release installée, et la désinstallation arrête d'abord l'application.
 
 ### Corrections
 
@@ -485,7 +487,8 @@ Le tableau de bord n'avait aucune notion de qui agissait : un jeton partagé, da
 
 - Lecture audio dans un salon vocal Discord, atténuation automatique du volume quand quelqu'un parle, et tableau de bord web pour tout piloter.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...HEAD
+[0.0.7]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.3...v0.0.4
