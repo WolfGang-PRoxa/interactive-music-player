@@ -8,11 +8,13 @@
  */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, screen, shell, type WebContents } from 'electron';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { isAutostartEnabled, setAutostart, BACKGROUND_FLAG } from './autostart';
-import { findInPath, resolveLayout } from './botLayout';
+import { adoptLegacyAutostart, isAutostartEnabled, setAutostart, BACKGROUND_FLAG } from './autostart';
+import { findInPath, isBotRoot, resolveLayout } from './botLayout';
 import { isExternalLink } from './links';
+import { legacyBotRoot, MARKER, migrate, needsMigration } from './migration';
 import { folders } from './paths';
 import { SettingsStore } from './settings';
 import { Supervisor, type Host, type Phase } from './supervisor';
@@ -255,6 +257,25 @@ const host: Host = {
   },
 };
 
+/*
+ * Passage depuis la 0.0.7 (Tauri), seulement pour l'application installée :
+ * en développement, le dossier de la 0.0.7 de la machine ne regarde pas le
+ * dépôt. Le dossier choisi et le démarrage avec la session sont repris tout
+ * de suite, avant de savoir quel bot lancer ; les données, pendant la
+ * séquence de lancement, où la fenêtre d'état montre leur progression.
+ */
+const migrationFolders = { legacy: dirs.legacy, light: dirs.light, heavy: dirs.heavy };
+const fromLegacy = app.isPackaged && existsSync(dirs.legacy) && !existsSync(join(dirs.light, MARKER));
+if (fromLegacy) {
+  const root = legacyBotRoot(dirs.legacy);
+  if (root && !settings.get().botRoot && isBotRoot(root)) settings.update((s) => (s.botRoot = root));
+  try {
+    adoptLegacyAutostart();
+  } catch {
+    // option perdue, rien de plus : elle se réactive depuis l'icône
+  }
+}
+
 const supervisor = new Supervisor({
   host,
   background,
@@ -274,6 +295,12 @@ const supervisor = new Supervisor({
       systemNode: findInPath('node'),
     }),
   saveChosenRoot: (root) => settings.update((s) => (s.botRoot = root)),
+  beforeLaunch:
+    fromLegacy && needsMigration(migrationFolders)
+      ? async (_layout, progress) => {
+          migrate(migrationFolders, progress);
+        }
+      : undefined,
 });
 
 /** Les boutons de la fenêtre d'état, par identifiant. */
