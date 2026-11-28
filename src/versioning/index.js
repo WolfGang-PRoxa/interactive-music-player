@@ -69,6 +69,12 @@ async function catalog() {
     });
   }
 
+  const basePackageVersion = (locations.readPackage(locations.devRoot()) || {}).version || null;
+  const releaseList = withoutBundledDuplicate(entries, {
+    bundled: locations.baseFromInstaller() && locations.devAvailable(),
+    packageVersion: basePackageVersion,
+  });
+
   return {
     current: {
       type: current.type,
@@ -83,13 +89,33 @@ async function catalog() {
       bundled: locations.baseFromInstaller(),
       available: locations.devAvailable(),
       current: current.type === 'dev',
-      packageVersion: (locations.readPackage(locations.devRoot()) || {}).version || null,
+      packageVersion: basePackageVersion,
     },
-    releases: entries,
+    releases: releaseList,
     repository: github.repository(),
     versionsDir: locations.VERSIONS_DIR,
     error,
   };
+}
+
+/**
+ * Retire du catalogue la release que le code de base est déjà.
+ *
+ * Sous l'application de bureau, le code de base est la release que
+ * l'installeur a déployée : le menu la montre déjà, sous « vX.Y.Z — installée
+ * avec l'application ». La même release, encore proposée au téléchargement,
+ * apparaissait une seconde fois, et la choisir en aurait installé une copie à
+ * côté. Une copie déjà présente dans `versions/` reste listée : elle est sur
+ * le disque, l'utilisateur doit pouvoir la lancer ou la désinstaller.
+ *
+ * @param {object[]} entries - Entrées du catalogue
+ * @param {{ bundled: boolean, packageVersion: string|null }} base
+ * @returns {object[]}
+ */
+function withoutBundledDuplicate(entries, base) {
+  if (!base.bundled || !base.packageVersion) return entries;
+  const version = String(base.packageVersion).trim().replace(/^v/i, '');
+  return entries.filter((e) => e.installed || String(e.tag).trim().replace(/^v/i, '') !== version);
 }
 
 /**
@@ -130,5 +156,6 @@ module.exports = {
   install: installer.install,
   cleanTempDirs: installer.cleanTempDirs,
   resolveEntryPoint,
+  withoutBundledDuplicate,
   currentVersion: locations.currentVersion,
 };
