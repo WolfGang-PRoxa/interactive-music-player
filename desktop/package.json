@@ -1,16 +1,31 @@
 {
-  "name": "interactive-music-player-desktop",
+  "name": "interactive-music-player",
+  "productName": "Interactive Music Player",
   "private": true,
   "version": "0.0.7",
-  "description": "Application de bureau du bot : une coquille Tauri autour du serveur Node",
+  "description": "Application de bureau du bot : une coquille Electron autour du serveur Node",
+  "author": "WolfGang-PRoxa",
   "license": "MIT",
+  "main": "./out/main/index.js",
   "scripts": {
-    "tauri": "tauri",
-    "dev": "tauri dev",
-    "payload": "node scripts/build-payload.js",
-    "build": "tauri build"
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "build": "npm run typecheck && npm test && electron-vite build",
+    "stage": "node scripts/stage-bot.js",
+    "dist:win": "npm run build && npm run stage && electron-builder --win --publish never",
+    "dist:linux": "npm run build && npm run stage && electron-builder --linux --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.4"
+    "@types/node": "^24.19.4",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^5.0.0",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
   }
 }

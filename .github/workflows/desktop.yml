@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Étiquette de la release à publier (v0.0.1…) ; vide = simple construction"
+        description: 'Étiquette de la release à publier (v0.0.1…) ; vide = simple construction'
         required: false
         default: ''
   push:

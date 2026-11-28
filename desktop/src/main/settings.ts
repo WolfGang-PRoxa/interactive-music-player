@@ -1,0 +1,116 @@
+/**
+ * Réglages de l'application elle-même, distincts du `.env` du bot :
+ * `desktop.json`, dans le dossier des données légères.
+ *
+ * Toutes les options de mise à jour sont activées par défaut, comme le veut le
+ * standard ; un fichier absent, illisible ou incomplet retombe sur ces valeurs.
+ */
+
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export interface UpdateSettings {
+  /** Vérifier au démarrage, puis toutes les `intervalHours` heures. */
+  autoCheck: boolean;
+  intervalHours: number;
+  /** Télécharger dès qu'une version est trouvée. */
+  autoDownload: boolean;
+  /** Installer une version téléchargée à la fermeture de l'application. */
+  installOnQuit: boolean;
+  /** Afficher les nouveautés au premier lancement d'une nouvelle version. */
+  showNotes: boolean;
+}
+
+export interface WindowBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  maximized: boolean;
+}
+
+export interface DesktopSettings {
+  /** Dossier d'un bot existant, choisi dans l'assistant. */
+  botRoot: string | null;
+  /** Fermer la fenêtre la cache dans la zone de notification. */
+  closeToTray: boolean;
+  updates: UpdateSettings;
+  /** Dernière version lancée : sert à afficher les nouveautés une fois. */
+  lastVersion: string | null;
+  /** Position et taille de la fenêtre principale. */
+  window: WindowBounds | null;
+}
+
+export const INTERVAL_CHOICES = [1, 3, 6, 12, 24];
+
+export function defaultSettings(): DesktopSettings {
+  return {
+    botRoot: null,
+    closeToTray: true,
+    updates: { autoCheck: true, intervalHours: 1, autoDownload: true, installOnQuit: true, showNotes: true },
+    lastVersion: null,
+    window: null,
+  };
+}
+
+function bounds(raw: unknown): WindowBounds | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const [x, y, width, height] = [r.x, r.y, r.width, r.height].map(Number);
+  if (![x, y, width, height].every(Number.isFinite) || width < 200 || height < 200) return null;
+  return { x, y, width, height, maximized: r.maximized === true };
+}
+
+const bool = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
+
+/** Ramène n'importe quoi à des réglages valides. */
+export function normalize(raw: unknown): DesktopSettings {
+  const base = defaultSettings();
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Record<string, unknown>;
+  const u = (r.updates && typeof r.updates === 'object' ? r.updates : {}) as Record<string, unknown>;
+  const interval = Number(u.intervalHours);
+  return {
+    botRoot: typeof r.botRoot === 'string' && r.botRoot.trim() ? r.botRoot : null,
+    closeToTray: bool(r.closeToTray, base.closeToTray),
+    updates: {
+      autoCheck: bool(u.autoCheck, base.updates.autoCheck),
+      intervalHours: INTERVAL_CHOICES.includes(interval) ? interval : base.updates.intervalHours,
+      autoDownload: bool(u.autoDownload, base.updates.autoDownload),
+      installOnQuit: bool(u.installOnQuit, base.updates.installOnQuit),
+      showNotes: bool(u.showNotes, base.updates.showNotes),
+    },
+    lastVersion: typeof r.lastVersion === 'string' ? r.lastVersion : null,
+    window: bounds(r.window),
+  };
+}
+
+export class SettingsStore {
+  private value: DesktopSettings;
+
+  constructor(private readonly file: string) {
+    let raw: unknown = null;
+    try {
+      raw = JSON.parse(readFileSync(file, 'utf8'));
+    } catch {
+      // absent ou illisible : valeurs par défaut
+    }
+    this.value = normalize(raw);
+  }
+
+  get(): DesktopSettings {
+    return structuredClone(this.value);
+  }
+
+  /** Applique une modification et l'écrit aussitôt, d'un bloc. */
+  update(change: (settings: DesktopSettings) => void): DesktopSettings {
+    const next = this.get();
+    change(next);
+    this.value = normalize(next);
+    mkdirSync(dirname(this.file), { recursive: true });
+    const temp = `${this.file}.tmp`;
+    writeFileSync(temp, `${JSON.stringify(this.value, null, 2)}\n`);
+    renameSync(temp, this.file);
+    return this.get();
+  }
+}

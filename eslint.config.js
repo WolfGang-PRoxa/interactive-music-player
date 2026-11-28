@@ -11,8 +11,10 @@ module.exports = [
       'data/',
       'versions/',
       'desktop/node_modules/',
+      'desktop/out/',
+      'desktop/dist/',
+      'desktop/.bot/',
       'desktop/.staging/',
-      'desktop/src-tauri/',
     ],
   },
   js.configs.recommended,
@@ -35,7 +37,7 @@ module.exports = [
     },
   },
   {
-    files: ['src/web/public/**/*.js', 'desktop/ui/**/*.js'],
+    files: ['src/web/public/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: {
