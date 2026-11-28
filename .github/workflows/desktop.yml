@@ -1,18 +1,19 @@
 # Construit l'application de bureau (desktop/) pour Windows et Linux.
 #
-# Chaque système construit la sienne : la charge utile embarque les binaires que
+# Chaque système construit la sienne : le bot livré embarque les binaires que
 # npm télécharge pour la machine qui l'exécute — FFmpeg, yt-dlp, le chiffrement
-# DAVE. Voir desktop/scripts/build-payload.js.
+# DAVE. Voir desktop/scripts/stage-bot.js.
 #
-# Les fichiers sortent en artefacts du run. Deux façons de publier en plus la
-# release correspondante, avec les notes de `.github/releases/<tag>.md` et une
-# empreinte SHA-256 par fichier :
-#  - pousser une étiquette `v*` ;
-#  - lancer le workflow à la main depuis l'onglet Actions en remplissant
-#    « release » (`v0.0.1`, par exemple) : l'étiquette est alors créée sur le
-#    commit construit.
-# Si la release existe déjà (créée depuis l'interface de GitHub, par exemple),
-# les fichiers y sont joints.
+# Les fichiers sortent en artefacts du run : de quoi essayer un installeur sans
+# rien publier. Pour publier la release, lancer le workflow à la main depuis
+# l'onglet Actions en remplissant « release » (`v0.1.0`, par exemple) : le
+# numéro doit être celui des deux package.json, et l'étiquette est créée sur le
+# commit construit. Les notes viennent de `.github/releases/<tag>.md`.
+#
+# La release porte latest.yml et latest-linux.yml, que lisent les applications
+# installées (electron-updater) : elle est créée en brouillon, puis publiée une
+# fois tous ses fichiers joints, pour qu'aucune application ne voie une
+# release incomplète.
 
 name: Application de bureau
 
@@ -20,153 +21,143 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: 'Étiquette de la release à publier (v0.0.1…) ; vide = simple construction'
+        description: 'Étiquette de la release à publier (v0.1.0…) ; vide = simple construction'
         required: false
         default: ''
   push:
     branches: [main]
-    tags: ['v*']
     paths:
       - 'desktop/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/desktop.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.ref }}-${{ inputs.release }}
   cancel-in-progress: true
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            artifact: interactive-music-player-windows
+            files: |
+              desktop/dist/*.exe
+              desktop/dist/*.exe.blockmap
+              desktop/dist/latest.yml
+          # Ubuntu 22.04 plutôt que la plus récente : un AppImage ne démarre
+          # que sur une glibc au moins aussi récente que celle qui l'a construit.
+          - os: ubuntu-22.04
+            target: --linux
+            artifact: interactive-music-player-linux
+            files: |
+              desktop/dist/*.AppImage
+              desktop/dist/latest-linux.yml
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
-      # Même ligne que le Node embarqué : un module natif compilé par npm doit
-      # l'être pour la version qui le chargera.
+      # La ligne de Node d'Electron 45 : les modules natifs du bot sont en
+      # Node-API, mais autant installer avec la même.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop/src-tauri
-
-      - name: Outils de construction
-        working-directory: desktop
-        run: npm ci --no-audit --no-fund
-
-      - name: Charge utile (Node et bot)
-        run: node desktop/scripts/build-payload.js
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Tests de l'application
-        working-directory: desktop/src-tauri
-        run: cargo test --locked
-
-      - name: Installeur
-        working-directory: desktop
-        run: npx tauri build --bundles nsis
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: interactive-music-player-windows
-          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
-          if-no-files-found: error
-
-  # Ubuntu 22.04 plutôt que la plus récente : un AppImage ne démarre que sur une
-  # glibc au moins aussi récente que celle qui l'a construit.
-  linux:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Bibliothèques système (WebKitGTK, zone de notification)
+      - name: Même version pour l'application et le bot
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
-            libxdo-dev libssl-dev patchelf libfuse2 xdg-utils file
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop/src-tauri
+          app=$(node -p "require('./desktop/package.json').version")
+          bot=$(node -p "require('./package.json').version")
+          [ "$app" = "$bot" ] || { echo "::error::desktop/package.json ($app) ≠ package.json ($bot)"; exit 1; }
+          if [ -n "${{ inputs.release }}" ] && [ "${{ inputs.release }}" != "v$app" ]; then
+            echo "::error::La release ${{ inputs.release }} ne correspond pas à la version $app"; exit 1
+          fi
 
       - name: Outils de construction
         working-directory: desktop
         run: npm ci --no-audit --no-fund
 
-      - name: Charge utile (Node et bot)
-        run: node desktop/scripts/build-payload.js
+      - name: Types et tests de l'application
+        working-directory: desktop
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Code de l'application
+        working-directory: desktop
+        run: npx electron-vite build
+
+      - name: Bot livré
+        run: node desktop/scripts/stage-bot.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Tests de l'application
-        working-directory: desktop/src-tauri
-        run: cargo test --locked
-
-      - name: AppImage et paquet .deb
+      - name: Paquet
         working-directory: desktop
-        run: npx tauri build --bundles appimage,deb
+        run: npx electron-builder ${{ matrix.target }} --publish never
 
       - uses: actions/upload-artifact@v4
         with:
-          name: interactive-music-player-linux
-          path: |
-            desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-            desktop/src-tauri/target/release/bundle/deb/*.deb
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
           if-no-files-found: error
 
+  # Le seul job qui écrit ; il n'exécute aucun code du dépôt.
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release, 'v')
-    needs: [windows, linux]
+    if: startsWith(inputs.release, 'v')
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/releases
 
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
 
-      # L'artefact Linux garde ses sous-dossiers (appimage/, deb/) : tout est
-      # remis à plat. GitHub remplace les espaces des noms de fichiers joints
-      # par des points : autant leur donner tout de suite un nom sans espace.
-      - name: Noms et empreintes
+      - name: Empreintes
         working-directory: dist
         run: |
-          find . -mindepth 2 -type f -exec mv -t . {} +
-          find . -mindepth 1 -type d -empty -delete
-          for file in *; do
-            renamed="${file// /-}"
-            [ "$file" = "$renamed" ] || mv "$file" "$renamed"
-          done
           sha256sum * > SHA256SUMS.txt
           ls -l
           cat SHA256SUMS.txt
 
       - name: Publier la release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.release || github.ref_name }}
         run: |
           notes=".github/releases/${TAG}.md"
+          [ -f "$notes" ] || { echo "::error::$notes manquant"; exit 1; }
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
-          elif [ -f "$notes" ]; then
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Interactive Music Player ${TAG#v}" --notes-file "$notes"
           else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Interactive Music Player ${TAG#v}" --generate-notes
+            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" \
+              --title "Interactive Music Player ${TAG#v}" --notes-file "$notes"
           fi
+          gh release edit "$TAG" --draft=false --latest
+
+      - name: Vérifier la release
+        run: |
+          version="${TAG#v}"
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"' | tee assets.txt
+          for f in "interactive-music-player-$version-setup.exe" \
+                   "interactive-music-player-$version-setup.exe.blockmap" \
+                   latest.yml \
+                   "interactive-music-player-$version-x86_64.AppImage" \
+                   latest-linux.yml; do
+            grep -q "^$f [1-9]" assets.txt || { echo "::error::$f manquant ou vide"; exit 1; }
+          done

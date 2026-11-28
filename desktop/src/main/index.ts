@@ -25,8 +25,11 @@ import type { Snapshot } from '../shared/view';
 
 const dirs = folders();
 
-// Le cache de Chromium est une donnée lourde : il va avec les autres, hors du
-// profil itinérant. À poser avant que l'application ne soit prête.
+// Ce que Chromium écrit (cache, verrous, rapports de plantage) est une donnée
+// lourde : il va avec les autres, hors du profil itinérant, et laisse le
+// dossier léger au bot et à desktop.json. À poser avant que l'application ne
+// soit prête.
+app.setPath('userData', join(dirs.heavy, 'Chromium'));
 app.setPath('sessionData', join(dirs.heavy, 'Chromium'));
 
 const background = process.argv.includes(BACKGROUND_FLAG);

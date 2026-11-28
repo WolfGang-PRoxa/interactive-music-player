@@ -1,0 +1,65 @@
+# Paquets de l'application de bureau : installeur NSIS par utilisateur pour
+# Windows, AppImage pour Linux. Le bot est préparé à part dans .bot/ par
+# scripts/stage-bot.js et livré hors de l'archive asar (resources/bot) :
+# FFmpeg et yt-dlp doivent rester des fichiers exécutables.
+#
+# Les mises à jour lisent latest.yml (Windows) et latest-linux.yml (Linux),
+# joints à la release GitHub par .github/workflows/desktop.yml.
+
+appId: com.wolfgangproxa.interactive-music-player
+productName: Interactive Music Player
+copyright: Copyright © 2026 WolfGang-PRoxa
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**
+  - build/icon.png
+  - package.json
+
+extraResources:
+  - from: .bot
+    to: bot
+    filter:
+      - '**/*'
+  # electron-builder écarte tout dossier node_modules d'une copie : celui du
+  # bot est donc copié à part, comme dossier de départ.
+  - from: .bot/node_modules
+    to: bot/node_modules
+    filter:
+      - '**/*'
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  # Sans espace : GitHub remplace les espaces des fichiers joints, et le nom
+  # doit rester celui que latest.yml annonce.
+  artifactName: interactive-music-player-${version}-setup.${ext}
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  shortcutName: Interactive Music Player
+  differentialPackage: true
+  include: build/installer.nsh
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  icon: build/icon.png
+  category: AudioVideo
+  # Relie les fenêtres ouvertes à l'entrée du menu (WM_CLASS).
+  syncDesktopName: true
+  artifactName: interactive-music-player-${version}-x86_64.${ext}
+
+publish:
+  - provider: github
+    owner: WolfGang-PRoxa
+    repo: interactive-music-player
+    releaseType: release
