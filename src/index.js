@@ -37,12 +37,6 @@ if (process.platform === 'win32') {
 
 require('dotenv').config();
 
-// YouTube peut tenir l'IPv6 de l'hôte pour un robot et continuer de servir
-// son IPv4 : l'extracteur youtubei se replie alors sur celle-ci. Avant
-// l'enregistrement des extracteurs, qui ouvrent leur session dès ce moment.
-// Voir le module.
-require('./utils/youtubeNetwork').installYoutubeiFallback();
-
 // AttachmentExtractor attend l'ancienne API de file-type ; le paquet impose la
 // version corrigée, qui l'a renommée. Avant le premier require de
 // @discord-player/extractor. Voir le module.
@@ -74,7 +68,6 @@ const {
   AppleMusicExtractor,
   AttachmentExtractor,
 } = require('@discord-player/extractor');
-const { YoutubeiExtractor } = require('discord-player-youtubei');
 const path = require('path');
 const fs = require('fs');
 
@@ -135,6 +128,8 @@ client.duckingManagers = new Map();
 
 // --- Globals ---
 let playerInstance = null;
+/** Fin de initPlayer() : la reprise de la lecture en a besoin. */
+let playerReady = Promise.resolve();
 
 // --- Load Commands ---
 function loadCommands() {
@@ -175,7 +170,19 @@ async function initPlayer() {
   });
   playerInstance = player;
 
-  // Load extractors individually
+  /*
+   * youtubei.js et son extracteur pèsent à eux seuls plus de la moitié du
+   * temps de chargement du bot (environ 0,5 s sur 0,9 s mesurées, davantage
+   * sous Windows où chaque fichier lu passe par l'antivirus). Ils ne servent
+   * qu'au lecteur : les charger ici laisse le tableau de bord ouvrir son port
+   * avant eux.
+   *
+   * YouTube peut tenir l'IPv6 de l'hôte pour un robot et continuer de servir
+   * son IPv4 : l'extracteur youtubei se replie alors sur celle-ci. Avant
+   * l'enregistrement, qui ouvre sa session dès ce moment. Voir le module.
+   */
+  require('./utils/youtubeNetwork').installYoutubeiFallback();
+  const { YoutubeiExtractor } = require('discord-player-youtubei');
   await player.extractors.register(YoutubeiExtractor, { useYoutubeDL: false });
   await player.extractors.register(SpotifyExtractor, {});
   await player.extractors.register(SoundCloudExtractor, {});
@@ -425,6 +432,10 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 
 // --- Ready ---
 client.once(Events.ClientReady, async (readyClient) => {
+  // Les extracteurs, enregistrés pendant la connexion, servent à tout ce qui
+  // suit : la reprise de la lecture comme les recherches du tableau de bord.
+  await playerReady;
+
   log.success('╔══════════════════════════════════════════════════╗');
   log.success('║   🎵 Interactive Music Bot — Ready!              ║');
   log.success(`║   Connected: ${readyClient.user.tag.padEnd(31)}     ║`);
@@ -531,7 +542,17 @@ const DASHBOARD_HOST = process.env.HOST || '127.0.0.1';
   // l'affiche aussitôt, et il dit lui-même ce qui attend la fin du démarrage
   // (connexion à Discord, restauration de la lecture). Voir WebServer.listen.
   webServer.listen(DASHBOARD_PORT, DASHBOARD_HOST);
+  // Laisse le port s'ouvrir avant les chargements synchrones qui suivent.
+  await new Promise((resolve) => setImmediate(resolve));
   loadCommands();
-  await initPlayer();
-  await client.login(process.env.DISCORD_TOKEN);
+
+  // La connexion à Discord attend surtout le réseau, la préparation du lecteur
+  // surtout le disque et la session YouTube : les mener ensemble fait gagner
+  // la durée de la plus courte (environ 1,4 s pour le lecteur). Le lecteur
+  // est créé de façon synchrone, avant la moindre réponse de Discord ; ses
+  // extracteurs peuvent finir après la connexion, d'où l'attente de
+  // `playerReady` dans le gestionnaire ClientReady.
+  const loggingIn = client.login(process.env.DISCORD_TOKEN);
+  playerReady = initPlayer();
+  await Promise.all([loggingIn, playerReady]);
 })();

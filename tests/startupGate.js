@@ -174,10 +174,28 @@ function get(server, pathname) {
   await test('src/index.js ouvre le serveur avant de charger le lecteur et de se connecter à Discord', () => {
     const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
     const listen = source.indexOf('webServer.listen(');
-    const player = source.indexOf('await initPlayer()');
-    const login = source.indexOf('await client.login(');
+    const player = source.indexOf('playerReady = initPlayer()');
+    const login = source.indexOf('client.login(process.env.DISCORD_TOKEN)');
     assert.ok(listen > 0, 'webServer.listen() introuvable');
+    assert.ok(player > 0 && login > 0, 'initPlayer() ou client.login() introuvable');
     assert.ok(listen < player && listen < login, "le serveur doit s'ouvrir avant le lecteur et la connexion");
+  });
+
+  await test('src/index.js charge youtubei avec le lecteur, pas au démarrage', () => {
+    const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+    const init = source.indexOf('async function initPlayer()');
+    const extractor = source.indexOf("require('discord-player-youtubei')");
+    const fallback = source.indexOf('installYoutubeiFallback()');
+    assert.ok(init > 0 && extractor > init && fallback > init, 'youtubei doit être chargé dans initPlayer()');
+    assert.ok(fallback < extractor, "le repli IPv4 doit être installé avant l'extracteur");
+  });
+
+  await test('la reprise de la lecture attend la fin de initPlayer()', () => {
+    const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+    const ready = source.indexOf('client.once(Events.ClientReady');
+    const wait = source.indexOf('await playerReady', ready);
+    const restore = source.indexOf('playbackStateManager.restoreAll(', ready);
+    assert.ok(ready > 0 && wait > ready && wait < restore, 'ClientReady doit attendre playerReady');
   });
 
   // Windows refuse d'effacer le dossier courant d'un processus : on en sort d'abord.
