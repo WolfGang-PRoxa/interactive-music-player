@@ -43,7 +43,7 @@ The desktop app moves to Electron and updates itself; the dashboard's version me
 ### Removed
 
 - The dashboard's version menu, and with it switching back to an earlier version: the app now updates as a whole, from one release to the next.
-- The Linux `.deb` package, which the updater cannot update. The AppImage remains.
+- The Linux `.deb` package: the updater could only update it by asking for the administrator password every time. The AppImage remains, and updates itself without asking.
 
 ## [0.0.7] - 2026-11-28
 

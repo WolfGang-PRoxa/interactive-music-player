@@ -41,7 +41,7 @@ L'application de bureau passe à Electron et se met à jour toute seule ; le men
 ### Suppressions
 
 - Le menu des versions du tableau de bord, et avec lui le retour à une version précédente : l'application se met désormais à jour d'un bloc, d'une release à la suivante.
-- Le paquet `.deb` pour Linux, que les mises à jour ne savent pas mettre à jour. L'AppImage reste.
+- Le paquet `.deb` pour Linux : les mises à jour n'auraient pu l'installer qu'en demandant le mot de passe administrateur à chaque fois. L'AppImage reste, et se met à jour sans rien demander.
 
 ## [0.0.7] - 2026-11-28
 
