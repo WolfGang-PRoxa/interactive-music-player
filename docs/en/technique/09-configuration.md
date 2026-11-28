@@ -62,13 +62,12 @@ written by [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Three rules
 
 | Variable | Default | Role |
 |---|---|---|
-| `GITHUB_TOKEN`, `GH_TOKEN` | — | GitHub API token. Optional on a public repository; raises the quota from 60 to 5,000 requests per hour. Failing that, the `gh` CLI is consulted if installed and signed in. |
-| `IMP_REPO` | repository from `package.json` | Repository whose releases are offered, as `owner/repo` or as a URL |
-| `IMP_VERSIONS_DIR` | `versions/` | Moves the installed releases elsewhere — secondary disk, folder outside the repository |
+| `IMP_HEAVY_DIR` | `data/` | Folder for heavy data: uploads, preload cache, downloads. The desktop app sets it to `%LOCALAPPDATA%\Interactive Music Player`. |
+| `IMP_PACKAGED` | — | Set by the desktop app: the bot it ships is a published version, shown by its number rather than “DEV”. |
 | `IMP_RESTART` | — | Set by the instance relaunching itself. Marks a resume, which removes the opening fade and makes the favourite channel be ignored. |
 
-The last three are not user settings: the bot sets them itself when relaunching
-another version. See [10 — Versions](10-versions.md).
+The last two are not user settings: the desktop app and the bot set them
+themselves. See [10 — Versions](10-versions.md).
 
 ### Media
 

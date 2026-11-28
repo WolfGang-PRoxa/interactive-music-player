@@ -62,14 +62,12 @@ des paramètres du tableau de bord ([`src/web/botConfig.js`](../../../src/web/bo
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `GITHUB_TOKEN`, `GH_TOKEN` | — | Jeton d'API GitHub. Facultatif sur un dépôt public ; relève le quota de 60 à 5 000 requêtes par heure. À défaut, le CLI `gh` est interrogé s'il est installé et connecté. |
-| `IMP_REPO` | dépôt de `package.json` | Dépôt dont les releases sont proposées, en `owner/repo` ou en URL |
-| `IMP_VERSIONS_DIR` | `versions/` | Déporte les releases installées ailleurs — disque secondaire, dossier hors du dépôt |
+| `IMP_HEAVY_DIR` | `data/` | Dossier des données lourdes : imports, cache de préchargement, téléchargements. L'application de bureau le règle sur `%LOCALAPPDATA%\Interactive Music Player`. |
+| `IMP_PACKAGED` | — | Posé par l'application de bureau : le bot qu'elle livre est une version publiée, affichée par son numéro plutôt que « DEV ». |
 | `IMP_RESTART` | — | Posé par l'instance qui se relance. Marque une reprise, ce qui supprime le fondu d'ouverture et fait ignorer le salon favori. |
 
-Les trois dernières ne sont pas des réglages d'utilisateur : le bot les pose
-lui-même en relançant une autre version. Voir
-[10 — Versions](10-versions.md).
+Les deux dernières ne sont pas des réglages d'utilisateur : l'application de
+bureau et le bot les posent eux-mêmes. Voir [10 — Versions](10-versions.md).
 
 ### Médias
 

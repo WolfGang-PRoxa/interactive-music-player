@@ -86,7 +86,7 @@ console.log('Shared control — the rights barrier\n');
 console.log('=== 1. The master ===\n');
 
 check('the master can shut the bot down', permissions.canSend(MASTER, 'shutdownBot'));
-check('the master can change version', permissions.canSend(MASTER, 'installVersion'));
+check('the master can restart the bot', permissions.canSend(MASTER, 'restartBot'));
 check('the master can share control', permissions.canSend(MASTER, 'shareControl'));
 check(
   'the master keeps all their settings',
@@ -131,15 +131,7 @@ check(
 console.log('\n=== 3. Master only ===\n');
 
 const allPowerful = invite({ playback: true, queue: true, playlists: true, volume: true });
-for (const forbidden of [
-  'shutdownBot',
-  'restartBot',
-  'installVersion',
-  'uninstallVersion',
-  'listVersions',
-  'leaveGuild',
-  'setDefaultChannel',
-]) {
+for (const forbidden of ['shutdownBot', 'restartBot', 'leaveGuild', 'setDefaultChannel']) {
   check(`a fully granted guest still cannot « ${forbidden} »`, !permissions.canSend(allPowerful, forbidden));
 }
 check('a guest does not grant themselves rights', !permissions.canSend(allPowerful, 'shareControl'));

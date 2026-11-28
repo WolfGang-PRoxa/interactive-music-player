@@ -62,13 +62,12 @@ geschrieben von [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Drei R
 
 | Variable | Vorgabe | Rolle |
 |---|---|---|
-| `GITHUB_TOKEN`, `GH_TOKEN` | — | Token der GitHub-API. Bei einem öffentlichen Repository entbehrlich; hebt das Kontingent von 60 auf 5 000 Anfragen je Stunde. Andernfalls wird die `gh`-CLI befragt, sofern installiert und angemeldet. |
-| `IMP_REPO` | Repository aus `package.json` | Repository, dessen Releases angeboten werden, als `owner/repo` oder als URL |
-| `IMP_VERSIONS_DIR` | `versions/` | Verlagert die installierten Releases anderswohin — zweite Platte, Ordner außerhalb des Repositorys |
+| `IMP_HEAVY_DIR` | `data/` | Ordner der schweren Daten: Importe, Vorlade-Cache, Downloads. Die Desktop-Anwendung setzt ihn auf `%LOCALAPPDATA%\Interactive Music Player`. |
+| `IMP_PACKAGED` | — | Von der Desktop-Anwendung gesetzt: der Bot, den sie mitbringt, ist eine veröffentlichte Version und wird mit seiner Nummer statt „DEV“ angezeigt. |
 | `IMP_RESTART` | — | Von der sich neu startenden Instanz gesetzt. Kennzeichnet eine Wiederaufnahme, was die Eröffnungsblende entfallen und den Lieblingskanal übergehen lässt. |
 
-Die letzten drei sind keine Benutzereinstellungen: der Bot setzt sie selbst, wenn
-er eine andere Version neu startet. Siehe [10 — Versionen](10-versions.md).
+Die letzten beiden sind keine Benutzereinstellungen: die Desktop-Anwendung und
+der Bot setzen sie selbst. Siehe [10 — Versionen](10-versions.md).
 
 ### Medien
 

@@ -2808,16 +2808,6 @@
   display: none !important;
 }
 
-/* Les pop-ups des versions sont lancés depuis les Paramètres et doivent donc
-   passer devant eux. Toutes les `.maintenance-overlay` partagent le même
-   z-index : à égalité, c'est l'ordre du document qui tranche, et ces deux-là
-   sont déclarés avant la fenêtre des paramètres. Un cran au-dessus suffit à
-   les en affranchir sans les faire passer devant le voile de redémarrage. */
-#version-modal,
-#version-uninstall-modal {
-  z-index: 20010;
-}
-
 .maintenance-box {
   background: var(--bg-dropdown);
   border: 1px solid var(--border-card-hover);
@@ -3854,10 +3844,10 @@ input[type='range']::-moz-range-thumb:hover {
   }
 }
 /* ═══════════════════════════════════════════════════════════════
-   Changement de version
+   Paramètres généraux
    ═══════════════════════════════════════════════════════════════ */
 
-/* Indice discret rappelant la version courante à côté du libellé du menu. */
+/* Indice discret sous le libellé d'un réglage. */
 .setting-item-hint {
   display: block;
   margin-top: 2px;
@@ -3865,125 +3855,12 @@ input[type='range']::-moz-range-thumb:hover {
   color: var(--text-muted);
 }
 
-/* Départ → arrivée, pour que la bascule demandée ne laisse aucun doute. */
-.version-target {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.2rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border-card);
-  border-radius: 14px;
-  background: color-mix(in srgb, rgba(0, 0, 0, 0.04) var(--blend-pct), rgba(0, 0, 0, 0.18));
-}
-
-.version-target-from,
-.version-target-to {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  word-break: break-word;
-}
-
-.version-target-from {
-  color: var(--text-muted);
-}
-
-.version-target-to {
-  color: var(--c-primary);
-}
-
-/* Désinstallation : la version visée n'est pas une destination, c'est ce qui
-   va disparaître. Elle se lit donc dans la couleur de l'action. */
-#version-uninstall-modal .version-target-to {
-  color: var(--c-error);
-}
-
-.version-target-arrow {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
-/*
-   Note d'avertissement. Le `p` du modal porte une marge basse de 2rem qui,
-   ici, décollerait la note de la barre de progression qu'elle annonce.
-*/
-.maintenance-box p.version-note {
-  margin-bottom: 1.2rem;
-  font-size: 0.86rem;
-  min-height: 1.2em;
-}
-
-.maintenance-box p.version-note.is-warning {
-  color: var(--c-accent);
-}
-
-.version-progress {
-  margin-bottom: 1.4rem;
-  text-align: left;
-}
-
-.version-progress.hidden {
-  display: none;
-}
-
-.version-progress-phase {
+/* Le numéro de la version en cours, à droite de son libellé. */
+.setting-version-value {
+  font-family: var(--font-mono, monospace);
   font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-main);
-  margin-bottom: 0.5rem;
+  color: var(--text-secondary, inherit);
 }
-
-.version-progress-track {
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-}
-
-.version-progress-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
-  transition: width 0.25s ease;
-}
-
-/*
-   Étapes sans avancement chiffrable — extraction, npm install, redémarrage :
-   la barre balaie au lieu de rester figée sur une valeur qui ne bougera plus.
-*/
-.version-progress-fill.indeterminate {
-  width: 35%;
-  animation: versionSweep 1.1s ease-in-out infinite;
-}
-
-@keyframes versionSweep {
-  0% {
-    margin-left: -35%;
-  }
-  100% {
-    margin-left: 100%;
-  }
-}
-
-.version-progress-detail {
-  margin-top: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  min-height: 1.1em;
-  word-break: break-word;
-}
-
-.version-progress-detail.is-error {
-  color: var(--c-error, #ed4245);
-}
-
-html.light-theme .version-target,
 
 /* ═══════════════ Sources et formats de la boîte d'import ═══════════════ */
 

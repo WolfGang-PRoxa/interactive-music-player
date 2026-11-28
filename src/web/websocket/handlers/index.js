@@ -15,7 +15,6 @@ const qualityHandlers = require('./qualityHandlers');
 const shareHandlers = require('./shareHandlers');
 const tunnelHandlers = require('./tunnelHandlers');
 const systemHandlers = require('./systemHandlers');
-const versionHandlers = require('./versionHandlers');
 
 module.exports = {
   addPlaylistTrack: playlistHandlers.handleAddPlaylistTrack,
@@ -27,9 +26,7 @@ module.exports = {
   configUpdate: configHandlers.handleConfigUpdate,
   createPlaylist: playlistHandlers.handleCreatePlaylist,
   deletePlaylist: playlistHandlers.handleDeletePlaylist,
-  installVersion: versionHandlers.handleInstallVersion,
   leaveGuild: guildHandlers.handleLeaveGuild,
-  listVersions: versionHandlers.handleListVersions,
   memoryStream: systemHandlers.handleMemoryStream,
   moveOrInsertTrack: queueHandlers.handleMoveOrInsertTrack,
   movePlaylistTrack: playlistHandlers.handleMovePlaylistTrack,
@@ -75,6 +72,5 @@ module.exports = {
   stop: playbackHandlers.handleStop,
   syncProgress: playbackHandlers.handleSyncProgress,
   toggleVoiceDetection: guildHandlers.handleToggleVoiceDetection,
-  uninstallVersion: versionHandlers.handleUninstallVersion,
   updateSettings: guildHandlers.handleUpdateSettings,
 };

@@ -57,15 +57,10 @@ src/
 │   ├── historyOrder.js       Reinserting a history into a LIFO queue
 │   ├── paths.js              Path comparison and cleanup
 │   ├── duration.js           Duration formatting and parsing
+│   ├── version.js            Running version, read from package.json
+│   ├── dataDirs.js           Folders for light and heavy data
 │   ├── embeds.js             Discord embeds
 │   └── permissions.js        Discord permission checks
-│
-├── versioning/               Bot versions: catalogue, installation, switching
-│   ├── index.js              Façade consumed by the dashboard
-│   ├── locations.js          Shared root vs install root, guard rails
-│   ├── github.js             Repository releases and archive downloads
-│   ├── installer.js          Extraction, dependencies, disk inventory
-│   └── targz.js              `.tar.gz` extraction with no external dependency
 │
 └── web/
     ├── WebServer.js          HTTP + WebSocket server, state aggregation
@@ -104,9 +99,9 @@ data/
 └── logs/                   One log per startup + latest.log
 ```
 
-A second unversioned folder, `versions/`, holds the installed releases — one per
-tag. It stays empty as long as the development repository is what runs. See
-[10 — Versions](10-versions.md).
+The desktop app keeps this data elsewhere: `.env` and `data/` in
+`%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` and `downloads/` in
+`%LOCALAPPDATA%\Interactive Music Player`. See [10 — Versions](10-versions.md).
 
 The `tools/` folder carries the Windows tooling, unrelated to the bot's process
 — no module in `src/` references it:
@@ -239,7 +234,7 @@ within a second or two.
 event listeners and of the preload manager.
 
 **7. Connection to Discord.** On the `ClientReady` event:
-- announcement of the running version and sweep of interrupted installations;
+- announcement of the running version;
 - choice of the opening channel — the favourite on a cold start, the last
   visited one on a resume (see [06](06-persistance.md#database));
 - the web server receives the client, lifts the startup barrier and serves the
@@ -263,7 +258,7 @@ index.js
   │    └─ preloadManager.init()
   └─ client.login()
        └─ ClientReady
-            ├─ versioning.currentVersion() + cleanTempDirs()
+            ├─ versionLabel()
             ├─ database.applyStartupChannel({ resuming })
             ├─ webServer.start(client, PORT, HOST)   (barrier lifted)
             ├─ playbackStateManager.restoreAll()

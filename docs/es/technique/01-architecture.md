@@ -57,15 +57,10 @@ src/
 │   ├── historyOrder.js       Reinserción de un historial en una cola LIFO
 │   ├── paths.js              Comparación y limpieza de rutas
 │   ├── duration.js           Formateo y análisis de las duraciones
+│   ├── version.js            Versión en curso, leída de package.json
+│   ├── dataDirs.js           Carpetas de los datos ligeros y pesados
 │   ├── embeds.js             Recuadros de Discord
 │   └── permissions.js        Verificaciones de permisos de Discord
-│
-├── versioning/               Versiones del bot: catálogo, instalación, cambio
-│   ├── index.js              Fachada consumida por el panel
-│   ├── locations.js          Raíz compartida frente a raíz de instalación, salvaguardas
-│   ├── github.js             Releases del repositorio y descarga de sus archivos
-│   ├── installer.js          Extracción, dependencias, inventario del disco
-│   └── targz.js              Extracción `.tar.gz` sin dependencia externa
 │
 └── web/
     ├── WebServer.js          Servidor HTTP + WebSocket, agregación del estado
@@ -104,9 +99,9 @@ data/
 └── logs/                   Un registro por arranque + latest.log
 ```
 
-Una segunda carpeta no versionada, `versions/`, alberga las releases instaladas
-— una por etiqueta. Permanece vacía mientras se ejecute el repositorio de
-desarrollo. Véase [10 — Versiones](10-versions.md).
+La aplicación de escritorio guarda estos datos en otro sitio: `.env` y `data/`
+en `%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` y `downloads/` en
+`%LOCALAPPDATA%\Interactive Music Player`. Véase [10 — Versiones](10-versions.md).
 
 La carpeta `tools/` alberga las herramientas de Windows, sin relación con el
 proceso del bot — ningún módulo de `src/` la referencia:
@@ -243,7 +238,7 @@ abre así su ventana en uno o dos segundos.
 escuchadores de eventos y del gestor de precarga.
 
 **7. Conexión a Discord.** En el evento `ClientReady`:
-- anuncio de la versión en curso y barrido de las instalaciones interrumpidas;
+- anuncio de la versión en curso;
 - elección del canal de apertura — el favorito al encender, el último visitado
   al reanudar (véase [06](06-persistance.md#database));
 - el servidor web recibe el cliente, levanta la barrera del arranque y atiende
@@ -268,7 +263,7 @@ index.js
   │    └─ preloadManager.init()
   └─ client.login()
        └─ ClientReady
-            ├─ versioning.currentVersion() + cleanTempDirs()
+            ├─ versionLabel()
             ├─ database.applyStartupChannel({ resuming })
             ├─ webServer.start(client, PORT, HOST)   (barrera levantada)
             ├─ playbackStateManager.restoreAll()

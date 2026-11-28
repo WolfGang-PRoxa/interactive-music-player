@@ -55,7 +55,7 @@ All are protected by the token ([07 — Security](07-securite.md)).
 | `GET /api/download-dir` | Current download folder, and the default it compares against |
 | `POST /api/download-dir` | Choice of folder, validated before being kept; empty body returns to the default |
 | `GET /api/browse-dirs` | Sub-folders of a path on the host machine, for the picker |
-| `GET /api/version` | Running version — `dev` or the release tag |
+| `GET /api/version` | Running version — `dev` or the published version's tag |
 | `GET /api/clients` | Number of connected dashboards, and address at which to open the dashboard; consulted by the launch window |
 
 `/api/docs` inventories `docs/` on every call, from the **version currently
@@ -142,12 +142,11 @@ precisely what they have come for. See
 | `shareResult`, `controlRevoked` | Aftermath of a sharing gesture, for the master and for the guest |
 | `rightRequestResult`, `rightRequestAnswered`, `rightRequested` | A rights request: the answer to the guest who asks, the administrator's decision, and the ring on the administrator's side |
 | `tunnelState` | State of the tunnel, when its window opens |
-| `versionCatalog` | Catalogue of versions, re-read from GitHub each time the menu opens |
 | `trackFormats` | Formats and bitrates actually available for a track |
 
 ### Client → server messages
 
-54 types, declared in the routing table
+56 types, declared in the routing table
 [`handlers/index.js`](../../../src/web/websocket/handlers/index.js). Each domain
 matches one module of `handlers/`:
 
@@ -160,15 +159,13 @@ matches one module of `handlers/`:
 | Track | `setTrackQuality`, `requestTrackFormats`, `requestTrackLoudness`, `setTrackLoudness`, `downloadTrack` |
 | Control sharing | `sendInviteLink`, `admitGuest`, `shareControl`, `revokeControl`, `requestRight`, `answerRightRequest`, `muteRightRequests` |
 | Tunnel | `tunnelState`, `tunnelInstall`, `tunnelMount`, `tunnelUnmount` |
-| Versions | `listVersions`, `installVersion`, `uninstallVersion` |
 | System | `requestState`, `clientLog`, `memoryStream`, `startupFadeinConsumed`, `restartBot`, `shutdownBot` |
 
 The last four domains are **reserved for the session master**: they do not
 appear in the sharing window, and a guest who sent them by hand would be refused
 by [`permissions.js`](../../../src/web/permissions.js) (see
 [07 — Security](07-securite.md#shared-rights)). Sharing, publishing the
-dashboard on the internet, changing the running version or shutting the bot down
-are not playback commands.
+dashboard on the internet or shutting the bot down are not playback commands.
 
 `leaveGuild` makes the bot leave a Discord server — the wastebasket in the
 settings, after confirmation of the name. The playback queue is destroyed before
@@ -352,7 +349,7 @@ namespace.
 | `drawer.js`, `drawerWidgets.js`, `memoryBreakdown.js` | Statistics side panel |
 | `docs.js` | Reader for this documentation, column pagination |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Discord sign-in, account, control sharing, tunnel |
-| `versions.js`, `githubMenu.js` | Version menu and GitHub gestures |
+| `versions.js`, `githubMenu.js` | Running version and GitHub gestures |
 | `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Interface controls |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Adaptation to touch and small screens |
 | `layoutPersistence.js` | Box layout: moving, swapping, resizing, saving |

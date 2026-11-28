@@ -57,15 +57,10 @@ src/
 │   ├── historyOrder.js       Wiedereinfügen eines Verlaufs in eine LIFO-Schlange
 │   ├── paths.js              Vergleich und Bereinigung von Pfaden
 │   ├── duration.js           Formatierung und Auswertung von Dauern
+│   ├── version.js            Laufende Version, aus package.json gelesen
+│   ├── dataDirs.js           Ordner der leichten und schweren Daten
 │   ├── embeds.js             Discord-Einbettungen
 │   └── permissions.js        Prüfung von Discord-Berechtigungen
-│
-├── versioning/               Bot-Versionen: Katalog, Installation, Wechsel
-│   ├── index.js              Vom Dashboard genutzte Fassade
-│   ├── locations.js          Geteilte vs. Installationswurzel, Schutzgeländer
-│   ├── github.js             Releases des Repositorys und Herunterladen ihrer Archive
-│   ├── installer.js          Entpacken, Abhängigkeiten, Bestandsaufnahme der Platte
-│   └── targz.js              `.tar.gz`-Entpacken ohne externe Abhängigkeit
 │
 └── web/
     ├── WebServer.js          HTTP- + WebSocket-Server, Zusammenführung des Zustands
@@ -104,9 +99,9 @@ data/
 └── logs/                   Ein Protokoll je Start + latest.log
 ```
 
-Ein zweiter nicht versionierter Ordner, `versions/`, trägt die installierten
-Releases — einen je Kennzeichnung. Er bleibt leer, solange das
-Entwicklungs-Repository läuft. Siehe [10 — Versionen](10-versions.md).
+Die Desktop-Anwendung legt diese Daten anderswo ab: `.env` und `data/` in
+`%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` und `downloads/` in
+`%LOCALAPPDATA%\Interactive Music Player`. Siehe [10 — Versionen](10-versions.md).
 
 Der Ordner `tools/` trägt das Windows-Werkzeug, ohne Bezug zum Prozess des Bots
 — kein Modul aus `src/` verweist darauf:
@@ -251,7 +246,7 @@ Fenster so in ein bis zwei Sekunden.
 Ereignis-Listener und des Vorlade-Managers.
 
 **7. Verbindung zu Discord.** Beim Ereignis `ClientReady`:
-- Bekanntgabe der laufenden Version und Kehren abgebrochener Installationen;
+- Bekanntgabe der laufenden Version;
 - Wahl des Eröffnungskanals — der Favorit beim Einschalten, der zuletzt besuchte
   bei der Wiederaufnahme (siehe [06](06-persistance.md#database));
 - der Webserver erhält den Client, hebt die Startsperre auf und bedient die
@@ -276,7 +271,7 @@ index.js
   │    └─ preloadManager.init()
   └─ client.login()
        └─ ClientReady
-            ├─ versioning.currentVersion() + cleanTempDirs()
+            ├─ versionLabel()
             ├─ database.applyStartupChannel({ resuming })
             ├─ webServer.start(client, PORT, HOST)   (Sperre aufgehoben)
             ├─ playbackStateManager.restoreAll()

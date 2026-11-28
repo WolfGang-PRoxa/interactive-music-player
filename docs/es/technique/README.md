@@ -22,7 +22,7 @@ véase la [guía de usuario](../GUIDE.md).
 | [07 — Seguridad](07-securite.md) | Autenticación, restricción de rutas, topes |
 | [08 — Registro](08-journalisation.md) | Logger, niveles, difusión hacia el panel de control |
 | [09 — Configuración](09-configuration.md) | Variables de entorno, `config.js`, despliegue de los comandos |
-| [10 — Versiones](10-versions.md) | Raíces compartida y de instalación, releases de GitHub, cambio de versión |
+| [10 — Versiones](10-versions.md) | Una versión por aplicación, actualizaciones en bloque, ubicación de los datos |
 | [11 — Acceso remoto](11-acces-distant.md) | Túnel de Cloudflare, relé de retorno OAuth, `PUBLIC_URL`, compartición del control |
 | [12 — Pruebas](12-tests.md) | Las baterías de `tests/`, qué cubren, cómo escribir una |
 

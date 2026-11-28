@@ -4,11 +4,11 @@
  * Hors application, un redémarrage lance une instance détachée puis sort.
  * Sous l'application, cette instance lui échapperait : elle croirait le bot
  * mort, et n'aurait plus de prise sur lui pour l'éteindre avec la fenêtre. Le
- * bot dépose donc le point d'entrée voulu et sort avec le code 75 ; c'est
- * l'application qui relance (desktop/src-tauri/src/supervisor.rs).
+ * bot sort donc avec le code 75 ; c'est l'application qui relance
+ * (desktop/src/main/supervisor.ts).
  *
- * Ces cas tiennent le contrat des deux côtés : le fichier et le code de sortie
- * attendus par l'application, et l'absence de tout processus détaché.
+ * Ces cas tiennent le contrat des deux côtés : le code de sortie attendu par
+ * l'application, et l'absence de tout processus détaché.
  */
 
 const assert = require('assert');
@@ -18,8 +18,7 @@ const os = require('os');
 const path = require('path');
 
 // Un dossier de travail à soi, avant tout `require` : plusieurs modules fixent
-// leurs chemins d'après `process.cwd()` au chargement, et la demande de relance
-// s'écrit dans `data/` de la racine partagée.
+// leurs chemins d'après `process.cwd()` au chargement.
 const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-supervisor-'));
 fs.mkdirSync(path.join(bac, 'data'), { recursive: true });
 process.chdir(bac);
@@ -90,35 +89,21 @@ test('le code de relance est 75, distinct des sorties ordinaires du bot', () => 
   assert.strictEqual(supervisor.RESTART_EXIT_CODE, 75);
 });
 
-test('la demande de relance porte un chemin absolu, dans data/', () => {
-  const file = supervisor.writeRestartRequest(path.join('versions', 'v2', 'src', 'index.js'), bac);
-  assert.strictEqual(file, path.join(bac, 'data', supervisor.RESTART_REQUEST));
-  const request = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.ok(path.isAbsolute(request.entryPoint));
-  assert.ok(request.entryPoint.endsWith(path.join('versions', 'v2', 'src', 'index.js')));
-  fs.unlinkSync(file);
-});
-
-test('supervisé, un redémarrage dépose sa demande et sort en 75, sans rien détacher', () => {
+test('supervisé, un redémarrage sort en 75, sans rien détacher', () => {
   process.env.IMP_SUPERVISOR = 'desktop';
   try {
-    const target = path.join(bac, 'versions', 'v3', 'src', 'index.js');
-    const seen = intercept(() => systemHandlers.restartProcess(fakeWebServer(), { entryPoint: target }));
+    const seen = intercept(() => systemHandlers.restartProcess(fakeWebServer()));
     assert.strictEqual(seen.exitCode, 75);
     assert.strictEqual(seen.spawned, 0);
-    const request = JSON.parse(fs.readFileSync(path.join(bac, 'data', supervisor.RESTART_REQUEST), 'utf8'));
-    assert.strictEqual(request.entryPoint, target);
   } finally {
     delete process.env.IMP_SUPERVISOR;
-    fs.rmSync(path.join(bac, 'data', supervisor.RESTART_REQUEST), { force: true });
   }
 });
 
 test('hors application, le redémarrage se fait comme avant : instance détachée, sortie en 0', () => {
-  const seen = intercept(() => systemHandlers.restartProcess(fakeWebServer(), { entryPoint: __filename }));
+  const seen = intercept(() => systemHandlers.restartProcess(fakeWebServer()));
   assert.strictEqual(seen.exitCode, 0);
   assert.strictEqual(seen.spawned, 1);
-  assert.ok(!fs.existsSync(path.join(bac, 'data', supervisor.RESTART_REQUEST)));
 });
 
 // Windows refuse d'effacer le dossier courant d'un processus : on en sort d'abord.

@@ -92,7 +92,7 @@ const preloadManager = require('./audio/PreloadManager');
 const presenceManager = require('./audio/PresenceManager');
 const embeds = require('./utils/embeds');
 const webServer = require('./web/WebServer');
-const versioning = require('./versioning');
+const { versionLabel } = require('./utils/version');
 const log = require('./utils/logger');
 
 /*
@@ -425,25 +425,12 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 
 // --- Ready ---
 client.once(Events.ClientReady, async (readyClient) => {
-  const version = versioning.currentVersion();
-  const versionLabel =
-    version.type !== 'dev'
-      ? version.tag
-      : version.bundled && version.packageVersion
-        ? `v${version.packageVersion}`
-        : `DEV (${version.packageVersion || '?'})`;
-
   log.success('╔══════════════════════════════════════════════════╗');
   log.success('║   🎵 Interactive Music Bot — Ready!              ║');
   log.success(`║   Connected: ${readyClient.user.tag.padEnd(31)}     ║`);
   log.success(`║   Guilds:    ${String(readyClient.guilds.cache.size).padEnd(31)}     ║`);
-  log.success(`║   Version:   ${versionLabel.padEnd(31)}     ║`);
+  log.success(`║   Version:   ${versionLabel().padEnd(31)}     ║`);
   log.success('╚══════════════════════════════════════════════════╝');
-
-  // Une installation interrompue laisse une extraction partielle. Elle n'a
-  // jamais servi — le marqueur d'intégrité manque —, et le disque n'a aucune
-  // raison de la garder.
-  versioning.cleanTempDirs();
 
   // Le salon d'ouverture se décide ici, et nulle part ailleurs.
   //

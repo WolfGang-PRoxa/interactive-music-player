@@ -536,7 +536,7 @@
    */
   function resyncWithBot() {
     // Le bot qui revient n'est pas forcément celui qui est parti :
-    // une bascule de version passe par un redémarrage.
+    // une mise à jour de l'application passe par un redémarrage.
     if (typeof window.MusicPlayer.refreshVersionBadge === 'function') {
       window.MusicPlayer.refreshVersionBadge();
     }
@@ -772,24 +772,6 @@
           if (spinner) spinner.classList.add('hidden');
           restartOverlay.classList.remove('hidden');
         }
-      }
-    } else if (type === 'versionCatalog') {
-      // Réponse à l'ouverture du menu des versions : releases publiées sur
-      // le dépôt, et lesquelles sont déjà installées sur cette machine.
-      if (typeof window.MusicPlayer.onVersionCatalog === 'function') {
-        window.MusicPlayer.onVersionCatalog(data);
-      }
-    } else if (type === 'versionProgress') {
-      // Avancement d'une bascule de version, jusqu'au redémarrage — que le
-      // message `status: restarting` prend alors en charge.
-      if (typeof window.MusicPlayer.onVersionProgress === 'function') {
-        window.MusicPlayer.onVersionProgress(data);
-      }
-    } else if (type === 'versionRemoved') {
-      // Verdict d'une désinstallation demandée depuis le menu des
-      // versions. Un catalogue frais suit en cas de succès.
-      if (typeof window.MusicPlayer.onVersionRemoved === 'function') {
-        window.MusicPlayer.onVersionRemoved(data);
       }
     } else if (type === 'log') {
       if (typeof window.MusicPlayer.appendLogEntry === 'function') {
@@ -3640,16 +3622,6 @@
   if (styleSelect) {
     new CustomSelect(styleSelect);
   }
-  const settingVersionSelect = document.getElementById('setting-version-select');
-  if (settingVersionSelect && !settingVersionSelect.dataset.customSelectInit) {
-    settingVersionSelect.dataset.customSelectInit = 'true';
-    new CustomSelect(settingVersionSelect);
-  }
-  // Après la construction du CustomSelect : c'est son déclencheur, et non le
-  // <select> masqué, qui porte le clic déclenchant la recherche des versions.
-  if (typeof window.MusicPlayer.initVersions === 'function') {
-    window.MusicPlayer.initVersions();
-  }
   const settingLanguageSelect = document.getElementById('setting-language-select');
   if (settingLanguageSelect && !settingLanguageSelect.dataset.customSelectInit) {
     settingLanguageSelect.dataset.customSelectInit = 'true';
@@ -3971,16 +3943,6 @@
 
       if (typeof window.MusicPlayer.closeChangelogModal === 'function') {
         if (window.MusicPlayer.closeChangelogModal()) return;
-      }
-
-      // Les pop-ups des versions se ferment par leur propre fonction :
-      // elle doit remettre le menu déroulant sur la version réellement
-      // exécutée, et refuser de disparaître pendant une bascule engagée —
-      // la masquer n'annulerait rien, cela ne ferait que dérober
-      // l'avancement. Ils se superposent aux paramètres : quand l'un
-      // d'eux prend la touche, la fenêtre du dessous reste ouverte.
-      if (typeof window.MusicPlayer.closeVersionModal === 'function') {
-        if (window.MusicPlayer.closeVersionModal()) return;
       }
 
       /*

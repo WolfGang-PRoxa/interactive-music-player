@@ -2174,112 +2174,6 @@
       </div>
 
       <!--
-        Changement de version — même habillage que les options d'alimentation :
-        c'est la même famille d'actions, celles qui coupent le bot.
-        Piloté par js/versions.js.
-    -->
-      <div id="version-modal" class="maintenance-overlay hidden">
-        <div class="maintenance-box">
-          <h2 data-i18n="version_modal_title">Changer de version</h2>
-          <p id="version-modal-desc" data-i18n="version_modal_desc">
-            Le bot va télécharger cette version, l'installer à côté des autres, puis redémarrer dessus.
-          </p>
-
-          <div class="version-target">
-            <span class="version-target-from" id="version-target-from">—</span>
-            <svg
-              class="version-target-arrow"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-            <span class="version-target-to" id="version-target-to">—</span>
-          </div>
-
-          <p class="version-note" id="version-modal-note"></p>
-
-          <div class="version-progress hidden" id="version-progress">
-            <div class="version-progress-phase" id="version-progress-phase">—</div>
-            <div class="version-progress-track">
-              <div class="version-progress-fill" id="version-progress-fill"></div>
-            </div>
-            <div class="version-progress-detail" id="version-progress-detail"></div>
-          </div>
-
-          <div class="maintenance-actions" id="version-modal-actions">
-            <button id="btn-version-confirm" class="maint-btn primary" style="width: 100%">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span id="btn-version-confirm-label" data-i18n="version_btn_install">Télécharger et installer</span>
-            </button>
-            <button id="btn-version-cancel" class="maint-btn secondary" style="width: 100%">
-              <span data-i18n="btn_cancel">Annuler</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!--
-        Désinstallation d'une version — déclenchée par la corbeille portée par
-        chaque entrée installée du menu déroulant des versions.
-        Piloté par js/versions.js.
-    -->
-      <div id="version-uninstall-modal" class="maintenance-overlay hidden">
-        <div class="maintenance-box">
-          <h2 data-i18n="version_uninstall_title">Désinstaller cette version</h2>
-          <p data-i18n="version_uninstall_desc">
-            Cette version sera effacée de votre PC. Vous pourrez la réinstaller plus tard depuis ce même menu.
-          </p>
-
-          <div class="version-target">
-            <span class="version-target-to" id="version-uninstall-tag">—</span>
-          </div>
-
-          <p class="version-note" id="version-uninstall-note" data-i18n="version_uninstall_note">
-            Vos playlists, réglages et fichiers ne sont pas touchés : ils vivent hors des versions.
-          </p>
-
-          <div class="maintenance-actions">
-            <button id="btn-version-uninstall-confirm" class="maint-btn danger" style="width: 100%">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                <line x1="10" y1="11" x2="10" y2="17"></line>
-                <line x1="14" y1="11" x2="14" y2="17"></line>
-              </svg>
-              <span data-i18n="version_btn_uninstall">Désinstaller</span>
-            </button>
-            <button id="btn-version-uninstall-cancel" class="maint-btn secondary" style="width: 100%">
-              <span data-i18n="btn_cancel">Annuler</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!--
         Lecteur de documentation — ouvert depuis les Paramètres Généraux, il se
         superpose à eux. Le contenu vient de /api/docs ; la pagination en
         double page et la tourne de feuille sont dans js/docs.js, qui explique
@@ -3046,18 +2940,17 @@
 
               <!--
                         Version du bot — première ligne de la section : c'est
-                        l'identité de ce qui tourne, avant tout réglage.
-                        La liste est relue sur le dépôt à chaque ouverture du
-                        menu ; voir js/versions.js.
+                        l'identité de ce qui tourne, avant tout réglage. Il n'y
+                        a plus de bascule entre versions : l'application de
+                        bureau se met à jour d'un bloc, et ses réglages de mise
+                        à jour s'affichent juste dessous, dans sa fenêtre
+                        seulement. Voir js/versions.js.
                     -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
                   <span data-i18n="select_version">Version du bot :</span>
-                  <span class="setting-item-hint" id="version-current-hint"></span>
                 </div>
-                <select id="setting-version-select" class="styled-select header-select">
-                  <option value="dev" selected>DEV</option>
-                </select>
+                <span class="setting-version-value" id="setting-version-value">—</span>
               </div>
 
               <!--

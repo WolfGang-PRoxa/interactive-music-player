@@ -55,7 +55,7 @@ Toutes sont protégées par le jeton ([07 — Sécurité](07-securite.md)).
 | `GET /api/download-dir` | Dossier de téléchargement courant, et le défaut auquel il se compare |
 | `POST /api/download-dir` | Choix du dossier, validé avant d'être retenu ; corps vide pour revenir au défaut |
 | `GET /api/browse-dirs` | Sous-dossiers d'un chemin de la machine hôte, pour le sélecteur |
-| `GET /api/version` | Version en cours d'exécution — `dev` ou l'étiquette de la release |
+| `GET /api/version` | Version en cours d'exécution — `dev` ou l'étiquette de la version publiée |
 | `GET /api/clients` | Nombre de tableaux de bord connectés, et adresse où ouvrir le tableau de bord ; consulté par la fenêtre de lancement |
 
 `/api/docs` inventorie `docs/` à chaque appel, depuis la **version en cours
@@ -142,12 +142,11 @@ justement ce qu'il vient chercher. Voir
 | `shareResult`, `controlRevoked` | Suites d'un geste de partage, pour le maître et pour l'invité |
 | `rightRequestResult`, `rightRequestAnswered`, `rightRequested` | Une demande de droit : la réponse à l'invité qui demande, la décision de l'administrateur, et la sonnerie chez celui-ci |
 | `tunnelState` | État du tunnel, à l'ouverture de sa fenêtre |
-| `versionCatalog` | Catalogue des versions, relu sur GitHub à chaque ouverture du menu |
 | `trackFormats` | Formats et débits réellement disponibles pour une piste |
 
 ### Messages client → serveur
 
-54 types, déclarés dans la table de routage
+56 types, déclarés dans la table de routage
 [`handlers/index.js`](../../../src/web/websocket/handlers/index.js). Chaque
 domaine correspond à un module de `handlers/` :
 
@@ -160,15 +159,14 @@ domaine correspond à un module de `handlers/` :
 | Piste | `setTrackQuality`, `requestTrackFormats`, `requestTrackLoudness`, `setTrackLoudness`, `downloadTrack` |
 | Partage du contrôle | `sendInviteLink`, `admitGuest`, `shareControl`, `revokeControl`, `requestRight`, `answerRightRequest`, `muteRightRequests` |
 | Tunnel | `tunnelState`, `tunnelInstall`, `tunnelMount`, `tunnelUnmount` |
-| Versions | `listVersions`, `installVersion`, `uninstallVersion` |
 | Système | `requestState`, `clientLog`, `memoryStream`, `startupFadeinConsumed`, `restartBot`, `shutdownBot` |
 
 Les quatre derniers domaines sont **réservés au maître de session** : ils
 n'apparaissent pas dans la fenêtre de partage et un invité qui les enverrait à
 la main serait refusé par [`permissions.js`](../../../src/web/permissions.js)
 (voir [07 — Sécurité](07-securite.md#droits-partagés)). Partager, publier le
-tableau de bord sur l'internet, changer la version qui tourne ou éteindre le bot
-ne sont pas des commandes de lecture.
+tableau de bord sur l'internet ou éteindre le bot ne sont pas des commandes de
+lecture.
 
 `leaveGuild` fait quitter au bot un serveur Discord — la corbeille des réglages,
 après confirmation du nom. La file de lecture est détruite avant le départ, puis
@@ -352,7 +350,7 @@ traductions et `app.js` — communiquant par l'espace de noms global
 | `drawer.js`, `drawerWidgets.js`, `memoryBreakdown.js` | Panneau latéral de statistiques |
 | `docs.js` | Lecteur de cette documentation, pagination en colonnes |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Connexion Discord, compte, partage du contrôle, tunnel |
-| `versions.js`, `githubMenu.js` | Menu des versions et gestes GitHub |
+| `versions.js`, `githubMenu.js` | Version en cours et gestes GitHub |
 | `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Contrôles d'interface |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Adaptation au tactile et au petit écran |
 | `layoutPersistence.js` | Disposition des boîtes : déplacement, échange, redimensionnement, sauvegarde |

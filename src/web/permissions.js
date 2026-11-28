@@ -300,9 +300,6 @@ const MESSAGE_RIGHTS = {
   setDefaultChannel: MASTER_ONLY,
   restartBot: MASTER_ONLY,
   shutdownBot: MASTER_ONLY,
-  listVersions: MASTER_ONLY,
-  installVersion: MASTER_ONLY,
-  uninstallVersion: MASTER_ONLY,
 
   // Partage du contrôle : seul le maître distribue les droits, sans quoi un
   // invité s'accorderait les siens.

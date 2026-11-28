@@ -1,15 +1,15 @@
 /**
- * Versions — Affichage de la version en cours et bascule vers une autre.
+ * Versions — Affichage de la version en cours.
  *
- * Trois points de contact dans l'interface :
- *   - le pied du tiroir, qui affiche en permanence la version exécutée ;
- *   - le menu déroulant en tête des Paramètres Généraux, dont l'ouverture
- *     relance une recherche des releases publiées sur le dépôt ;
- *   - le pop-up de confirmation, qui rend compte du téléchargement puis laisse
- *     la main au voile de redémarrage.
+ * Deux points de contact dans l'interface :
+ *   - le pied du tiroir, qui affiche en permanence la version exécutée et la
+ *     copie d'un clic ;
+ *   - la première ligne des Paramètres Généraux.
  *
- * Le serveur fait tout le travail (voir src/versioning/) ; ce module ne fait
- * qu'exposer son état et lui transmettre le choix de l'utilisateur.
+ * Il n'y a plus de bascule entre versions : l'application de bureau se met à
+ * jour d'un bloc, par electron-updater, et ses réglages de mise à jour vivent
+ * dans sa propre fenêtre (voir desktop/). Lancé depuis un clone du dépôt, le
+ * bot se met à jour avec le dépôt.
  */
 
 window.MusicPlayer = window.MusicPlayer || {};
@@ -21,16 +21,6 @@ window.MusicPlayer = window.MusicPlayer || {};
 
   /** Version en cours d'exécution, telle que servie par /api/version. */
   let currentVersion = null;
-  /** Dernier catalogue reçu, pour retrouver une release à partir de son tag. */
-  let catalog = null;
-  /** Tag en attente de confirmation dans le pop-up. */
-  let pendingTag = null;
-  /** Une bascule est engagée : les boutons du pop-up sont neutralisés. */
-  let toggleEngaged = false;
-  /** Tag en attente de confirmation dans le pop-up de désinstallation. */
-  let tagToUninstall = null;
-  /** Une désinstallation est engagée : sa confirmation est neutralisée. */
-  let uninstallStarted = false;
 
   function t(key, fallback) {
     const translated = typeof window.MusicPlayer.t === 'function' ? window.MusicPlayer.t(key) : key;
@@ -42,34 +32,9 @@ window.MusicPlayer = window.MusicPlayer || {};
     return document.getElementById(id);
   }
 
-  function formatBytes(bytes) {
-    if (!Number.isFinite(bytes) || bytes <= 0) return '';
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
-    return `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
-  }
-
-  /**
-   * Le code de base vient-il de l'installeur de l'application ? C'est alors
-   * une version publiée, nommée par son numéro — pas « DEV ».
-   */
-  function isBundled(version) {
-    return !!(version && version.bundled && version.packageVersion);
-  }
-
-  /** Libellé du code de base dans le menu et la confirmation. */
-  function baseOptionLabel(base) {
-    if (isBundled(base)) {
-      return `v${base.packageVersion} — ${t('version_option_bundled', "installée avec l'application")}`;
-    }
-    return `${t('version_option_dev', 'DEV — code local')}${base && base.packageVersion ? ` (${base.packageVersion})` : ''}`;
-  }
-
   /** Libellé lisible d'une version, DEV compris. */
   function versionLabel(version) {
     if (!version) return '—';
-    if (isBundled(version) && (version.type === 'dev' || version.tag === DEV_TAG)) {
-      return `v${version.packageVersion}`;
-    }
     if (version.type === 'dev' || version.tag === DEV_TAG) {
       return version.packageVersion
         ? `${t('version_dev_short', 'DEV')} (${version.packageVersion})`
@@ -84,18 +49,14 @@ window.MusicPlayer = window.MusicPlayer || {};
     const value = el('drawer-version-value');
     if (value) {
       value.textContent = versionLabel(currentVersion);
-      value.classList.toggle('is-dev', !!currentVersion && currentVersion.type === 'dev' && !isBundled(currentVersion));
+      value.classList.toggle('is-dev', !!currentVersion && currentVersion.type === 'dev');
       // Tant qu'on ne connaît pas la version, le bouton n'affiche qu'un
       // tiret : le copier ne rendrait service à personne.
       value.disabled = !currentVersion;
     }
 
-    const index = el('version-current-hint');
-    if (index) {
-      index.textContent = currentVersion
-        ? `${t('version_current_prefix', 'Actuelle :')} ${versionLabel(currentVersion)}`
-        : '';
-    }
+    const setting = el('setting-version-value');
+    if (setting) setting.textContent = versionLabel(currentVersion);
   }
 
   /* ─────────────────── Copier la version d'un clic ───────────────────
@@ -234,494 +195,12 @@ window.MusicPlayer = window.MusicPlayer || {};
     }
   }
 
-  /* ─────────────────────── Menu déroulant ─────────────────────── */
-
-  function selectEl() {
-    return el('setting-version-select');
-  }
-
-  function syncMenu() {
-    const select = selectEl();
-    if (select && select._customSelect) select._customSelect.sync(true);
-  }
-
-  function addOption(select, value, text, options = {}) {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = text;
-    if (options.disabled) option.disabled = true;
-    if (options.selected) option.selected = true;
-    // `data-removable` fait naître une corbeille sur l'entrée du menu
-    // personnalisé, qui émet `option-remove` sans rien savoir de ce qu'elle
-    // retire (voir js/customSelect.js).
-    if (options.removable) {
-      option.dataset.removable = 'true';
-      option.dataset.removeTooltip = t('version_tooltip_uninstall', 'Désinstaller cette version');
-    }
-    select.appendChild(option);
-    return option;
-  }
-
-  /** Menu réduit à la version courante, le temps d'interroger le dépôt. */
-  function showSearching() {
-    const select = selectEl();
-    if (!select) return;
-
-    select.innerHTML = '';
-    const currentTag = currentVersion ? currentVersion.tag : DEV_TAG;
-    addOption(select, currentTag, versionLabel(currentVersion), { selected: true });
-    addOption(select, '__recherche__', t('version_searching', 'Recherche des versions…'), { disabled: true });
-    syncMenu();
-  }
-
-  /** Suffixes d'une entrée : état d'installation, préversion, version active. */
-  function describeRelease(entry) {
-    const parts = [];
-    if (entry.current) parts.push(t('version_tag_current', 'actuelle'));
-    parts.push(
-      entry.installed ? t('version_tag_installed', 'installée') : t('version_tag_downloadable', 'à télécharger'),
-    );
-    if (entry.prerelease) parts.push(t('version_tag_prerelease', 'préversion'));
-    return `${entry.tag} · ${parts.join(' · ')}`;
-  }
-
-  function paintCatalog() {
-    const select = selectEl();
-    if (!select || !catalog) return;
-
-    const currentTag = catalog.current ? catalog.current.tag : DEV_TAG;
-    select.innerHTML = '';
-
-    if (catalog.dev && catalog.dev.available) {
-      const suffix = catalog.dev.current ? ` · ${t('version_tag_current', 'actuelle')}` : '';
-      addOption(select, DEV_TAG, `${baseOptionLabel(catalog.dev)}${suffix}`, { selected: currentTag === DEV_TAG });
-    }
-
-    (catalog.releases || []).forEach((entry) => {
-      addOption(select, entry.tag, describeRelease(entry), {
-        selected: entry.tag === currentTag,
-        // Seule une version présente sur le disque se désinstalle, et
-        // jamais celle qui tourne : le serveur refuserait de toute
-        // façon, autant ne pas proposer le geste.
-        removable: entry.installed && !entry.current,
-      });
-    });
-
-    // Ni release ni erreur : le dépôt n'a simplement rien publié.
-    if (!(catalog.releases || []).length && !catalog.error) {
-      addOption(select, '__vide__', t('version_none_published', 'Aucune release publiée sur le dépôt'), {
-        disabled: true,
-      });
-    }
-
-    // L'échec de la consultation est affiché dans le menu lui-même : c'est
-    // là que l'utilisateur attend une réponse, et une liste vide sans
-    // explication passerait pour un dépôt sans release.
-    if (catalog.error) {
-      addOption(select, '__erreur__', `⚠ ${catalog.error.message}`, { disabled: true });
-    }
-
-    syncMenu();
-  }
-
-  function requestCatalog() {
-    if (toggleEngaged) return;
-
-    // `sendWS` ignore silencieusement un envoi hors connexion : sans cette
-    // vérification, le menu resterait bloqué sur « Recherche… » sans que
-    // rien n'explique pourquoi.
-    const socket = window.MusicPlayer.socket;
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
-      catalog = {
-        current: currentVersion,
-        dev: { tag: DEV_TAG, available: true, current: !currentVersion || currentVersion.type === 'dev' },
-        releases: [],
-        error: { message: t('version_offline', 'Bot injoignable : impossible de consulter les versions.') },
-      };
-      paintCatalog();
-      return;
-    }
-
-    showSearching();
-    window.MusicPlayer.sendWS({ type: 'listVersions' });
-  }
-
-  /** Ramène la sélection sur la version exécutée, après annulation. */
-  function reselectCurrent() {
-    const select = selectEl();
-    if (!select) return;
-    const currentTag = currentVersion ? currentVersion.tag : DEV_TAG;
-    if (Array.from(select.options).some((o) => o.value === currentTag)) {
-      select.value = currentTag;
-    }
-    syncMenu();
-  }
-
-  /* ──────────────────────────── Pop-up ──────────────────────────── */
-
-  function showProgress(visible) {
-    const block = el('version-progress');
-    if (block) block.classList.toggle('hidden', !visible);
-  }
-
-  function updateProgress(phase, percent, detail, isError = false) {
-    const phaseEl = el('version-progress-phase');
-    const fill = el('version-progress-fill');
-    const detailEl = el('version-progress-detail');
-
-    if (phaseEl) phaseEl.textContent = phase;
-    if (fill) {
-      const hasNumber = Number.isFinite(percent);
-      fill.classList.toggle('indeterminate', !hasNumber && !isError);
-      fill.style.width = hasNumber ? `${Math.max(0, Math.min(100, percent))}%` : '';
-      if (isError) fill.style.width = '0';
-    }
-    if (detailEl) {
-      detailEl.textContent = detail || '';
-      detailEl.classList.toggle('is-error', !!isError);
-    }
-  }
-
-  function openPopup(tag) {
-    const modal = el('version-modal');
-    if (!modal) return;
-
-    pendingTag = tag;
-    toggleEngaged = false;
-
-    const entry = (catalog && (catalog.releases || []).find((r) => r.tag === tag)) || null;
-    const toDev = tag === DEV_TAG;
-    const alreadyInstalled = toDev || (entry && entry.installed);
-
-    const startPoint = el('version-target-from');
-    const endPoint = el('version-target-to');
-    if (startPoint) startPoint.textContent = versionLabel(currentVersion);
-    if (endPoint) {
-      endPoint.textContent = toDev ? baseOptionLabel(catalog && catalog.dev) : tag;
-    }
-
-    const description = el('version-modal-desc');
-    if (description) {
-      description.textContent = alreadyInstalled
-        ? t(
-            'version_modal_desc_installed',
-            'Cette version est déjà présente sur votre PC : le bot va simplement redémarrer dessus.',
-          )
-        : t(
-            'version_modal_desc',
-            "Le bot va télécharger cette version, l'installer à côté des autres, puis redémarrer dessus.",
-          );
-    }
-
-    const note = el('version-modal-note');
-    if (note) {
-      const toDevRepo = toDev && !isBundled(catalog && catalog.dev);
-      note.textContent = toDevRepo
-        ? t('version_note_dev', "La version de développement n'est jamais modifiée ni écrasée par ce système.")
-        : t('version_note_keep', "Votre version actuelle est conservée intacte : rien n'est jamais écrasé.");
-      note.classList.toggle('is-warning', toDevRepo);
-    }
-
-    const buttonLabel = el('btn-version-confirm-label');
-    if (buttonLabel) {
-      buttonLabel.textContent = alreadyInstalled
-        ? t('version_btn_switch', 'Redémarrer sur cette version')
-        : t('version_btn_install', 'Télécharger et installer');
-    }
-
-    const confirmBtn = el('btn-version-confirm');
-    const cancelBtn = el('btn-version-cancel');
-    if (confirmBtn) confirmBtn.disabled = false;
-    if (cancelBtn) cancelBtn.disabled = false;
-
-    showProgress(false);
-    updateProgress('', null, '');
-    modal.classList.remove('hidden');
-  }
-
-  function closePopup(restoreSelection = true) {
-    const modal = el('version-modal');
-    if (modal) modal.classList.add('hidden');
-    pendingTag = null;
-    toggleEngaged = false;
-    if (restoreSelection) reselectCurrent();
-  }
-
-  function confirmToggle() {
-    if (!pendingTag || toggleEngaged) return;
-
-    toggleEngaged = true;
-    const confirmBtn = el('btn-version-confirm');
-    const cancelBtn = el('btn-version-cancel');
-    if (confirmBtn) confirmBtn.disabled = true;
-    // L'annulation n'a plus de sens une fois la bascule lancée : elle se
-    // termine par un redémarrage que le tableau de bord ne peut pas retenir.
-    if (cancelBtn) cancelBtn.disabled = true;
-
-    showProgress(true);
-    updateProgress(t('version_phase_search', 'Recherche de la version…'), null, '');
-
-    if (typeof window.MusicPlayer.sendWS === 'function') {
-      window.MusicPlayer.sendWS({ type: 'installVersion', data: { tag: pendingTag } });
-    }
-  }
-
-  /* ─────────────────────── Désinstallation ─────────────────────── */
-
-  function openUninstallPopup(tag) {
-    const modal = el('version-uninstall-modal');
-    if (!modal || !tag || tag === DEV_TAG) return;
-    // Une bascule en cours se termine par un redémarrage : rien d'autre ne
-    // doit toucher au dossier des versions entre-temps.
-    if (toggleEngaged) return;
-
-    tagToUninstall = tag;
-    uninstallStarted = false;
-
-    const targetEl = el('version-uninstall-tag');
-    if (targetEl) targetEl.textContent = tag;
-
-    const confirmBtn = el('btn-version-uninstall-confirm');
-    const cancelBtn = el('btn-version-uninstall-cancel');
-    if (confirmBtn) confirmBtn.disabled = false;
-    if (cancelBtn) cancelBtn.disabled = false;
-
-    modal.classList.remove('hidden');
-  }
-
-  function closeUninstallPopup() {
-    const modal = el('version-uninstall-modal');
-    if (modal) modal.classList.add('hidden');
-    tagToUninstall = null;
-    uninstallStarted = false;
-  }
-
-  function confirmUninstall() {
-    if (!tagToUninstall || uninstallStarted) return;
-
-    uninstallStarted = true;
-    const confirmBtn = el('btn-version-uninstall-confirm');
-    const cancelBtn = el('btn-version-uninstall-cancel');
-    // La suppression est brève : plutôt qu'une barre de progression, les
-    // boutons se neutralisent le temps de la réponse du serveur.
-    if (confirmBtn) confirmBtn.disabled = true;
-    if (cancelBtn) cancelBtn.disabled = true;
-
-    if (typeof window.MusicPlayer.sendWS === 'function') {
-      window.MusicPlayer.sendWS({ type: 'uninstallVersion', data: { tag: tagToUninstall } });
-    }
-  }
-
-  /* ──────────────────── Messages du serveur ──────────────────── */
-
-  window.MusicPlayer.onVersionCatalog = function (data) {
-    catalog = data || null;
-    if (catalog && catalog.current) currentVersion = catalog.current;
-    paintCurrentVersion();
-    paintCatalog();
-  };
-
-  /**
-   * Verdict d'une désinstallation.
-   *
-   * Diffusé à tous les onglets : celui qui n'a rien demandé n'a pas de
-   * pop-up ouvert, et `fermerPopupDesinstallation()` y est sans effet. Le
-   * catalogue frais qui suit se charge de retirer l'entrée de son menu.
-   */
-  window.MusicPlayer.onVersionRemoved = function (data) {
-    const failed = !(data && data.ok);
-    const message = (data && data.message) || '';
-
-    if (failed) {
-      uninstallStarted = false;
-      const confirmBtn = el('btn-version-uninstall-confirm');
-      const cancelBtn = el('btn-version-uninstall-cancel');
-      if (confirmBtn) confirmBtn.disabled = false;
-      if (cancelBtn) cancelBtn.disabled = false;
-      if (typeof window.MusicPlayer.showToast === 'function') {
-        window.MusicPlayer.showToast(message || t('version_uninstall_failed', 'La désinstallation a échoué.'));
-      }
-      return;
-    }
-
-    closeUninstallPopup();
-    if (typeof window.MusicPlayer.showToast === 'function') {
-      window.MusicPlayer.showToast(
-        t('version_uninstalled', 'Version désinstallée.').replace('{tag}', (data && data.tag) || ''),
-      );
-    }
-  };
-
-  window.MusicPlayer.onVersionProgress = function (data) {
-    const phase = (data && data.phase) || '';
-
-    if (phase === 'error') {
-      toggleEngaged = false;
-      showProgress(true);
-      updateProgress(t('version_phase_error', 'Échec'), null, (data && data.message) || '', true);
-      const confirmBtn = el('btn-version-confirm');
-      const cancelBtn = el('btn-version-cancel');
-      if (confirmBtn) confirmBtn.disabled = false;
-      if (cancelBtn) cancelBtn.disabled = false;
-      if (typeof window.MusicPlayer.showToast === 'function') {
-        window.MusicPlayer.showToast((data && data.message) || t('version_phase_error', 'Échec'));
-      }
-      return;
-    }
-
-    if (phase === 'already') {
-      closePopup();
-      if (typeof window.MusicPlayer.showToast === 'function') {
-        window.MusicPlayer.showToast(t('version_already_running', 'Cette version est déjà celle qui tourne.'));
-      }
-      return;
-    }
-
-    showProgress(true);
-
-    if (phase === 'search') {
-      updateProgress(t('version_phase_search', 'Recherche de la version…'), null, '');
-    } else if (phase === 'download') {
-      const percent = Number.isFinite(data.percent) ? data.percent : null;
-      const received = formatBytes(data.bytes);
-      const total = formatBytes(data.total);
-      const detail = received ? (total ? `${received} / ${total}` : received) : '';
-      updateProgress(
-        `${t('version_phase_download', 'Téléchargement')}${percent !== null ? ` ${percent} %` : ''}`,
-        percent,
-        detail,
-      );
-    } else if (phase === 'extraction') {
-      updateProgress(t('version_phase_extract', 'Extraction des fichiers…'), null, '');
-    } else if (phase === 'dependencies') {
-      updateProgress(t('version_phase_deps', 'Installation des dépendances…'), null, (data && data.message) || '');
-    } else if (phase === 'restart') {
-      updateProgress(t('version_phase_restart', 'Redémarrage du bot…'), 100, '');
-    }
-  };
-
-  /* ──────────────────────── Initialisation ──────────────────────── */
-
-  /**
-   * Branche le menu déroulant. Appelée par app.js une fois le CustomSelect
-   * construit : c'est lui qui porte le déclencheur cliquable, le `<select>`
-   * natif étant masqué.
-   */
-  window.MusicPlayer.initVersions = function () {
-    const select = selectEl();
-    if (!select || select.dataset.versionsInit) return;
-    select.dataset.versionsInit = 'true';
-
-    const container = select._customSelect && select._customSelect.container;
-    if (container) {
-      // Chaque ouverture du menu relance la recherche : une release
-      // publiée à l'instant doit apparaître sans recharger la page.
-      const trigger = container.querySelector('.custom-select-trigger');
-      if (trigger) {
-        trigger.addEventListener('click', () => {
-          // Le CustomSelect a déjà basculé son état au moment où ce
-          // gestionnaire s'exécute : ne relancer la recherche que si le
-          // clic vient d'ouvrir le menu, et non de le refermer.
-          if (container.classList.contains('open')) requestCatalog();
-        });
-      }
-    }
-
-    select.addEventListener('change', () => {
-      const tag = select.value;
-      if (!tag || tag.startsWith('__')) return reselectCurrent();
-      if (currentVersion && tag === currentVersion.tag) return;
-      openPopup(tag);
-    });
-
-    const confirmBtn = el('btn-version-confirm');
-    if (confirmBtn) confirmBtn.addEventListener('click', confirmToggle);
-
-    const cancelBtn = el('btn-version-cancel');
-    if (cancelBtn) cancelBtn.addEventListener('click', () => closePopup());
-
-    // Corbeille d'une entrée du menu : le composant ne sait que signaler le
-    // geste, c'est ici qu'il prend le sens d'une désinstallation.
-    select.addEventListener('option-remove', (e) => {
-      openUninstallPopup(e.detail && e.detail.value);
-    });
-
-    const uninstallBtn = el('btn-version-uninstall-confirm');
-    if (uninstallBtn) uninstallBtn.addEventListener('click', confirmUninstall);
-
-    const cancelUninstall = el('btn-version-uninstall-cancel');
-    if (cancelUninstall) {
-      cancelUninstall.addEventListener('click', closeUninstallPopup);
-    }
-
-    /*
-     * Le clic à côté referme, comme partout ailleurs — mais en passant par
-     * `closeVersionModal`, et non en posant la classe soi-même.
-     *
-     * Ces deux fenêtres-ci ne sont pas de simples voiles. Elles refusent de
-     * disparaître pendant une bascule ou une désinstallation engagée :
-     * masquer la fenêtre n'annulerait rien, cela ne ferait que dérober à
-     * l'utilisateur l'avancement de ce qu'il a lancé. Et la fermeture
-     * ordinaire remet le menu déroulant sur la version réellement exécutée,
-     * sans quoi il resterait sur celle qu'on a renoncé à installer.
-     *
-     * Toute cette logique vit déjà dans `closeVersionModal`, appelée par la
-     * touche Échap. Le clic emprunte le même chemin plutôt que d'en ouvrir
-     * un second, qui aurait divergé au premier changement de règle.
-     *
-     * La cible doit être le voile lui-même : l'événement remonte depuis la
-     * boîte, et l'écouter sans ce test annulerait la bascule au moment même
-     * où l'on clique « Confirmer ».
-     */
-    [el('version-modal'), el('version-uninstall-modal')].forEach((overlay) => {
-      if (!overlay) return;
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) window.MusicPlayer.closeVersionModal();
-      });
-    });
-
-    paintCurrentVersion();
-  };
-
   /**
    * Le bot est joignable : on relit la version exécutée — après un
-   * redémarrage, elle a pu changer.
-   *
-   * C'est aussi le seul signal fiable de fin d'une bascule : le pop-up était
-   * resté ouvert sous le voile de redémarrage, il n'a plus lieu d'être une
-   * fois la nouvelle instance en ligne. Au chargement de la page, où rien
-   * n'est ouvert, ce nettoyage est sans effet.
+   * redémarrage, notamment une mise à jour de l'application, elle a pu
+   * changer.
    */
-  window.MusicPlayer.refreshVersionBadge = async function () {
-    await refreshCurrentVersion();
-    toggleEngaged = false;
-    const modal = el('version-modal');
-    if (modal && !modal.classList.contains('hidden')) closePopup();
-    closeUninstallPopup();
-  };
-
-  /**
-   * Fermeture depuis l'extérieur (touche Échap du gestionnaire global).
-   * Sans effet tant qu'une bascule ou une désinstallation est engagée.
-   *
-   * @returns {boolean} `true` si un pop-up a été fermé — le gestionnaire
-   *   global s'arrête alors là, plutôt que de fermer du même coup la fenêtre
-   *   des paramètres qui se trouve juste derrière.
-   */
-  window.MusicPlayer.closeVersionModal = function () {
-    const uninstallModal = el('version-uninstall-modal');
-    if (uninstallModal && !uninstallModal.classList.contains('hidden')) {
-      if (uninstallStarted) return true;
-      closeUninstallPopup();
-      return true;
-    }
-
-    const modal = el('version-modal');
-    if (!modal || modal.classList.contains('hidden')) return false;
-    if (toggleEngaged) return true;
-    closePopup();
-    return true;
-  };
+  window.MusicPlayer.refreshVersionBadge = refreshCurrentVersion;
 
   function startVersions() {
     bindVersionCopy();

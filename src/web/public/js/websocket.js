@@ -19,7 +19,7 @@ window.MusicPlayer.reconnectTimeout = null;
  */
 window.MusicPlayer.botStarting = false;
 
-const WS_STARTUP_TYPES = new Set(['shutdownBot', 'restartBot', 'listVersions', 'clientLog', 'memoryStream']);
+const WS_STARTUP_TYPES = new Set(['shutdownBot', 'restartBot', 'clientLog', 'memoryStream']);
 
 /** Envoyés d'eux-mêmes par la page : leur refus n'a rien à dire à personne. */
 const WS_SILENT_DURING_STARTUP = new Set(['requestState', 'syncProgress', 'startupFadeinConsumed']);

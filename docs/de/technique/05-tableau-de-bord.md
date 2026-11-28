@@ -57,7 +57,7 @@ Alle sind durch das Token geschützt ([07 — Sicherheit](07-securite.md)).
 | `GET /api/download-dir` | Aktueller Download-Ordner und der Standard, mit dem er verglichen wird |
 | `POST /api/download-dir` | Wahl des Ordners, vor dem Merken geprüft; leerer Rumpf kehrt zum Standard zurück |
 | `GET /api/browse-dirs` | Unterordner eines Pfades der Host-Maschine, für die Auswahl |
-| `GET /api/version` | Laufende Version — `dev` oder die Kennzeichnung der Release |
+| `GET /api/version` | Laufende Version — `dev` oder die Kennzeichnung der veröffentlichten Version |
 | `GET /api/clients` | Zahl der verbundenen Dashboards und Adresse, unter der das Dashboard zu öffnen ist; vom Startfenster abgefragt |
 
 `/api/docs` erfasst `docs/` bei jedem Aufruf, und zwar aus der **gerade
@@ -150,12 +150,11 @@ könnte — genau das kommt er holen. Siehe
 | `shareResult`, `controlRevoked` | Folgen einer Teilungsgeste, für den Meister und den Gast |
 | `rightRequestResult`, `rightRequestAnswered`, `rightRequested` | Eine Rechteanfrage: die Antwort an den anfragenden Gast, die Entscheidung des Administrators und der Hinweis auf dessen Seite |
 | `tunnelState` | Zustand des Tunnels, beim Öffnen seines Fensters |
-| `versionCatalog` | Katalog der Versionen, bei jedem Öffnen des Menüs neu von GitHub gelesen |
 | `trackFormats` | Für einen Titel tatsächlich verfügbare Formate und Raten |
 
 ### Nachrichten Client → Server
 
-54 Typen, deklariert in der Routing-Tabelle
+56 Typen, deklariert in der Routing-Tabelle
 [`handlers/index.js`](../../../src/web/websocket/handlers/index.js). Jeder
 Bereich entspricht einem Modul von `handlers/`:
 
@@ -168,15 +167,13 @@ Bereich entspricht einem Modul von `handlers/`:
 | Titel | `setTrackQuality`, `requestTrackFormats`, `requestTrackLoudness`, `setTrackLoudness`, `downloadTrack` |
 | Teilung der Steuerung | `sendInviteLink`, `admitGuest`, `shareControl`, `revokeControl`, `requestRight`, `answerRightRequest`, `muteRightRequests` |
 | Tunnel | `tunnelState`, `tunnelInstall`, `tunnelMount`, `tunnelUnmount` |
-| Versionen | `listVersions`, `installVersion`, `uninstallVersion` |
 | System | `requestState`, `clientLog`, `memoryStream`, `startupFadeinConsumed`, `restartBot`, `shutdownBot` |
 
 Die letzten vier Bereiche sind **dem Sitzungsmeister vorbehalten**: sie
 erscheinen nicht im Teilungsfenster, und ein Gast, der sie von Hand sendete,
 würde von [`permissions.js`](../../../src/web/permissions.js) abgewiesen (siehe
 [07 — Sicherheit](07-securite.md#geteilte-rechte)). Teilen, das Dashboard im
-Internet veröffentlichen, die laufende Version wechseln oder den Bot abschalten
-sind keine Wiedergabebefehle.
+Internet veröffentlichen oder den Bot abschalten sind keine Wiedergabebefehle.
 
 `leaveGuild` lässt den Bot einen Discord-Server verlassen — der Papierkorb in den
 Einstellungen, nach Bestätigung des Namens. Die Wiedergabe-Warteschlange wird vor
@@ -366,7 +363,7 @@ Namensraum `window.MusicPlayer` miteinander sprechen.
 | `drawer.js`, `drawerWidgets.js`, `memoryBreakdown.js` | Seitenleiste mit Statistiken |
 | `docs.js` | Leser dieser Dokumentation, Seitenumbruch in Spalten |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Discord-Anmeldung, Konto, Teilung der Steuerung, Tunnel |
-| `versions.js`, `githubMenu.js` | Versionsmenü und GitHub-Gesten |
+| `versions.js`, `githubMenu.js` | Laufende Version und GitHub-Gesten |
 | `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Bedienelemente der Oberfläche |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Anpassung an Touch und kleine Bildschirme |
 | `layoutPersistence.js` | Anordnung der Boxen: Verschieben, Tauschen, Größenänderung, Sicherung |

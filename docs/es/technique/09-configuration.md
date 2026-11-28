@@ -62,13 +62,12 @@ escritura mediante [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Tre
 
 | Variable | Predeterminado | Función |
 |---|---|---|
-| `GITHUB_TOKEN`, `GH_TOKEN` | — | Testigo de la API de GitHub. Opcional en un repositorio público; eleva la cuota de 60 a 5 000 peticiones por hora. En su defecto se consulta la CLI `gh` si está instalada y conectada. |
-| `IMP_REPO` | repositorio de `package.json` | Repositorio cuyas releases se ofrecen, en `owner/repo` o en URL |
-| `IMP_VERSIONS_DIR` | `versions/` | Traslada las releases instaladas a otro sitio — disco secundario, carpeta fuera del repositorio |
+| `IMP_HEAVY_DIR` | `data/` | Carpeta de los datos pesados: importaciones, caché de precarga, descargas. La aplicación de escritorio la fija en `%LOCALAPPDATA%\Interactive Music Player`. |
+| `IMP_PACKAGED` | — | Puesto por la aplicación de escritorio: el bot que entrega es una versión publicada, mostrada por su número y no como «DEV». |
 | `IMP_RESTART` | — | Puesto por la instancia que se relanza. Marca una reanudación, lo que suprime el fundido de apertura y hace ignorar el canal favorito. |
 
-Las tres últimas no son ajustes de usuario: el bot las pone él mismo al relanzar
-otra versión. Véase [10 — Versiones](10-versions.md).
+Las dos últimas no son ajustes de usuario: la aplicación de escritorio y el bot
+las ponen ellos mismos. Véase [10 — Versiones](10-versions.md).
 
 ### Medios
 

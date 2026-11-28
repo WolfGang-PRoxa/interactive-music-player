@@ -32,10 +32,9 @@
  * entend. C'est une suppression, pas une réécriture : rien n'est rapiécé, le
  * paquet du dessus est pris tel qu'il est publié.
  *
- * Le geste est rejoué à chaque `npm install` — y compris ceux que le bot
- * déclenche lui-même en installant une nouvelle version (voir
- * `versioning/installer.js`) —, faute de quoi le ducking remourrait en silence
- * à la première mise à jour.
+ * Le geste est rejoué à chaque `npm install` — y compris celui qui prépare le
+ * bot livré dans l'application de bureau (voir `desktop/scripts/stage-bot.js`)
+ * —, faute de quoi le ducking remourrait en silence à la première mise à jour.
  *
  * ## Les garde-fous
  *

@@ -192,15 +192,11 @@ console.log('\nCe qui le fait tourner\n');
     manifest.scripts.postinstall || 'absent',
   );
 
-  // C'est ce qui le fait jouer aussi quand le bot s'installe une nouvelle
-  // version tout seul : l'installateur lance `npm install` dans le dossier de
-  // la version, et npm y déclenche le postinstall du paquet qu'il installe.
-  const installer = fs.readFileSync(path.join(ROOT, 'src', 'versioning', 'installer.js'), 'utf8');
-  check(
-    'les installations que le bot déclenche passent par npm',
-    /spawn\([^)]*\[\s*'install'/.test(installer),
-    'donc par ce postinstall',
-  );
+  // C'est ce qui le fait jouer aussi dans l'application de bureau : sa
+  // construction installe les dépendances du bot par `npm ci`, et npm y
+  // déclenche le postinstall du paquet qu'il installe.
+  const stage = fs.readFileSync(path.join(ROOT, 'desktop', 'scripts', 'stage-bot.js'), 'utf8');
+  check("la construction de l'application installe le bot par npm", /\[\s*'ci'/.test(stage), 'donc par ce postinstall');
 
   // Le paquet garde ses `overrides` : ils disent l'intention, même si npm ne
   // les honore pas pour une dépendance imbriquée. Les retirer ferait croire

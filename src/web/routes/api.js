@@ -556,14 +556,8 @@ function createApiRouter(webServer) {
   });
 
   router.get('/version', (req, res) => {
-    const versioning = require('../../versioning');
-    const current = versioning.currentVersion();
-    res.json({
-      type: current.type,
-      tag: current.tag,
-      packageVersion: current.packageVersion,
-      bundled: !!current.bundled,
-    });
+    const { currentVersion } = require('../../utils/version');
+    res.json(currentVersion());
   });
 
   /**

@@ -15,11 +15,11 @@ const database = require('../../database/Database');
  * Messages qui ne visent aucun serveur Discord en particulier.
  *
  * Tous les autres pilotent une file de lecture et n'ont pas de sens sans
- * serveur ; ceux-ci relèvent du process lui-même et doivent rester disponibles
- * même quand le bot n'a rejoint aucun serveur — sans quoi on ne pourrait plus
- * changer de version depuis une installation qui n'en a pas encore.
+ * serveur. Aucun aujourd'hui : le menu des versions, qui en avait besoin, a
+ * disparu avec la mise à jour de l'application d'un bloc. La porte reste pour
+ * un message qui relèverait du process lui-même.
  */
-const GUILDLESS_TYPES = new Set(['listVersions', 'installVersion']);
+const GUILDLESS_TYPES = new Set();
 
 /**
  * Messages acceptés pendant le démarrage, avant la connexion à Discord.
@@ -28,14 +28,14 @@ const GUILDLESS_TYPES = new Set(['listVersions', 'installVersion']);
  * le bot n'est pas prêt, il n'y a ni serveur Discord, ni salon, ni file, et
  * tout le reste attend. Restent permis ce qui ne touche qu'au process :
  * l'éteindre ou le relancer — l'application de bureau en a besoin à tout
- * instant —, lire le catalogue des versions, journaliser, suivre la mémoire.
+ * instant —, journaliser, suivre la mémoire.
  *
  * Les autres sont écartés sans réponse : le tableau de bord, prévenu par le
  * statut `starting`, dit lui-même à l'utilisateur d'attendre la fin du
  * démarrage, et ceux qu'il envoie de lui-même à la connexion (`requestState`…)
  * ne doivent pas se solder par un avertissement.
  */
-const STARTUP_TYPES = new Set(['shutdownBot', 'restartBot', 'listVersions', 'clientLog', 'memoryStream']);
+const STARTUP_TYPES = new Set(['shutdownBot', 'restartBot', 'clientLog', 'memoryStream']);
 
 /**
  * Droits du demandeur, relus à chaque message.

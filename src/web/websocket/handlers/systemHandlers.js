@@ -56,17 +56,13 @@ function handleClientLog(ctx) {
 /**
  * Sauvegarde l'état de lecture, arrête le serveur et relance le process.
  *
- * `options.entree` permet de repartir sur un autre script que celui en cours :
- * c'est ainsi qu'on bascule d'une version à l'autre. Le reste des arguments et
- * surtout le répertoire de travail sont conservés — la racine partagée porte
- * `.env` et `data/`, que la nouvelle instance doit retrouver quel que soit le
- * dossier d'où son code est chargé. Voir src/versioning/emplacements.js.
+ * Les arguments et surtout le répertoire de travail sont conservés : la racine
+ * partagée porte `.env` et `data/`, que la nouvelle instance doit retrouver.
  *
  * @param {object} webServer
- * @param {{ entryPoint?: string }} [options]
  */
-function restartProcess(webServer, options = {}) {
-  const entryPoint = options.entryPoint || process.argv[1];
+function restartProcess(webServer) {
+  const entryPoint = process.argv[1];
 
   // Pendant le démarrage, l'état de lecture n'est pas encore restauré : le
   // sauvegarder écraserait celui de la session précédente par une file vide.
@@ -91,8 +87,7 @@ function restartProcess(webServer, options = {}) {
     // instance détachée échapperait à sa surveillance. Voir
     // src/utils/supervisor.js.
     if (supervisor.isSupervised()) {
-      supervisor.writeRestartRequest(entryPoint);
-      log.info(`[WebServer] Server stopped. The desktop app restarts: ${entryPoint}`);
+      log.info('[WebServer] Server stopped. The desktop app restarts the bot.');
       process.exit(supervisor.RESTART_EXIT_CODE);
       return;
     }
