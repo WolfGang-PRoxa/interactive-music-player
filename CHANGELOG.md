@@ -22,6 +22,27 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+One log for the whole app, errors that say what to do, and a files folder that can move.
+
+### Added
+
+- "Report a problem", in the dashboard's settings and on the desktop app's failure screens, opens the repository's "New issue" page already filled with the version, the system and, for the owner, the last lines of the log.
+- In the app's window, the dashboard's general settings open the data folder (`.env`, playlists, log) and the files folder (uploads, downloads, cache), and move the files folder elsewhere: the move happens the next time the bot starts, checks every copied file, and deletes nothing if anything fails.
+- Playlists, the queue and the saved playback find their uploads again after the files folder has moved.
+
+### Changed
+
+- The log follows the standard of the author's apps: one file, `logs\interactive-music-player.log` in the data folder, three rotated files of about 1 MB, the date, level and version on every line. The desktop app and the bot write to the same file, the app's own errors and the bot's raw output included.
+- Tokens, passwords and keys never reach the log or the dashboard's terminal, and the home folder is written `%USERPROFILE%`.
+- Error notifications are translated and say what to do instead of showing a technical message. For a real failure, the copy button copies the details, and the notification offers "Open the log" in the app's window, "Report a problem" elsewhere.
+- Unexpected errors of the desktop app's main process and windows are written to the log, with a notification instead of a technical dialog. "Open the logs" becomes "Open the log" and opens the file itself.
+
+### Removed
+
+- The "Logs kept" setting (`LOG_RETENTION`), and the one-log-per-start files of earlier versions, deleted on first launch.
+
 ## [0.1.0] - 2026-11-28
 
 The desktop app moves to Electron and updates itself; the dashboard's version menu is gone.

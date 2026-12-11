@@ -36,6 +36,8 @@ const toastCycle = {
   countdownStartedAt: 0,
   paused: false,
   message: '',
+  /** Détails d'un échec, copiés à la place du message (voir js/problems.js). */
+  details: '',
 };
 
 function clearToastTimers() {
@@ -126,10 +128,15 @@ function hideToast() {
  * qu'elle n'est pas possible maintenant — une demande déjà envoyée, un invité
  * mis en sourdine —, ce que son absence tairait.
  *
+ * Un vrai échec porte des détails (`options.details`) : le bouton de copie
+ * les copie à la place du message, et le dit dans son infobulle — c'est le
+ * « Copier les détails » du standard des applications de l'auteur.
+ *
  * @param {string} message
  * @param {{ label: string, onClick: function, disabled?: boolean }} [action] - Bouton d'action.
+ * @param {{ details?: string }} [options]
  */
-window.MusicPlayer.showToast = function (message, action) {
+window.MusicPlayer.showToast = function (message, action, options) {
   const toast = document.getElementById('error-toast');
   const toastMessage = document.getElementById('error-toast-message');
   if (!toast || !toastMessage) return;
@@ -163,9 +170,20 @@ window.MusicPlayer.showToast = function (message, action) {
 
   toastMessage.textContent = message;
   toastCycle.message = message;
+  toastCycle.details = (options && options.details) || '';
 
   const copyBtn = document.getElementById('btn-copy-toast');
-  if (copyBtn) copyBtn.classList.remove('copied');
+  if (copyBtn) {
+    copyBtn.classList.remove('copied');
+    const tr = window.MusicPlayer.t || ((key) => key);
+    const key = toastCycle.details ? 'tooltip_copy_details' : 'tooltip_copy_toast';
+    const label = tr(key);
+    copyBtn.setAttribute('data-i18n-tooltip', key);
+    copyBtn.setAttribute(
+      'data-tooltip',
+      label !== key ? label : toastCycle.details ? 'Copier les détails' : 'Copier le message',
+    );
+  }
 
   clearToastTimers();
 
@@ -437,7 +455,8 @@ window.MusicPlayer.setupToastInteractions = function () {
     copyBtn.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const text = toastCycle.message || document.getElementById('error-toast-message')?.textContent || '';
+      const text =
+        toastCycle.details || toastCycle.message || document.getElementById('error-toast-message')?.textContent || '';
       if (!text) return;
 
       const copied = await window.MusicPlayer.copyToClipboard(text);

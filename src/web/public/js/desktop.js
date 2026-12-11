@@ -3,8 +3,9 @@
  *
  * L'application ouvre ce tableau de bord dans sa fenêtre et lui prête un pont,
  * `window.impDesktop` (desktop/src/preload/dashboard.ts) : l'état des mises à
- * jour, leurs réglages, la fermeture dans la zone de notification, et
- * l'ancienne copie de la 0.0.7 à supprimer. Sans ce pont — un navigateur, un
+ * jour, leurs réglages, la fermeture dans la zone de notification,
+ * l'ancienne copie de la 0.0.7 à supprimer, et les dossiers des données et
+ * des fichiers (ouvrir, déplacer). Sans ce pont — un navigateur, un
  * téléphone, un clone lancé à la main —, rien de tout cela ne s'affiche : la
  * page ne montre que la version.
  *
@@ -97,7 +98,53 @@ window.MusicPlayer = window.MusicPlayer || {};
     $('desktop-show-notes').checked = u.showNotes;
     $('desktop-close-to-tray').checked = state.closeToTray;
     $('desktop-legacy-row').classList.toggle('hidden', !state.legacyCopy);
+    renderFolders(state.folders);
     renderStatus(state.status);
+  }
+
+  /** Les dossiers : chemins, et déplacement en attente du dossier des fichiers. */
+  function renderFolders(folders) {
+    if (!folders) return;
+    $('desktop-data-path').textContent = folders.data || '';
+    const files = $('desktop-files-row');
+    files.classList.toggle('hidden', !folders.files);
+    if (!folders.files) return;
+    $('desktop-files-path').textContent = folders.files;
+    const pending = folders.pending;
+    const note = $('desktop-files-pending');
+    note.classList.toggle('hidden', !pending);
+    note.textContent = pending
+      ? t('desktop_files_pending', 'Sera déplacé vers {path} au prochain démarrage du bot.', { path: pending })
+      : '';
+    $('btn-desktop-move-files').classList.toggle('hidden', !folders.movable || Boolean(pending));
+    $('btn-desktop-default-files').classList.toggle(
+      'hidden',
+      !folders.movable || folders.isDefault || Boolean(pending),
+    );
+    $('btn-desktop-restart-files').classList.toggle('hidden', !pending);
+    $('btn-desktop-cancel-files').classList.toggle('hidden', !pending);
+  }
+
+  const MOVE_ERRORS = {
+    same: ['desktop_move_err_same', "C'est déjà le dossier des fichiers."],
+    inside: ['desktop_move_err_inside', "Choisissez un dossier qui n'est pas à l'intérieur du dossier actuel."],
+    not_empty: [
+      'desktop_move_err_not_empty',
+      'Ce dossier contient déjà des imports, des téléchargements ou un cache : choisissez-en un autre.',
+    ],
+    unwritable: ['desktop_move_err_unwritable', "Ce dossier n'accepte pas l'écriture."],
+    unavailable: [
+      'desktop_move_err_unavailable',
+      "Le dossier des fichiers ne se déplace que dans l'application installée.",
+    ],
+  };
+
+  /** Réponse d'un choix de dossier : un état, et peut-être un refus à dire. */
+  function afterChoice(result) {
+    if (!result) return;
+    render(result.state);
+    const error = result.error && MOVE_ERRORS[result.error];
+    if (error) toast(t(error[0], error[1]));
   }
 
   async function setUpdates(partial) {
@@ -123,6 +170,15 @@ window.MusicPlayer = window.MusicPlayer || {};
     $('desktop-close-to-tray').addEventListener('change', async (e) => {
       render(await bridge.setCloseToTray(e.target.checked));
     });
+
+    $('btn-desktop-open-data').addEventListener('click', () => void bridge.openFolder('data'));
+    $('btn-desktop-open-files').addEventListener('click', () => void bridge.openFolder('files'));
+    $('btn-desktop-move-files').addEventListener('click', async () => afterChoice(await bridge.chooseFilesFolder()));
+    $('btn-desktop-default-files').addEventListener('click', async () =>
+      afterChoice(await bridge.defaultFilesFolder()),
+    );
+    $('btn-desktop-cancel-files').addEventListener('click', async () => render(await bridge.cancelFilesMove()));
+    $('btn-desktop-restart-files').addEventListener('click', () => void bridge.restartBot());
 
     $('btn-desktop-legacy').addEventListener('click', async () => {
       try {

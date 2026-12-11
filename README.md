@@ -239,7 +239,7 @@ without waiting for a new version of the bot.
 | ---------------------------------------------------- | ------------ | ------------------------------------------------- |
 | Configuration (`.env`)                               | project root | `%APPDATA%\Interactive Music Player\`             |
 | Settings, playback state, playlists, dashboard token | `data/`      | `%APPDATA%\Interactive Music Player\data\`        |
-| Logs                                                 | `data/logs/` | `%APPDATA%\Interactive Music Player\data\logs\`   |
+| Log (`interactive-music-player.log`, rotated)        | `data/logs/` | `%APPDATA%\Interactive Music Player\logs\`        |
 | Preload cache, uploaded files, downloads             | `data/`      | `%LOCALAPPDATA%\Interactive Music Player\`        |
 | App settings (updates, window)                       | —            | `%APPDATA%\Interactive Music Player\desktop.json` |
 
@@ -247,6 +247,11 @@ On Linux, the desktop app uses `~/.config/Interactive Music Player/` and
 `~/.local/share/Interactive Music Player/`. The program itself lives apart
 (`%LOCALAPPDATA%\Programs\interactive-music-player\` on Windows) and is replaced
 by each update. None of this is versioned, and nothing leaves the machine.
+
+In the app's window, the dashboard's general settings open both folders, and
+move the files folder (uploads, downloads, cache) elsewhere, another drive for
+instance: the move happens the next time the bot starts, and playlists find
+their uploads in the new place.
 
 ---
 

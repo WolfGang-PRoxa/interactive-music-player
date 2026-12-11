@@ -96,12 +96,14 @@ data/
 ├── uploads/                Imported files, named by fingerprint
 ├── cache/                  Preloaded remote tracks in MP3
 ├── downloads/              Downloaded files, if no other folder is chosen
-└── logs/                   One log per startup + latest.log
+└── logs/                   interactive-music-player.log, rotated (3 × 1 MB)
 ```
 
 The desktop app keeps this data elsewhere: `.env` and `data/` in
 `%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` and `downloads/` in
-`%LOCALAPPDATA%\Interactive Music Player`. See [10 — Versions](10-versions.md).
+`%LOCALAPPDATA%\Interactive Music Player` (or the files folder chosen in its
+settings), the log in `%APPDATA%\Interactive Music Player\logs`. See
+[10 — Versions](10-versions.md).
 
 The `tools/` folder carries the Windows tooling, unrelated to the bot's process
 — no module in `src/` references it:

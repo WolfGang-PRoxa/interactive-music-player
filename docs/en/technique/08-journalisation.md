@@ -79,7 +79,7 @@ coupling is inverted — `WebServer` subscribes to it.
           ├──► process.stdout / stderr        (terminal)
           ├──► in-memory history (200)         (new clients)
           ├──► subscribers                     (WebServer → WebSocket)
-          └──► buffer → data/logs/*.log        (batched)
+          └──► buffer → logs/interactive-music-player.log (batched, rotated)
 ```
 
 ### Subscription
@@ -109,46 +109,90 @@ displayed nothing usable for diagnosing a breakdown.
 
 ### Writing to disk
 
-Two files per run:
+A single file, rotated, following the "Errors and logs" standard of the
+author's apps ([`logCore.js`](../../../src/utils/logCore.js)):
 
-- `data/logs/<YYYY-MM-DD_HH-MM-SS>.log` — log of the instance;
-- `data/logs/latest.log` — rewritten at every startup, always the most recent.
+- `interactive-music-player.log`, then `.1.log` and `.2.log`: about 1 MB each,
+  three files at most; beyond that, the oldest goes;
+- in the data folder: `%APPDATA%\Interactive Music Player\logs` for the
+  desktop app, `data/logs` for a clone of the repository.
 
-The lines are **batched**: written after 250 ms or 64 entries, instead of two
-synchronous `appendFileSync` calls per line. `flush()` forces the write and is
-hooked onto `process.on('exit')`, which covers restarts through `process.exit()`.
+The bot and the desktop app write **to the same file**: the size is read again
+before each write, so that a rotation made by one is seen by the other. The app
+adds its own lines (`[app]`, `[window]`) and what the bot's process writes on
+its output (`[node]`): a missing module, a syntax error, anything that happens
+before the log is open. Under the app, the bot no longer echoes to its standard
+output, which nobody reads.
 
-Line format:
+Lines are **batched**: written after 250 ms or 64 entries. `flush()` forces
+the write and is hooked to `process.on('exit')`.
+
+Line format — date, level, version, part of the app, message; the rest of a
+multi-line message is indented by four spaces:
 
 ```
-[2026-08-02 21:05:07] [ERROR  ] [Player] Erreur de lecture : ...
+2026-12-11 15:02:11 ERROR v0.2.0 [bot] [WebServer] Play error: Error: …
+    at …
 ```
 
-### Retention
+### Secrets
 
-`LOG_RETENTION` logs kept (default 20). The purge runs **after** the creation of
-the current log, so that the folder contains at most `N` files, including that of
-the running instance. `latest.log` is never purged.
+Nothing that grants access reaches the disk or the dashboard's terminal: the
+values of variables whose name contains `TOKEN`, `SECRET`, `PASSWORD` or `KEY`,
+the dashboard token, and the known shapes (Discord token, GitHub tokens, JWT,
+Cloudflare tunnel token, `Authorization` headers, `?token=` parameters). The
+home folder becomes `%USERPROFILE%`.
+
+The logs of versions 0.1.0 and earlier (one file per start, `latest.log`,
+`desktop-process.log`) are deleted on first launch.
 
 ---
 
 ## Configuration
 
 `log.configure()` is called once, when
-[`WebServer.js`](../../../src/web/WebServer.js) is loaded:
+[`WebServer.js`](../../../src/web/WebServer.js) loads:
 
 ```js
 log.configure({
-    dir: path.join(process.cwd(), 'data/logs'),
-    level: process.env.LOG_LEVEL || 'debug',
-    retention: Number(process.env.LOG_RETENTION) || 20,
+  dir: (process.env.IMP_LOG_DIR || '').trim() || path.join(process.cwd(), 'data', 'logs'),
+  level: process.env.LOG_LEVEL || 'debug',
+  version: currentVersion().packageVersion || '?',
+  echo: process.env.IMP_SUPERVISOR !== 'desktop',
 });
 ```
 
-Without a call to `configure()`, the logger works but only writes to standard
-output. That is the case for
+`IMP_LOG_DIR` is set by the desktop app. Without a call to `configure()`, the
+logger only writes to the standard output. That is the case for
 [`deploy-commands.js`](../../../src/deploy-commands.js), which does not load the
 web server.
+
+---
+
+## What the user sees
+
+The server notifies the dashboard with `webServer._sendError(notice, error)`:
+`notice` carries a translation key (`locales/*.json`), its fallback text and
+its values. The user reads a message in their language that says what happened
+and what to do — never a technical trace.
+
+For a **real failure**, the caller also passes the error (which it has logged):
+the notification's copy button becomes "Copy details" (time, version, message,
+technical error without secrets; only its first line, without paths, for a
+guest), and the notification offers "Open the log" in the app's window,
+"Report a problem" elsewhere. See
+[`js/problems.js`](../../../src/web/public/js/problems.js).
+
+"Report a problem", in the settings and on the app's failure screens, opens the
+repository's "New issue" page filled with the version, the system and — for the
+owner only — the last 40 lines of the log
+([`report.js`](../../../src/web/report.js), route `/api/report`).
+
+Unexpected errors are all caught: the bot's
+([`index.js`](../../../src/index.js), which writes them and then stops), those
+of the app's main process and windows
+([`journal.ts`](../../../desktop/src/main/journal.ts)), the browser's
+(`clientErrors.js`).
 
 ---
 

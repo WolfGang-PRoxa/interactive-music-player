@@ -22,6 +22,7 @@ function input(over: Partial<ResolveInput>): ResolveInput {
     execPath: '/opt/imp/interactive-music-player',
     light: join(root, 'light'),
     heavy: join(root, 'heavy'),
+    logDir: join(root, 'light', 'logs'),
     systemNode: null,
     ...over,
   };
@@ -46,6 +47,7 @@ describe('botLayout', () => {
       codeRoot: join(i.resourcesPath, 'bot'),
       workDir: i.light,
       heavyDir: i.heavy,
+      logDir: i.logDir,
       node: { command: i.execPath, env: { ELECTRON_RUN_AS_NODE: '1' } },
     });
   });
@@ -58,6 +60,7 @@ describe('botLayout', () => {
       origin: 'chosen',
       workDir: chosen,
       heavyDir: null,
+      logDir: i.logDir,
       node: { command: '/usr/bin/node', env: {} },
     });
     expect(resolveLayout({ ...i, chosenRoot: '/nulle/part' }).origin).toBe('packaged');
@@ -84,6 +87,7 @@ describe('botLayout', () => {
       IMP_SUPERVISOR: 'desktop',
       IMP_PACKAGED: '1',
       IMP_HEAVY_DIR: i.heavy,
+      IMP_LOG_DIR: i.logDir,
     });
     expect(env.IMP_RESTART).toBeUndefined();
     expect(botEnvironment(layout, {}, { restart: true }).IMP_RESTART).toBe('1');

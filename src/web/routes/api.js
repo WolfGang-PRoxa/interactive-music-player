@@ -528,6 +528,7 @@ function createApiRouter(webServer) {
     '/changelog',
     '/download-dir',
     '/browse-dirs',
+    '/report',
   ]);
   router.use((req, res, next) => {
     if (webServer.ready !== false || READY_ANYTIME.has(req.path)) return next();
@@ -558,6 +559,29 @@ function createApiRouter(webServer) {
   router.get('/version', (req, res) => {
     const { currentVersion } = require('../../utils/version');
     res.json(currentVersion());
+  });
+
+  /**
+   * « Signaler un problème » : l'adresse de la page « New issue » du dépôt,
+   * remplie avec la version et le système. Les dernières lignes du journal
+   * n'y sont jointes que pour le propriétaire (session maître ou jeton) : un
+   * invité n'a pas à lire le journal de la machine.
+   *
+   * Sans garde au-delà de `auth.middleware` : elle ne fait rien, elle rend
+   * une adresse.
+   */
+  router.get('/report', (req, res) => {
+    const { currentVersion, versionLabel } = require('../../utils/version');
+    const report = require('../report');
+    const identity = req.identity || require('../auth').identify(req);
+    const owner = Boolean(identity.master || identity.holdsToken);
+    res.json({
+      url: report.issueUrl({
+        version: versionLabel(currentVersion()),
+        system: report.systemLabel(),
+        logLines: owner ? log.tail(40) : [],
+      }),
+    });
   });
 
   /**

@@ -9,11 +9,15 @@
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, screen, shell, type WebContents } from 'electron';
 import { autoUpdater } from 'electron-updater';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
+import { release, type as osType } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { adoptLegacyAutostart, isAutostartEnabled, setAutostart, BACKGROUND_FLAG } from './autostart';
-import { findInPath, isBotRoot, resolveLayout } from './botLayout';
+import { envFile, findInPath, isBotRoot, resolveLayout, type Layout } from './botLayout';
+import { readEnv } from './envFile';
+import { checkTarget, moveFiles } from './filesFolder';
+import { createJournal, fallbackJournal, loadBotModule, type Journal, type LogCore } from './journal';
 import { isExternalLink } from './links';
 import { hasLegacyCopy, legacyBotRoot, MARKER, migrate, needsMigration, removeLegacyCopy } from './migration';
 import { folders } from './paths';
@@ -36,6 +40,78 @@ const background = process.argv.includes(BACKGROUND_FLAG);
 const settings = new SettingsStore(join(dirs.light, 'desktop.json'));
 const version = app.getVersion();
 const previousVersion = settings.get().lastVersion;
+
+// ------------------------------------------------------------------
+//  Journal
+// ------------------------------------------------------------------
+
+/*
+ * Un journal pour toute l'application, dans le dossier des données légères :
+ * `logs\interactive-music-player.log`. Le bot y écrit aussi (`IMP_LOG_DIR`).
+ * En développement, il reste dans le dépôt (`data/logs`, ignoré par Git), pour
+ * ne pas se mêler à celui de l'application installée.
+ */
+const repoRoot = resolve(app.getAppPath(), '..');
+const logDir = app.isPackaged ? join(dirs.light, 'logs') : join(repoRoot, 'data', 'logs');
+/** Le code du bot livré (ou du dépôt) : le journal et le signalement en viennent. */
+const botSource = app.isPackaged ? join(process.resourcesPath, 'bot', 'src') : join(repoRoot, 'src');
+const coreFile = join(botSource, 'utils', 'logCore.js');
+
+/** Le bot lancé : connu une fois le superviseur créé, plus bas. */
+let currentLayout: () => Layout | null = () => null;
+
+/** Les secrets du `.env` du bot, relus au plus toutes les 5 s. */
+let envSecrets: { at: number; values: string[] } = { at: 0, values: [] };
+function botSecrets(): string[] {
+  const layout = currentLayout();
+  if (!layout || Date.now() - envSecrets.at < 5000) return envSecrets.values;
+  const values: string[] = [];
+  for (const [key, value] of readEnv(envFile(layout))) {
+    if (/TOKEN|SECRET|PASSWORD|KEY/i.test(key) && value.trim().length >= 8) values.push(value.trim());
+  }
+  envSecrets = { at: Date.now(), values };
+  return values;
+}
+
+const core = loadBotModule<LogCore>(coreFile);
+const journal: Journal = core
+  ? createJournal({ core, dir: logDir, version, echo: !app.isPackaged, secrets: botSecrets })
+  : fallbackJournal(join(logDir, 'interactive-music-player.log'));
+journal.info(
+  'app',
+  `Interactive Music Player ${version} (${app.isPackaged ? 'installed' : 'development'}) — ` +
+    `${osType()} ${release()} ${process.arch}, Electron ${process.versions.electron}`,
+);
+if (!core) journal.error('app', `Log core not found: ${coreFile}`);
+
+// Les journaux de la 0.1.0 (un fichier par lancement, dans data\logs) : le
+// journal en rotation les remplace.
+if (app.isPackaged) {
+  try {
+    rmSync(join(dirs.light, 'data', 'logs'), { recursive: true, force: true });
+  } catch {
+    // fichier verrouillé : ce n'est qu'un ancien journal
+  }
+}
+
+/*
+ * Ce qui échappe à tout try/catch du processus principal. Sans ces
+ * gestionnaires, Electron montrerait une boîte de dialogue technique ; ici,
+ * l'erreur part dans le journal, et l'utilisateur reçoit une phrase.
+ */
+let unexpectedNotified = false;
+function unexpected(kind: string, error: unknown): void {
+  journal.error('app', `${kind}:`, error);
+  if (unexpectedNotified || !app.isReady() || !Notification.isSupported()) return;
+  unexpectedNotified = true;
+  new Notification({
+    title: 'Interactive Music Player',
+    body: "Une erreur inattendue s'est produite. Les détails sont dans le journal (menu de l'icône › Ouvrir le journal).",
+    icon: iconPath(),
+  }).show();
+}
+process.on('uncaughtException', (error) => unexpected('Uncaught exception', error));
+process.on('unhandledRejection', (reason) => unexpected('Unhandled rejection', reason));
 
 let launcher: BrowserWindow | null = null;
 let dashboard: BrowserWindow | null = null;
@@ -81,6 +157,27 @@ function guardLinks(contents: WebContents): void {
   });
 }
 
+/**
+ * Les pannes d'une fenêtre vont au journal : processus d'affichage perdu,
+ * pont qui ne se charge pas, erreur dans une page embarquée. Les erreurs du
+ * tableau de bord, elles, passent déjà par le bot (js/clientErrors.js).
+ */
+function watchWindow(contents: WebContents, name: string, consoleErrors: boolean): void {
+  contents.on('render-process-gone', (_event, details) => {
+    journal.error('window', `${name}: display process gone (${details.reason}, code ${details.exitCode})`);
+  });
+  contents.on('preload-error', (_event, preloadPath, error) => {
+    journal.error('window', `${name}: preload ${preloadPath} failed:`, error);
+  });
+  if (consoleErrors) {
+    contents.on('console-message', (event) => {
+      if (event.level === 'error') {
+        journal.error('window', `${name}: ${event.message} (${event.sourceId}:${event.lineNumber})`);
+      }
+    });
+  }
+}
+
 /** Raccourcis communs aux applications de bureau : Ctrl+W ferme, Ctrl+= / Ctrl+- / Ctrl+0 zooment. */
 function bindShortcuts(window: BrowserWindow): void {
   window.webContents.on('before-input-event', (event, input) => {
@@ -117,6 +214,7 @@ function createLauncher(): BrowserWindow {
   window.setMenu(null);
   guardLinks(window.webContents);
   bindShortcuts(window);
+  watchWindow(window.webContents, 'launcher', true);
   window.on('close', (event) => {
     if (exiting) return;
     event.preventDefault();
@@ -170,6 +268,7 @@ function createDashboard(): BrowserWindow {
   if (settings.get().window?.maximized) window.maximize();
   guardLinks(window.webContents);
   bindShortcuts(window);
+  watchWindow(window.webContents, 'main', false);
   window.webContents.on('did-finish-load', () => {
     if (waiting && lastSnapshot) sendStarting(lastSnapshot);
   });
@@ -283,6 +382,8 @@ if (fromLegacy) {
 
 const supervisor = new Supervisor({
   host,
+  journal,
+  reportable: true,
   background,
   // Une nouvelle version peut avoir changé les commandes slash : elles sont
   // réenregistrées au premier lancement qui suit une mise à jour.
@@ -293,13 +394,18 @@ const supervisor = new Supervisor({
       chosenRoot: settings.get().botRoot,
       packaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
-      repoRoot: resolve(app.getAppPath(), '..'),
+      repoRoot,
       execPath: process.execPath,
       light: dirs.light,
-      heavy: dirs.heavy,
+      heavy: filesDir(),
+      logDir,
       systemNode: findInPath('node'),
     }),
   saveChosenRoot: (root) => settings.update((s) => (s.botRoot = root)),
+  filesMove: {
+    pending: () => app.isPackaged && settings.get().pendingFilesDir !== null,
+    run: async (progress) => runFilesMove(progress),
+  },
   beforeLaunch:
     fromLegacy && needsMigration(migrationFolders)
       ? async (_layout, progress) => {
@@ -307,6 +413,42 @@ const supervisor = new Supervisor({
         }
       : undefined,
 });
+
+// ------------------------------------------------------------------
+//  Dossier des fichiers (filesFolder.ts)
+// ------------------------------------------------------------------
+
+/** Le dossier des fichiers en service : celui choisi dans les réglages, ou le dossier lourd. */
+function filesDir(): string {
+  return settings.get().filesDir ?? dirs.heavy;
+}
+
+/** Fait le déplacement en attente. Un échec laisse l'ancien dossier en service, et le dit. */
+async function runFilesMove(progress: (caption: string) => void): Promise<void> {
+  const target = settings.get().pendingFilesDir;
+  if (!target) return;
+  const from = filesDir();
+  const problem = checkTarget(from, target);
+  try {
+    if (problem) throw new Error(`Target refused (${problem}): ${target}`);
+    journal.info('app', `Moving the files folder: ${from} -> ${target}`);
+    const report = moveFiles(from, target, progress);
+    settings.update((s) => {
+      s.filesDir = resolve(target) === resolve(dirs.heavy) ? null : target;
+      s.pendingFilesDir = null;
+    });
+    journal.info('app', `Files folder moved (${report.files} files, ${report.bytes} bytes).`);
+  } catch (err) {
+    settings.update((s) => (s.pendingFilesDir = null));
+    journal.error('app', 'The files folder could not be moved; the old one stays in use:', err);
+    notify(
+      "Le dossier des fichiers n'a pas été déplacé",
+      "Rien n'a été supprimé : l'ancien dossier reste utilisé. Les détails sont dans le journal.",
+    );
+  }
+}
+
+currentLayout = () => supervisor.getLayout();
 
 // ------------------------------------------------------------------
 //  Mises à jour
@@ -384,6 +526,22 @@ function desktopState(): unknown {
     closeToTray: current.closeToTray,
     status: updater.getStatus(),
     legacyCopy: app.isPackaged && hasLegacyCopy(migrationFolders),
+    folders: foldersState(),
+  };
+}
+
+/** Les deux dossiers, tels que les réglages les montrent. */
+function foldersState(): unknown {
+  const layout = supervisor.getLayout();
+  const current = settings.get();
+  // Un bot choisi dans l'assistant garde tout dans son propre dossier `data`.
+  const own = layout !== null && layout.origin !== 'packaged';
+  return {
+    data: layout?.workDir ?? dirs.light,
+    files: own ? null : filesDir(),
+    isDefault: current.filesDir === null,
+    pending: current.pendingFilesDir,
+    movable: app.isPackaged && !own,
   };
 }
 
@@ -415,6 +573,41 @@ handleDashboard('desktop:remove-legacy', () => {
   removeLegacyCopy(migrationFolders);
   return desktopState();
 });
+handleDashboard('desktop:open-log', () => supervisor.openLogs());
+handleDashboard('desktop:open-folder', (which) => {
+  const state = foldersState() as { data: string; files: string | null };
+  const path = which === 'files' ? state.files : state.data;
+  if (path && existsSync(path)) void shell.openPath(path);
+  return null;
+});
+handleDashboard('desktop:files-choose', async () => {
+  if (!app.isPackaged) return { error: 'unavailable', state: desktopState() };
+  const options: Electron.OpenDialogOptions = {
+    title: 'Interactive Music Player',
+    properties: ['openDirectory', 'createDirectory'],
+  };
+  const result = dashboard ? await dialog.showOpenDialog(dashboard, options) : await dialog.showOpenDialog(options);
+  const picked = result.canceled ? null : (result.filePaths[0] ?? null);
+  if (!picked) return { error: null, state: desktopState() };
+  const problem = checkTarget(filesDir(), picked);
+  if (problem) return { error: problem, state: desktopState() };
+  settings.update((s) => (s.pendingFilesDir = picked));
+  journal.info('app', `Files folder move planned: ${picked}`);
+  return { error: null, state: desktopState() };
+});
+handleDashboard('desktop:files-default', () => {
+  if (app.isPackaged && settings.get().filesDir !== null) {
+    const problem = checkTarget(filesDir(), dirs.heavy);
+    if (problem) return { error: problem, state: desktopState() };
+    settings.update((s) => (s.pendingFilesDir = dirs.heavy));
+  }
+  return { error: null, state: desktopState() };
+});
+handleDashboard('desktop:files-cancel', () => {
+  settings.update((s) => (s.pendingFilesDir = null));
+  return desktopState();
+});
+handleDashboard('desktop:restart-bot', () => void supervisor.restart());
 handleDashboard('desktop:take-notes', () => {
   const pending = settings.get().notesPending;
   if (pending) settings.update((s) => (s.notesPending = null));
@@ -439,7 +632,24 @@ const ACTIONS: Record<string, (value: string | null) => unknown> = {
   later: () => supervisor.finishSetup(),
   'choose-folder': () => supervisor.chooseFolder(),
   'default-folder': () => supervisor.useDefaultFolder(),
+  report: () => reportProblem(),
 };
+
+interface ReportModule {
+  issueUrl(input: { version: string; system: string; logLines: string[] }): string;
+}
+
+/** « Signaler un problème » : la page « New issue » du dépôt, remplie (src/web/report.js). */
+function reportProblem(): void {
+  const report = loadBotModule<ReportModule>(join(botSource, 'web', 'report.js'));
+  if (!report) return;
+  const url = report.issueUrl({
+    version: `v${version}`,
+    system: `${osType()} ${release()} ${process.arch}`,
+    logLines: journal.tail(40),
+  });
+  void shell.openExternal(url);
+}
 
 function fromLauncher(sender: WebContents): boolean {
   return launcher !== null && sender.id === launcher.webContents.id;

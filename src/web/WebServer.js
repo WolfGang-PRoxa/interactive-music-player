@@ -24,6 +24,8 @@ const channelQueue = require('../audio/channelQueue');
 const { formatMs, parseDurationToMs } = require('../utils/duration');
 const artwork = require('../utils/artwork');
 const log = require('../utils/logger');
+const { currentVersion } = require('../utils/version');
+const { describe: describeError } = require('../utils/logCore');
 
 /** Le dashboard n'échange que de petits messages JSON ; les fichiers passent par POST /api/upload. */
 const WS_MAX_PAYLOAD_BYTES = 1024 * 1024;
@@ -80,12 +82,15 @@ const MEM_BACKLOG_LOG_EVERY_MS = 30000;
  */
 const AUTO_END_DELAY_MS = 2000;
 
-// Le logger écrit dans data/logs et applique la rétention ; le serveur web ne
-// fait que s'y abonner pour retransmettre les entrées au tableau de bord.
+// Le logger écrit le journal en rotation ; le serveur web ne fait que s'y
+// abonner pour retransmettre les entrées au tableau de bord. L'application de
+// bureau désigne son dossier (`IMP_LOG_DIR`, dans le dossier des données) et
+// lit elle-même la sortie du bot : le terminal se tait alors.
 log.configure({
-  dir: path.join(process.cwd(), 'data/logs'),
+  dir: (process.env.IMP_LOG_DIR || '').trim() || path.join(process.cwd(), 'data', 'logs'),
   level: process.env.LOG_LEVEL || 'debug',
-  retention: Number(process.env.LOG_RETENTION) || 20,
+  version: currentVersion().packageVersion || '?',
+  echo: process.env.IMP_SUPERVISOR !== 'desktop',
 });
 
 class WebServer {
@@ -2233,11 +2238,34 @@ class WebServer {
     return voiceChannels.first();
   }
 
-  _sendError(message) {
-    const payload = JSON.stringify({ type: 'error', data: { message } });
+  /**
+   * Prévient les tableaux de bord : une notification, dans leur langue.
+   *
+   * @param {string|{ key?: string, text: string, vars?: object }} notice
+   *   Le message : une clé de traduction (locales/*.json), son texte de repli
+   *   et les valeurs à y glisser (`{title}`…). Une chaîne seule reste admise.
+   * @param {Error} [error] Seulement pour un vrai échec : l'erreur technique.
+   *   Elle ne s'affiche pas — le message dit ce qui s'est passé et quoi faire —
+   *   mais elle accompagne la notification pour « Copier les détails » :
+   *   entière, sans secrets, pour le propriétaire ; réduite à sa première
+   *   ligne, sans chemins, pour un invité. Le journal l'a déjà reçue de
+   *   l'appelant.
+   */
+  _sendError(notice, error) {
+    const { key = null, text = '', vars = null } = typeof notice === 'string' ? { text: notice } : notice || {};
+    const base = { message: text, key, vars, failure: Boolean(error), at: new Date().toISOString() };
+    if (error) base.version = currentVersion().packageVersion;
+    const technical = error ? log.redact(describeError(error)) : null;
+    const forOwner = JSON.stringify({ type: 'error', data: technical ? { ...base, details: technical } : base });
+    const forGuest = technical
+      ? JSON.stringify({
+          type: 'error',
+          data: { ...base, details: logVisibility.redact(technical.split('\n')[0]) },
+        })
+      : forOwner;
     this.wss.clients.forEach((client) => {
       if (client.readyState === 1) {
-        client.send(payload);
+        client.send(client.identity && client.identity.master ? forOwner : forGuest);
       }
     });
   }

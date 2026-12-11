@@ -96,12 +96,14 @@ data/
 ├── uploads/                Archivos importados, nombrados por huella
 ├── cache/                  Pistas remotas precargadas en MP3
 ├── downloads/              Archivos descargados, si no se elige otra carpeta
-└── logs/                   Un registro por arranque + latest.log
+└── logs/                   interactive-music-player.log, en rotación (3 × 1 MB)
 ```
 
 La aplicación de escritorio guarda estos datos en otro sitio: `.env` y `data/`
 en `%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` y `downloads/` en
-`%LOCALAPPDATA%\Interactive Music Player`. Véase [10 — Versiones](10-versions.md).
+`%LOCALAPPDATA%\Interactive Music Player` (o en la carpeta de archivos elegida
+en sus ajustes), el registro en `%APPDATA%\Interactive Music Player\logs`. Véase
+[10 — Versiones](10-versions.md).
 
 La carpeta `tools/` alberga las herramientas de Windows, sin relación con el
 proceso del bot — ningún módulo de `src/` la referencia:

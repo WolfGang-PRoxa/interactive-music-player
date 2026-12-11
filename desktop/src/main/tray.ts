@@ -79,7 +79,7 @@ export class AppTray {
         checked: autostart,
         click: () => this.actions.toggleAutostart(),
       },
-      { label: 'Ouvrir les journaux', click: () => this.actions.logs() },
+      { label: 'Ouvrir le journal', click: () => this.actions.logs() },
       { type: 'separator' },
       { label: owned ? 'Éteindre le bot et quitter' : 'Quitter', click: () => this.actions.quit() },
     ];

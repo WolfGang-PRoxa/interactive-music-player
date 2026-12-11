@@ -77,6 +77,7 @@ function getToken() {
     const stored = fs.readFileSync(TOKEN_FILE, 'utf8').trim();
     if (stored) {
       token = stored;
+      log.addSecret(token);
       // Les installations d'avant ce correctif ont un fichier ouvert :
       // le refermer ici les rattrape, une fois, au premier démarrage.
       hardenTokenFile();
@@ -87,6 +88,7 @@ function getToken() {
   }
 
   token = crypto.randomBytes(32).toString('hex');
+  log.addSecret(token);
   try {
     fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
     fs.writeFileSync(TOKEN_FILE, token, { encoding: 'utf8', mode: 0o600 });

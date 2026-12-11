@@ -96,12 +96,14 @@ data/
 ├── uploads/                Importierte Dateien, nach Prüfsumme benannt
 ├── cache/                  Vorgeladene entfernte Titel als MP3
 ├── downloads/              Heruntergeladene Dateien, wenn kein anderer Ordner gewählt ist
-└── logs/                   Ein Protokoll je Start + latest.log
+└── logs/                   interactive-music-player.log, rotiert (3 × 1 MB)
 ```
 
 Die Desktop-Anwendung legt diese Daten anderswo ab: `.env` und `data/` in
 `%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` und `downloads/` in
-`%LOCALAPPDATA%\Interactive Music Player`. Siehe [10 — Versionen](10-versions.md).
+`%LOCALAPPDATA%\Interactive Music Player` (oder dem in ihren Einstellungen
+gewählten Dateiordner), das Protokoll in `%APPDATA%\Interactive Music Player\logs`.
+Siehe [10 — Versionen](10-versions.md).
 
 Der Ordner `tools/` trägt das Windows-Werkzeug, ohne Bezug zum Prozess des Bots
 — kein Modul aus `src/` verweist darauf:

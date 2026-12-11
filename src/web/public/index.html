@@ -2954,6 +2954,30 @@
               </div>
 
               <!--
+                        Un problème ? — « Signaler un problème » ouvre la page
+                        « New issue » du dépôt, déjà remplie (version, système,
+                        fin du journal pour le propriétaire). « Ouvrir le
+                        journal » n'existe que dans la fenêtre de l'application
+                        de bureau. Voir js/problems.js.
+                    -->
+              <div class="setting-item-row">
+                <div class="setting-item-label">
+                  <span data-i18n="problem_label">Un problème ?</span>
+                  <span class="setting-item-hint" data-i18n="problem_hint"
+                    >Le journal garde le détail des erreurs, sans jeton ni mot de passe.</span
+                  >
+                </div>
+                <div class="desktop-update-actions">
+                  <button id="btn-open-log" class="maint-btn secondary hidden" type="button">
+                    <span data-i18n="problem_open_log">Ouvrir le journal</span>
+                  </button>
+                  <button id="btn-report-problem" class="maint-btn secondary" type="button">
+                    <span data-i18n="problem_report">Signaler un problème</span>
+                  </button>
+                </div>
+              </div>
+
+              <!--
                         Mises à jour de l'application — seulement dans la
                         fenêtre de l'application de bureau, qui expose
                         `window.impDesktop` ; ailleurs (navigateur, téléphone)
@@ -3021,6 +3045,54 @@
                     <input type="checkbox" id="desktop-close-to-tray" />
                     <span class="switch-slider"></span>
                   </label>
+                </div>
+                <!--
+                        Dossiers de l'application (standard « Données ») : le
+                        dossier des données (`.env`, playlists, journal) s'ouvre ;
+                        le dossier des fichiers (imports, téléchargements, cache)
+                        s'ouvre et se déplace, au prochain démarrage du bot.
+                        Voir js/desktop.js et desktop/src/main/filesFolder.ts.
+                    -->
+                <div class="setting-item-row" id="desktop-data-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_data_label">Dossier des données :</span>
+                    <span class="setting-item-hint"
+                      ><span data-i18n="desktop_data_hint">Réglages, playlists et journal</span> —
+                      <span class="desktop-path" id="desktop-data-path"></span
+                    ></span>
+                  </div>
+                  <div class="desktop-update-actions">
+                    <button id="btn-desktop-open-data" class="maint-btn secondary" type="button">
+                      <span data-i18n="desktop_open">Ouvrir</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="setting-item-row hidden" id="desktop-files-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_files_label">Dossier des fichiers :</span>
+                    <span class="setting-item-hint"
+                      ><span data-i18n="desktop_files_hint">Imports, téléchargements et cache</span> —
+                      <span class="desktop-path" id="desktop-files-path"></span
+                    ></span>
+                    <span class="setting-item-hint hidden" id="desktop-files-pending" aria-live="polite"></span>
+                  </div>
+                  <div class="desktop-update-actions">
+                    <button id="btn-desktop-open-files" class="maint-btn secondary" type="button">
+                      <span data-i18n="desktop_open">Ouvrir</span>
+                    </button>
+                    <button id="btn-desktop-move-files" class="maint-btn secondary" type="button">
+                      <span data-i18n="desktop_files_move">Déplacer…</span>
+                    </button>
+                    <button id="btn-desktop-default-files" class="maint-btn secondary hidden" type="button">
+                      <span data-i18n="desktop_files_default">Dossier par défaut</span>
+                    </button>
+                    <button id="btn-desktop-restart-files" class="maint-btn primary hidden" type="button">
+                      <span data-i18n="desktop_files_restart">Redémarrer maintenant</span>
+                    </button>
+                    <button id="btn-desktop-cancel-files" class="maint-btn secondary hidden" type="button">
+                      <span data-i18n="desktop_files_cancel">Annuler</span>
+                    </button>
+                  </div>
                 </div>
                 <div class="setting-item-row hidden" id="desktop-legacy-row">
                   <div class="setting-item-label">
@@ -5111,6 +5183,7 @@
       <!-- Après docs.js : il emprunte son rendu du Markdown pour les entrées. -->
       <script src="js/changelog.js"></script>
       <script src="js/desktop.js"></script>
+      <script src="js/problems.js"></script>
       <script src="js/memoryBreakdown.js"></script>
       <!-- Après queue.js et playlists.js : ils traduisent les gestes vers leurs
          gestionnaires de glisser-déposer, qui doivent donc être en place.

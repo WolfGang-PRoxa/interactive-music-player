@@ -722,7 +722,9 @@
         window.MusicPlayer.onMemorySamples(data);
       }
     } else if (type === 'error') {
-      showToast(data.message);
+      // Traduite, et pour un vrai échec accompagnée de ses détails : js/problems.js.
+      if (typeof window.MusicPlayer.showServerNotice === 'function') window.MusicPlayer.showServerNotice(data);
+      else showToast(data.message);
     } else if (type === 'status') {
       if (data.status === 'starting') {
         setBotStarting(true);

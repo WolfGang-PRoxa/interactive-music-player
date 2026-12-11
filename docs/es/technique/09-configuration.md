@@ -82,7 +82,7 @@ las ponen ellos mismos. Véase [10 — Versiones](10-versions.md).
 | Variable | Predeterminado | Función |
 |---|---|---|
 | `LOG_LEVEL` | `debug` | Umbral: `debug`, `info`, `warn`, `error` |
-| `LOG_RETENTION` | `20` | Número de registros conservados en `data/logs` |
+| `IMP_LOG_DIR` | `data/logs` | Carpeta del registro; la define la aplicación de escritorio (`%APPDATA%\Interactive Music Player\logs`) |
 
 ### Variables sin efecto
 

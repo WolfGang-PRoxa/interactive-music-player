@@ -275,6 +275,9 @@ class PlaybackStateManager {
 
     const data = readJsonSafe(this.filepath, '[PlaybackState]');
     if (!data) return;
+    // Fichiers importés dont le dossier a changé de place (utils/relocate.js).
+    const relocated = require('../utils/relocate').relocateMovedFiles(data);
+    if (relocated > 0) log.info(`[PlaybackState] ${relocated} imported file path(s) updated.`);
     try {
       log.info('[PlaybackState] Restoring the playback queues...');
       if (isRestart) {

@@ -85,8 +85,6 @@ window.MusicPlayer = window.MusicPlayer || {};
     config_LOG_LEVEL_option_info: 'Informations',
     config_LOG_LEVEL_option_warn: 'Avertissements',
     config_LOG_LEVEL_option_error: 'Erreurs seulement',
-    config_LOG_RETENTION_label: 'Journaux conservés',
-    config_LOG_RETENTION_hint: 'Un par démarrage, 20 par défaut.',
     config_option_default: 'Par défaut',
     config_secret_set: 'Renseigné — saisir pour remplacer',
     config_secret_unset: 'Non renseigné',

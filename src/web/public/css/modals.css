@@ -3893,6 +3893,20 @@ input[type='range']::-moz-range-thumb:hover {
   gap: 0.5rem;
 }
 
+/* Chemin d'un dossier (js/desktop.js) : long, il se coupe n'importe où
+   plutôt que d'élargir la ligne. */
+.desktop-path {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+#desktop-data-row,
+#desktop-files-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Un libellé long passe à la ligne ; l'interrupteur reste à sa droite. */
 .desktop-updates .setting-item-row > .switch {
   flex-shrink: 0;

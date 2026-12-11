@@ -15,6 +15,15 @@ describe('settings', () => {
       showNotes: true,
     });
     expect(s.closeToTray).toBe(true);
+    expect(s.filesDir).toBeNull();
+    expect(s.pendingFilesDir).toBeNull();
+  });
+
+  it('le dossier des fichiers et son déplacement en attente', () => {
+    const s = normalize({ filesDir: 'D:\\IMP', pendingFilesDir: '   ' });
+    expect(s.filesDir).toBe('D:\\IMP');
+    expect(s.pendingFilesDir).toBeNull();
+    expect(normalize({ filesDir: 42 }).filesDir).toBeNull();
   });
 
   it('ramène des valeurs invalides aux valeurs par défaut', () => {

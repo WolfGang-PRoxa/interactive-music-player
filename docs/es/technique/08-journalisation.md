@@ -81,7 +81,7 @@ acoplamiento está invertido — `WebServer` se suscribe a él.
           ├──► process.stdout / stderr        (terminal)
           ├──► historial en memoria (200)      (clientes nuevos)
           ├──► suscriptores                    (WebServer → WebSocket)
-          └──► búfer → data/logs/*.log         (agrupado)
+          └──► búfer → logs/interactive-music-player.log (agrupado, en rotación)
 ```
 
 ### Suscripción
@@ -111,48 +111,90 @@ mostraba, por tanto, nada aprovechable para diagnosticar una avería.
 
 ### Escritura en disco
 
-Dos archivos por ejecución:
+Un solo archivo, en rotación, según el estándar «Errores y registros» de las
+aplicaciones del autor ([`logCore.js`](../../../src/utils/logCore.js)):
 
-- `data/logs/<AAAA-MM-DD_HH-MM-SS>.log` — registro de la instancia;
-- `data/logs/latest.log` — reescrito en cada arranque, siempre el más reciente.
+- `interactive-music-player.log`, luego `.1.log` y `.2.log`: alrededor de 1 MB
+  cada uno, tres archivos como máximo; más allá, el más antiguo desaparece;
+- en la carpeta de datos: `%APPDATA%\Interactive Music Player\logs` para la
+  aplicación de escritorio, `data/logs` para un clon del repositorio.
 
-Las líneas se **agrupan**: escritura tras 250 ms o 64 entradas, en lugar de dos
-`appendFileSync` síncronos por línea. `flush()` fuerza la escritura y está
-conectado a `process.on('exit')`, lo que cubre los reinicios por
-`process.exit()`.
+El bot y la aplicación de escritorio escriben **en el mismo archivo**: el tamaño
+se vuelve a leer antes de cada escritura, para que la rotación hecha por uno la
+vea el otro. La aplicación añade sus propias líneas (`[app]`, `[window]`) y lo
+que el proceso del bot escribe en su salida (`[node]`): un módulo que falta, un
+error de sintaxis, todo lo que ocurre antes de abrir el registro. Bajo la
+aplicación, el bot ya no copia nada en su salida estándar, que nadie lee.
 
-Formato de línea:
+Las líneas se **agrupan**: escritura tras 250 ms o 64 entradas. `flush()` fuerza
+la escritura y está conectado a `process.on('exit')`.
+
+Formato de línea — fecha, nivel, versión, parte de la aplicación, mensaje; el
+resto de un mensaje de varias líneas se sangra cuatro espacios:
 
 ```
-[2026-08-02 21:05:07] [ERROR  ] [Player] Erreur de lecture : ...
+2026-12-11 15:02:11 ERROR v0.2.0 [bot] [WebServer] Play error: Error: …
+    at …
 ```
 
-### Retención
+### Secretos
 
-`LOG_RETENTION` registros conservados (por defecto 20). La purga se ejecuta
-**después** de la creación del registro actual, de modo que la carpeta contiene
-como mucho `N` archivos, incluido el de la instancia en curso. `latest.log` nunca
-se purga.
+Nada que dé acceso llega al disco ni al terminal del panel: los valores de las
+variables cuyo nombre contiene `TOKEN`, `SECRET`, `PASSWORD` o `KEY`, el token
+del panel y las formas conocidas (token de Discord, tokens de GitHub, JWT, token
+de túnel de Cloudflare, cabeceras `Authorization`, parámetros `?token=`). La
+carpeta personal pasa a ser `%USERPROFILE%`.
+
+Los registros de las versiones 0.1.0 y anteriores (un archivo por arranque,
+`latest.log`, `desktop-process.log`) se eliminan en el primer arranque.
 
 ---
 
 ## Configuración
 
-`log.configure()` se invoca una vez, al cargarse
+`log.configure()` se llama una vez, al cargar
 [`WebServer.js`](../../../src/web/WebServer.js):
 
 ```js
 log.configure({
-    dir: path.join(process.cwd(), 'data/logs'),
-    level: process.env.LOG_LEVEL || 'debug',
-    retention: Number(process.env.LOG_RETENTION) || 20,
+  dir: (process.env.IMP_LOG_DIR || '').trim() || path.join(process.cwd(), 'data', 'logs'),
+  level: process.env.LOG_LEVEL || 'debug',
+  version: currentVersion().packageVersion || '?',
+  echo: process.env.IMP_SUPERVISOR !== 'desktop',
 });
 ```
 
-Sin llamada a `configure()`, el logger funciona pero solo escribe en la salida
-estándar. Es el caso de
-[`deploy-commands.js`](../../../src/deploy-commands.js), que no carga el servidor
-web.
+La aplicación de escritorio define `IMP_LOG_DIR`. Sin llamada a `configure()`,
+el logger solo escribe en la salida estándar. Es el caso de
+[`deploy-commands.js`](../../../src/deploy-commands.js), que no carga el
+servidor web.
+
+---
+
+## Lo que ve el usuario
+
+El servidor avisa al panel con `webServer._sendError(notice, error)`: `notice`
+lleva una clave de traducción (`locales/*.json`), su texto de reserva y sus
+valores. El usuario lee un mensaje en su idioma que dice qué ha pasado y qué
+hacer — nunca una traza técnica.
+
+Ante un **fallo real**, quien llama pasa también el error (que ya ha
+registrado): el botón de copiar de la notificación pasa a ser «Copiar los
+detalles» (hora, versión, mensaje, error técnico sin secretos; para un invitado,
+solo su primera línea, sin rutas), y la notificación ofrece «Abrir el registro»
+en la ventana de la aplicación, «Informar de un problema» en otros lugares. Ver
+[`js/problems.js`](../../../src/web/public/js/problems.js).
+
+«Informar de un problema», en los ajustes y en las pantallas de fallo de la
+aplicación, abre la página «New issue» del repositorio rellenada con la versión,
+el sistema y — solo para el propietario — las 40 últimas líneas del registro
+([`report.js`](../../../src/web/report.js), ruta `/api/report`).
+
+Los errores imprevistos se capturan todos: los del bot
+([`index.js`](../../../src/index.js), que los escribe y luego se detiene), los
+del proceso principal de la aplicación y de sus ventanas
+([`journal.ts`](../../../desktop/src/main/journal.ts)), los del navegador
+(`clientErrors.js`).
 
 ---
 

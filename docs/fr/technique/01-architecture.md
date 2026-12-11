@@ -96,12 +96,14 @@ data/
 ├── uploads/                Fichiers importés, nommés par empreinte
 ├── cache/                  Pistes distantes préchargées en MP3
 ├── downloads/              Fichiers téléchargés, si aucun autre dossier n'est choisi
-└── logs/                   Un journal par démarrage + latest.log
+└── logs/                   interactive-music-player.log, en rotation (3 × 1 Mo)
 ```
 
 L'application de bureau range ces données ailleurs : `.env` et `data/` dans
 `%APPDATA%\Interactive Music Player`, `uploads/`, `cache/` et `downloads/` dans
-`%LOCALAPPDATA%\Interactive Music Player`. Voir [10 — Versions](10-versions.md).
+`%LOCALAPPDATA%\Interactive Music Player` (ou le dossier des fichiers choisi dans
+ses réglages), le journal dans `%APPDATA%\Interactive Music Player\logs`. Voir
+[10 — Versions](10-versions.md).
 
 Le dossier `tools/` porte l'outillage Windows, sans lien avec le processus du
 bot — aucun module de `src/` ne le référence :

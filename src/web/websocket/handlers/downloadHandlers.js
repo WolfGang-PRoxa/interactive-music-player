@@ -351,21 +351,30 @@ async function handleDownloadTrack(ctx) {
   try {
     dir = targetDir();
   } catch (err) {
-    log.error('[Download] Destination folder unusable:', err.message);
-    webServer._sendError(`Dossier de téléchargement inutilisable : ${err.message}`);
+    log.error('[Download] Destination folder unusable:', err);
+    webServer._sendError(
+      {
+        key: 'error_download_dir',
+        text: 'Le dossier de téléchargement est inutilisable. Choisissez-en un autre dans la boîte d’ajout.',
+      },
+      err,
+    );
     return;
   }
 
   try {
     const searchResult = await searchLocalAwareTrack(player, query);
     if (!searchResult || !searchResult.tracks || searchResult.tracks.length === 0) {
-      webServer._sendError('Ce morceau est introuvable : sa source ne répond pas.');
+      webServer._sendError({
+        key: 'error_source_unreachable',
+        text: 'Ce morceau est introuvable pour le moment : sa source ne répond pas.',
+      });
       return;
     }
 
     const track = searchResult.tracks[0];
     const title = track.title || query;
-    webServer._sendError(`Téléchargement de « ${title} »…`);
+    webServer._sendError({ key: 'notice_download_started', text: `Téléchargement de « ${title} »…`, vars: { title } });
 
     // Un fichier du disque : copié tel quel. Le transcoder reviendrait à
     // dégrader un original que l'utilisateur possède déjà.
@@ -451,20 +460,30 @@ async function handleDownloadTrack(ctx) {
         if (wanted === fallback) throw err;
 
         log.warn(`[Download] ${wanted} failed for ${trackTitle} (${err.message}); ` + `falling back to ${fallback}.`);
-        webServer._sendError(
-          `Le format ${wanted.toUpperCase()} n'a pas abouti pour « ${trackTitle} » : ` +
+        webServer._sendError({
+          key: 'notice_download_fallback',
+          text:
+            `Le format ${wanted.toUpperCase()} n'a pas abouti pour « ${trackTitle} » : ` +
             `écriture en ${fallback.toUpperCase()}.`,
-        );
+          vars: { format: wanted.toUpperCase(), title: trackTitle, fallback: fallback.toUpperCase() },
+        });
 
         written = await attempt(fallback);
       }
     }
 
     log.success(`[Download] ${title} written to ${written}`);
-    webServer._sendError(`« ${path.basename(written)} » enregistré dans ${dir}`);
+    webServer._sendError({
+      key: 'notice_download_saved',
+      text: `« ${path.basename(written)} » enregistré dans ${dir}`,
+      vars: { file: path.basename(written), dir },
+    });
   } catch (err) {
-    log.error('[Download] Failed:', err.message);
-    webServer._sendError(`Téléchargement impossible : ${err.message}`);
+    log.error('[Download] Failed:', err);
+    webServer._sendError(
+      { key: 'error_download_failed', text: 'Le téléchargement a échoué. Réessayez, ou choisissez un autre format.' },
+      err,
+    );
   }
 }
 

@@ -82,7 +82,7 @@ der Bot setzen sie selbst. Siehe [10 — Versionen](10-versions.md).
 | Variable | Vorgabe | Rolle |
 |---|---|---|
 | `LOG_LEVEL` | `debug` | Schwelle: `debug`, `info`, `warn`, `error` |
-| `LOG_RETENTION` | `20` | Zahl der in `data/logs` aufbewahrten Protokolle |
+| `IMP_LOG_DIR` | `data/logs` | Ordner des Protokolls; von der Desktop-App gesetzt (`%APPDATA%\Interactive Music Player\logs`) |
 
 ### Variablen ohne Wirkung
 

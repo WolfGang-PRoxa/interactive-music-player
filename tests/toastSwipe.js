@@ -75,6 +75,13 @@ function makeElement(id) {
       delete listeners[type];
     },
     matches: () => false,
+    attributes: {},
+    setAttribute(name, value) {
+      el.attributes[name] = String(value);
+    },
+    getAttribute(name) {
+      return name in el.attributes ? el.attributes[name] : null;
+    },
     // Le déménagement en plein écran se lit sur le parent : un appendChild
     // qui ne note rien laisserait croire que la notification n'a pas bougé.
     appendChild(child) {

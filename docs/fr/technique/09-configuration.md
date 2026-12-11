@@ -82,7 +82,7 @@ bureau et le bot les posent eux-mêmes. Voir [10 — Versions](10-versions.md).
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `LOG_LEVEL` | `debug` | Seuil : `debug`, `info`, `warn`, `error` |
-| `LOG_RETENTION` | `20` | Nombre de journaux conservés dans `data/logs` |
+| `IMP_LOG_DIR` | `data/logs` | Dossier du journal ; posé par l'application de bureau (`%APPDATA%\Interactive Music Player\logs`) |
 
 ### Variables sans effet
 

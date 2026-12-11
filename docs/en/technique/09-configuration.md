@@ -82,7 +82,7 @@ themselves. See [10 — Versions](10-versions.md).
 | Variable | Default | Role |
 |---|---|---|
 | `LOG_LEVEL` | `debug` | Threshold: `debug`, `info`, `warn`, `error` |
-| `LOG_RETENTION` | `20` | Number of logs kept in `data/logs` |
+| `IMP_LOG_DIR` | `data/logs` | Folder of the log; set by the desktop app (`%APPDATA%\Interactive Music Player\logs`) |
 
 ### Variables with no effect
 

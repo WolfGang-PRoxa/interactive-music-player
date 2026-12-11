@@ -102,11 +102,18 @@ async function handlePlayNow(ctx) {
         queue.virtualLastUpdated = Date.now();
         webServer.broadcastState(currentGuildId);
       } else {
-        webServer._sendError(`Impossible de trouver le morceau : ${queryOrUrl}`);
+        webServer._sendError({
+          key: 'error_track_not_found',
+          text: `Impossible de trouver le morceau : ${queryOrUrl}`,
+          vars: { query: queryOrUrl },
+        });
       }
     } catch (err) {
-      log.error('[WebServer] Virtual playNow error:', err.message);
-      webServer._sendError(`Impossible de jouer maintenant : ${err.message}`);
+      log.error('[WebServer] Virtual playNow error:', err);
+      webServer._sendError(
+        { key: 'error_play_now', text: "Ce morceau n'a pas pu être lancé. Réessayez dans un instant." },
+        err,
+      );
     }
   } else {
     if (queue && queue.currentTrack) {
@@ -118,11 +125,18 @@ async function handlePlayNow(ctx) {
           await queue.node.skip();
           webServer.broadcastState(currentGuildId);
         } else {
-          webServer._sendError(`Impossible de trouver le morceau : ${queryOrUrl}`);
+          webServer._sendError({
+            key: 'error_track_not_found',
+            text: `Impossible de trouver le morceau : ${queryOrUrl}`,
+            vars: { query: queryOrUrl },
+          });
         }
       } catch (err) {
-        log.error('[WebServer] playNow error:', err.message);
-        webServer._sendError(`Impossible de jouer maintenant : ${err.message}`);
+        log.error('[WebServer] playNow error:', err);
+        webServer._sendError(
+          { key: 'error_play_now', text: "Ce morceau n'a pas pu être lancé. Réessayez dans un instant." },
+          err,
+        );
       }
     } else {
       await ctx.dispatch({ type: 'play', guildId: currentGuildId, data: { query: queryOrUrl } });
@@ -164,7 +178,10 @@ async function handleMoveOrInsertTrack(ctx) {
         // la connexion, vidéo retirée — passait ainsi pour un
         // glisser-déposer cassé.
         log.warn(`[WebServer] Insertion abandoned, track unresolvable: ${url}`);
-        webServer._sendError('Ce morceau est introuvable pour le moment : sa source ne répond pas.');
+        webServer._sendError({
+          key: 'error_source_unreachable',
+          text: 'Ce morceau est introuvable pour le moment : sa source ne répond pas.',
+        });
         return;
       }
 

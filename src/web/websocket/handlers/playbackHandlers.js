@@ -40,7 +40,10 @@ async function handlePlay(ctx) {
       voiceChannel = webServer._findActiveVoiceChannel(guild);
     }
     if (!voiceChannel) {
-      webServer._sendError('Vous devez rejoindre un salon vocal pour lancer de la musique.');
+      webServer._sendError({
+        key: 'error_join_voice_first',
+        text: 'Vous devez rejoindre un salon vocal pour lancer de la musique.',
+      });
       return;
     }
   }
@@ -95,7 +98,10 @@ async function handlePlay(ctx) {
       log.warn(
         `[Play] Local path refused to guest ` + `${ws.identity?.session?.userId || '?'}: outside the media roots.`,
       );
-      webServer._sendError('Ce dossier est en dehors de la bibliothèque musicale du bot.');
+      webServer._sendError({
+        key: 'error_outside_library',
+        text: 'Ce dossier est en dehors de la bibliothèque musicale du bot.',
+      });
       return;
     }
 
@@ -105,7 +111,11 @@ async function handlePlay(ctx) {
         // C'est un dossier
         const audioFiles = LocalFilePlayer.scanDirectory(resolvedPath);
         if (audioFiles.length === 0) {
-          webServer._sendError(`Aucun fichier audio trouvé dans le dossier : ${query}`);
+          webServer._sendError({
+            key: 'error_no_audio_in_folder',
+            text: `Aucun fichier audio trouvé dans le dossier : ${query}`,
+            vars: { folder: query },
+          });
           return;
         }
         if (isPersonal) {
@@ -197,14 +207,22 @@ async function handlePlay(ctx) {
           }
         }
       } else {
-        webServer._sendError(`Le fichier n'est pas un format audio supporté : ${path.basename(resolvedPath)}`);
+        webServer._sendError({
+          key: 'error_unsupported_file',
+          text: `Le fichier n'est pas un format audio supporté : ${path.basename(resolvedPath)}`,
+          vars: { file: path.basename(resolvedPath) },
+        });
         return;
       }
     } else {
       // Normal play (YouTube, Spotify, YouTube Music, etc.)
       const searchResult = await searchLocalAwareTrack(player, query);
       if (!searchResult || !searchResult.tracks || searchResult.tracks.length === 0) {
-        webServer._sendError(`Aucun résultat trouvé pour : ${query}`);
+        webServer._sendError({
+          key: 'error_no_results',
+          text: `Aucun résultat trouvé pour : ${query}`,
+          vars: { query },
+        });
         return;
       }
 
@@ -245,7 +263,14 @@ async function handlePlay(ctx) {
       }
     }
   } catch (err) {
-    webServer._sendError(`Erreur lors de la lecture : ${err.message}`);
+    log.error('[WebServer] Play error:', err);
+    webServer._sendError(
+      {
+        key: 'error_play_failed',
+        text: "La lecture n'a pas pu démarrer. Réessayez ; si cela se répète, les détails sont dans le journal.",
+      },
+      err,
+    );
   }
 }
 
@@ -721,7 +746,10 @@ async function handleStartPlaybackSource(ctx) {
   let voiceChannel = ws && ws.selectedVoiceChannelId ? guild.channels.cache.get(ws.selectedVoiceChannelId) : null;
   if (!voiceChannel) voiceChannel = webServer._findActiveVoiceChannel(guild);
   if (!voiceChannel) {
-    webServer._sendError('Vous devez rejoindre un salon vocal pour lancer de la musique.');
+    webServer._sendError({
+      key: 'error_join_voice_first',
+      text: 'Vous devez rejoindre un salon vocal pour lancer de la musique.',
+    });
     return;
   }
 
@@ -738,8 +766,11 @@ async function handleStartPlaybackSource(ctx) {
     // rejouer la même piste en boucle.
     await queue.node.play();
   } catch (err) {
-    log.error('[WebServer] Queue start error:', err.message);
-    webServer._sendError(`Impossible de lancer la file d'attente : ${err.message}`);
+    log.error('[WebServer] Queue start error:', err);
+    webServer._sendError(
+      { key: 'error_queue_start', text: "La file d'attente n'a pas pu démarrer. Réessayez dans un instant." },
+      err,
+    );
     return;
   }
 

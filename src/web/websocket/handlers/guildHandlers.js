@@ -355,8 +355,14 @@ async function handleSelectChannel(ctx) {
             webServer.client.setupDucking(targetGuildId);
           }
         } catch (err) {
-          log.error('[WebServer] Voice channel connection error:', err.message);
-          webServer._sendError(`Impossible de rejoindre le salon vocal : ${err.message}`);
+          log.error('[WebServer] Voice channel connection error:', err);
+          webServer._sendError(
+            {
+              key: 'error_voice_join',
+              text: 'Impossible de rejoindre le salon vocal. Vérifiez que le bot a le droit de s’y connecter, puis réessayez.',
+            },
+            err,
+          );
         }
       }
     }

@@ -107,13 +107,25 @@ produit, dans l'onglet _Actions_.
 | Quoi                                                                | Windows                                             |
 | ------------------------------------------------------------------- | --------------------------------------------------- |
 | Le programme (remplacé à chaque mise à jour)                        | `%LOCALAPPDATA%\Programs\interactive-music-player\` |
-| `.env`, playlists, réglages, sessions, journaux                     | `%APPDATA%\Interactive Music Player\`               |
+| `.env`, playlists, réglages, sessions, `logs\`                      | `%APPDATA%\Interactive Music Player\`               |
 | Réglages de l'application (mises à jour, fenêtre)                   | `%APPDATA%\Interactive Music Player\desktop.json`   |
 | Cache de préchargement, fichiers envoyés, téléchargements, Chromium | `%LOCALAPPDATA%\Interactive Music Player\`          |
 
 Sous Linux : `~/.config/Interactive Music Player/` et
 `~/.local/share/Interactive Music Player/`. Rien ne va dans _Documents_, et une
 mise à jour ne touche jamais aux données.
+
+Le journal, `logs\interactive-music-player.log`, est commun à l'application et
+au bot : trois fichiers d'environ 1 Mo en rotation, la date, le niveau et la
+version sur chaque ligne, aucun jeton ni mot de passe. « Ouvrir le journal » est
+dans le menu de l'icône, sur les écrans de panne et dans les réglages du tableau
+de bord, à côté de « Signaler un problème ».
+
+Les paramètres généraux du tableau de bord ouvrent le dossier des données et le
+dossier des fichiers (imports, téléchargements, cache), et déplacent le dossier
+des fichiers : « Déplacer… » choisit la nouvelle place, et les fichiers y vont au
+prochain démarrage du bot (copiés et vérifiés d'abord s'il s'agit d'un autre
+disque ; rien n'est supprimé si quoi que ce soit échoue).
 
 ### Garder une installation existante
 

@@ -103,13 +103,23 @@ that produced it, in the _Actions_ tab.
 | What                                                 | Windows                                             |
 | ---------------------------------------------------- | --------------------------------------------------- |
 | The program (replaced by each update)                | `%LOCALAPPDATA%\Programs\interactive-music-player\` |
-| `.env`, playlists, settings, sessions, logs          | `%APPDATA%\Interactive Music Player\`               |
+| `.env`, playlists, settings, sessions, `logs\`       | `%APPDATA%\Interactive Music Player\`               |
 | App settings (updates, window)                       | `%APPDATA%\Interactive Music Player\desktop.json`   |
 | Preload cache, uploaded files, downloads, Chromium's | `%LOCALAPPDATA%\Interactive Music Player\`          |
 
 On Linux: `~/.config/Interactive Music Player/` and
 `~/.local/share/Interactive Music Player/`. Nothing goes to _Documents_, and an
 update never touches the data.
+
+The log, `logs\interactive-music-player.log`, is shared by the app and the bot:
+three rotated files of about 1 MB, the date, level and version on every line,
+no token or password. "Open the log" is in the icon's menu, on the failure
+screens and in the dashboard's settings, beside "Report a problem".
+
+The dashboard's general settings open the data folder and the files folder
+(uploads, downloads, cache), and move the files folder: "Move…" picks the new
+place, and the files go there the next time the bot starts (copied and checked
+first when it is another drive; nothing is deleted if anything fails).
 
 ### Keeping an existing install
 

@@ -29,6 +29,7 @@ import { botEnvironment, entryPoint, envFile, isBotRoot, logsDir, type Layout } 
 import { inviteUrl, looksLikeToken, PORTAL_URL, validateToken } from './discord';
 import { answers, dashboardUrl, endpointOf, send } from './endpoint';
 import { hasToken, readEnv, setEnvValues } from './envFile';
+import type { Journal } from './journal';
 import { lastLines } from './links';
 import {
   defaultSetup,
@@ -96,6 +97,16 @@ export interface SupervisorOptions {
   saveChosenRoot(root: string | null): void;
   /** Avant un premier lancement : reprise des données d'une version précédente. */
   beforeLaunch?(layout: Layout, progress: (caption: string) => void): Promise<void>;
+  /**
+   * Un déplacement du dossier des fichiers en attente : fait avant le lancement
+   * suivant, quand le bot ne tourne pas. `run` ne lève pas : un échec laisse
+   * l'ancien dossier en service, et l'application le dit à sa façon.
+   */
+  filesMove?: { pending(): boolean; run(progress: (caption: string) => void): Promise<void> };
+  /** Les écrans de panne proposent « Signaler un problème » (action `report`). */
+  reportable?: boolean;
+  /** Le journal de l'application : la sortie du bot et les pannes y sont écrites. */
+  journal?: Journal;
   env?: NodeJS.ProcessEnv;
 }
 
@@ -140,12 +151,20 @@ export class Supervisor {
   private prepared = false;
   private readonly host: Host;
   private readonly env: NodeJS.ProcessEnv;
+  private readonly journal: Journal | null;
 
   constructor(private readonly options: SupervisorOptions) {
     this.host = options.host;
     this.background = options.background;
     this.deployPending = options.deployPending;
     this.env = options.env ?? process.env;
+    this.journal = options.journal ?? null;
+  }
+
+  /** Les dernières lignes du journal de l'application, ou `null` s'il est vide. */
+  private journalTail(lines: number): string | null {
+    const found = this.journal?.tail(lines) ?? [];
+    return found.length ? found.join('\n') : null;
   }
 
   getSnapshot(): Snapshot {
@@ -192,6 +211,10 @@ export class Supervisor {
   }
 
   private showFailure(message: string, details: string | null, log: string | null, actions: Action[]): void {
+    this.journal?.error('app', details ? `${message} ${details}` : message);
+    if (this.options.reportable && !actions.some((action) => action.id === 'report')) {
+      actions = [...actions, secondary('report', 'Signaler un problème')];
+    }
     // La page d'attente n'a plus rien à attendre : la panne se dit dans la
     // fenêtre d'état. Un tableau de bord chargé, lui, reste ouvert.
     if (this.host.dashboardWaiting()) this.host.closeDashboard();
@@ -237,7 +260,13 @@ export class Supervisor {
     this.host.openExternal(await dashboardUrl(endpointOf(this.layout)));
   }
 
+  /** Ouvre le journal de l'application ; à défaut (rien d'écrit encore), son dossier. */
   openLogs(): void {
+    const file = this.journal?.file;
+    if (file && existsSync(file)) {
+      this.host.openPath(file);
+      return;
+    }
     if (!this.layout) return;
     const dir = logsDir(this.layout);
     mkdirSync(dir, { recursive: true });
@@ -284,12 +313,14 @@ export class Supervisor {
     if (await answers(endpointOf(layout))) return this.attach();
 
     const prepare = !this.prepared && this.options.beforeLaunch !== undefined;
+    const move = this.options.filesMove?.pending() ?? false;
     const installDeps = layout.origin !== 'packaged' && !existsSync(join(layout.codeRoot, 'node_modules'));
     const deploy = this.deployPending || installDeps;
     this.deployPending = false;
 
     const captions: string[] = [];
     if (prepare) captions.push('Reprise des données');
+    if (move) captions.push('Déplacement du dossier des fichiers');
     captions.push('Vérification de la configuration');
     if (installDeps) captions.push('Installation des dépendances');
     captions.push('Démarrage du serveur');
@@ -311,6 +342,21 @@ export class Supervisor {
       this.prepared = true;
       this.setStep(index, 'done');
       index += 1;
+    }
+
+    if (move) {
+      const step = index;
+      this.setStep(step, 'running');
+      await this.options.filesMove!.run((caption) => this.update((s) => (s.steps[step].caption = caption)));
+      this.setStep(step, 'done');
+      index += 1;
+      // Le bot reçoit le nouveau dossier par son environnement.
+      try {
+        layout = this.options.resolveLayout();
+        this.layout = layout;
+      } catch {
+        // inchangé : la résolution vient de réussir avec les mêmes réglages
+      }
     }
 
     // Configuration. L'absence de jeton n'est pas une panne : au premier
@@ -335,7 +381,7 @@ export class Supervisor {
         this.setStep(index, 'failed');
         return this.failLog("L'installation des dépendances a échoué.", tail(log, 12), [
           primary('start', 'Réessayer'),
-          secondary('open-logs', 'Ouvrir les journaux'),
+          secondary('open-logs', 'Ouvrir le journal'),
         ]);
       }
       this.setStep(index, 'done');
@@ -381,14 +427,14 @@ export class Supervisor {
         const code = this.lastExit;
         this.setStep(index, 'failed');
         if (code === RESTART_EXIT_CODE) return this.relaunch();
-        return this.reportExit(layout, code, true);
+        return this.reportExit(code, true);
       }
       if (await answers(endpointOf(layout))) break;
       if (Date.now() - started > 90_000) {
         this.setStep(index, 'failed');
-        return this.failLog('Le bot ne répond pas encore.', tail(join(logsDir(layout), 'latest.log'), 12), [
+        return this.failLog('Le bot ne répond pas encore.', this.journalTail(12), [
           primary('open-dashboard', 'Ouvrir quand même'),
-          secondary('open-logs', 'Ouvrir les journaux'),
+          secondary('open-logs', 'Ouvrir le journal'),
           secondary('restart', 'Redémarrer'),
         ]);
       }
@@ -411,35 +457,35 @@ export class Supervisor {
   }
 
   private spawnBot(layout: Layout, restart: boolean): void {
-    mkdirSync(logsDir(layout), { recursive: true });
     // Ce que Node écrit avant que le journal du bot ne soit ouvert — un module
-    // introuvable, une erreur de syntaxe — n'irait nulle part sans console.
-    const output = createWriteStream(join(logsDir(layout), 'desktop-process.log'));
+    // introuvable, une erreur de syntaxe — n'irait nulle part sans console :
+    // la sortie du processus entre dans le journal de l'application.
     const entry = entryPoint(layout);
-    output.write(`[Interactive Music Player] ${layout.node.command} ${entry}\n`);
+    this.journal?.info('app', `Starting the bot (${layout.origin}): ${layout.node.command} ${entry}`);
     const child = spawn(layout.node.command, [entry], {
       cwd: layout.workDir,
       env: botEnvironment(layout, this.env, { restart }),
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     });
-    child.stdout?.pipe(output, { end: false });
-    child.stderr?.pipe(output, { end: false });
+    child.stdout?.on('data', (chunk: Buffer) => this.journal?.output('node', 'stdout', chunk));
+    child.stderr?.on('data', (chunk: Buffer) => this.journal?.output('node', 'stderr', chunk));
 
     this.generation += 1;
     const generation = this.generation;
     this.child = child;
     this.lastExit = null;
     const onEnd = (code: number | null): void => {
-      output.end();
+      this.journal?.endOutput('node');
       if (this.generation !== generation) return;
+      this.journal?.info('app', `The bot exited with code ${code ?? -1}.`);
       this.child = null;
       this.lastExit = code ?? -1;
       this.exited(this.lastExit);
     };
     child.once('exit', onEnd);
     child.once('error', (err) => {
-      output.write(`[Interactive Music Player] ${err.message}\n`);
+      this.journal?.error('app', 'The bot process failed:', err);
       onEnd(-1);
     });
   }
@@ -458,23 +504,34 @@ export class Supervisor {
     // Une extinction demandée finit par « éteint », quel que soit le code.
     if (this.phase === 'stopping') {
       this.host.closeDashboard();
-      return this.reportExit(layout, 0, false);
+      return this.reportExit(0, false);
     }
     if (code === RESTART_EXIT_CODE) {
       void this.relaunch();
       return;
     }
     this.host.closeDashboard();
-    this.reportExit(layout, code, false);
+    this.reportExit(code, false);
   }
 
   /** Le bot a demandé à être relancé, ou on le force. */
   private async relaunch(): Promise<void> {
-    const layout = this.layout;
+    let layout = this.layout;
     if (!layout) return;
     this.phase = 'restarting';
     this.update((s) => sequence(s, 'Redémarrage en cours…', ['Redémarrage du bot', 'Ouverture du tableau de bord']));
     this.setStep(0, 'running');
+    // Le bot est arrêté : c'est le moment d'un déplacement du dossier des fichiers.
+    if (this.options.filesMove?.pending()) {
+      await this.options.filesMove.run((caption) => this.update((s) => (s.steps[0].caption = caption)));
+      try {
+        layout = this.options.resolveLayout();
+        this.layout = layout;
+      } catch {
+        // inchangé
+      }
+      this.update((s) => (s.steps[0].caption = 'Redémarrage du bot'));
+    }
     try {
       this.spawnBot(layout, true);
     } catch (err) {
@@ -492,13 +549,13 @@ export class Supervisor {
         this.setStep(1, 'failed');
         this.host.closeDashboard();
         if (code === RESTART_EXIT_CODE) return this.relaunch();
-        return this.reportExit(layout, code, true);
+        return this.reportExit(code, true);
       }
       if (await answers(endpointOf(layout))) break;
       if (Date.now() - started > 90_000) {
         this.setStep(1, 'failed');
-        return this.failLog('Le bot ne répond pas encore.', tail(join(logsDir(layout), 'latest.log'), 12), [
-          secondary('open-logs', 'Ouvrir les journaux'),
+        return this.failLog('Le bot ne répond pas encore.', this.journalTail(12), [
+          secondary('open-logs', 'Ouvrir le journal'),
         ]);
       }
       await sleep(100);
@@ -515,7 +572,7 @@ export class Supervisor {
   }
 
   /** Dit pourquoi le bot s'est arrêté, et ce qui le débloque. */
-  private reportExit(layout: Layout, code: number, atLaunch: boolean): void {
+  private reportExit(code: number, atLaunch: boolean): void {
     this.phase = 'idle';
     if (code === 0 && !atLaunch) {
       this.update((s) => {
@@ -532,8 +589,7 @@ export class Supervisor {
       return;
     }
 
-    const details =
-      tail(join(logsDir(layout), 'latest.log'), 20) ?? tail(join(logsDir(layout), 'desktop-process.log'), 20);
+    const details = this.journalTail(20);
 
     // Un jeton refusé est le seul échec de démarrage qui ait une réparation
     // évidente, et le plus probable sur une première installation.
@@ -541,14 +597,14 @@ export class Supervisor {
       return this.fail(
         'Discord a refusé le jeton du bot.',
         "Le jeton enregistré n'est plus accepté. Il a pu être régénéré depuis sur le portail, ou n'avoir été copié qu'en partie.",
-        [primary('reconfigure', 'Reconfigurer'), secondary('open-logs', 'Ouvrir les journaux')],
+        [primary('reconfigure', 'Reconfigurer'), secondary('open-logs', 'Ouvrir le journal')],
       );
     }
 
     const message = atLaunch ? "Le bot s'est arrêté aussitôt après son démarrage." : "Le bot s'est arrêté.";
-    this.failLog(message, details ?? `Code de sortie ${code}. Aucun détail dans les journaux.`, [
+    this.failLog(message, details ?? `Code de sortie ${code}. Aucun détail dans le journal.`, [
       primary('start', 'Relancer'),
-      secondary('open-logs', 'Ouvrir les journaux'),
+      secondary('open-logs', 'Ouvrir le journal'),
       secondary('quit', 'Quitter'),
     ]);
   }
@@ -631,7 +687,7 @@ export class Supervisor {
         return this.fail(
           "La demande de redémarrage n'a pas pu être transmise.",
           `Le tableau de bord n'a pas répondu sur le port ${endpoint.port}.`,
-          [secondary('open-logs', 'Ouvrir les journaux')],
+          [secondary('open-logs', 'Ouvrir le journal')],
         );
       }
       this.update((s) => sequence(s, 'Redémarrage en cours…', ["Arrêt de l'instance en cours", 'Redémarrage du bot']));
@@ -648,9 +704,9 @@ export class Supervisor {
       } else {
         this.setStep(1, 'failed');
         this.phase = 'idle';
-        this.failLog("Le bot n'est pas revenu.", tail(join(logsDir(layout), 'latest.log'), 12), [
+        this.failLog("Le bot n'est pas revenu.", this.journalTail(12), [
           primary('start', 'Démarrer le bot'),
-          secondary('open-logs', 'Ouvrir les journaux'),
+          secondary('open-logs', 'Ouvrir le journal'),
         ]);
       }
       return;
@@ -693,7 +749,7 @@ export class Supervisor {
         return this.fail(
           "La demande d'extinction n'a pas pu être transmise.",
           `Le tableau de bord n'a pas répondu sur le port ${endpoint.port}.`,
-          [secondary('open-logs', 'Ouvrir les journaux')],
+          [secondary('open-logs', 'Ouvrir le journal')],
         );
       }
       this.host.closeDashboard();
@@ -716,7 +772,7 @@ export class Supervisor {
         });
       } else {
         this.setStep(0, 'failed');
-        this.fail("Le bot ne s'est pas arrêté.", null, [secondary('open-logs', 'Ouvrir les journaux')]);
+        this.fail("Le bot ne s'est pas arrêté.", null, [secondary('open-logs', 'Ouvrir le journal')]);
       }
     }
   }

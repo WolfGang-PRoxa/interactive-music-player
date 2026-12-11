@@ -9,11 +9,15 @@
  *
  * Le logger est autonome : il n'a aucune dépendance vers le serveur web, qui
  * s'y abonne pour retransmettre les entrées au tableau de bord.
+ *
+ * Sur disque, il écrit le journal du standard des applications de l'auteur
+ * (voir logCore.js) : `interactive-music-player.log` en rotation, une ligne
+ * datée par entrée avec son niveau et la version, secrets masqués. Le masquage
+ * vaut aussi pour le terminal du tableau de bord : un jeton n'y paraît jamais.
  */
 
-const fs = require('fs');
-const path = require('path');
-const util = require('util');
+const os = require('os');
+const core = require('./logCore');
 
 /** Sévérités comparables. `success` est un `info` distingué à l'affichage. */
 const SEVERITY = {
@@ -33,23 +37,12 @@ const FLUSH_INTERVAL_MS = 250;
 /** Nombre d'entrées au-delà duquel on écrit sans attendre le minuteur. */
 const FLUSH_THRESHOLD = 64;
 
-const pad = (n) => String(n).padStart(2, '0');
-
 /**
  * Met un argument en forme pour l'affichage.
  * Les erreurs conservent leur pile : l'ancien JSON.stringify les réduisait à
  * « {} », ce qui rendait le tableau de bord inutilisable pour diagnostiquer.
  */
-function formatArg(arg) {
-  if (typeof arg === 'string') return arg;
-  if (arg instanceof Error) return arg.stack || `${arg.name}: ${arg.message}`;
-  if (arg === null || arg === undefined || typeof arg !== 'object') return String(arg);
-  try {
-    return util.inspect(arg, { depth: 2, colors: false, breakLength: Infinity });
-  } catch (e) {
-    return String(arg);
-  }
-}
+const formatArg = core.describe;
 
 class Logger {
   constructor() {
@@ -57,9 +50,14 @@ class Logger {
     this.history = [];
     this.subscribers = new Set();
 
-    this.logsDir = null;
-    this.instanceFile = null;
-    this.latestFile = null;
+    /** Fichier en rotation (logCore), ou `null` tant que configure() n'a pas été appelé. */
+    this.file = null;
+    this.version = '?';
+    this.scope = 'bot';
+    /** Sous l'application de bureau, personne ne lit la sortie standard : elle se tait. */
+    this.echo = true;
+    this.home = os.homedir();
+    this.secrets = core.secretsFromEnv();
 
     this.buffer = [];
     this.flushTimer = null;
@@ -74,76 +72,47 @@ class Logger {
    * @param {object} options
    * @param {string} [options.dir] - Dossier des journaux
    * @param {string} [options.level] - Seuil : debug | info | warn | error
-   * @param {number} [options.retention] - Nombre de journaux conservés
+   * @param {string} [options.version] - Version écrite sur chaque ligne
+   * @param {boolean} [options.echo] - Recopier aussi sur la sortie standard
    */
-  configure({ dir, level, retention = 20 } = {}) {
+  configure({ dir, level, version, echo } = {}) {
     if (level && SEVERITY[level] !== undefined) {
       this.minSeverity = SEVERITY[level];
     }
+    if (version) this.version = String(version);
+    if (typeof echo === 'boolean') this.echo = echo;
+    // Les secrets du .env sont connus maintenant : dotenv est passé.
+    this.secrets = core.secretsFromEnv();
     if (!dir) return;
 
-    try {
-      fs.mkdirSync(dir, { recursive: true });
-    } catch (err) {
-      process.stderr.write(`[Logger] Dossier de journaux inaccessible : ${err.message}\n`);
-      return;
-    }
-
-    this.logsDir = dir;
-
-    const now = new Date();
-    const stamp =
-      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
-      `_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-    this.instanceFile = path.join(dir, `${stamp}.log`);
-    this.latestFile = path.join(dir, 'latest.log');
-
-    const header = `[${stamp}] [INFO   ] === Bot instance startup: ${stamp}.log ===\n`;
-    try {
-      fs.writeFileSync(this.latestFile, header, 'utf8');
-      fs.writeFileSync(this.instanceFile, header, 'utf8');
-    } catch (err) {
-      process.stderr.write(`[Logger] Cannot write the log: ${err.message}\n`);
-    }
-
-    // Purge après création du journal courant : le dossier contient alors
-    // au plus `retention` fichiers, celui de cette instance compris.
-    const removed = this.pruneOldLogs(dir, retention);
-    if (removed > 0) {
-      this.info(`[Logger] ${removed} old log file(s) deleted (retention: ${retention}).`);
-    }
+    this.file = core.createLogFile({ dir });
+    const removed = core.removeLegacyLogs(dir);
+    this.info(
+      `[Logger] Interactive Music Player ${this.version} — ${os.type()} ${os.release()} ${process.arch}, ` +
+        `Node ${process.versions.node}${process.versions.electron ? `, Electron ${process.versions.electron}` : ''}`,
+    );
+    if (removed > 0) this.info(`[Logger] ${removed} log file(s) from older versions deleted.`);
   }
 
-  /**
-   * Ne conserve que les `keep` journaux les plus récents.
-   * @returns {number} Nombre de fichiers supprimés
-   */
-  pruneOldLogs(dir, keep) {
-    let removed = 0;
-    try {
-      const files = fs
-        .readdirSync(dir)
-        .filter((name) => name.endsWith('.log') && name !== 'latest.log')
-        .map((name) => {
-          const full = path.join(dir, name);
-          let time = 0;
-          try {
-            time = fs.statSync(full).mtimeMs;
-          } catch (e) {}
-          return { full, time };
-        })
-        .sort((a, b) => b.time - a.time);
+  /** Ajoute une valeur à masquer : un jeton lu ailleurs que dans l'environnement. */
+  addSecret(value) {
+    if (typeof value === 'string' && value.trim().length >= 8) this.secrets.push(value.trim());
+  }
 
-      for (const file of files.slice(keep)) {
-        try {
-          fs.unlinkSync(file.full);
-          removed++;
-        } catch (e) {}
-      }
-    } catch (e) {
-      // Dossier illisible : rien à purger
-    }
-    return removed;
+  /** Retire jetons, mots de passe et dossier personnel d'un texte. */
+  redact(text) {
+    return core.redact(text, { home: this.home, secrets: this.secrets });
+  }
+
+  /** Chemin du journal courant, ou `null`. */
+  getFile() {
+    return this.file ? this.file.file : null;
+  }
+
+  /** Les `count` dernières lignes du fichier (déjà sans secrets). */
+  tail(count = 50) {
+    this.flush();
+    return this.file ? this.file.tail(count).map((line) => this.redact(line)) : [];
   }
 
   /**
@@ -166,7 +135,7 @@ class Logger {
     if (SEVERITY[level] < this.minSeverity) return;
 
     const now = new Date();
-    const text = args.map(formatArg).join(' ');
+    const text = this.redact(args.map(formatArg).join(' '));
     const entry = {
       timestamp: now.toLocaleTimeString('fr-FR', { hour12: false }),
       level: level.toUpperCase(),
@@ -175,8 +144,10 @@ class Logger {
 
     // Sortie terminal — process.stdout directement, pour rester indépendant
     // de `console` et de tout détournement éventuel.
-    const stream = SEVERITY[level] >= SEVERITY.warn ? process.stderr : process.stdout;
-    stream.write(text + '\n');
+    if (this.echo) {
+      const stream = SEVERITY[level] >= SEVERITY.warn ? process.stderr : process.stdout;
+      stream.write(text + '\n');
+    }
 
     this.history.push(entry);
     if (this.history.length > HISTORY_SIZE) this.history.shift();
@@ -189,9 +160,8 @@ class Logger {
       }
     }
 
-    if (this.instanceFile) {
-      const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      this.buffer.push(`[${dateStr} ${entry.timestamp}] [${entry.level.padEnd(7)}] ${text}\n`);
+    if (this.file) {
+      this.buffer.push(core.formatLine({ date: now, level, version: this.version, scope: this.scope, message: text }));
       this._scheduleFlush();
     }
 
@@ -220,17 +190,11 @@ class Logger {
       clearTimeout(this.flushTimer);
       this.flushTimer = null;
     }
-    if (this.buffer.length === 0 || !this.instanceFile) return;
+    if (this.buffer.length === 0 || !this.file) return;
 
     const chunk = this.buffer.join('');
     this.buffer.length = 0;
-    try {
-      fs.appendFileSync(this.instanceFile, chunk, 'utf8');
-      fs.appendFileSync(this.latestFile, chunk, 'utf8');
-    } catch (e) {
-      // Disque plein ou fichier verrouillé : on ne peut rien journaliser
-      // de plus sans boucler.
-    }
+    this.file.write(chunk);
   }
 
   debug(...args) {

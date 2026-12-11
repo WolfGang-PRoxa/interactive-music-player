@@ -37,11 +37,13 @@ export interface Layout {
   workDir: string;
   /** Dossier des données lourdes, ou `null` pour les laisser sous `data/`. */
   heavyDir: string | null;
+  /** Dossier du journal, commun au bot et à l'application (voir journal.ts). */
+  logDir: string;
   node: NodeCommand;
 }
 
 export const envFile = (layout: Layout): string => join(layout.workDir, '.env');
-export const logsDir = (layout: Layout): string => join(layout.workDir, 'data', 'logs');
+export const logsDir = (layout: Layout): string => layout.logDir;
 export const entryPoint = (layout: Layout): string => join(layout.codeRoot, 'src', 'index.js');
 
 /**
@@ -90,6 +92,8 @@ export interface ResolveInput {
   execPath: string;
   light: string;
   heavy: string;
+  /** Dossier du journal de l'application, que le bot partage. */
+  logDir: string;
   systemNode: string | null;
 }
 
@@ -103,18 +107,25 @@ export function resolveLayout(input: ResolveInput): Layout {
     if (!isBotRoot(input.forcedRoot)) {
       throw new Error(`IMP_BOT_ROOT désigne ${input.forcedRoot}, qui ne contient pas le bot.`);
     }
-    return chosen(input.forcedRoot, preferSystem);
+    return chosen(input.forcedRoot, preferSystem, input.logDir);
   }
   // Un dossier choisi qui a disparu ne bloque pas le démarrage : on retombe
   // sur le bot de l'application.
-  if (input.chosenRoot && isBotRoot(input.chosenRoot)) return chosen(input.chosenRoot, preferSystem);
+  if (input.chosenRoot && isBotRoot(input.chosenRoot)) return chosen(input.chosenRoot, preferSystem, input.logDir);
 
   if (input.packaged) {
     const codeRoot = join(input.resourcesPath, 'bot');
     if (!isBotRoot(codeRoot)) {
       throw new Error("Le bot livré avec l'application est introuvable : réinstallez l'application.");
     }
-    return { origin: 'packaged', codeRoot, workDir: input.light, heavyDir: input.heavy, node: electron };
+    return {
+      origin: 'packaged',
+      codeRoot,
+      workDir: input.light,
+      heavyDir: input.heavy,
+      logDir: input.logDir,
+      node: electron,
+    };
   }
   if (isBotRoot(input.repoRoot)) {
     return {
@@ -122,14 +133,15 @@ export function resolveLayout(input: ResolveInput): Layout {
       codeRoot: input.repoRoot,
       workDir: input.repoRoot,
       heavyDir: null,
+      logDir: input.logDir,
       node: preferSystem,
     };
   }
   throw new Error("Aucun bot à lancer : l'installation semble incomplète. Réinstallez l'application.");
 }
 
-function chosen(root: string, node: NodeCommand): Layout {
-  return { origin: 'chosen', codeRoot: root, workDir: root, heavyDir: null, node };
+function chosen(root: string, node: NodeCommand, logDir: string): Layout {
+  return { origin: 'chosen', codeRoot: root, workDir: root, heavyDir: null, logDir, node };
 }
 
 /**
@@ -151,6 +163,7 @@ export function botEnvironment(
   if (layout.origin === 'packaged') env.IMP_PACKAGED = '1';
   else delete env.IMP_PACKAGED;
   if (layout.heavyDir) env.IMP_HEAVY_DIR = layout.heavyDir;
+  env.IMP_LOG_DIR = layout.logDir;
   if (options.restart) env.IMP_RESTART = '1';
   else delete env.IMP_RESTART;
   return env;

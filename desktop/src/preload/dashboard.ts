@@ -7,7 +7,7 @@
  *  - `impStarting` : l'étape en cours, pour la page d'attente ;
  *  - `impDesktop` : ce que le tableau de bord règle de l'application — mises
  *    à jour, fermeture dans la zone de notification, ancienne copie de la
- *    0.0.7. Le processus principal n'y répond que pour le tableau de bord
+ *    0.0.7, journal, dossiers des données et des fichiers. Le processus principal n'y répond que pour le tableau de bord
  *    chargé dans cette fenêtre : une autre page n'obtient rien.
  *
  * Depuis un navigateur ou un téléphone, `impDesktop` n'existe pas : le
@@ -38,6 +38,13 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     download: (): Promise<unknown> => ipcRenderer.invoke('desktop:download'),
     install: (): Promise<boolean> => ipcRenderer.invoke('desktop:install'),
     removeLegacyCopy: (): Promise<unknown> => ipcRenderer.invoke('desktop:remove-legacy'),
+    openLog: (): Promise<unknown> => ipcRenderer.invoke('desktop:open-log'),
+    openFolder: (which: 'data' | 'files'): Promise<unknown> => ipcRenderer.invoke('desktop:open-folder', which),
+    /** Choisit le nouveau dossier des fichiers ; le déplacement se fait au prochain démarrage du bot. */
+    chooseFilesFolder: (): Promise<unknown> => ipcRenderer.invoke('desktop:files-choose'),
+    defaultFilesFolder: (): Promise<unknown> => ipcRenderer.invoke('desktop:files-default'),
+    cancelFilesMove: (): Promise<unknown> => ipcRenderer.invoke('desktop:files-cancel'),
+    restartBot: (): Promise<unknown> => ipcRenderer.invoke('desktop:restart-bot'),
     /** Version dont les nouveautés restent à montrer ; ne la rend qu'une fois. */
     takePendingNotes: (): Promise<string | null> => ipcRenderer.invoke('desktop:take-notes'),
     onUpdateStatus: (callback: (status: unknown) => void): void => {

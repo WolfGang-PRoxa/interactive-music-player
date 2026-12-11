@@ -248,7 +248,7 @@ sans attendre une nouvelle version du bot.
 | -------------------------------------------------------------- | --------------------- | ------------------------------------------------- |
 | Configuration (`.env`)                                         | racine du projet      | `%APPDATA%\Interactive Music Player\`             |
 | Réglages, état de lecture, playlists, jeton du tableau de bord | `data/`               | `%APPDATA%\Interactive Music Player\data\`        |
-| Journaux                                                       | `data/logs/`          | `%APPDATA%\Interactive Music Player\data\logs\`   |
+| Journal (`interactive-music-player.log`, en rotation)          | `data/logs/`          | `%APPDATA%\Interactive Music Player\logs\`        |
 | Cache de préchargement, fichiers envoyés, téléchargements      | `data/`               | `%LOCALAPPDATA%\Interactive Music Player\`        |
 | Réglages de l'application (mises à jour, fenêtre)              | —                     | `%APPDATA%\Interactive Music Player\desktop.json` |
 
@@ -257,6 +257,12 @@ et `~/.local/share/Interactive Music Player/`. Le programme vit à part
 (`%LOCALAPPDATA%\Programs\interactive-music-player\` sous Windows) et chaque
 mise à jour le remplace. Rien de tout cela n'est versionné, et rien ne quitte la
 machine.
+
+Dans la fenêtre de l'application, les paramètres généraux du tableau de bord
+ouvrent les deux dossiers, et déplacent le dossier des fichiers (imports,
+téléchargements, cache) ailleurs, sur un autre disque par exemple : le
+déplacement se fait au prochain démarrage du bot, et les playlists retrouvent
+leurs imports à leur nouvelle place.
 
 ---
 

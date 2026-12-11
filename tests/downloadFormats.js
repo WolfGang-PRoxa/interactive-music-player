@@ -278,7 +278,9 @@ async function runFallback() {
   const notices = [];
   const ctx = () => ({
     data: { query: 'une chanson' },
-    webServer: { _sendError: (m) => notices.push(String(m)) },
+    webServer: {
+      _sendError: (m, err) => notices.push({ text: typeof m === 'string' ? m : m.text, key: m.key, err }),
+    },
     player: null,
     currentGuildId: 'g-essai',
   });
@@ -308,8 +310,8 @@ async function runFallback() {
   );
   check(
     "  … et l'utilisateur en est averti",
-    notices.some((m) => m.includes('FLAC') && m.includes('MP3')),
-    notices.join(' | '),
+    notices.some((m) => m.text.includes('FLAC') && m.text.includes('MP3')),
+    notices.map((m) => m.text).join(' | '),
   );
 
   // L'entrée est redemandée à chaque essai : `resolveAudioInput` peut rendre
@@ -325,9 +327,9 @@ async function runFallback() {
   await downloadHandlers.handleDownloadTrack(ctx());
   check("MP3 qui échoue n'est pas réessayé à l'identique", attempts.length === 1, attempts.join(', '));
   check(
-    "  … et l'échec est rapporté",
-    notices.some((m) => m.toLowerCase().includes('impossible')),
-    notices.join(' | '),
+    "  … et l'échec est rapporté, avec l'erreur pour « Copier les détails »",
+    notices.some((m) => m.key === 'error_download_failed' && m.err instanceof Error),
+    notices.map((m) => m.text).join(' | '),
   );
 
   fs.rmSync(workDir, { recursive: true, force: true });

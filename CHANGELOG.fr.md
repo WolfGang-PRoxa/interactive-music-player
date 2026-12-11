@@ -20,6 +20,27 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+Un seul journal pour toute l'application, des erreurs qui disent quoi faire, et un dossier des fichiers qui se déplace.
+
+### Ajouts
+
+- « Signaler un problème », dans les réglages du tableau de bord et sur les écrans de panne de l'application de bureau, ouvre la page « New issue » du dépôt déjà remplie avec la version, le système et, pour le propriétaire, les dernières lignes du journal.
+- Dans la fenêtre de l'application, les paramètres généraux du tableau de bord ouvrent le dossier des données (`.env`, playlists, journal) et le dossier des fichiers (imports, téléchargements, cache), et déplacent le dossier des fichiers ailleurs : le déplacement se fait au prochain démarrage du bot, vérifie chaque fichier copié, et ne supprime rien si quoi que ce soit échoue.
+- Les playlists, la file et la lecture sauvegardée retrouvent leurs imports après un déplacement du dossier des fichiers.
+
+### Améliorations
+
+- Le journal suit le standard des applications de l'auteur : un seul fichier, `logs\interactive-music-player.log` dans le dossier des données, trois fichiers d'environ 1 Mo en rotation, la date, le niveau et la version sur chaque ligne. L'application de bureau et le bot écrivent dans le même fichier, erreurs de l'application et sortie brute du bot comprises.
+- Les jetons, mots de passe et clés n'atteignent jamais le journal ni le terminal du tableau de bord, et le dossier personnel s'écrit `%USERPROFILE%`.
+- Les notifications d'erreur sont traduites et disent quoi faire au lieu d'afficher un message technique. Pour un vrai échec, le bouton de copie copie les détails, et la notification propose « Ouvrir le journal » dans la fenêtre de l'application, « Signaler un problème » ailleurs.
+- Les erreurs non prévues du processus principal et des fenêtres de l'application de bureau sont écrites dans le journal, avec une notification au lieu d'une boîte de dialogue technique. « Ouvrir les journaux » devient « Ouvrir le journal » et ouvre le fichier lui-même.
+
+### Suppressions
+
+- Le réglage « Journaux conservés » (`LOG_RETENTION`), et les fichiers d'un journal par démarrage des versions précédentes, supprimés au premier lancement.
+
 ## [0.1.0] - 2026-11-28
 
 L'application de bureau passe à Electron et se met à jour toute seule ; le menu des versions du tableau de bord disparaît.

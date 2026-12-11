@@ -41,6 +41,10 @@ export interface DesktopSettings {
   notesPending: string | null;
   /** Position et taille de la fenêtre principale. */
   window: WindowBounds | null;
+  /** Dossier des fichiers choisi dans les réglages ; `null` : le dossier par défaut. */
+  filesDir: string | null;
+  /** Destination d'un déplacement du dossier des fichiers, fait au prochain démarrage du bot. */
+  pendingFilesDir: string | null;
 }
 
 export const INTERVAL_CHOICES = [1, 3, 6, 12, 24];
@@ -53,6 +57,8 @@ export function defaultSettings(): DesktopSettings {
     lastVersion: null,
     notesPending: null,
     window: null,
+    filesDir: null,
+    pendingFilesDir: null,
   };
 }
 
@@ -65,6 +71,7 @@ function bounds(raw: unknown): WindowBounds | null {
 }
 
 const bool = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
+const folder = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
 
 /** Ramène n'importe quoi à des réglages valides. */
 export function normalize(raw: unknown): DesktopSettings {
@@ -86,6 +93,8 @@ export function normalize(raw: unknown): DesktopSettings {
     lastVersion: typeof r.lastVersion === 'string' ? r.lastVersion : null,
     notesPending: typeof r.notesPending === 'string' ? r.notesPending : null,
     window: bounds(r.window),
+    filesDir: folder(r.filesDir),
+    pendingFilesDir: folder(r.pendingFilesDir),
   };
 }
 

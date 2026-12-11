@@ -55,6 +55,16 @@ class GuildDatabase {
     // Migration : deplacer les playlists par guild vers le stockage global
     this._migratePerGuildPlaylists();
 
+    // Fichiers importés dont le dossier a changé de place (utils/relocate.js).
+    const relocated = require('../utils/relocate').relocateMovedFiles({
+      global: this.globalData,
+      guilds: [...this.cache.values()],
+    });
+    if (relocated > 0) {
+      log.info(`[Database] ${relocated} imported file path(s) updated to the current files folder.`);
+      this._save();
+    }
+
     log.info('[Database] Data loaded from settings.json.');
   }
 

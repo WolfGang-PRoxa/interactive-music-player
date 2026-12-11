@@ -83,7 +83,7 @@ Kopplung ist umgekehrt — `WebServer` abonniert ihn.
           ├──► process.stdout / stderr        (Terminal)
           ├──► Verlauf im Speicher (200)       (neue Clients)
           ├──► Abonnenten                      (WebServer → WebSocket)
-          └──► Puffer → data/logs/*.log        (gebündelt)
+          └──► Puffer → logs/interactive-music-player.log (gebündelt, rotiert)
 ```
 
 ### Abonnement
@@ -114,28 +114,42 @@ eine Störung einzugrenzen.
 
 ### Schreiben auf die Festplatte
 
-Zwei Dateien je Lauf:
+Eine einzige Datei, rotiert, nach dem Standard „Fehler und Protokolle“ der Apps
+des Autors ([`logCore.js`](../../../src/utils/logCore.js)):
 
-- `data/logs/<JJJJ-MM-TT_HH-MM-SS>.log` — Protokoll der Instanz;
-- `data/logs/latest.log` — bei jedem Start neu geschrieben, stets das jüngste.
+- `interactive-music-player.log`, dann `.1.log` und `.2.log`: je etwa 1 MB,
+  höchstens drei Dateien; darüber hinaus entfällt die älteste;
+- im Datenordner: `%APPDATA%\Interactive Music Player\logs` für die
+  Desktop-App, `data/logs` für einen Klon des Repositorys.
 
-Die Zeilen werden **gebündelt**: geschrieben wird nach 250 ms oder 64 Einträgen,
-statt zweier synchroner `appendFileSync`-Aufrufe je Zeile. `flush()` erzwingt das
-Schreiben und hängt an `process.on('exit')`, was Neustarts über `process.exit()`
-abdeckt.
+Bot und Desktop-App schreiben **in dieselbe Datei**: Die Größe wird vor jedem
+Schreiben neu gelesen, damit eine Rotation des einen vom anderen gesehen wird.
+Die App fügt ihre eigenen Zeilen hinzu (`[app]`, `[window]`) und das, was der
+Bot-Prozess auf seine Ausgabe schreibt (`[node]`): ein fehlendes Modul, ein
+Syntaxfehler, alles vor dem Öffnen des Protokolls. Unter der App gibt der Bot
+nichts mehr auf seiner Standardausgabe aus, die niemand liest.
 
-Zeilenformat:
+Die Zeilen werden **gebündelt**: Schreiben nach 250 ms oder 64 Einträgen.
+`flush()` erzwingt das Schreiben und hängt an `process.on('exit')`.
+
+Zeilenformat — Datum, Stufe, Version, Teil der App, Nachricht; der Rest einer
+mehrzeiligen Nachricht wird um vier Leerzeichen eingerückt:
 
 ```
-[2026-08-02 21:05:07] [ERROR  ] [Player] Erreur de lecture : ...
+2026-12-11 15:02:11 ERROR v0.2.0 [bot] [WebServer] Play error: Error: …
+    at …
 ```
 
-### Aufbewahrung
+### Geheimnisse
 
-`LOG_RETENTION` Protokolle werden behalten (Vorgabe 20). Die Bereinigung läuft
-**nach** dem Anlegen des laufenden Protokolls, sodass der Ordner höchstens `N`
-Dateien enthält, die der laufenden Instanz eingeschlossen. `latest.log` wird nie
-bereinigt.
+Nichts, was Zugang gewährt, erreicht die Festplatte oder das Terminal des
+Dashboards: die Werte von Variablen, deren Name `TOKEN`, `SECRET`, `PASSWORD`
+oder `KEY` enthält, das Dashboard-Token und die bekannten Formen (Discord-Token,
+GitHub-Token, JWT, Cloudflare-Tunnel-Token, `Authorization`-Header,
+`?token=`-Parameter). Der Benutzerordner wird zu `%USERPROFILE%`.
+
+Die Protokolle der Versionen 0.1.0 und früher (eine Datei pro Start,
+`latest.log`, `desktop-process.log`) werden beim ersten Start gelöscht.
 
 ---
 
@@ -146,16 +160,44 @@ bereinigt.
 
 ```js
 log.configure({
-    dir: path.join(process.cwd(), 'data/logs'),
-    level: process.env.LOG_LEVEL || 'debug',
-    retention: Number(process.env.LOG_RETENTION) || 20,
+  dir: (process.env.IMP_LOG_DIR || '').trim() || path.join(process.cwd(), 'data', 'logs'),
+  level: process.env.LOG_LEVEL || 'debug',
+  version: currentVersion().packageVersion || '?',
+  echo: process.env.IMP_SUPERVISOR !== 'desktop',
 });
 ```
 
-Ohne Aufruf von `configure()` arbeitet der Logger, schreibt aber nur auf die
-Standardausgabe. Das ist bei
+`IMP_LOG_DIR` setzt die Desktop-App. Ohne Aufruf von `configure()` schreibt der
+Logger nur auf die Standardausgabe. Das ist bei
 [`deploy-commands.js`](../../../src/deploy-commands.js) der Fall, das den
 Webserver nicht lädt.
+
+---
+
+## Was der Benutzer sieht
+
+Der Server benachrichtigt das Dashboard mit `webServer._sendError(notice, error)`:
+`notice` trägt einen Übersetzungsschlüssel (`locales/*.json`), seinen
+Ersatztext und seine Werte. Der Benutzer liest eine Nachricht in seiner Sprache,
+die sagt, was passiert ist und was zu tun ist — nie eine technische Spur.
+
+Bei einem **echten Fehlschlag** übergibt der Aufrufer auch den Fehler (den er
+protokolliert hat): Die Kopiertaste der Benachrichtigung wird zu „Details
+kopieren“ (Uhrzeit, Version, Nachricht, technischer Fehler ohne Geheimnisse; für
+einen Gast nur dessen erste Zeile, ohne Pfade), und die Benachrichtigung bietet
+„Protokoll öffnen“ im App-Fenster, anderswo „Problem melden“. Siehe
+[`js/problems.js`](../../../src/web/public/js/problems.js).
+
+„Problem melden“, in den Einstellungen und auf den Fehlerbildschirmen der App,
+öffnet die „New issue“-Seite des Repositorys, ausgefüllt mit Version, System
+und — nur für den Besitzer — den letzten 40 Zeilen des Protokolls
+([`report.js`](../../../src/web/report.js), Route `/api/report`).
+
+Unerwartete Fehler werden alle erfasst: die des Bots
+([`index.js`](../../../src/index.js), der sie schreibt und dann anhält), die des
+Hauptprozesses der App und ihrer Fenster
+([`journal.ts`](../../../desktop/src/main/journal.ts)), die des Browsers
+(`clientErrors.js`).
 
 ---
 

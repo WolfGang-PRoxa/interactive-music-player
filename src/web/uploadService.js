@@ -206,7 +206,10 @@ async function processUploadedFile(
       voiceChannel = webServer._findActiveVoiceChannel(guild);
     }
     if (!voiceChannel) {
-      webServer._sendError('Vous devez rejoindre un salon vocal pour lancer de la musique.');
+      webServer._sendError({
+        key: 'error_join_voice_first',
+        text: 'Vous devez rejoindre un salon vocal pour lancer de la musique.',
+      });
       return;
     }
   }
@@ -245,7 +248,11 @@ async function processUploadedFile(
       }
       webServer.broadcastState(currentGuildId);
     } else {
-      webServer._sendError(`Impossible de lire le fichier : ${fileName}`);
+      webServer._sendError({
+        key: 'error_file_unreadable',
+        text: `Impossible de lire le fichier : ${fileName}`,
+        vars: { file: fileName },
+      });
     }
   } else {
     if (!queue) {
@@ -336,7 +343,11 @@ async function processUploadedFile(
         }
         webServer.broadcastState(currentGuildId);
       } else {
-        webServer._sendError(`Impossible de lire le fichier : ${fileName}`);
+        webServer._sendError({
+          key: 'error_file_unreadable',
+          text: `Impossible de lire le fichier : ${fileName}`,
+          vars: { file: fileName },
+        });
       }
     }
   }

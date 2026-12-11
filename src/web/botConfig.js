@@ -188,15 +188,6 @@ const FIELDS = [
     options: ['debug', 'info', 'warn', 'error'],
     validate: (v) => (['debug', 'info', 'warn', 'error'].includes(v) ? { value: v } : { error: 'invalid_value' }),
   },
-  {
-    key: 'LOG_RETENTION',
-    group: 'logs',
-    kind: 'number',
-    min: 1,
-    max: 1000,
-    placeholder: '20',
-    validate: integer(1, 1000),
-  },
 ];
 
 const BY_KEY = new Map(FIELDS.map((field) => [field.key, field]));

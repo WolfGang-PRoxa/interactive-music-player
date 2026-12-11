@@ -84,7 +84,11 @@ async function handleAddPlaylistTrack(ctx) {
       }
       webServer.broadcastState(currentGuildId);
     } else {
-      webServer._sendError(`Impossible de trouver le morceau : ${url}`);
+      webServer._sendError({
+        key: 'error_track_not_found',
+        text: `Impossible de trouver le morceau : ${url}`,
+        vars: { query: url },
+      });
     }
   } catch (err) {
     log.error('[WebServer] addPlaylistTrack error:', err.message);
