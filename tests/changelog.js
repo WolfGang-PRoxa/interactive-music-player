@@ -497,7 +497,10 @@ async function checkRendering() {
 
   check(
     'le sommaire groupe les dates par mois',
-    $('.changelog-toc-group').length === 3 && $('.changelog-toc-entry').length === reference.releases.length,
+    // Autant de groupes que de mois distincts dans le journal : le compte suit
+    // le fichier au lieu d'être figé au mois de la dernière version écrite.
+    $('.changelog-toc-group').length === new Set(reference.releases.map((r) => r.date.slice(0, 7))).size &&
+      $('.changelog-toc-entry').length === reference.releases.length,
     `${$('.changelog-toc-group').length} mois, ${$('.changelog-toc-entry').length} dates`,
   );
 

@@ -2,7 +2,7 @@
   "name": "interactive-music-player",
   "productName": "Interactive Music Player",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Application de bureau du bot : une coquille Electron autour du serveur Node",
   "author": "WolfGang-PRoxa",
   "license": "MIT",

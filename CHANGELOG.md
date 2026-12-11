@@ -22,7 +22,7 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
 
 One log for the whole app, errors that say what to do, and a files folder that can move.
 

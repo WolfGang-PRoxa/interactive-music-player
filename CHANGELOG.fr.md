@@ -20,7 +20,7 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
 
 Un seul journal pour toute l'application, des erreurs qui disent quoi faire, et un dossier des fichiers qui se déplace.
 
