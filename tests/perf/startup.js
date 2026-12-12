@@ -77,6 +77,8 @@ async function runOnce({ bot, node, heavy }) {
     // Les fichiers lourds (caches) survivent d'un lancement à l'autre, comme
     // dans la vraie vie : le cache du lecteur YouTube en fait partie.
     IMP_HEAVY_DIR: heavy,
+    // Pas d'onglet de navigateur ouvert à chaque exécution.
+    AUTO_OPEN_DASHBOARD: 'false',
   };
   for (const key of ['IMP_SUPERVISOR', 'IMP_RESTART']) delete env[key];
   if (isElectron) env.ELECTRON_RUN_AS_NODE = '1';
@@ -114,9 +116,15 @@ async function runOnce({ bot, node, heavy }) {
     });
   });
   polling = false;
-  child.kill();
+  // Sous Windows, le journal reste verrouillé tant que le bot vit : attendre
+  // sa fin avant d'effacer le dossier de travail.
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise((r) => child.once('exit', r));
+    child.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+  }
   try {
-    fs.rmSync(work, { recursive: true, force: true });
+    fs.rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   } catch (e) {}
   return {
     ...result,
