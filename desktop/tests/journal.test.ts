@@ -23,7 +23,7 @@ describe('journal', () => {
     j.error('app', 'Démarrage impossible', new Error('boum'));
     expect(j.file.endsWith('interactive-music-player.log')).toBe(true);
     expect(read()).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} ERROR v0\.2\.0 \[app\] Démarrage impossible Error: boum/,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} ERROR v0\.2\.0 \[app\] Démarrage impossible Error: boum/,
     );
   });
 

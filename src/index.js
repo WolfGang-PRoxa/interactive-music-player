@@ -479,6 +479,7 @@ client.once(Events.ClientReady, async (readyClient) => {
   } finally {
     preloadManager.setSuspended(false);
   }
+  log.info(`[Startup] Playback restored, ${Math.round(process.uptime() * 1000)} ms after the process started.`);
 
   // Quelqu'un a pu entrer dans un salon pendant la restauration : aucun
   // événement vocal ne le signalera après coup.
@@ -560,7 +561,18 @@ const DASHBOARD_HOST = process.env.HOST || '127.0.0.1';
   // est créé de façon synchrone, avant la moindre réponse de Discord ; ses
   // extracteurs peuvent finir après la connexion, d'où l'attente de
   // `playerReady` dans le gestionnaire ClientReady.
-  const loggingIn = client.login(process.env.DISCORD_TOKEN);
-  playerReady = initPlayer();
+  //
+  // Chacune note dans le journal quand elle finit, depuis le lancement du
+  // processus : c'est ce qui permet de savoir, sur la machine de
+  // l'utilisateur, laquelle des deux retarde le démarrage.
+  const sinceStart = () => `${Math.round(process.uptime() * 1000)} ms`;
+  const loggingIn = client.login(process.env.DISCORD_TOKEN).then((result) => {
+    log.info(`[Startup] Signed in to Discord, ${sinceStart()} after the process started.`);
+    return result;
+  });
+  playerReady = initPlayer().then((player) => {
+    log.info(`[Startup] Player ready, ${sinceStart()} after the process started.`);
+    return player;
+  });
   await Promise.all([loggingIn, playerReady]);
 })();

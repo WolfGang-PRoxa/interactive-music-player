@@ -31,7 +31,7 @@ console.log('\n=== Journal sur disque ===\n');
 // --- Une ligne ---
 {
   const line = core.formatLine({
-    date: new Date(2026, 11, 11, 15, 2, 11),
+    date: new Date(2026, 11, 11, 15, 2, 11, 42),
     level: 'error',
     version: '0.2.0',
     scope: 'bot',
@@ -39,7 +39,7 @@ console.log('\n=== Journal sur disque ===\n');
   });
   check(
     'date, niveau, version et partie sur chaque ligne',
-    line.startsWith('2026-12-11 15:02:11 ERROR v0.2.0 [bot] Premier'),
+    line.startsWith('2026-12-11 15:02:11.042 ERROR v0.2.0 [bot] Premier'),
     line.split('\n')[0],
   );
   check('la suite d’un message est décalée', line.includes('\n    Second\n'));

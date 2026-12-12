@@ -7,7 +7,7 @@
  * standard « Erreurs et logs » des applications de l'auteur :
  *
  *  - une ligne par entrée : date, niveau, version, partie de l'application,
- *    message — `2026-12-11 15:02:11 ERROR v0.2.0 [bot] …` ;
+ *    message — `2026-12-11 15:02:11.042 ERROR v0.2.0 [bot] …` ;
  *  - environ 1 Mo par fichier, trois fichiers en rotation :
  *    `interactive-music-player.log`, `.1.log`, `.2.log` ;
  *  - jamais de jeton, de mot de passe ni de clé, et le dossier personnel
@@ -32,11 +32,17 @@ const MAX_MESSAGE = 16 * 1024;
 
 const pad = (n) => String(n).padStart(2, '0');
 
-/** Date locale lisible : 2026-12-11 15:02:11. */
+/**
+ * Date locale lisible, à la milliseconde : 2026-12-11 15:02:11.042.
+ *
+ * Les millisecondes servent à mesurer le démarrage sur la machine de
+ * l'utilisateur : à la seconde près, ses étapes ne se distinguaient pas.
+ */
 function formatDate(date = new Date()) {
   return (
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
-    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.` +
+    String(date.getMilliseconds()).padStart(3, '0')
   );
 }
 
