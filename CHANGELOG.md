@@ -22,6 +22,18 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Added
+
+- An optional account: in the dashboard's settings, "Account and sync" signs the bot in with GitHub or Google (both can lead to the same account), and playlists, per-track settings and each server's listening settings follow you on every PC signed in to it. Uploaded files stay on their PC; elsewhere, their tracks show dimmed as "file on another PC".
+- The account and sync service, `imp.romainpiau.dev`, with its code in `cloudflare/` (Cloudflare Worker, R2, D1) and its own privacy page.
+- When the apps' owner is signed in with their GitHub account, a "Support" setting hides the Buy Me a Coffee button in their own view, for all their apps on the PC. Guests always see it.
+
+### Changed
+
+- The privacy policy describes the optional account service and what it keeps.
+
 ## [0.2.0] - 2026-12-11
 
 One log for the whole app, errors that say what to do, and a files folder that can move.

@@ -25,6 +25,7 @@ This folder is for people who modify the code. For everyday use, see the
 | [10 — Versions](10-versions.md) | One version per app, all-in-one updates, where data lives |
 | [11 — Remote access](11-acces-distant.md) | Cloudflare tunnel, OAuth return relay, `PUBLIC_URL`, control sharing |
 | [12 — Tests](12-tests.md) | The suites in `tests/`, what they cover, how to write one |
+| [13 — Account and sync](13-compte-synchro.md) | GitHub or Google sign-in, syncing playlists between PCs, hideable donation button, the `cloudflare/` service |
 
 ---
 

@@ -22,8 +22,8 @@ devine pas, et Discord exige que l'URL de rappel corresponde **exactement** à
 celle déclarée dans le portail développeur, onglet *OAuth2 → Redirects* :
 
 ```
-PUBLIC_URL=https://imp.romainpiau.dev
-      └──► déclarer   https://imp.romainpiau.dev/auth/discord/callback
+PUBLIC_URL=https://music.example.com
+      └──► déclarer   https://music.example.com/auth/discord/callback
 ```
 
 `PUBLIC_URL` l'emporte toujours : dès qu'elle est écrite, le relais s'efface et
@@ -126,7 +126,7 @@ bord (*Zero Trust → Networks → Tunnels*), lui donne un nom d'hôte qui mène
 
 ```
 CLOUDFLARE_TUNNEL_TOKEN=eyJhIjoi…
-PUBLIC_URL=https://imp.romainpiau.dev
+PUBLIC_URL=https://music.example.com
 ```
 
 Le bot lance alors ce tunnel-là à la place du partage rapide. Le jeton passe

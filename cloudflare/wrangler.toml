@@ -1,0 +1,33 @@
+# Service de compte et de synchronisation d'Interactive Music Player : https://imp.romainpiau.dev
+# Contenus dans R2 (imp-sync-data), comptes, identités, postes et liste des éléments dans D1 (imp-sync).
+# Secrets (jamais dans le dépôt, voir README) : STATE_SECRET, GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET,
+# GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET, ADMIN_TOKEN (facultatif).
+name = "imp-sync"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+routes = [{ pattern = "imp.romainpiau.dev", custom_domain = true }]
+
+[vars]
+# 50 Mo par compte, 5 Mo par élément : IMP n'envoie que du JSON (playlists et réglages), jamais les fichiers importés.
+DEFAULT_QUOTA = "52428800"
+MAX_SIZE = "5242880"
+
+[[r2_buckets]]
+binding = "DATA"
+bucket_name = "imp-sync-data"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "imp-sync"
+# Remplacé par l'identifiant que donne `npx wrangler d1 create imp-sync` (voir README).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
+
+# Nettoyage quotidien : connexions expirées, contenus qui ne servent plus depuis plus de 30 jours
+[triggers]
+crons = ["41 3 * * *"]

@@ -22,8 +22,8 @@ Discord requires the callback URL to match **exactly** the one declared in the
 developer portal, tab *OAuth2 → Redirects*:
 
 ```
-PUBLIC_URL=https://imp.romainpiau.dev
-      └──► declare   https://imp.romainpiau.dev/auth/discord/callback
+PUBLIC_URL=https://music.example.com
+      └──► declare   https://music.example.com/auth/discord/callback
 ```
 
 `PUBLIC_URL` always wins: as soon as it is written, the relay steps aside and
@@ -125,7 +125,7 @@ Anyone who owns a domain at Cloudflare creates a named tunnel in their dashboard
 
 ```
 CLOUDFLARE_TUNNEL_TOKEN=eyJhIjoi…
-PUBLIC_URL=https://imp.romainpiau.dev
+PUBLIC_URL=https://music.example.com
 ```
 
 The bot then runs that tunnel instead of quick sharing. The token goes through

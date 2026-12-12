@@ -25,6 +25,7 @@ courante, voir le [guide utilisateur](../GUIDE.md).
 | [10 — Versions](10-versions.md) | Une version par application, mises à jour d'un bloc, emplacement des données |
 | [11 — Accès distant](11-acces-distant.md) | Tunnel Cloudflare, relais de retour OAuth, `PUBLIC_URL`, partage du contrôle |
 | [12 — Tests](12-tests.md) | Les suites de `tests/`, ce qu'elles couvrent, comment en écrire une |
+| [13 — Compte et synchronisation](13-compte-synchro.md) | Connexion GitHub ou Google, synchronisation des playlists entre PC, bouton de don masquable, service `cloudflare/` |
 
 ---
 

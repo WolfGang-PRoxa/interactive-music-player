@@ -25,6 +25,7 @@ véase la [guía de usuario](../GUIDE.md).
 | [10 — Versiones](10-versions.md) | Una versión por aplicación, actualizaciones en bloque, ubicación de los datos |
 | [11 — Acceso remoto](11-acces-distant.md) | Túnel de Cloudflare, relé de retorno OAuth, `PUBLIC_URL`, compartición del control |
 | [12 — Pruebas](12-tests.md) | Las baterías de `tests/`, qué cubren, cómo escribir una |
+| [13 — Cuenta y sincronización](13-compte-synchro.md) | Inicio de sesión con GitHub o Google, sincronización de listas entre PC, botón de donación ocultable, servicio `cloudflare/` |
 
 ---
 

@@ -26,6 +26,8 @@ const artwork = require('../utils/artwork');
 const log = require('../utils/logger');
 const { currentVersion } = require('../utils/version');
 const { describe: describeError } = require('../utils/logCore');
+const { syncCallbackPage } = require('../sync/callbackPage');
+const syncItems = require('../sync/items');
 
 /** Le dashboard n'échange que de petits messages JSON ; les fichiers passent par POST /api/upload. */
 const WS_MAX_PAYLOAD_BYTES = 1024 * 1024;
@@ -213,6 +215,15 @@ class WebServer {
       const displayHost = host === '0.0.0.0' || host === '::' ? 'localhost' : host;
 
       log.info(`[WebServer] Listening on http://${displayHost}:${port}.`);
+
+      // Compte GitHub ou Google et synchronisation entre PC (src/sync/engine.js).
+      try {
+        require('../sync/engine')
+          .getEngine()
+          .start({ port: this.server.address()?.port || port, onApplied: () => this._refreshAllClients() });
+      } catch (err) {
+        log.error(`[Sync] Cannot start: ${err.message}`);
+      }
 
       /**
        * Annonce l'adresse par laquelle entrer.
@@ -696,6 +707,20 @@ class WebServer {
       );
     });
 
+    /*
+     * Retour de la connexion au compte GitHub ou Google, dans le navigateur
+     * du système (voir src/sync/engine.js et PUBLIC_PATHS dans web/auth.js).
+     */
+    this.app.get('/sync/callback', async (req, res) => {
+      const { getEngine } = require('../sync/engine');
+      const result = await getEngine().finishSignIn(req.query.code, req.query.nonce);
+      res.set('Cache-Control', 'no-store');
+      res
+        .status(result.ok ? 200 : 400)
+        .type('html')
+        .send(syncCallbackPage(result, req.get('accept-language')));
+    });
+
     // Servir les fichiers statiques du dashboard
     this.app.use(express.static(path.join(__dirname, 'public')));
     // Les corps JSON du dashboard sont petits ; les fichiers passent par /api/upload
@@ -999,6 +1024,15 @@ class WebServer {
         client.send(JSON.stringify({ type: 'state', data: state }));
       }
     });
+  }
+
+  /** Renvoie l'état à chaque tableau de bord ouvert (après des données reçues d'un autre PC). */
+  _refreshAllClients() {
+    const guilds = new Set();
+    this.wss.clients.forEach((c) => {
+      if (c.readyState === 1 && c.selectedGuildId) guilds.add(c.selectedGuildId);
+    });
+    for (const guildId of guilds) this.broadcastState(guildId);
   }
 
   /**
@@ -2990,6 +3024,22 @@ function trackHasVideo(t) {
   return !url.includes('/uploads/');
 }
 
+/**
+ * Le fichier d'une piste importée est-il absent de ce PC ? Relu au plus toutes
+ * les 30 secondes par chemin : l'état part plusieurs fois par seconde.
+ */
+const elsewhereCache = new Map();
+function isElsewhereFile(track) {
+  if (!track || typeof track.url !== 'string' || !path.isAbsolute(track.url)) return false;
+  const now = Date.now();
+  const known = elsewhereCache.get(track.url);
+  if (known && now - known.at < 30_000) return known.value;
+  const value = syncItems.isElsewhereFile(track);
+  if (elsewhereCache.size > 5000) elsewhereCache.clear();
+  elsewhereCache.set(track.url, { value, at: now });
+  return value;
+}
+
 function formatTrackWithPreload(t) {
   if (!t) return null;
 
@@ -3019,6 +3069,8 @@ function formatTrackWithPreload(t) {
   }
 
   return {
+    // Piste importée sur un autre PC (reçue par la synchronisation) : son fichier n'est pas ici.
+    ...(isElsewhereFile(t) ? { elsewhere: true } : {}),
     title: t.title,
     author: t.author || null,
     duration: t.duration,

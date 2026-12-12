@@ -34,13 +34,13 @@ const OUTPUT = path.join(REPO, 'desktop', '.bot');
 const UNUSED = ['better-sqlite3'];
 
 /**
- * Ce que le bot n'emporte pas : les tests, l'application elle-même, et les
- * lanceurs qu'elle remplace. `tools/keep-voice-receiver.js` reste : c'est le
+ * Ce que le bot n'emporte pas : les tests, l'application elle-même, les
+ * lanceurs qu'elle remplace, et le service de compte (`cloudflare/`, déployé à part). `tools/keep-voice-receiver.js` reste : c'est le
  * `postinstall` du bot, que `npm ci` rejoue ici.
  */
 function shipped(file) {
   if (file === 'tools/keep-voice-receiver.js') return true;
-  const excludedDirs = ['tests/', 'desktop/', '.github/', 'tools/', 'branding/'];
+  const excludedDirs = ['tests/', 'desktop/', '.github/', 'tools/', 'branding/', 'cloudflare/'];
   if (excludedDirs.some((dir) => file.startsWith(dir))) return false;
   const excludedFiles = ['Start bot.vbs', 'Create shortcut.vbs', 'TODO.md', '.gitignore'];
   return !excludedFiles.includes(file);

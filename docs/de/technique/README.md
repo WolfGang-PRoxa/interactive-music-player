@@ -25,6 +25,7 @@ alltäglichen Gebrauch siehe das [Benutzerhandbuch](../GUIDE.md).
 | [10 — Versionen](10-versions.md) | Eine Version je Anwendung, Updates aus einem Guss, Ort der Daten |
 | [11 — Fernzugriff](11-acces-distant.md) | Cloudflare-Tunnel, OAuth-Rückkehr-Relais, `PUBLIC_URL`, Teilung der Steuerung |
 | [12 — Tests](12-tests.md) | Die Suiten in `tests/`, was sie abdecken, wie man eine schreibt |
+| [13 — Konto und Synchronisierung](13-compte-synchro.md) | Anmeldung mit GitHub oder Google, Playlists zwischen PCs synchronisieren, ausblendbare Spenden-Schaltfläche, Dienst `cloudflare/` |
 
 ---
 

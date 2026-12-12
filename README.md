@@ -34,6 +34,7 @@ latency.
 | **Speed and transitions**  | 0.20× to 3.05×; crossfade between tracks, by volume or with an effect                   |
 | **Loudness (LUFS)**        | Loudness measured per track, adjustable to the decibel, and syncable to a common target |
 | **No external dependency** | No database, no build step, no FFmpeg to install                                        |
+| **Account and sync**       | Optional GitHub or Google sign-in: playlists and settings follow you on each PC         |
 
 ---
 
@@ -253,6 +254,19 @@ move the files folder (uploads, downloads, cache) elsewhere, another drive for
 instance: the move happens the next time the bot starts, and playlists find
 their uploads in the new place.
 
+### Account and sync
+
+Signing in is optional. In the dashboard's settings, **Account and sync** signs
+the bot in with a GitHub or Google account (both can lead to the same account)
+through the author's service, `imp.romainpiau.dev`. Playlists, per-track
+settings (quality, measured loudness) and each Discord server's listening
+settings then follow you on every PC signed in to that account. Uploaded files
+stay on the PC that received them: on another PC, their tracks show as "file on
+another PC". The bot token, the owner, guests and their rights never leave the
+machine. The computer's key is kept in `data/sync-account.json`. Details:
+[Privacy](PRIVACY.md#the-account-service-optional) and
+[`cloudflare/`](cloudflare/README.md), the service's code.
+
 ---
 
 ## Commands
@@ -286,6 +300,7 @@ src/
 └── web/              HTTP + WebSocket server, API, dashboard
 
 tools/                Windows shortcut: graphical wizard and launcher
+cloudflare/           Account and sync service (Cloudflare Worker, imp.romainpiau.dev)
 data/                 Created at runtime, not versioned
 docs/<language>/      User guide and technical documentation (fr, en, es, de)
 

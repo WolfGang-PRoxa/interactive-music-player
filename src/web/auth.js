@@ -223,8 +223,14 @@ function isAuthorized(req) {
  * OAuth2 ne peut pas être fermée, sans quoi personne ne pourrait jamais
  * s'authentifier. Ces deux chemins ne donnent accès à rien d'autre qu'à
  * Discord et au retour de Discord.
+ *
+ * `/sync/callback` est le retour de la connexion au compte GitHub ou Google
+ * (src/sync/engine.js) : il arrive dans le navigateur du système, qui n'a ni
+ * le jeton ni la session du tableau de bord. Il n'ouvre rien non plus : il
+ * n'aboutit qu'avec le nonce à usage unique que le bot vient de tirer pour
+ * cette connexion.
  */
-const PUBLIC_PATHS = new Set(['/auth/discord', '/auth/discord/callback']);
+const PUBLIC_PATHS = new Set(['/auth/discord', '/auth/discord/callback', '/sync/callback']);
 
 function isPublicPath(url) {
   try {

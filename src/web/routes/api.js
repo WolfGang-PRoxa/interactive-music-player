@@ -10,6 +10,7 @@ const { resolveMediaPath, isAllowedMediaFilename } = require('../../utils/mediaP
 const { arePathsOrUrlsEqual } = require('../../utils/paths');
 const downloadDir = require('../../utils/downloadDir');
 const changelog = require('../changelog');
+const auth = require('../auth');
 const log = require('../../utils/logger');
 const { ytdlp } = require('../../utils/youtubeNetwork');
 
@@ -529,6 +530,12 @@ function createApiRouter(webServer) {
     '/download-dir',
     '/browse-dirs',
     '/report',
+    '/sync',
+    '/sync/signin',
+    '/sync/link',
+    '/sync/signout',
+    '/sync/now',
+    '/support',
   ]);
   router.use((req, res, next) => {
     if (webServer.ready !== false || READY_ANYTIME.has(req.path)) return next();
@@ -1799,6 +1806,86 @@ function createApiRouter(webServer) {
       writable: downloadDir.validate(target).ok,
       dirs,
     });
+  });
+
+  /*
+   * Compte GitHub ou Google de l'installation, et synchronisation entre PC.
+   *
+   * `local` : le compte appartient à qui est devant la machine, comme le
+   * dossier des téléchargements. Un invité ne le voit ni ne le change. Voir
+   * src/sync/engine.js.
+   */
+  const { getEngine } = require('../../sync/engine');
+  const support = require('../../utils/support');
+  const sendSyncError = (res, err) =>
+    res.status(err.status && err.status >= 400 && err.status < 600 ? err.status : 502).json({
+      error: err.message,
+      code: err.code || null,
+    });
+
+  router.get('/sync', local, async (req, res) => {
+    const engine = getEngine();
+    await engine.refreshAccount(req.query.refresh === '1');
+    res.json(engine.status());
+  });
+
+  router.post('/sync/signin', local, (req, res) => {
+    try {
+      res.json({ url: getEngine().beginSignIn(req.body && req.body.provider) });
+    } catch (err) {
+      sendSyncError(res, err);
+    }
+  });
+
+  router.post('/sync/link', local, async (req, res) => {
+    try {
+      res.json({ url: await getEngine().beginLink(req.body && req.body.provider) });
+    } catch (err) {
+      sendSyncError(res, err);
+    }
+  });
+
+  router.delete('/sync/identities/:id', local, async (req, res) => {
+    try {
+      await getEngine().removeIdentity(req.params.id);
+      res.json(getEngine().status());
+    } catch (err) {
+      sendSyncError(res, err);
+    }
+  });
+
+  router.post('/sync/signout', local, async (req, res) => {
+    await getEngine().signOut();
+    res.json(getEngine().status());
+  });
+
+  router.post('/sync/now', local, async (req, res) => {
+    res.json(await getEngine().sync());
+  });
+
+  /*
+   * Bouton « Buy Me a Coffee » : caché seulement dans la vue du maître, et
+   * seulement si le propriétaire des applications est reconnu sur ce PC
+   * (src/utils/support.js). Sans garde en lecture : un invité y apprend
+   * seulement que le bouton reste affiché pour lui.
+   */
+  const isMasterView = (req) => {
+    const identity = req.identity || auth.identify(req);
+    return Boolean(identity.master || identity.holdsToken);
+  };
+
+  router.get('/support', async (req, res) => {
+    const master = isMasterView(req);
+    const owner = master ? await getEngine().isOwner() : false;
+    res.json(support.supportView({ owner, master }));
+  });
+
+  router.put('/support', local, async (req, res) => {
+    if (!(await getEngine().isOwner())) {
+      return res.status(403).json({ error: 'Only the owner of the apps can hide this button.', code: 'owner-only' });
+    }
+    support.setHidden(Boolean(req.body && req.body.hidden));
+    res.json(support.supportView({ owner: true, master: true }));
   });
 
   return router;

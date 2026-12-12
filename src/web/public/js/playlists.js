@@ -752,6 +752,13 @@ window.MusicPlayer.updatePlaylistsUI = function () {
           item.classList.add('playing-active', 'is-playing-now');
         }
 
+        // Fichier importé sur un autre PC : reçu par la synchronisation, mais absent d'ici.
+        if (track.elsewhere) {
+          item.classList.add('is-elsewhere');
+          item.setAttribute('data-tooltip', window.MusicPlayer.t('sync_file_elsewhere'));
+          item.setAttribute('data-i18n-tooltip', 'sync_file_elsewhere');
+        }
+
         item.setAttribute('draggable', 'true');
         item.setAttribute('data-index', index);
         // L'URL sert à retrouver la ligne d'un morceau sans repasser

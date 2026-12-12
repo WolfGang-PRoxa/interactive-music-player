@@ -4914,3 +4914,79 @@ html[data-role]:not([data-role='master']) #config-section {
     animation: none;
   }
 }
+
+/* ═══════════════ Compte et synchronisation, soutien (js/syncAccount.js) ═══════════════ */
+
+/* Le maître seul : le compte est celui de l'installation, et le serveur le refuse aux invités. */
+html[data-role]:not([data-role='master']) #sync-section,
+html[data-role]:not([data-role='master']) #support-section {
+  display: none;
+}
+
+/* Caché par le propriétaire des applications, dans sa vue seulement (src/utils/support.js). */
+.btn-coffee-donate.support-hidden {
+  display: none;
+}
+
+.sync-intro,
+.sync-message {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+
+.sync-message {
+  margin: 0.75rem 0 0;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.sync-identities {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sync-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.sync-identity-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sync-provider-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--text-main);
+}
+
+.sync-provider-github {
+  background: color-mix(in srgb, #b073ff 22%, transparent);
+}
+
+.sync-provider-google {
+  background: color-mix(in srgb, #4f9dff 22%, transparent);
+}
+
+/* Piste importée sur un autre PC : son fichier n'est pas ici (synchronisation, src/sync/items.js). */
+.playlist-track-item.is-elsewhere {
+  opacity: 0.5;
+}

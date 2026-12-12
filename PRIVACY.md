@@ -1,16 +1,17 @@
 # Privacy Policy
 
 **Interactive Music Player**
-Last updated: 13 November 2026
+Last updated: 12 December 2026
 
 ---
 
 ## 1. In short
 
-- **The author of the Software collects no data.** No telemetry, no usage
-  analytics, no crash reports sent anywhere. The only service the author runs
-  is a sign-in relay that keeps nothing (see
-  [section 3](#3-what-the-author-collects)).
+- **The author of the Software collects no data** unless you choose to sign in
+  to the optional account service. No telemetry, no usage analytics, no crash
+  reports sent anywhere. The author runs a sign-in relay that keeps nothing and
+  the optional account service that keeps your playlists and settings for you
+  (see [section 3](#3-what-the-author-collects)).
 - Every instance runs on the machine of the person who installed it. All data
   stays in that machine's `data/` folder.
 - **No audio is ever recorded.** The bot knows _that_ someone is speaking, never
@@ -39,7 +40,7 @@ correcting it, or of deleting it.
 
 ## 3. What the author collects
 
-Nothing.
+Nothing, unless the operator signs in to the optional account service below.
 
 The Software sends no data to the author, in any form. It contains no tracker,
 no analytics probe, and no crash-reporting service. The source code is public
@@ -72,12 +73,40 @@ An operator can do without it: with a fixed address (`PUBLIC_URL`, for example a
 named tunnel on their own domain), with their own relay (`OAUTH_RELAY_URL`), or
 by turning it off (`OAUTH_RELAY_URL=off`).
 
+### The account service (optional)
+
+In the dashboard's settings, **Account and sync** signs the bot in with a GitHub
+or Google account to the author's account service, `imp.romainpiau.dev`, also
+hosted on Cloudflare (Workers, R2, D1). Nothing is sent to it until the operator
+signs in, and only the operator (the dashboard's master) can do so.
+
+- **What it keeps**: the ID and name of each sign-in identity (GitHub login or
+  Google email address), the name of each signed-in computer and a hash of the
+  key given to it, and the synced data: playlists (titles, artists, track
+  addresses, names of uploaded files), per-track settings (chosen quality,
+  measured loudness, replacement links) and the listening settings of each
+  Discord server (ducking, volume, speed, transitions). Audio files, the bot
+  token, the owner, guests, their rights, sessions and logs are never sent.
+- **What it does not do**: the access obtained from GitHub or Google is used
+  once, to read the identity, then revoked. The data is not sold, shared, or
+  used for advertising or analytics; it is encrypted at rest by Cloudflare,
+  without end-to-end encryption.
+- **How long**: as long as the account exists. Data deleted in the Software is
+  erased from the service after 30 days. To have an account and all its data
+  deleted, open an issue on the repository.
+
+The service's own privacy page is
+[imp.romainpiau.dev/privacy](https://imp.romainpiau.dev/privacy), and its code
+is in [`cloudflare/`](cloudflare/README.md). The computer's key is kept in
+`data/sync-account.json` (`0600` permissions); signing out deletes it.
+
 ---
 
 ## 4. Data processed locally by an instance
 
 This data is written to the `data/` folder on the operator's machine. It never
-leaves that machine.
+leaves that machine, except the part of `settings.json` that the operator
+chooses to sync by signing in to the account service (section 3).
 
 | File                  | Data                                                                                                                                                              | Purpose                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -85,6 +114,8 @@ leaves that machine.
 | `playback_state.json` | Per server and per channel: current track, position, queue, history, repeat mode, playing or paused                                                               | Resuming playback at the exact position after a restart                                   |
 | `sessions.json`       | Per signed-in guest: Discord user ID, username, display name, avatar URL, session creation date and last-activity date                                            | Recognising a dashboard guest in order to apply the rights the session owner granted them |
 | `dashboard-token`     | The dashboard access token (`0600` permissions)                                                                                                                   | Protecting the dashboard                                                                  |
+| `sync-account.json`   | Only after signing in to the account service: the computer's key, the account's ID and name (`0600` permissions)                                                  | Syncing with the account service (section 3)                                              |
+| `sync-state.json`     | Only after signing in: fingerprints of the last synced items and the date of the last sync                                                                        | Knowing what changed since the last sync                                                  |
 | `logs/*.log`          | Technical logs: playback events, errors, and depending on the configured level, server, channel and member IDs                                                    | Diagnostics                                                                               |
 | `cache/*`             | Preloaded audio files for upcoming tracks                                                                                                                         | Instant start-up, resilience to network interruptions                                     |
 | `uploads/*`           | Media files uploaded by dashboard users, stored as `<fingerprint>-<original name>`                                                                                | Making uploads replayable                                                                 |

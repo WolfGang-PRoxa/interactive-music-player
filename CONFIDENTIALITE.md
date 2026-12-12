@@ -1,15 +1,17 @@
 # Politique de confidentialité
 
 **Interactive Music Player**
-Dernière mise à jour : 13 novembre 2026
+Dernière mise à jour : 12 décembre 2026
 
 ---
 
 ## 1. En bref
 
-- **L'auteur du Logiciel ne collecte aucune donnée.** Aucune télémétrie,
-  aucune statistique d'usage, aucun rapport d'erreur envoyé. Le seul service
-  qu'il fait tourner est un relais de connexion qui ne garde rien (voir
+- **L'auteur du Logiciel ne collecte aucune donnée**, sauf si vous choisissez
+  de vous connecter au service de compte facultatif. Aucune télémétrie, aucune
+  statistique d'usage, aucun rapport d'erreur envoyé. L'auteur fait tourner un
+  relais de connexion qui ne garde rien, et le service de compte facultatif qui
+  garde vos playlists et vos réglages pour vous (voir
   [section 3](#3-ce-que-lauteur-collecte)).
 - Chaque instance tourne sur la machine de la personne qui l'installe. Toutes
   les données restent dans le dossier `data/` de cette machine.
@@ -40,7 +42,8 @@ d'accéder à ces données, ni de les corriger, ni de les supprimer.
 
 ## 3. Ce que l'auteur collecte
 
-Rien.
+Rien, sauf si l'exploitant se connecte au service de compte facultatif
+ci-dessous.
 
 Le Logiciel n'envoie aucune donnée à l'auteur, sous aucune forme. Il ne contient
 ni traceur, ni sonde analytique, ni service de rapport de plantage. Le code
@@ -74,12 +77,45 @@ L'exploitant peut s'en passer : avec une adresse fixe (`PUBLIC_URL`, par exemple
 un tunnel nommé sur son propre domaine), avec son propre relais
 (`OAUTH_RELAY_URL`), ou en le coupant (`OAUTH_RELAY_URL=off`).
 
+### Le service de compte (facultatif)
+
+Dans les paramètres du tableau de bord, **Compte et synchronisation** connecte
+le bot avec un compte GitHub ou Google au service de compte de l'auteur,
+`imp.romainpiau.dev`, hébergé lui aussi chez Cloudflare (Workers, R2, D1). Rien
+ne lui est envoyé tant que l'exploitant ne s'est pas connecté, et seul
+l'exploitant (le maître du tableau de bord) peut le faire.
+
+- **Ce qu'il garde** : l'identifiant et le nom de chaque identité de connexion
+  (login GitHub ou adresse e-mail Google), le nom de chaque ordinateur connecté
+  et une empreinte de la clé qui lui est remise, et les données synchronisées :
+  playlists (titres, auteurs, adresses des pistes, noms des fichiers importés),
+  réglages par piste (qualité choisie, sonie mesurée, liens de remplacement) et
+  réglages d'écoute de chaque serveur Discord (ducking, volume, vitesse,
+  enchaînements). Les fichiers audio, le jeton du bot, le propriétaire, les
+  invités, leurs droits, les sessions et les journaux ne sont jamais envoyés.
+- **Ce qu'il ne fait pas** : l'accès obtenu auprès de GitHub ou de Google ne sert
+  qu'une fois, à lire l'identité, puis il est révoqué. Les données ne sont ni
+  vendues, ni partagées, ni utilisées pour de la publicité ou des statistiques ;
+  elles sont chiffrées au repos par Cloudflare, sans chiffrement de bout en
+  bout.
+- **Combien de temps** : tant que le compte existe. Une donnée supprimée dans le
+  Logiciel est effacée du service après 30 jours. Pour faire supprimer un compte
+  et toutes ses données, ouvrez une issue sur le dépôt.
+
+La page de confidentialité du service lui-même est
+[imp.romainpiau.dev/fr/privacy](https://imp.romainpiau.dev/fr/privacy), et son
+code est dans [`cloudflare/`](cloudflare/README.fr.md). La clé de l'ordinateur
+est gardée dans `data/sync-account.json` (permissions `0600`) ; la déconnexion
+la supprime.
+
 ---
 
 ## 4. Données traitées localement par une instance
 
 Ces données sont écrites dans le dossier `data/` de la machine de l'exploitant.
-Elles ne quittent jamais cette machine.
+Elles ne quittent jamais cette machine, sauf la partie de `settings.json` que
+l'exploitant choisit de synchroniser en se connectant au service de compte
+(section 3).
 
 | Fichier               | Données                                                                                                                                                                                                    | Finalité                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -87,6 +123,8 @@ Elles ne quittent jamais cette machine.
 | `playback_state.json` | Par serveur et par salon : piste en cours, position, file d'attente, historique, mode de répétition, état lecture ou pause                                                                                 | Reprendre la lecture au point exact après un redémarrage                                                       |
 | `sessions.json`       | Par invité connecté : identifiant Discord, nom d'utilisateur, nom affiché, URL de l'avatar, date de création et date de dernière activité de la session                                                    | Reconnaître un invité du tableau de bord pour lui appliquer les droits que le maître de session lui a accordés |
 | `dashboard-token`     | Le jeton d'accès au tableau de bord (permissions `0600`)                                                                                                                                                   | Protéger le tableau de bord                                                                                    |
+| `sync-account.json`   | Seulement après connexion au service de compte : la clé de l'ordinateur, l'identifiant et le nom du compte (permissions `0600`)                                                                            | Synchroniser avec le service de compte (section 3)                                                             |
+| `sync-state.json`     | Seulement après connexion : empreintes des derniers éléments synchronisés et date de la dernière synchronisation                                                                                           | Savoir ce qui a changé depuis la dernière synchronisation                                                      |
 | `logs/*.log`          | Journaux techniques : événements de lecture, erreurs, et selon le niveau retenu, identifiants de serveurs, de salons et de membres                                                                         | Diagnostic                                                                                                     |
 | `cache/*`             | Fichiers audio préchargés des pistes à venir                                                                                                                                                               | Démarrage instantané, résistance aux coupures réseau                                                           |
 | `uploads/*`           | Fichiers médias importés par les utilisateurs du tableau de bord, sous le nom `<empreinte>-<nom d'origine>`                                                                                                | Rendre les imports rejouables                                                                                  |

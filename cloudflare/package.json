@@ -1,0 +1,22 @@
+{
+  "name": "imp-sync",
+  "version": "1.0.0",
+  "description": "Interactive Music Player account and sync service (Cloudflare Worker, R2, D1).",
+  "author": "WolfGang-PRoxa",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "migrate": "wrangler d1 migrations apply imp-sync --remote",
+    "migrate:local": "wrangler d1 migrations apply imp-sync --local"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261101.0",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.150.0"
+  }
+}

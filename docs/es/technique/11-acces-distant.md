@@ -22,8 +22,8 @@ exige que la URL de retorno coincida **exactamente** con la declarada en el
 portal de desarrolladores, pestaña *OAuth2 → Redirects*:
 
 ```
-PUBLIC_URL=https://imp.romainpiau.dev
-      └──► declarar   https://imp.romainpiau.dev/auth/discord/callback
+PUBLIC_URL=https://music.example.com
+      └──► declarar   https://music.example.com/auth/discord/callback
 ```
 
 `PUBLIC_URL` siempre gana: en cuanto se escribe, el relé se aparta y el
@@ -125,7 +125,7 @@ Quien tenga un dominio en Cloudflare crea un túnel con nombre en su panel
 
 ```
 CLOUDFLARE_TUNNEL_TOKEN=eyJhIjoi…
-PUBLIC_URL=https://imp.romainpiau.dev
+PUBLIC_URL=https://music.example.com
 ```
 
 El bot lanza entonces ese túnel en lugar del uso compartido rápido. El token

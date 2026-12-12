@@ -23,8 +23,8 @@ Sie lässt sich nicht erraten, und Discord verlangt, dass die Rückruf-URL
 *OAuth2 → Redirects*:
 
 ```
-PUBLIC_URL=https://imp.romainpiau.dev
-      └──► eintragen   https://imp.romainpiau.dev/auth/discord/callback
+PUBLIC_URL=https://music.example.com
+      └──► eintragen   https://music.example.com/auth/discord/callback
 ```
 
 `PUBLIC_URL` gewinnt immer: sobald sie gesetzt ist, tritt das Relais zurück, und
@@ -130,7 +130,7 @@ Tunnel an (*Zero Trust → Networks → Tunnels*), gibt ihm einen Hostnamen, der
 
 ```
 CLOUDFLARE_TUNNEL_TOKEN=eyJhIjoi…
-PUBLIC_URL=https://imp.romainpiau.dev
+PUBLIC_URL=https://music.example.com
 ```
 
 Der Bot startet dann diesen Tunnel statt der schnellen Freigabe. Das Token geht

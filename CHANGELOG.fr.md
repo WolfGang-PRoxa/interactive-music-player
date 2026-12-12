@@ -20,6 +20,18 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Ajouts
+
+- Un compte facultatif : dans les paramètres du tableau de bord, « Compte et synchronisation » connecte le bot avec GitHub ou Google (les deux peuvent mener au même compte), et les playlists, les réglages par piste et les réglages d'écoute de chaque serveur vous suivent sur chaque PC connecté à ce compte. Les fichiers importés restent sur leur PC ; ailleurs, leurs pistes s'affichent estompées, « fichier sur un autre PC ».
+- Le service de compte et de synchronisation, `imp.romainpiau.dev`, avec son code dans `cloudflare/` (Worker Cloudflare, R2, D1) et sa propre page de confidentialité.
+- Quand le propriétaire des applications est connecté avec son compte GitHub, un réglage « Soutien » cache le bouton Buy Me a Coffee dans sa propre vue, pour toutes ses applications du PC. Les invités le voient toujours.
+
+### Améliorations
+
+- La politique de confidentialité décrit le service de compte facultatif et ce qu'il garde.
+
 ## [0.2.0] - 2026-12-11
 
 Un seul journal pour toute l'application, des erreurs qui disent quoi faire, et un dossier des fichiers qui se déplace.

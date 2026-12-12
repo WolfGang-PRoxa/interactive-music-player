@@ -12,3 +12,5 @@ desktop/dist/
 desktop/.bot/
 desktop/.staging/
 desktop/*.tsbuildinfo
+cloudflare/.dev.vars
+cloudflare/.wrangler/

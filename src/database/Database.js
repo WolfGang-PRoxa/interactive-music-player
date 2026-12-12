@@ -23,6 +23,8 @@ class GuildDatabase {
     /** Stockage global des playlists (commun a tous les salons) */
     this.globalData = { playlists: [], trackQuality: {}, trackLoudness: {}, bridges: {} };
     this._saveTimer = null;
+    /** Prévenus à chaque modification : la synchronisation (src/sync/engine.js) s'y abonne. */
+    this._changeListeners = [];
     this._init();
 
     // Filet de sécurité : couvre aussi les process.exit() de redémarrage et
@@ -98,6 +100,13 @@ class GuildDatabase {
 
   /** Programme un enregistrement ; les appels rapprochés sont regroupés. */
   _save() {
+    for (const listener of this._changeListeners) {
+      try {
+        listener();
+      } catch (err) {
+        log.error('[Database] Change listener failed:', err.message);
+      }
+    }
     if (this._saveTimer) return;
     this._saveTimer = setTimeout(() => {
       this._saveTimer = null;
@@ -1097,6 +1106,65 @@ class GuildDatabase {
     const settings = this.getSettings(guildId);
     const ignored = settings.ignoredVoiceUsers?.[channelId];
     return ignored ? ignored.includes(userId) : false;
+  }
+
+  // --- Synchronisation entre PC (src/sync/) ---
+
+  /**
+   * Appelle `listener` à chaque modification des données.
+   * @param {() => void} listener
+   */
+  onChange(listener) {
+    if (typeof listener === 'function') this._changeListeners.push(listener);
+  }
+
+  /** Ce que la synchronisation lit : playlists, réglages par piste et réglages de chaque serveur. */
+  getSyncSource() {
+    return {
+      playlists: this.globalData.playlists || [],
+      trackQuality: this.globalData.trackQuality || {},
+      trackLoudness: this.globalData.trackLoudness || {},
+      bridges: this.globalData.bridges || {},
+      guilds: [...this.cache.entries()].map(([guildId, settings]) => [guildId, { ...this._defaults(), ...settings }]),
+    };
+  }
+
+  /** Pose une playlist reçue d'un autre PC, à sa place si elle existe déjà, sinon à la fin. */
+  setSyncedPlaylist(playlist) {
+    if (!playlist || typeof playlist.id !== 'string') return;
+    if (!Array.isArray(playlist.tracks)) playlist.tracks = [];
+    const index = this.globalData.playlists.findIndex((p) => p.id === playlist.id);
+    if (index >= 0) this.globalData.playlists[index] = playlist;
+    else this.globalData.playlists.push(playlist);
+    this._save();
+  }
+
+  /** Retire une playlist supprimée sur un autre PC. */
+  removeSyncedPlaylist(playlistId) {
+    if (!this.globalData.playlists.some((p) => p.id === playlistId)) return;
+    this.deletePlaylist(null, playlistId);
+  }
+
+  /** Remet les playlists dans l'ordre reçu ; celles que l'ordre ne cite pas restent à la fin. */
+  setSyncedPlaylistOrder(order) {
+    if (Array.isArray(order) && order.length > 0) this.reorderPlaylists(null, null, order);
+  }
+
+  /** Réglages par piste reçus d'un autre PC (qualité, volume mesuré, liens de remplacement). */
+  setSyncedTrackData({ trackQuality, trackLoudness, bridges } = {}) {
+    const isMap = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    if (isMap(trackQuality)) this.globalData.trackQuality = trackQuality;
+    if (isMap(trackLoudness)) this.globalData.trackLoudness = trackLoudness;
+    if (isMap(bridges)) this.globalData.bridges = bridges;
+    this._save();
+  }
+
+  /** Réglages d'écoute d'un serveur Discord reçus d'un autre PC (les autres réglages du serveur ne bougent pas). */
+  setSyncedGuildSettings(guildId, values) {
+    if (!values || typeof values !== 'object') return;
+    const current = this.cache.has(guildId) ? this.cache.get(guildId) : { guildId };
+    this.cache.set(guildId, { ...current, ...values, guildId });
+    this._save();
   }
 
   close() {

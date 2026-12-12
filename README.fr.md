@@ -34,6 +34,7 @@ latence perceptible.
 | **Vitesse et enchaînement**    | 0,20× à 3,05× ; fondu enchaîné entre pistes, par volume ou avec effet                         |
 | **Niveau sonore (LUFS)**       | Sonie mesurée par piste, réglable au décibel près, et synchronisable sur une cible commune    |
 | **Aucune dépendance externe**  | Ni base de données, ni build, ni FFmpeg à installer                                           |
+| **Compte et synchronisation**  | Connexion GitHub ou Google facultative : playlists et réglages vous suivent sur chaque PC     |
 
 ---
 
@@ -264,6 +265,21 @@ téléchargements, cache) ailleurs, sur un autre disque par exemple : le
 déplacement se fait au prochain démarrage du bot, et les playlists retrouvent
 leurs imports à leur nouvelle place.
 
+### Compte et synchronisation
+
+La connexion est facultative. Dans les paramètres du tableau de bord,
+**Compte et synchronisation** connecte le bot avec un compte GitHub ou Google
+(les deux peuvent mener au même compte), par le service de l'auteur,
+`imp.romainpiau.dev`. Les playlists, les réglages par piste (qualité, sonie
+mesurée) et les réglages d'écoute de chaque serveur Discord vous suivent alors
+sur chaque PC connecté à ce compte. Les fichiers importés restent sur le PC qui
+les a reçus : sur un autre PC, leurs pistes s'affichent « fichier sur un autre
+PC ». Le jeton du bot, le propriétaire, les invités et leurs droits ne quittent
+jamais la machine. La clé de l'ordinateur est gardée dans
+`data/sync-account.json`. Détails :
+[Confidentialité](CONFIDENTIALITE.md#le-service-de-compte-facultatif) et
+[`cloudflare/`](cloudflare/README.fr.md), le code du service.
+
 ---
 
 ## Commandes
@@ -297,6 +313,7 @@ src/
 └── web/              Serveur HTTP + WebSocket, API, tableau de bord
 
 tools/                Raccourci Windows : assistant graphique et lanceur
+cloudflare/           Service de compte et de synchronisation (Worker Cloudflare, imp.romainpiau.dev)
 data/                 Créé à l'exécution, non versionné
 docs/<langue>/        Guide utilisateur et documentation technique (fr, en, es, de)
 

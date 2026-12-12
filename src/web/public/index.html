@@ -2926,6 +2926,121 @@
               </p>
             </div>
 
+            <!--
+                    Compte GitHub ou Google de l'installation : il retrouve
+                    les playlists et les réglages sur chaque PC. Réservé au
+                    maître (voir css/modals.css), et refusé aux invités par le
+                    serveur (src/sync/engine.js, garde « local »). Peint par
+                    js/syncAccount.js à l'ouverture des paramètres.
+                -->
+            <div class="settings-section sync-section hidden" id="sync-section">
+              <h3 class="settings-section-title">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 1 0 6 17.7"></path>
+                  <polyline points="9 15 12 12 15 15"></polyline>
+                  <line x1="12" y1="12" x2="12" y2="21"></line>
+                </svg>
+                <span data-i18n="sync_section">Compte et synchronisation</span>
+              </h3>
+
+              <p class="sync-intro" data-i18n="sync_intro">
+                Connectez-vous avec GitHub ou Google pour retrouver vos playlists et vos réglages sur chacun de vos PC.
+                Les fichiers importés restent sur le PC qui les a reçus.
+              </p>
+
+              <div class="sync-signed-out" id="sync-signed-out">
+                <div class="sync-actions">
+                  <button class="maint-btn secondary sync-provider" type="button" data-sync-signin="github">
+                    <span data-i18n="sync_signin_github">Se connecter avec GitHub</span>
+                  </button>
+                  <button class="maint-btn secondary sync-provider" type="button" data-sync-signin="google">
+                    <span data-i18n="sync_signin_google">Se connecter avec Google</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sync-signed-in hidden" id="sync-signed-in">
+                <div class="setting-item-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="sync_identities">Comptes de connexion</span>
+                    <span class="setting-item-hint" data-i18n="sync_identities_hint"
+                      >Chacun mène au même compte et aux mêmes données.</span
+                    >
+                  </div>
+                </div>
+                <ul class="sync-identities" id="sync-identities"></ul>
+                <div class="sync-actions">
+                  <button class="maint-btn secondary hidden" type="button" id="sync-link-github">
+                    <span data-i18n="sync_link_github">Ajouter un compte GitHub</span>
+                  </button>
+                  <button class="maint-btn secondary hidden" type="button" id="sync-link-google">
+                    <span data-i18n="sync_link_google">Ajouter un compte Google</span>
+                  </button>
+                </div>
+                <div class="setting-item-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="sync_status">Synchronisation</span>
+                    <span class="setting-item-hint" id="sync-status-text"></span>
+                  </div>
+                  <div class="desktop-update-actions">
+                    <button class="maint-btn secondary" type="button" id="sync-now">
+                      <span data-i18n="sync_now">Synchroniser</span>
+                    </button>
+                    <button class="maint-btn secondary" type="button" id="sync-signout">
+                      <span data-i18n="sync_signout">Se déconnecter</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="sync-message hidden" id="sync-message" role="status"></p>
+            </div>
+
+            <!--
+                    Bouton « Buy Me a Coffee » : le propriétaire des applications
+                    peut le cacher dans sa vue, pour toutes ses applications de
+                    ce PC. Section absente pour tout autre (src/utils/support.js,
+                    js/syncAccount.js).
+                -->
+            <div class="settings-section hidden" id="support-section">
+              <h3 class="settings-section-title">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                  <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                  <line x1="6" y1="1" x2="6" y2="4"></line>
+                  <line x1="10" y1="1" x2="10" y2="4"></line>
+                  <line x1="14" y1="1" x2="14" y2="4"></line>
+                </svg>
+                <span data-i18n="support_section">Soutien</span>
+              </h3>
+              <div class="setting-item-row">
+                <div class="setting-item-label">
+                  <span data-i18n="support_hide">Cacher le bouton Buy Me a Coffee</span>
+                  <span class="setting-item-hint" data-i18n="support_hide_hint"
+                    >Dans toutes mes applications de ce PC. Les invités le voient toujours.</span
+                  >
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="support-hide" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
             <!-- Section 1: Paramètres Généraux -->
             <div class="settings-section">
               <h3 class="settings-section-title">
@@ -5165,6 +5280,7 @@
       <script src="js/playlistTabsScroll.js"></script>
       <script src="js/scrollFade.js"></script>
       <script src="js/account.js"></script>
+      <script src="js/syncAccount.js"></script>
       <script src="js/shareTunnel.js"></script>
       <script src="js/botConfig.js"></script>
       <script src="js/scrollLock.js"></script>

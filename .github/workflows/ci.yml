@@ -36,3 +36,7 @@ jobs:
 
       - name: Tests
         run: npm test
+
+      # The account service (cloudflare/): its pure tools and public pages, without Wrangler.
+      - name: Account service tests
+        run: node --experimental-strip-types --test cloudflare/test/*.test.ts
