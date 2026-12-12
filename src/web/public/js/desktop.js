@@ -4,8 +4,9 @@
  * L'application ouvre ce tableau de bord dans sa fenêtre et lui prête un pont,
  * `window.impDesktop` (desktop/src/preload/dashboard.ts) : l'état des mises à
  * jour, leurs réglages, la fermeture dans la zone de notification,
- * l'ancienne copie de la 0.0.7 à supprimer, et les dossiers des données et
- * des fichiers (ouvrir, déplacer). Sans ce pont — un navigateur, un
+ * l'ancienne copie de la 0.0.7 à supprimer, les raccourcis du Bureau et du
+ * menu Démarrer, et les dossiers des données et des fichiers (ouvrir,
+ * déplacer). Sans ce pont — un navigateur, un
  * téléphone, un clone lancé à la main —, rien de tout cela ne s'affiche : la
  * page ne montre que la version.
  *
@@ -125,6 +126,67 @@ window.MusicPlayer = window.MusicPlayer || {};
     $('btn-desktop-cancel-files').classList.toggle('hidden', !pending);
   }
 
+  /* -- Raccourcis (Bureau, menu Démarrer) -------------------------------- */
+
+  const SHORTCUT_PLACES = ['desktop', 'menu'];
+
+  /** Ce que dit l'état d'un raccourci quand il ne va pas de soi. */
+  const SHORTCUT_HINTS = {
+    'other-name': ['desktop_shortcut_other_name', 'Un raccourci sous un autre nom ouvre déjà l’application.'],
+    outdated: ['desktop_shortcut_outdated', 'Le raccourci ouvre une ancienne copie : activez pour le réparer.'],
+    broken: ['desktop_shortcut_broken', 'Le raccourci ne mène plus nulle part : activez pour le réparer.'],
+    foreign: ['desktop_shortcut_foreign', 'Un autre programme porte déjà ce nom : il est laissé en place.'],
+  };
+
+  const SHORTCUT_OUTCOMES = {
+    refused: ['desktop_shortcut_refused', 'Raccourci laissé en place : il n’ouvre pas cette application.'],
+    failed: ['desktop_shortcut_failed', 'Raccourci impossible à modifier. Les détails sont dans le journal.'],
+  };
+
+  function renderShortcuts(shortcuts) {
+    const supported = Boolean(shortcuts && shortcuts.supported);
+    for (const id of SHORTCUT_PLACES) {
+      const place = supported ? shortcuts.places.find((p) => p.id === id) : null;
+      $(`desktop-shortcut-${id}-row`).classList.toggle('hidden', !place);
+      if (!place) continue;
+      $(`desktop-shortcut-${id}`).checked = place.present;
+      const hint = $(`desktop-shortcut-${id}-hint`);
+      const text = SHORTCUT_HINTS[place.status];
+      hint.classList.toggle('hidden', !text);
+      hint.textContent = text ? t(text[0], text[1]) : '';
+    }
+    // Sous Linux, c'est le menu des applications.
+    if (supported && shortcuts.platform === 'linux') {
+      const label = document.querySelector('[data-i18n="desktop_shortcut_menu"]');
+      if (label) {
+        label.dataset.i18n = 'desktop_shortcut_menu_linux';
+        label.textContent = t('desktop_shortcut_menu_linux', 'Raccourci dans le menu des applications');
+      }
+    }
+  }
+
+  async function refreshShortcuts() {
+    if (typeof bridge.getShortcuts !== 'function') return;
+    try {
+      renderShortcuts(await bridge.getShortcuts());
+    } catch (e) {
+      renderShortcuts(null);
+    }
+  }
+
+  async function setShortcut(id, enabled) {
+    try {
+      const result = await bridge.setShortcut(id, enabled);
+      if (!result) return;
+      renderShortcuts(result.state);
+      const message = SHORTCUT_OUTCOMES[result.outcome];
+      if (message) toast(t(message[0], message[1]));
+    } catch (e) {
+      toast(t(SHORTCUT_OUTCOMES.failed[0], SHORTCUT_OUTCOMES.failed[1]));
+      void refreshShortcuts();
+    }
+  }
+
   const MOVE_ERRORS = {
     same: ['desktop_move_err_same', "C'est déjà le dossier des fichiers."],
     inside: ['desktop_move_err_inside', "Choisissez un dossier qui n'est pas à l'intérieur du dossier actuel."],
@@ -170,6 +232,12 @@ window.MusicPlayer = window.MusicPlayer || {};
     $('desktop-close-to-tray').addEventListener('change', async (e) => {
       render(await bridge.setCloseToTray(e.target.checked));
     });
+
+    for (const id of SHORTCUT_PLACES) {
+      $(`desktop-shortcut-${id}`).addEventListener('change', (e) => void setShortcut(id, e.target.checked));
+    }
+    // Un raccourci supprimé ou ajouté à la main : relu au retour dans la fenêtre.
+    window.addEventListener('focus', () => void refreshShortcuts());
 
     $('btn-desktop-open-data').addEventListener('click', () => void bridge.openFolder('data'));
     $('btn-desktop-open-files').addEventListener('click', () => void bridge.openFolder('files'));
@@ -226,6 +294,7 @@ window.MusicPlayer = window.MusicPlayer || {};
       // Pont présent mais muet : la page reste celle d'un navigateur.
       return;
     }
+    void refreshShortcuts();
     setTimeout(() => void showPendingNotes(), 1500);
   }
 

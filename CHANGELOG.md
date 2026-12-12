@@ -22,6 +22,12 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Added
+
+- In the desktop app's settings, a shortcut on the desktop and one in the Start menu (the applications menu on Linux) can be added or removed. An update does not bring back a shortcut that was deleted: this puts it back, and repairs one that opens an old copy of the app.
+
 ## [0.3.1] - 2026-12-12
 
 A much faster start: on a PC that has just been switched on, the bot is ready in under a second instead of about 11.

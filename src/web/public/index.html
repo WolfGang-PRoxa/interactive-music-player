@@ -3162,6 +3162,31 @@
                   </label>
                 </div>
                 <!--
+                        Raccourcis vers l'application, au nom de l'installeur :
+                        seulement dans l'application installée. Voir
+                        js/desktop.js et desktop/src/main/shortcuts.ts.
+                    -->
+                <div class="setting-item-row hidden" id="desktop-shortcut-desktop-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_shortcut_desktop">Raccourci sur le Bureau</span>
+                    <span class="setting-item-hint hidden" id="desktop-shortcut-desktop-hint"></span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-shortcut-desktop" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-item-row hidden" id="desktop-shortcut-menu-row">
+                  <div class="setting-item-label">
+                    <span data-i18n="desktop_shortcut_menu">Raccourci dans le menu Démarrer</span>
+                    <span class="setting-item-hint hidden" id="desktop-shortcut-menu-hint"></span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="desktop-shortcut-menu" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <!--
                         Dossiers de l'application (standard « Données ») : le
                         dossier des données (`.env`, playlists, journal) s'ouvre ;
                         le dossier des fichiers (imports, téléchargements, cache)

@@ -22,6 +22,7 @@ import { isExternalLink } from './links';
 import { hasLegacyCopy, legacyBotRoot, MARKER, migrate, needsMigration, removeLegacyCopy } from './migration';
 import { folders } from './paths';
 import { INTERVAL_CHOICES, SettingsStore, type UpdateSettings } from './settings';
+import { describePlace, setShortcut, shortcutsState, type ShortcutPlace } from './shortcuts';
 import { Supervisor, type Host, type Phase } from './supervisor';
 import { AppTray } from './tray';
 import { Updater, type UpdateStatus } from './updater';
@@ -565,6 +566,13 @@ handleDashboard('desktop:set-updates', (partial) => {
 handleDashboard('desktop:set-close-to-tray', (value) => {
   if (typeof value === 'boolean') settings.update((s) => (s.closeToTray = value));
   return desktopState();
+});
+handleDashboard('desktop:shortcuts', () => shortcutsState());
+handleDashboard('desktop:set-shortcut', async (place, enabled) => {
+  const outcome = await setShortcut(place, enabled);
+  if (outcome !== 'unchanged' && (place === 'desktop' || place === 'menu'))
+    journal.info('app', `Shortcut ${describePlace(place as ShortcutPlace)}: ${outcome}`);
+  return { outcome, state: await shortcutsState() };
 });
 handleDashboard('desktop:check', () => updater.check());
 handleDashboard('desktop:download', () => updater.download());

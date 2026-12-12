@@ -20,6 +20,12 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Ajouts
+
+- Dans les réglages de l'application de bureau, un raccourci sur le Bureau et un dans le menu Démarrer (le menu des applications sous Linux) s'ajoutent ou se retirent. Une mise à jour ne remet pas un raccourci supprimé : ce réglage le remet, et répare celui qui ouvre une ancienne copie de l'application.
+
 ## [0.3.1] - 2026-12-12
 
 Un démarrage bien plus rapide : sur un PC qui vient d'être allumé, le bot est prêt en moins d'une seconde au lieu d'environ 11.

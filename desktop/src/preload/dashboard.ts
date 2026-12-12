@@ -7,7 +7,7 @@
  *  - `impStarting` : l'étape en cours, pour la page d'attente ;
  *  - `impDesktop` : ce que le tableau de bord règle de l'application — mises
  *    à jour, fermeture dans la zone de notification, ancienne copie de la
- *    0.0.7, journal, dossiers des données et des fichiers. Le processus principal n'y répond que pour le tableau de bord
+ *    0.0.7, raccourcis, journal, dossiers des données et des fichiers. Le processus principal n'y répond que pour le tableau de bord
  *    chargé dans cette fenêtre : une autre page n'obtient rien.
  *
  * Depuis un navigateur ou un téléphone, `impDesktop` n'existe pas : le
@@ -34,6 +34,10 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     setUpdates: (partial: Record<string, unknown>): Promise<unknown> =>
       ipcRenderer.invoke('desktop:set-updates', partial),
     setCloseToTray: (value: boolean): Promise<unknown> => ipcRenderer.invoke('desktop:set-close-to-tray', value),
+    /** Raccourcis du Bureau et du menu Démarrer : état, puis mettre ou retirer. */
+    getShortcuts: (): Promise<unknown> => ipcRenderer.invoke('desktop:shortcuts'),
+    setShortcut: (place: 'desktop' | 'menu', enabled: boolean): Promise<unknown> =>
+      ipcRenderer.invoke('desktop:set-shortcut', place, enabled),
     checkNow: (): Promise<unknown> => ipcRenderer.invoke('desktop:check'),
     download: (): Promise<unknown> => ipcRenderer.invoke('desktop:download'),
     install: (): Promise<boolean> => ipcRenderer.invoke('desktop:install'),
