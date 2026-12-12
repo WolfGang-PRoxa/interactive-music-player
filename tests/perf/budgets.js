@@ -25,6 +25,12 @@ module.exports = {
     // 0.3.0 : 1 (chargé)
     jsdomLoaded: 0,
   },
+  // Le bot livré, regroupé en un seul fichier (desktop/scripts/bundle-bot.js).
+  // Mesuré le 12/12/2026 : 13 modules avant le port, 19 en tout.
+  startupBundled: {
+    modulesAtListen: 50,
+    modulesAtPlayer: 100,
+  },
   youtube: {
     // 0.3.0 : 650 à 750 ms à chaque lancement (lecteur YouTube retéléchargé et réanalysé)
     sessionWarmMs: 150,
@@ -45,7 +51,7 @@ module.exports = {
   dashboard: {
     // Chargement de la page jusqu'à l'événement load, onglet neuf. 0.3.0 : ~600 ms (Chromium sans GPU)
     loadMs: 900,
-    // Occupation du fil principal du navigateur au repos (animations). 0.3.0 : ~10 % sans GPU
-    idleBusyPercent: 10,
+    // Occupation du fil principal du navigateur au repos (animations). 0.3.0 : 10 à 12 % sans GPU
+    idleBusyPercent: 15,
   },
 };

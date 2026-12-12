@@ -28,6 +28,7 @@ entries keep their date and their title.
 
 - The bot starts faster: it no longer loads jsdom (about 650 files it never used), and it keeps YouTube's player on disk instead of downloading and parsing it again at every start (about 0.6 s, during which the dashboard did not respond).
 - The log records the time to the millisecond, and notes when the bot is signed in to Discord, when its player is ready and when playback is restored: what slows a start down shows in it.
+- The installed bot is bundled into one file when the app is built (the source code is unchanged): it reads about 20 files at start instead of about 1,600, and Windows no longer scans each of them. In our tests the player is ready in 0.5 s instead of 1.5 s, and more on a cold start.
 - While a track downloads, the dashboard receives only its progress instead of its whole state with every playlist (1.5 MB for 3,000 tracks, up to 7 times a second per tab): lighter for the bot, and for guests who reach the dashboard from outside.
 
 ### Fixed

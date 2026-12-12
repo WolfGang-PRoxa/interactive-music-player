@@ -17,7 +17,7 @@
  * d'un Chromium sans carte graphique (CI, conteneur) sont plus longs que ceux
  * de l'application de bureau, qui dessine avec le GPU.
  *
- * Usage : node tests/perf/dashboard.js [--runs 5]
+ * Usage : node tests/perf/dashboard.js [--runs 5] [--bot <dossier du bot, ex. desktop/.bot>]
  */
 /* global window -- les fonctions passées à page.evaluate s’exécutent dans la page. */
 const cp = require('child_process');
@@ -40,12 +40,12 @@ function freePort() {
   });
 }
 
-async function startBot() {
+async function startBot(bot = ROOT) {
   const work = scratchDir('imp-perf-dash-');
   const port = await freePort();
   const env = { ...process.env, DISCORD_TOKEN: 'perf.invalid.token', PORT: String(port), HOST: '127.0.0.1' };
   Object.assign(env, { IMP_LOG_DIR: path.join(work, 'logs'), PERF_KEEP_ALIVE: '1', AUTO_OPEN_DASHBOARD: 'false' });
-  const child = cp.spawn(process.execPath, ['-r', PROBE, path.join(ROOT, 'src', 'index.js')], {
+  const child = cp.spawn(process.execPath, ['-r', PROBE, path.join(bot, 'src', 'index.js')], {
     cwd: work,
     env,
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -84,7 +84,7 @@ async function main() {
     return report;
   }
 
-  const bot = await startBot();
+  const bot = await startBot(typeof args.bot === 'string' ? path.resolve(args.bot) : ROOT);
   const browser = await chromium.launch();
   try {
     const loads = [];

@@ -17,6 +17,10 @@
  *
  * yt-dlp ne vient pas du `postinstall` de youtube-dl-exec mais du lien direct
  * de sa dernière release : voir stageYtDlp.
+ *
+ * Enfin, `src/index.js` est remplacé par le bot regroupé en un seul fichier
+ * (bundle-bot.js) : à froid, sous Windows, c'est la lecture de milliers de
+ * fichiers qui faisait la lenteur du démarrage.
  */
 
 'use strict';
@@ -26,6 +30,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
+
+const { bundleBot } = require('./bundle-bot');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const OUTPUT = path.join(REPO, 'desktop', '.bot');
@@ -165,6 +171,9 @@ async function main() {
   fs.mkdirSync(OUTPUT, { recursive: true });
   stageBot();
   await stageYtDlp(OUTPUT);
+  // Un seul fichier JavaScript à lire au démarrage : voir bundle-bot.js.
+  const { bytes, inputs } = await bundleBot(OUTPUT);
+  log(`bundle: ${inputs} modules in src/index.js (${(bytes / 1048576).toFixed(1)} MB)`);
   log(`${countFiles(OUTPUT)} files in ${path.relative(REPO, OUTPUT)}`);
 }
 

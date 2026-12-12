@@ -100,6 +100,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Le bot livré est regroupé en un seul fichier : il doit démarrer
+      # (port ouvert, lecteur prêt) en lisant peu de fichiers.
+      - name: Démarrage du bot livré
+        run: node tests/perf/startup.js --bot desktop/.bot --bundled --structural --runs 2
+
       - name: Paquet
         working-directory: desktop
         run: npx electron-builder ${{ matrix.target }} --publish never

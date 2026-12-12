@@ -11,8 +11,6 @@
 require('dotenv').config();
 
 const { REST, Routes } = require('discord.js');
-const path = require('path');
-const fs = require('fs');
 const log = require('./utils/logger');
 
 // --- Validate env ---
@@ -23,14 +21,13 @@ if (!process.env.DISCORD_TOKEN || !process.env.DISCORD_CLIENT_ID) {
 
 // --- Collect commands ---
 const commands = [];
-const commandsPath = path.join(__dirname, 'commands');
-const commandFiles = fs.readdirSync(commandsPath).filter((f) => f.endsWith('.js'));
+const commandModules = require('./commands');
 
-for (const file of commandFiles) {
-  const command = require(path.join(commandsPath, file));
+for (const [name, load] of Object.entries(commandModules)) {
+  const command = load();
 
   // queue.js exports multiple commands
-  if (file === 'queue.js') {
+  if (name === 'queue') {
     const { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand } = command;
     commands.push(queueCommand.data.toJSON());
     commands.push(skipCommand.data.toJSON());

@@ -69,7 +69,6 @@ const {
   AttachmentExtractor,
 } = require('@discord-player/extractor');
 const path = require('path');
-const fs = require('fs');
 
 const database = require('./database/Database');
 const playbackStateManager = require('./database/PlaybackStateManager');
@@ -133,15 +132,13 @@ let playerReady = Promise.resolve();
 
 // --- Load Commands ---
 function loadCommands() {
-  const commandsPath = path.join(__dirname, 'commands');
-  const commandFiles = fs.readdirSync(commandsPath).filter((f) => f.endsWith('.js'));
+  const commandModules = require('./commands');
 
-  for (const file of commandFiles) {
-    const filePath = path.join(commandsPath, file);
-    const command = require(filePath);
+  for (const [name, load] of Object.entries(commandModules)) {
+    const command = load();
 
     // queue.js exports multiple commands
-    if (file === 'queue.js') {
+    if (name === 'queue') {
       const { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand } = command;
       client.commands.set(queueCommand.data.name, queueCommand);
       client.commands.set(skipCommand.data.name, skipCommand);

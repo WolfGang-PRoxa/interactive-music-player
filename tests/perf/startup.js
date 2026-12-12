@@ -25,6 +25,11 @@
  *     --node   exécutable à utiliser ; un .exe d'Electron est lancé avec
  *              ELECTRON_RUN_AS_NODE=1, comme le fait l'application
  *     --json   écrit le résultat brut sur stdout
+ *     --bundled  le bot mesuré est regroupé (desktop/.bot) : seuils de modules
+ *              propres au fichier unique (budgets.startupBundled)
+ *     --structural  seuls les comptes (modules, jsdom) ont un seuil : les
+ *              temps sont rapportés sans verdict. Pour la CI, dont les
+ *              machines varient (desktop.yml vérifie ainsi le bot livré)
  */
 const cp = require('child_process');
 const fs = require('fs');
@@ -170,7 +175,8 @@ async function main() {
   }
 
   const pick = (key) => summarize(samples.map((s) => s[key]));
-  const b = budgets.startup;
+  let b = args.bundled ? { ...budgets.startup, ...budgets.startupBundled } : budgets.startup;
+  if (args.structural) b = { ...b, reachableMs: null, playerReadyMs: null, maxEventLoopBlockMs: null };
   if (cold) {
     report.add('à froid : port ouvert', cold.reachable, { detail: 'fichiers jamais lus' });
     report.add('à froid : lecteur prêt', cold.player);
@@ -199,7 +205,7 @@ async function main() {
   report.add('modules chargés au total (lecteur prêt)', pick('modulesAtPlayer').median, {
     unit: 'fichiers',
     budget: b.modulesAtPlayer,
-    detail: 'hors modules ESM (youtubei.js en compte ~650 de plus)',
+    detail: 'CommonJS ; hors regroupement, youtubei.js ajoute ~650 modules ESM',
   });
   report.add('jsdom chargé sans être utilisé', samples.some((s) => s.jsdomLoaded) ? 1 : 0, {
     unit: '',
