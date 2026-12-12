@@ -21,8 +21,8 @@ bucket_name = "imp-sync-data"
 [[d1_databases]]
 binding = "DB"
 database_name = "imp-sync"
-# Remplacé par l'identifiant que donne `npx wrangler d1 create imp-sync` (voir README).
-database_id = "00000000-0000-0000-0000-000000000000"
+# Base créée le 12/12/2026 (`npx wrangler d1 create imp-sync`, région WEUR).
+database_id = "0a560e70-8242-45d3-8f78-a3c8f47b006a"
 migrations_dir = "migrations"
 
 [observability]
