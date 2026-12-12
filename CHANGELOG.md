@@ -24,6 +24,10 @@ entries keep their date and their title.
 
 ## [Unreleased]
 
+### Changed
+
+- The bot starts faster: it no longer loads jsdom (about 650 files it never used), and it keeps YouTube's player on disk instead of downloading and parsing it again at every start (about 0.6 s, during which the dashboard did not respond).
+
 ### Fixed
 
 - The desktop app's icon fills its square like the other apps' icons: it looked smaller than them in the taskbar.

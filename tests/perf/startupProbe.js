@@ -49,13 +49,15 @@ const loop = setInterval(() => {
 
 const loadedPackages = () => {
   const files = Object.keys(require.cache);
-  const has = (name) =>
-    files.some((f) => f.includes(`node_modules${require('path').sep}${name}${require('path').sep}`));
-  return {
-    cjsModules: files.length,
-    jsdomLoaded: has('jsdom'),
-    youtubeiExtractorLoaded: has('discord-player-youtubei'),
-  };
+  // Un module remplacé par un chargement différé (src/utils/youtubeiStartup.js)
+  // est dans le cache sous la forme d'un Proxy : il n'a pas été lu.
+  const loaded = (name) =>
+    files.some(
+      (f) =>
+        f.includes(`node_modules${require('path').sep}${name}${require('path').sep}`) &&
+        !require('util').types.isProxy(require.cache[f].exports),
+    );
+  return { cjsModules: files.length, jsdomLoaded: loaded('jsdom') };
 };
 
 const writeErr = process.stderr.write.bind(process.stderr);
@@ -77,7 +79,11 @@ function observe(chunk) {
   const now = performance.now();
   if (marks.listen === undefined && /\[WebServer\] Listening/.test(text)) {
     marks.listen = now;
-    blockDuringStart = worstBlock;
+    // Avant l'écoute, personne n'attend le bot : seul compte ensuite ce qui
+    // empêche le tableau de bord, déjà affiché, de répondre.
+    blockDuringStart = Math.max(worstBlock, now - last - 10);
+    worstBlock = 0;
+    last = now;
     const at = loadedPackages();
     counts.modulesAtListen = at.cjsModules;
   }

@@ -59,7 +59,7 @@ function portAnswers(port) {
 }
 
 /** Une exécution du bot jusqu'à « lecteur prêt ». */
-async function runOnce({ bot, node }) {
+async function runOnce({ bot, node, heavy }) {
   const work = scratchDir('imp-perf-start-');
   const port = await freePort();
   const isElectron = /electron|\.exe$/i.test(path.basename(node)) && node !== process.execPath;
@@ -69,8 +69,11 @@ async function runOnce({ bot, node }) {
     PORT: String(port),
     HOST: '127.0.0.1',
     IMP_LOG_DIR: path.join(work, 'logs'),
+    // Les fichiers lourds (caches) survivent d'un lancement à l'autre, comme
+    // dans la vraie vie : le cache du lecteur YouTube en fait partie.
+    IMP_HEAVY_DIR: heavy,
   };
-  for (const key of ['IMP_SUPERVISOR', 'IMP_RESTART', 'IMP_FILES_DIR', 'IMP_DATA_DIR']) delete env[key];
+  for (const key of ['IMP_SUPERVISOR', 'IMP_RESTART']) delete env[key];
   if (isElectron) env.ELECTRON_RUN_AS_NODE = '1';
 
   const started = performance.now();
@@ -139,19 +142,23 @@ async function main() {
     return report;
   }
 
+  const heavy = fs.mkdtempSync(path.join(require('os').tmpdir(), 'imp-perf-heavy-'));
+  // Mise en route : remplit les caches du bot (lecteur YouTube) et, sans
+  // --cold, le cache disque du système pour les exécutions suivantes.
+  await runOnce({ bot, node, heavy });
+
   let cold = null;
   let copy = null;
   if (args.cold) {
     copy = freshCopy(bot);
     bot = copy;
-    cold = await runOnce({ bot, node });
-  } else {
-    await runOnce({ bot, node }); // mise en route : cache disque chaud pour les suivantes
+    cold = await runOnce({ bot, node, heavy });
   }
 
   const samples = [];
-  for (let i = 0; i < runs; i++) samples.push(await runOnce({ bot, node }));
+  for (let i = 0; i < runs; i++) samples.push(await runOnce({ bot, node, heavy }));
   if (copy) fs.rmSync(copy, { recursive: true, force: true });
+  fs.rmSync(heavy, { recursive: true, force: true });
 
   const failed = samples.find((s) => s.failed || s.timeout);
   if (failed) {
@@ -181,7 +188,7 @@ async function main() {
     budget: b.playerReadyMs,
     detail: `p90 ${Math.round(player.p90)} ms`,
   });
-  report.add('plus long blocage de la boucle d’événements', pick('maxEventLoopBlockMs').median, {
+  report.add('plus long blocage après l’ouverture du port', pick('maxEventLoopBlockMs').median, {
     budget: b.maxEventLoopBlockMs,
     detail: 'le tableau de bord ne répond pas pendant ce temps',
   });

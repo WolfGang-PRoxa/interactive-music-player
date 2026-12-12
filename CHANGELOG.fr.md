@@ -22,6 +22,10 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
 
 ## [Unreleased]
 
+### Améliorations
+
+- Le bot démarre plus vite : il ne charge plus jsdom (environ 650 fichiers dont il ne se servait pas), et il garde le lecteur de YouTube sur le disque au lieu de le retélécharger et de le réanalyser à chaque lancement (environ 0,6 s, pendant lesquelles le tableau de bord ne répondait pas).
+
 ### Corrections
 
 - L'icône de l'application de bureau occupe son carré comme celles des autres applis : elle paraissait plus petite qu'elles dans la barre des tâches.

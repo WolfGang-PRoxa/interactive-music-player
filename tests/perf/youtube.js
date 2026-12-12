@@ -2,14 +2,14 @@
  * Session YouTube : ce que coûte sa création à chaque lancement du bot.
  *
  * `discord-player-youtubei` crée sa session youtubei.js avec
- * `retrieve_player: true` et sans cache : à chaque lancement, le lecteur de
+ * `retrieve_player: true` et sans cache. Jusqu'en 0.3.0, à chaque lancement, le lecteur de
  * YouTube (un script de plusieurs Mo) est retéléchargé puis analysé, en un seul
  * bloc synchrone. Pendant ce bloc, le bot ne répond à rien — ni au tableau de
  * bord, ni à Discord.
  *
- * Ce test compare la création telle qu'elle se fait aujourd'hui à une création
- * avec le cache disque de youtubei.js (le lecteur analysé est gardé tant que
- * YouTube n'en publie pas un nouveau).
+ * Ce test compare la création sans cache (0.3.0) à la création avec le cache
+ * que pose le bot (src/utils/youtubeiStartup.js) : le lecteur analysé est gardé
+ * sur le disque tant que YouTube n'en publie pas un nouveau.
  *
  * Il demande l'accès à YouTube ; sans réseau, il est sauté.
  *
@@ -64,28 +64,35 @@ async function main() {
       return report;
     }
 
-    const today = [];
-    for (let i = 0; i < runs; i++) today.push(await create(Innertube, {}));
-    const t = summarize(today.map((r) => r.ms));
-    const tb = summarize(today.map((r) => r.block));
-    report.add('création comme aujourd’hui (médiane)', t.median, {
+    // 0.3.0 : sans cache, le lecteur de YouTube est retéléchargé et réanalysé.
+    const bare = [];
+    for (let i = 0; i < runs; i++) bare.push(await create(Innertube, { cache: undefined }));
+    const t = summarize(bare.map((r) => r.ms));
+    const tb = summarize(bare.map((r) => r.block));
+    report.add('sans cache, comme en 0.3.0 (médiane)', t.median, {
       detail: `p90 ${Math.round(t.p90)} ms, à chaque lancement`,
     });
-    report.add('blocage de la boucle pendant la création', tb.median, { detail: 'lecteur YouTube analysé d’un bloc' });
+    report.add('blocage de la boucle, sans cache', tb.median, { detail: 'lecteur YouTube analysé d’un bloc' });
 
+    // Ce que fait le bot : src/utils/youtubeiStartup.js, appelé avant l'extracteur.
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-perf-yt-'));
-    const first = await create(Innertube, { cache: new yt.UniversalCache(true, dir) });
+    const { installPlayerCache } = require(path.join(ROOT, 'src', 'utils', 'youtubeiStartup'));
+    const realCreate = Innertube.create;
+    installPlayerCache(path.join(dir, 'youtubei'));
+    // L'extracteur passe `cache: undefined` explicitement.
+    const first = await create(Innertube, { cache: undefined });
     const warm = [];
-    for (let i = 0; i < runs; i++) warm.push(await create(Innertube, { cache: new yt.UniversalCache(true, dir) }));
+    for (let i = 0; i < runs; i++) warm.push(await create(Innertube, { cache: undefined }));
+    Innertube.create = realCreate;
     fs.rmSync(dir, { recursive: true, force: true });
     const w = summarize(warm.map((r) => r.ms));
     const wb = summarize(warm.map((r) => r.block));
-    report.add('avec cache disque, 1re fois', first.ms, { detail: 'nouveau lecteur publié par YouTube' });
-    report.add('avec cache disque, lancements suivants (médiane)', w.median, {
+    report.add('avec le cache du bot, 1re fois', first.ms, { detail: 'nouveau lecteur publié par YouTube' });
+    report.add('avec le cache du bot, lancements suivants (médiane)', w.median, {
       budget: budgets.youtube.sessionWarmMs,
       detail: `p90 ${Math.round(w.p90)} ms`,
     });
-    report.add('blocage de la boucle, cache disque', wb.median, { budget: budgets.youtube.sessionWarmBlockMs });
+    report.add('blocage de la boucle, cache du bot', wb.median, { budget: budgets.youtube.sessionWarmBlockMs });
   } finally {
     console.warn = warn;
   }

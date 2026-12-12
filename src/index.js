@@ -182,6 +182,14 @@ async function initPlayer() {
    * l'enregistrement, qui ouvre sa session dès ce moment. Voir le module.
    */
   require('./utils/youtubeNetwork').installYoutubeiFallback();
+  // Ni jsdom, inutile ici, ni le lecteur de YouTube retéléchargé et réanalysé
+  // à chaque lancement : voir le module.
+  const youtubeiStartup = require('./utils/youtubeiStartup');
+  youtubeiStartup.deferJsdom();
+  youtubeiStartup.installPlayerCache(path.join(require('./utils/dataDirs').cacheDir(), 'youtubei'));
+  // Le tableau de bord est déjà affiché : rendre la main entre deux gros
+  // chargements le laisse répondre au lieu de geler d'un bloc.
+  await new Promise((resolve) => setImmediate(resolve));
   const { YoutubeiExtractor } = require('discord-player-youtubei');
   await player.extractors.register(YoutubeiExtractor, { useYoutubeDL: false });
   await player.extractors.register(SpotifyExtractor, {});
