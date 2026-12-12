@@ -762,6 +762,33 @@ class PreloadManager {
     return null;
   }
 
+  /**
+   * Ce que le tableau de bord doit savoir quand un téléchargement avance.
+   *
+   * `structure` change dès qu'un téléchargement commence, finit ou échoue, ou
+   * que le cache gagne ou perd un fichier : il faut alors un état complet. Tant
+   * qu'elle ne change pas, seuls les pourcentages ont bougé, et `downloads`
+   * suffit — quelques dizaines d'octets par piste, au lieu d'un état qui porte
+   * toutes les playlists (1,5 Mo pour 3 000 pistes, tests/perf/state.js).
+   *
+   * @returns {{ structure: string, downloads: { url: string, progress: number, requalify: boolean }[] }}
+   */
+  progressSnapshot() {
+    const downloads = [];
+    const keys = [];
+    for (const [dlKey, dl] of this.activeDownloads.entries()) {
+      keys.push(dlKey);
+      if (!dl.url) continue;
+      downloads.push({
+        url: dl.url,
+        progress: dl.progress !== undefined ? dl.progress : 5,
+        requalify: !!dl.requalifyFrom,
+      });
+    }
+    keys.sort();
+    return { structure: `${keys.join(',')}|${this.cacheIndex.size}`, downloads };
+  }
+
   /** Taille totale du cache, en octets. */
   getCacheSize() {
     let total = 0;
@@ -1813,6 +1840,9 @@ class PreloadManager {
 
     const downloadObj = {
       cancel,
+      // L'adresse de la piste : le message de progression (progressSnapshot)
+      // la donne au tableau de bord, qui ne connaît pas les clés du cache.
+      url: track.url,
       progress: resumeInfo ? percentOf(resumeInfo.bytes) : 5,
       startTime: Date.now(),
       key,

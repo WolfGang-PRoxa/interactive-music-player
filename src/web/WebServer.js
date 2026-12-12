@@ -400,22 +400,7 @@ class WebServer {
     this.client = client;
     this.listen(port, host);
 
-    preloadManager.onProgress = () => {
-      try {
-        if (this.wss && this.wss.clients) {
-          this.wss.clients.forEach((c) => {
-            if (c.readyState === 1 && c.selectedGuildId) {
-              try {
-                const state = this.getState(c.selectedGuildId, c.selectedVoiceChannelId);
-                c.send(JSON.stringify({ type: 'state', data: state }));
-              } catch (e) {}
-            }
-          });
-        }
-      } catch (e) {
-        log.error('[WebServer] Preload onProgress error:', e.message);
-      }
-    };
+    preloadManager.onProgress = () => this._onPreloadProgress();
 
     /*
      * Une mesure de sonie vient de tomber.
@@ -1024,6 +1009,56 @@ class WebServer {
         client.send(JSON.stringify({ type: 'state', data: state }));
       }
     });
+  }
+
+  /*
+   * Un téléchargement a avancé, commencé ou fini.
+   *
+   * Quand seuls des pourcentages ont bougé, un message léger suffit : il
+   * renvoyait un état complet, playlists comprises, jusqu'à 6 à 7 fois par
+   * seconde et par onglet. Un début, une fin ou un échec changent bien plus
+   * qu'un pourcentage (piste préchargée, qualité en cache) : ceux-là
+   * envoient toujours l'état complet.
+   */
+  _onPreloadProgress() {
+    try {
+      if (!this.wss || !this.wss.clients) return;
+      const snapshot = preloadManager.progressSnapshot();
+      if (snapshot.structure !== this._preloadStructure) {
+        this._preloadStructure = snapshot.structure;
+        this.wss.clients.forEach((c) => {
+          if (c.readyState === 1 && c.selectedGuildId) {
+            try {
+              const state = this.getState(c.selectedGuildId, c.selectedVoiceChannelId);
+              c.send(JSON.stringify({ type: 'state', data: state }));
+            } catch (e) {}
+          }
+        });
+        return;
+      }
+      if (snapshot.downloads.length === 0) return;
+      const message = JSON.stringify(this.progressMessage(snapshot));
+      this.wss.clients.forEach((c) => {
+        if (c.readyState === 1 && c.selectedGuildId) {
+          try {
+            c.send(message);
+          } catch (e) {}
+        }
+      });
+    } catch (e) {
+      log.error('[WebServer] Preload onProgress error:', e.message);
+    }
+  }
+
+  /**
+   * Le message léger d'un téléchargement qui avance : l'adresse de chaque
+   * piste en cours et son pourcentage. Le tableau de bord le reporte sur son
+   * dernier état (js/preloadProgress.js).
+   *
+   * @param {{ downloads: object[] }} [snapshot] - `preloadManager.progressSnapshot()`
+   */
+  progressMessage(snapshot = preloadManager.progressSnapshot()) {
+    return { type: 'preloadProgress', data: { downloads: snapshot.downloads } };
   }
 
   /** Renvoie l'état à chaque tableau de bord ouvert (après des données reçues d'un autre PC). */

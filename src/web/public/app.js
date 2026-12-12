@@ -671,6 +671,11 @@
       if (typeof window.MusicPlayer.onShareResult === 'function') {
         window.MusicPlayer.onShareResult(data);
       }
+    } else if (type === 'preloadProgress') {
+      // Un téléchargement avance : seuls ses pourcentages arrivent, reportés
+      // sur l'état déjà reçu (js/preloadProgress.js).
+      if (!state || typeof window.MusicPlayer.applyPreloadProgress !== 'function') return;
+      if (window.MusicPlayer.applyPreloadProgress(state, data && data.downloads) > 0) updateUI();
     } else if (type === 'progress') {
       // Mise à jour légère émise chaque seconde : seules la position de
       // lecture et les statistiques du bot changent. Le reste de l'état

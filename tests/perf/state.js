@@ -91,14 +91,20 @@ async function main() {
       const progressKb = progressMessageKb(state);
       report.add('3000 pistes : message de progression d’un téléchargement', progressKb, {
         unit: 'Ko',
+        digits: 2,
         budget: budgets.state.progressMessageKb3000,
         detail: 'jusqu’à 6 à 7 par seconde et par onglet',
       });
-      report.add('3000 pistes : temps du bot pris par la progression, 1 onglet', (perTab * 1000) / 150 / 10, {
-        unit: '% d’un cœur',
-        digits: 1,
-        detail: 'un état complet toutes les 150 ms',
-      });
+      const light = typeof webServer.progressMessage === 'function';
+      report.add(
+        '3000 pistes : temps du bot pris par la progression, 1 onglet',
+        light ? 0 : (perTab * 1000) / 150 / 10,
+        {
+          unit: '% d’un cœur',
+          digits: 1,
+          detail: light ? 'message léger : quelques microsecondes par palier' : 'un état complet toutes les 150 ms',
+        },
+      );
     }
   }
 
@@ -113,13 +119,17 @@ async function main() {
 /**
  * Taille du message que reçoit un onglet quand un téléchargement avance.
  *
- * Aujourd'hui, `preloadManager.onProgress` (WebServer.start) envoie un état
- * complet. Si le serveur expose un jour un message de progression léger
- * (`progressMessage`), c'est lui qui est mesuré.
+ * Jusqu'en 0.3.0, `preloadManager.onProgress` (WebServer.start) envoyait un
+ * état complet. Depuis, il envoie `progressMessage()` tant que seuls des
+ * pourcentages ont bougé : c'est lui qui est mesuré quand il existe.
  */
 function progressMessageKb(state) {
   if (typeof webServer.progressMessage === 'function') {
-    return Buffer.byteLength(JSON.stringify(webServer.progressMessage('perf-guild'))) / 1024;
+    // Trois téléchargements en cours, le réglage par défaut du préchargement.
+    const downloads = state.playlists[0].tracks
+      .slice(0, 3)
+      .map((t) => ({ url: t.url, progress: 42, requalify: false }));
+    return Buffer.byteLength(JSON.stringify(webServer.progressMessage({ downloads }))) / 1024;
   }
   return Buffer.byteLength(JSON.stringify({ type: 'state', data: state })) / 1024;
 }

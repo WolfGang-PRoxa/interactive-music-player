@@ -26,6 +26,7 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
 
 - Le bot démarre plus vite : il ne charge plus jsdom (environ 650 fichiers dont il ne se servait pas), et il garde le lecteur de YouTube sur le disque au lieu de le retélécharger et de le réanalyser à chaque lancement (environ 0,6 s, pendant lesquelles le tableau de bord ne répondait pas).
 - Le journal note l'heure à la milliseconde, ainsi que les moments où le bot est connecté à Discord, où son lecteur est prêt et où la lecture est reprise : ce qui ralentit un démarrage s'y voit.
+- Pendant un téléchargement, le tableau de bord ne reçoit plus que sa progression, au lieu de tout son état avec chaque playlist (1,5 Mo pour 3 000 pistes, jusqu'à 7 fois par seconde et par onglet) : plus léger pour le bot, et pour les invités qui ouvrent le tableau de bord de l'extérieur.
 
 ### Corrections
 
