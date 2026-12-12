@@ -20,6 +20,12 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Corrections
+
+- L'icône de l'application de bureau occupe son carré comme celles des autres applis : elle paraissait plus petite qu'elles dans la barre des tâches.
+
 ## [0.3.0] - 2026-12-12
 
 Un compte GitHub ou Google facultatif qui synchronise playlists et réglages entre PC, et un bouton de don que son propriétaire peut cacher.

@@ -22,6 +22,12 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
+## [Unreleased]
+
+### Fixed
+
+- The desktop app's icon fills its square like the other apps' icons: it looked smaller than them in the taskbar.
+
 ## [0.3.0] - 2026-12-12
 
 An optional GitHub or Google account that syncs playlists and settings between PCs, and a donation button its owner can hide.

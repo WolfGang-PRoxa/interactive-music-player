@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-5.5 -5.5 75 75">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-0.7 -0.7 65.4 65.4">
   <!--
     L'icône de l'application : la tuile en verre de
     src/web/public/favicons/favicon-glassmorphism.svg, figée au sommet de son
     animation (note relevée de 3, inclinée de 3°, halo violet), sur fond
     transparent.
+
+    Cadrage : la tuile, son liseré compris, occupe 94 % du carré, comme les
+    icônes des autres applis (CV Studio, ULA). Le viewBox le règle.
 
     Retouches du dessin de la double croche :
     - les hampes s'arrêtent dans la première barre au lieu de dépasser de son
