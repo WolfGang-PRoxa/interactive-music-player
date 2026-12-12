@@ -22,13 +22,15 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.3.1] - 2026-12-12
+
+A much faster start: on a PC that has just been switched on, the bot is ready in under a second instead of about 11.
 
 ### Changed
 
 - The bot starts faster: it no longer loads jsdom (about 650 files it never used), and it keeps YouTube's player on disk instead of downloading and parsing it again at every start (about 0.6 s, during which the dashboard did not respond).
 - The log records the time to the millisecond, and notes when the bot is signed in to Discord, when its player is ready and when playback is restored: what slows a start down shows in it.
-- The installed bot is bundled into one file when the app is built (the source code is unchanged): it reads about 20 files at start instead of about 1,600, and Windows no longer scans each of them. In our tests the player is ready in 0.5 s instead of 1.5 s, and more on a cold start.
+- The installed bot is bundled into one file when the app is built (the source code is unchanged): it reads about 20 files at start instead of about 1,600, and Windows no longer scans each of them. On a PC that has just been switched on, the player is ready in 0.7 s instead of 10.9 s.
 - While a track downloads, the dashboard receives only its progress instead of its whole state with every playlist (1.5 MB for 3,000 tracks, up to 7 times a second per tab): lighter for the bot, and for guests who reach the dashboard from outside.
 
 ### Fixed
@@ -560,7 +562,8 @@ The dashboard had no notion of who was acting: one shared token, in a cookie, gr
 
 - Audio playback in a Discord voice channel, automatic volume ducking when someone speaks, and a web dashboard to drive it all.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0

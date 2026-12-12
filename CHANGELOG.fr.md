@@ -20,13 +20,15 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.3.1] - 2026-12-12
+
+Un démarrage bien plus rapide : sur un PC qui vient d'être allumé, le bot est prêt en moins d'une seconde au lieu d'environ 11.
 
 ### Améliorations
 
 - Le bot démarre plus vite : il ne charge plus jsdom (environ 650 fichiers dont il ne se servait pas), et il garde le lecteur de YouTube sur le disque au lieu de le retélécharger et de le réanalyser à chaque lancement (environ 0,6 s, pendant lesquelles le tableau de bord ne répondait pas).
 - Le journal note l'heure à la milliseconde, ainsi que les moments où le bot est connecté à Discord, où son lecteur est prêt et où la lecture est reprise : ce qui ralentit un démarrage s'y voit.
-- Le bot installé est regroupé en un seul fichier à la construction de l'appli (le code source ne change pas) : il lit environ 20 fichiers au démarrage au lieu d'environ 1 600, que Windows n'a plus à analyser un par un. Dans nos tests, le lecteur est prêt en 0,5 s au lieu de 1,5 s, et le gain est plus grand à froid.
+- Le bot installé est regroupé en un seul fichier à la construction de l'appli (le code source ne change pas) : il lit environ 20 fichiers au démarrage au lieu d'environ 1 600, que Windows n'a plus à analyser un par un. Sur un PC qui vient d'être allumé, le lecteur est prêt en 0,7 s au lieu de 10,9 s.
 - Pendant un téléchargement, le tableau de bord ne reçoit plus que sa progression, au lieu de tout son état avec chaque playlist (1,5 Mo pour 3 000 pistes, jusqu'à 7 fois par seconde et par onglet) : plus léger pour le bot, et pour les invités qui ouvrent le tableau de bord de l'extérieur.
 
 ### Corrections
@@ -558,7 +560,8 @@ Le tableau de bord n'avait aucune notion de qui agissait : un jeton partagé, da
 
 - Lecture audio dans un salon vocal Discord, atténuation automatique du volume quand quelqu'un parle, et tableau de bord web pour tout piloter.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0
