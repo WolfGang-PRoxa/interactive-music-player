@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "check": "prettier --check . && eslint .",
     "smoke": "node tests/smoke.js",
+    "test:perf": "node tests/perf/run.js",
     "test:device": "node tests/deviceMode.js",
     "test:drag": "node tests/dragPreview.js",
     "test:speed-pad": "node tests/speedPadPointer.js",
