@@ -20,7 +20,9 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
+
+Un compte GitHub ou Google facultatif qui synchronise playlists et réglages entre PC, et un bouton de don que son propriétaire peut cacher.
 
 ### Ajouts
 
@@ -543,7 +545,9 @@ Le tableau de bord n'avait aucune notion de qui agissait : un jeton partagé, da
 
 - Lecture audio dans un salon vocal Discord, atténuation automatique du volume quand quelqu'un parle, et tableau de bord web pour tout piloter.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0
 [0.0.7]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.5...v0.0.6

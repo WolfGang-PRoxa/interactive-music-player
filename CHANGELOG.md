@@ -22,7 +22,9 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.js.
 -->
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
+
+An optional GitHub or Google account that syncs playlists and settings between PCs, and a donation button its owner can hide.
 
 ### Added
 
@@ -545,7 +547,9 @@ The dashboard had no notion of who was acting: one shared token, in a cookie, gr
 
 - Audio playback in a Discord voice channel, automatic volume ducking when someone speaks, and a web dashboard to drive it all.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.7...v0.1.0
 [0.0.7]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.0.5...v0.0.6
