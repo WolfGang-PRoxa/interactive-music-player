@@ -264,7 +264,7 @@ nachgelagerten `slice(0, n)` und `Math.min(n, …)` bereits richtig behandeln.
 
 ### Bereitstellung der Befehle
 
-[`deploy-commands.js`](../../../src/deploy-commands.js) sammelt die Befehle aus
+[`deploy-commands.js`](../../../src/deploy-commands.ts) sammelt die Befehle aus
 `src/commands/` und meldet sie **global** an. Die Verbreitung kann bis zu einer
 Stunde dauern. Für einen sofortigen Test `GUILD_ID` in `.env` setzen: die Befehle
 werden dann auf diesem einen Server angemeldet, ohne Verzögerung.

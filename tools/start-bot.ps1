@@ -275,7 +275,7 @@ function PortAnswers {
         Le serveur du tableau de bord accepte-t-il une connexion ? C'est le seul
         signal fiable que le bot est réellement prêt : il n'ouvre son port
         qu'une fois connecté à Discord (voir l'événement ClientReady dans
-        src/index.js).
+        src/index.ts).
 
         L'attente est volontairement courte — la fonction est appelée depuis le
         fil de l'interface, qu'elle ne doit pas figer. En local, un port fermé
@@ -1332,7 +1332,9 @@ function StepLaunch {
     return @{
         Caption = 'Démarrage du bot'
         Start   = {
-            $script:Bot = StartHidden -FilePath $script:Node.Source -Arguments 'src/index.js'
+            # Le bot est en TypeScript : tsx (une dépendance du bot) l'exécute
+            # tel quel, comme `npm start`.
+            $script:Bot = StartHidden -FilePath $script:Node.Source -Arguments '--import tsx src/index.ts'
         }
         Poll    = {
             # Un jeton invalide, un port occupé, un module cassé : le processus
@@ -1354,7 +1356,7 @@ function StepLaunch {
             vers un dossier de journaux où « TokenInvalid » ne dit rien à qui
             n'a jamais vu ce mot.
 
-            Le motif se lit dans le journal parce que src/index.js y écrit
+            Le motif se lit dans le journal parce que src/index.ts y écrit
             désormais ce qui le tue, y compris ce qu'aucun try/catch n'attendait.
         #>
         OnFail  = {

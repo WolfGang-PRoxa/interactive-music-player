@@ -26,7 +26,7 @@ const { botScript } = require('./perf/lib');
 require(path.join(ROOT, 'node_modules', 'dotenv')).config({ path: path.join(ROOT, '.env') });
 
 /** Entrées qui démarrent le bot : à ne surtout pas charger en étage 1. */
-const ENTRY_POINTS = ['src/index.js', 'src/index.ts', 'src/deploy-commands.js', 'src/deploy-commands.ts'];
+const ENTRY_POINTS = ['src/index.ts', 'src/deploy-commands.ts'];
 
 /**
  * Champs de premier niveau que le serveur place dans le message `state` et que

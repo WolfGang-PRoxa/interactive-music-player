@@ -23,7 +23,7 @@ const permissions = {
    * Vérifie si le bot peut rejoindre et parler dans un salon vocal.
    */
   checkBotVoicePermissions(
-    channel: import('discord.js').VoiceChannel,
+    channel: import('discord.js').VoiceBasedChannel,
     guild: import('discord.js').Guild,
   ): { canJoin: boolean; canSpeak: boolean; missing: string[] } {
     const botMember = guild.members.me!;

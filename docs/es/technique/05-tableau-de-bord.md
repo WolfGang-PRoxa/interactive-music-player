@@ -315,7 +315,7 @@ Los mensajes entrantes están protegidos del mismo modo: `ws.on('message')`
 envuelve la llamada al enrutador.
 
 Más arriba, `uncaughtException` y `unhandledRejection` están conectados a
-`dieLoudly()` en [`index.js`](../../../src/index.js). Estos dos gestores **no
+`dieLoudly()` en [`index.js`](../../../src/index.ts). Estos dos gestores **no
 recuperan nada**: escriben `[FATAL]` en el registro y luego dejan morir al
 proceso. Es deliberado — continuar tras un error cuya forma nadie ha previsto
 dejaría funcionando un bot en un estado desconocido, lo que es peor que la

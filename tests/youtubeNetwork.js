@@ -518,10 +518,10 @@ const refuseIpv6 = (flags) => {
   });
 
   await test('le démarrage branche youtubei avant d’enregistrer les extracteurs', async () => {
-    const index = sources.find((s) => s.rel === 'index.js').text;
-    const install = index.indexOf("require('./utils/youtubeNetwork').installYoutubeiFallback()");
+    const index = sources.find((s) => s.rel === 'index.ts').text;
+    const install = index.search(/require\('\.\/utils\/youtubeNetwork'\)[^;]*\.installYoutubeiFallback\(\)/);
     const register = index.indexOf('player.extractors.register(');
-    assert.ok(install !== -1, 'installYoutubeiFallback() n’est pas appelé dans index.js');
+    assert.ok(install !== -1, 'installYoutubeiFallback() n’est pas appelé dans index.ts');
     assert.ok(register !== -1, 'enregistrement des extracteurs introuvable');
     assert.ok(install < register, 'le repli est branché après l’enregistrement des extracteurs');
   });

@@ -2,13 +2,14 @@
  * Commande /queue, /skip, /stop, /pause, /resume — Contrôle de la file d'attente.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds').default;
-const perms = require('../utils/permissions').default;
+import { SlashCommandBuilder } from 'discord.js';
+import { useQueue } from 'discord-player';
+import embeds from '../utils/embeds';
+import perms from '../utils/permissions';
+import type { Command } from '../types/command';
 
 // --- /queue ---
-const queueCommand = {
+const queueCommand: Command = {
   data: new SlashCommandBuilder()
     .setName('queue')
     .setDescription("Afficher la file d'attente")
@@ -46,7 +47,7 @@ const queueCommand = {
 };
 
 // --- /skip ---
-const skipCommand = {
+const skipCommand: Command = {
   data: new SlashCommandBuilder().setName('skip').setDescription('Passer au morceau suivant'),
 
   async execute(interaction) {
@@ -76,7 +77,7 @@ const skipCommand = {
 };
 
 // --- /stop ---
-const stopCommand = {
+const stopCommand: Command = {
   data: new SlashCommandBuilder().setName('stop').setDescription("Arrêter la musique et vider la file d'attente"),
 
   async execute(interaction) {
@@ -105,7 +106,7 @@ const stopCommand = {
 };
 
 // --- /pause ---
-const pauseCommand = {
+const pauseCommand: Command = {
   data: new SlashCommandBuilder().setName('pause').setDescription('Mettre la musique en pause'),
 
   async execute(interaction) {
@@ -141,7 +142,7 @@ const pauseCommand = {
 };
 
 // --- /resume ---
-const resumeCommand = {
+const resumeCommand: Command = {
   data: new SlashCommandBuilder().setName('resume').setDescription('Reprendre la musique'),
 
   async execute(interaction) {
@@ -176,4 +177,4 @@ const resumeCommand = {
   },
 };
 
-module.exports = { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand };
+export { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand };

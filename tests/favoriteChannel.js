@@ -165,7 +165,7 @@ check(
 {
   const fsRead = (...parts) => require('fs').readFileSync(require('path').join(__dirname, '..', ...parts), 'utf8');
   const handlers = fsRead('src', 'web', 'websocket', 'handlers', 'systemHandlers.ts');
-  const entry = fsRead('src', 'index.js');
+  const entry = fsRead('src', 'index.ts');
 
   check("l'instance qui se relance passe le témoin", /IMP_RESTART: '1'/.test(handlers));
   check(

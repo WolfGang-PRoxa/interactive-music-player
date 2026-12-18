@@ -62,7 +62,7 @@ de vrai. Il procède en deux étages, du moins cher au plus cher :
 
 1. **Chargement** — chaque module de `src/` est requis. Attrape les `require()`
    cassés, les exports disparus et les erreurs de syntaxe. Les deux points
-   d'entrée (`src/index.js`, `src/deploy-commands.js`) sont exclus : les charger
+   d'entrée (`src/index.ts`, `src/deploy-commands.ts`) sont exclus : les charger
    démarrerait le bot.
 2. **Intégration** — le bot est démarré, puis interrogé en HTTP et en WebSocket.
    Attrape ce que le chargement ne voit pas : un champ du protocole renommé d'un

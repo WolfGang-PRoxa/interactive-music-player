@@ -256,7 +256,7 @@ est un dans aucun monde. Il se relit comme `Infinity`, que les `slice(0, n)` et
 
 ### Déploiement des commandes
 
-[`deploy-commands.js`](../../../src/deploy-commands.js) collecte les commandes de
+[`deploy-commands.js`](../../../src/deploy-commands.ts) collecte les commandes de
 `src/commands/` et les enregistre **globalement**. La propagation peut prendre
 jusqu'à une heure. Pour un test immédiat, définir `GUILD_ID` dans `.env` : les
 commandes sont alors enregistrées sur ce seul serveur, sans délai.

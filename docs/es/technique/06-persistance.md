@@ -155,7 +155,7 @@ posición, cola de espera, historial, modo de repetición, reproducción o pausa
 
 ### Ritmo
 
-Cada 5 segundos (temporizador de [`index.js`](../../../src/index.js)) y ante cada
+Cada 5 segundos (temporizador de [`index.js`](../../../src/index.ts)) y ante cada
 evento notable: arranque y fin de pista, adición, cola vacía, cambio de estado
 vocal del bot.
 

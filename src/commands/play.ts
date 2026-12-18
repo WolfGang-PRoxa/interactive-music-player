@@ -2,17 +2,18 @@
  * Commande /play — Jouer de la musique depuis une recherche, URL ou fichier local.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const { useMainPlayer, QueryType } = require('discord-player');
-const fs = require('fs');
-const path = require('path');
-const embeds = require('../utils/embeds').default;
-const perms = require('../utils/permissions').default;
-const LocalFilePlayer = require('../audio/LocalFilePlayer').default;
-const database = require('../database/Database').default;
-const log = require('../utils/logger').default;
+import { SlashCommandBuilder } from 'discord.js';
+import { useMainPlayer, QueryType, type Track } from 'discord-player';
+import fs from 'fs';
+import path from 'path';
+import embeds from '../utils/embeds';
+import perms from '../utils/permissions';
+import LocalFilePlayer from '../audio/LocalFilePlayer';
+import database from '../database/Database';
+import log from '../utils/logger';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder()
     .setName('play')
     .setDescription('Jouer un morceau (recherche, URL, ou fichier local)')
@@ -24,14 +25,16 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    let query = interaction.options.getString('query').trim();
+    let query = interaction.options.getString('query')!.trim();
     // Supprimer les guillemets encadrants (fréquents lors du copier-coller de chemin sous Windows)
     if ((query.startsWith('"') && query.endsWith('"')) || (query.startsWith("'") && query.endsWith("'"))) {
       query = query.slice(1, -1).trim();
     }
     const member = interaction.member;
 
-    const broadcastManager = require('../broadcast/BroadcastManager').default;
+    const broadcastManager = (
+      require('../broadcast/BroadcastManager') as typeof import('../broadcast/BroadcastManager')
+    ).default;
     const settings = database.getSettings(interaction.guildId);
 
     // Si le mode de diffusion est "personal", ajouter le morceau à la queue virtuelle
@@ -41,7 +44,12 @@ module.exports = {
         const player = useMainPlayer();
         let queue = player.queues.get(interaction.guildId);
         if (!queue) {
+          // `nodeOptions` n'est pas une option de `player.queues.create` (elle
+          // n'existe que pour `player.play`) : ces réglages sont ignorés, la
+          // file prend ceux par défaut de discord-player. Gardé tel quel : la
+          // conversion en TypeScript ne change aucun comportement.
           queue = player.queues.create(interaction.guild, {
+            // @ts-expect-error -- voir ci-dessus
             nodeOptions: {
               metadata: { channel: null },
               selfDeaf: false,
@@ -61,7 +69,7 @@ module.exports = {
         const isPlaylist = searchResult.playlist;
         const firstTrack = tracks[0];
 
-        const mapTrack = (t) => ({
+        const mapTrack = (t: Track) => ({
           title: t.title,
           author: t.author || 'Inconnu',
           duration: t.duration || '0:00',
@@ -98,9 +106,11 @@ module.exports = {
         }
 
         // Sauvegarder l'état et notifier les clients web
-        const webServer = require('../web/WebServer').default;
+        const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
         webServer.broadcastState(interaction.guildId);
-        const playbackStateManager = require('../database/PlaybackStateManager').default;
+        const playbackStateManager = (
+          require('../database/PlaybackStateManager') as typeof import('../database/PlaybackStateManager')
+        ).default;
         playbackStateManager.saveState(player);
 
         return interaction.followUp({
@@ -114,7 +124,7 @@ module.exports = {
       } catch (error) {
         log.error('[Play personal] Error:', error);
         return interaction.followUp({
-          embeds: [embeds.error('Erreur', `Impossible d'ajouter en mode personnel : ${error.message}`)],
+          embeds: [embeds.error('Erreur', `Impossible d'ajouter en mode personnel : ${(error as Error).message}`)],
         });
       }
     }
@@ -128,7 +138,8 @@ module.exports = {
       });
     }
 
-    const userChannel = member.voice.channel;
+    // `isInVoiceChannel` vient de le vérifier.
+    const userChannel = member.voice.channel!;
 
     // Vérifier les permissions du bot sur le salon initial de l'utilisateur
     const botPerms = perms.checkBotVoicePermissions(userChannel, interaction.guild);
@@ -144,7 +155,7 @@ module.exports = {
       });
     }
 
-    let voiceChannel = userChannel;
+    const voiceChannel = userChannel;
     await interaction.deferReply();
 
     try {
@@ -206,8 +217,10 @@ module.exports = {
     } catch (error) {
       log.error('[Play] Error:', error);
       return interaction.followUp({
-        embeds: [embeds.error('Erreur de lecture', `Impossible de jouer ce morceau.\n\`${error.message}\``)],
+        embeds: [embeds.error('Erreur de lecture', `Impossible de jouer ce morceau.\n\`${(error as Error).message}\``)],
       });
     }
   },
 };
+
+export default command;

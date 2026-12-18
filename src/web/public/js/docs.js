@@ -166,7 +166,7 @@ window.MusicPlayer = window.MusicPlayer || {};
    * Trois destinations, trois traitements : un autre document du dossier
    * `docs/` s'ouvre dans cette même fenêtre, une ancre déplace la lecture
    * dans la page, et le reste part dans un onglet neuf. Un chemin qui ne
-   * désigne rien de tout cela — `src/index.js`, par exemple — n'est pas un
+   * désigne rien de tout cela — `src/index.ts`, par exemple — n'est pas un
    * lien : le rendre cliquable ne mènerait qu'à une erreur.
    */
   function link(url, content) {

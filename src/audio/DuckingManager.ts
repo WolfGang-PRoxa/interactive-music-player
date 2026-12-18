@@ -15,7 +15,7 @@ import type VolumeController from './VolumeController';
 
 class DuckingManager {
   guildId: string;
-  channelId: string;
+  channelId: string | null;
   connection: import('@discordjs/voice').VoiceConnection | null;
   volumeController: VolumeController | null;
   activeSpeakers: Set<string>;
@@ -32,7 +32,7 @@ class DuckingManager {
    */
   constructor(
     guildId: string,
-    channelId: string,
+    channelId: string | null,
     connection: import('@discordjs/voice').VoiceConnection,
     volumeController: import('./VolumeController').default,
   ) {
@@ -261,7 +261,7 @@ class DuckingManager {
   /**
    * Met à jour le channelId (ex: si le bot change de salon).
    */
-  setChannelId(channelId: string) {
+  setChannelId(channelId: string | null) {
     this.channelId = channelId;
   }
 

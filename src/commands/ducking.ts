@@ -2,11 +2,12 @@
  * Commande /ducking — Configurer l'audio ducking.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const embeds = require('../utils/embeds').default;
-const database = require('../database/Database').default;
+import { SlashCommandBuilder } from 'discord.js';
+import embeds from '../utils/embeds';
+import database from '../database/Database';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder()
     .setName('ducking')
     .setDescription("Configurer le ducking audio (réduction du volume quand quelqu'un parle)")
@@ -75,7 +76,7 @@ module.exports = {
       }
 
       case 'level': {
-        const percent = interaction.options.getInteger('percent');
+        const percent = interaction.options.getInteger('percent')!;
         database.updateSettings(guildId, { duckingLevel: percent });
 
         const duckingManager = interaction.client.duckingManagers?.get(guildId);
@@ -83,7 +84,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer').default;
+            const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
             webServer.broadcastState(guildId);
           } catch {}
         }
@@ -96,7 +97,7 @@ module.exports = {
       }
 
       case 'delay': {
-        const ms = interaction.options.getInteger('ms');
+        const ms = interaction.options.getInteger('ms')!;
         database.updateSettings(guildId, { duckingDelay: ms });
 
         const duckingManager = interaction.client.duckingManagers?.get(guildId);
@@ -104,7 +105,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer').default;
+            const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
             webServer.broadcastState(guildId);
           } catch {}
         }
@@ -115,7 +116,7 @@ module.exports = {
       }
 
       case 'fade': {
-        const ms = interaction.options.getInteger('ms');
+        const ms = interaction.options.getInteger('ms')!;
         database.updateSettings(guildId, { duckingFade: ms });
 
         const duckingManager = interaction.client.duckingManagers?.get(guildId);
@@ -123,7 +124,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer').default;
+            const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
             webServer.broadcastState(guildId);
           } catch {}
         }
@@ -142,3 +143,5 @@ module.exports = {
     }
   },
 };
+
+export default command;

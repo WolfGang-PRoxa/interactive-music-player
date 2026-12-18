@@ -16,11 +16,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
-    // Transition : les fichiers pas encore convertis restent en JS, sans être
-    // vérifiés (pas de checkJs, standard du 21/11).
-    "allowJs": true,
-    "checkJs": false
+    "noEmit": true
   },
   "include": ["src/**/*"],
   "exclude": ["src/web/public/**"]

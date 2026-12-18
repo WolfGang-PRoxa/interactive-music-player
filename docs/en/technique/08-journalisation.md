@@ -164,7 +164,7 @@ log.configure({
 
 `IMP_LOG_DIR` is set by the desktop app. Without a call to `configure()`, the
 logger only writes to the standard output. That is the case for
-[`deploy-commands.js`](../../../src/deploy-commands.js), which does not load the
+[`deploy-commands.js`](../../../src/deploy-commands.ts), which does not load the
 web server.
 
 ---
@@ -189,7 +189,7 @@ owner only — the last 40 lines of the log
 ([`report.js`](../../../src/web/report.ts), route `/api/report`).
 
 Unexpected errors are all caught: the bot's
-([`index.js`](../../../src/index.js), which writes them and then stops), those
+([`index.js`](../../../src/index.ts), which writes them and then stops), those
 of the app's main process and windows
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), the browser's
 (`clientErrors.js`).

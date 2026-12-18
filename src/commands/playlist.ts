@@ -2,14 +2,15 @@
  * Commande /playlist — Charger un dossier local comme playlist.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const { useMainPlayer } = require('discord-player');
-const embeds = require('../utils/embeds').default;
-const perms = require('../utils/permissions').default;
-const LocalFilePlayer = require('../audio/LocalFilePlayer').default;
-const log = require('../utils/logger').default;
+import { SlashCommandBuilder } from 'discord.js';
+import { useMainPlayer } from 'discord-player';
+import embeds from '../utils/embeds';
+import perms from '../utils/permissions';
+import LocalFilePlayer from '../audio/LocalFilePlayer';
+import log from '../utils/logger';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder()
     .setName('playlist')
     .setDescription('Charger un dossier de fichiers audio comme playlist')
@@ -21,7 +22,7 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    const dirPath = interaction.options.getString('path');
+    const dirPath = interaction.options.getString('path')!;
     const shuffle = interaction.options.getBoolean('shuffle') ?? false;
     const member = interaction.member;
 
@@ -33,7 +34,8 @@ module.exports = {
       });
     }
 
-    const voiceChannel = member.voice.channel;
+    // `isInVoiceChannel` vient de le vérifier.
+    const voiceChannel = member.voice.channel!;
 
     // Vérifier les permissions du bot
     const botPerms = perms.checkBotVoicePermissions(voiceChannel, interaction.guild);
@@ -85,7 +87,7 @@ module.exports = {
           });
           addedCount++;
         } catch (err) {
-          log.warn(`[Playlist] Cannot load: ${filePath}`, err.message);
+          log.warn(`[Playlist] Cannot load: ${filePath}`, (err as Error).message);
         }
       }
 
@@ -95,8 +97,10 @@ module.exports = {
     } catch (error) {
       log.error('[Playlist] Error:', error);
       return interaction.followUp({
-        embeds: [embeds.error('Erreur', `Impossible de charger le dossier.\n\`${error.message}\``)],
+        embeds: [embeds.error('Erreur', `Impossible de charger le dossier.\n\`${(error as Error).message}\``)],
       });
     }
   },
 };
+
+export default command;

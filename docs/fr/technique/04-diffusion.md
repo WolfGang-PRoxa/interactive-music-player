@@ -113,7 +113,7 @@ le comportement d'un vrai lecteur : gestion du mode répétition, empilage dans
 Problème : sans flux audio, Discord ferme la connexion UDP après quelques
 secondes, et la reprise du mode commun exigerait une reconnexion complète.
 
-Solution — `startSilencePlayer()` dans [`index.js`](../../../src/index.js) : un
+Solution — `startSilencePlayer()` dans [`index.js`](../../../src/index.ts) : un
 `Readable` en `objectMode` émet une trame de silence Opus toutes les 20 ms.
 
 ```js
@@ -180,7 +180,7 @@ temporaire privé :
 - permissions : `@everyone` refusé, membre et bot autorisés ;
 - suivi dans `personalChannels` : `Map<guildId, Map<userId, channelId>>` ;
 - suppression automatique quand le membre quitte le vocal, via l'écouteur
-  `VoiceStateUpdate` de [`index.js`](../../../src/index.js).
+  `VoiceStateUpdate` de [`index.js`](../../../src/index.ts).
 
 > Ce suivi est **en mémoire seule**. Un redémarrage du bot alors que des salons
 > personnels existent les laisse orphelins : ils devront être supprimés à la

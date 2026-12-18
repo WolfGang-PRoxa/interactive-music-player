@@ -150,7 +150,7 @@ Three points are worth knowing before touching any of it:
 
 - **The "ready" signal is the dashboard's port.** The bot opens it as soon as
   its process starts, before connecting to Discord (`webServer.listen` in
-  `src/index.js`): a simple TCP connection to `127.0.0.1:PORT` therefore proves
+  `src/index.ts`): a simple TCP connection to `127.0.0.1:PORT` therefore proves
   the dashboard can be shown, which the existence of the process does not. The
   dashboard then says by itself what waits for the end of startup. The window disappears as soon as
   the port answers, and the browser is opened by the bot itself
@@ -210,7 +210,7 @@ variable, and any parameter that would take up the name of an interface element
 
 ## Startup sequence
 
-`npm start` runs [`src/index.js`](../../../src/index.js), in this order:
+`npm start` runs [`src/index.ts`](../../../src/index.ts), in this order:
 
 **1. Windows fix.** Before any `require`, `child_process.spawn` is wrapped to
 force `windowsHide: true`. Without this, every call to FFmpeg or yt-dlp makes a
@@ -421,7 +421,7 @@ protection against collisions) is already secured.
 
 **Adding a Discord command** — create a file in `src/commands/` exporting
 `{ data, execute }`, then run `npm run deploy` again. The loader in
-[`index.js`](../../../src/index.js) contains a hard-coded special case for
+[`index.js`](../../../src/index.ts) contains a hard-coded special case for
 `queue.js`, which exports five commands.
 
 **Adding a WebSocket message** — see

@@ -61,7 +61,7 @@ real. It proceeds in two stages, from the cheapest to the dearest:
 
 1. **Loading** — every module of `src/` is required. Catches broken `require()`
    calls, vanished exports and syntax errors. The two entry points
-   (`src/index.js`, `src/deploy-commands.js`) are excluded: loading them would
+   (`src/index.ts`, `src/deploy-commands.ts`) are excluded: loading them would
    start the bot.
 2. **Integration** — the bot is started, then queried over HTTP and WebSocket.
    Catches what loading does not see: a protocol field renamed on one side only,

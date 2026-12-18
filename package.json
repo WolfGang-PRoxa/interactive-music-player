@@ -2,17 +2,17 @@
   "name": "interactive-music-player",
   "version": "0.4.0",
   "description": "Bot Discord de musique interactive avec audio ducking automatique dans les salons vocaux",
-  "main": "src/index.js",
+  "main": "src/index.ts",
   "repository": {
     "type": "git",
     "url": "https://github.com/WolfGang-PRoxa/interactive-music-player.git"
   },
   "scripts": {
     "postinstall": "node tools/keep-voice-receiver.js",
-    "start": "node --import tsx src/index.js",
-    "deploy": "node --import tsx src/deploy-commands.js",
+    "start": "node --import tsx src/index.ts",
+    "deploy": "node --import tsx src/deploy-commands.ts",
     "update-ytdlp": "node -e \"require('child_process').execFileSync(require('youtube-dl-exec').constants.YOUTUBE_DL_PATH,['-U'],{stdio:'inherit'})\"",
-    "dev": "node --import tsx --watch src/index.js",
+    "dev": "node --import tsx --watch src/index.ts",
     "format": "prettier --write .",
     "lint": "eslint .",
     "typecheck": "tsc -p .",

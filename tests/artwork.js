@@ -140,7 +140,7 @@ console.log("\nOù elle s'applique, et où elle se garde de le faire\n");
    * ne désigne rien pour lui, et l'embed arriverait sans vignette. Ce n'est
    * pas un oubli, c'est la seule chose à faire.
    */
-  for (const f of ['src/audio/PlayerEvents.ts', 'src/commands/nowplaying.js']) {
+  for (const f of ['src/audio/PlayerEvents.ts', 'src/commands/nowplaying.ts']) {
     const source = fs.readFileSync(path.join(ROOT, f), 'utf8');
     check(
       `${path.basename(f)} laisse l'adresse distante`,

@@ -154,7 +154,7 @@ position, queue, history, repeat mode, playing or paused.
 
 ### Rhythm
 
-Every 5 seconds (timer in [`index.js`](../../../src/index.js)) and on every
+Every 5 seconds (timer in [`index.js`](../../../src/index.ts)) and on every
 notable event: start and end of a track, addition, empty queue, change of the
 bot's voice state.
 

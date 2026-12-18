@@ -25,7 +25,7 @@ Le projet ne manipule pas l'audio lui-même : il configure
 
 ## Extracteurs
 
-Enregistrés au démarrage dans [`index.js`](../../../src/index.js) :
+Enregistrés au démarrage dans [`index.js`](../../../src/index.ts) :
 
 | Extracteur | Source | Remarque |
 |---|---|---|
@@ -60,7 +60,7 @@ recherche :
 ## Vitesse de lecture
 
 FFmpeg limite le filtre `atempo` à l'intervalle `[0.5, 2.0]`. Pour couvrir
-0,20× à 3,05×, [`index.js`](../../../src/index.js) enregistre 286 filtres nommés
+0,20× à 3,05×, [`index.js`](../../../src/index.ts) enregistre 286 filtres nommés
 `speed_<valeur>` en chaînant deux `atempo` hors de cet intervalle :
 
 ```js

@@ -1,5 +1,5 @@
 /**
- * Vérifie src/commands/index.js : la liste des commandes suit le dossier.
+ * Vérifie src/commands/index.ts : la liste des commandes suit le dossier.
  *
  * Les commandes étaient trouvées par `readdirSync`. Elles sont désormais
  * listées en toutes lettres, pour que le bot livré puisse être regroupé en un
@@ -27,10 +27,10 @@ console.log('\n=== Liste des commandes ===\n');
 const dir = path.join(__dirname, '..', 'src', 'commands');
 const files = fs
   .readdirSync(dir)
-  .filter((f) => f.endsWith('.js') && f !== 'index.js')
+  .filter((f) => f.endsWith('.ts') && f !== 'index.ts')
   .map((f) => f.slice(0, -3))
   .sort();
-const listed = Object.keys(require(dir)).sort();
+const listed = Object.keys(require(dir).default).sort();
 
 check(
   'chaque fichier du dossier est listé',
@@ -43,7 +43,7 @@ check(
   listed.filter((f) => !files.includes(f)).join(', '),
 );
 
-const source = fs.readFileSync(path.join(dir, 'index.js'), 'utf8');
+const source = fs.readFileSync(path.join(dir, 'index.ts'), 'utf8');
 for (const name of listed) {
   check(`« ${name} » est requis par un chemin écrit en toutes lettres`, source.includes(`require('./${name}')`));
 }

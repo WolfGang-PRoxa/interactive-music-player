@@ -2,14 +2,15 @@
  * Commande /volume — Régler le volume de la musique.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds').default;
-const perms = require('../utils/permissions').default;
-const database = require('../database/Database').default;
-const config = require('../config');
+import { SlashCommandBuilder } from 'discord.js';
+import { useQueue } from 'discord-player';
+import embeds from '../utils/embeds';
+import perms from '../utils/permissions';
+import database from '../database/Database';
+import * as config from '../config';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder()
     .setName('volume')
     .setDescription('Régler le volume de la musique')
@@ -30,7 +31,7 @@ module.exports = {
       });
     }
 
-    const level = interaction.options.getInteger('level');
+    const level = interaction.options.getInteger('level')!;
     const queue = useQueue(interaction.guildId);
 
     // Sauvegarder en base
@@ -49,7 +50,7 @@ module.exports = {
 
     // Informer le Dashboard web de la mise à jour
     try {
-      const webServer = require('../web/WebServer').default;
+      const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
       webServer.broadcastState(interaction.guildId);
     } catch (err) {
       // Ignorer
@@ -60,3 +61,5 @@ module.exports = {
     });
   },
 };
+
+export default command;

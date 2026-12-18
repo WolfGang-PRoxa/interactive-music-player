@@ -169,7 +169,7 @@ log.configure({
 
 `IMP_LOG_DIR` setzt die Desktop-App. Ohne Aufruf von `configure()` schreibt der
 Logger nur auf die Standardausgabe. Das ist bei
-[`deploy-commands.js`](../../../src/deploy-commands.js) der Fall, das den
+[`deploy-commands.js`](../../../src/deploy-commands.ts) der Fall, das den
 Webserver nicht lädt.
 
 ---
@@ -194,7 +194,7 @@ und — nur für den Besitzer — den letzten 40 Zeilen des Protokolls
 ([`report.js`](../../../src/web/report.ts), Route `/api/report`).
 
 Unerwartete Fehler werden alle erfasst: die des Bots
-([`index.js`](../../../src/index.js), der sie schreibt und dann anhält), die des
+([`index.js`](../../../src/index.ts), der sie schreibt und dann anhält), die des
 Hauptprozesses der App und ihrer Fenster
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), die des Browsers
 (`clientErrors.js`).

@@ -257,7 +257,7 @@ después ya tratan correctamente.
 
 ### Despliegue de los comandos
 
-[`deploy-commands.js`](../../../src/deploy-commands.js) recoge los comandos de
+[`deploy-commands.js`](../../../src/deploy-commands.ts) recoge los comandos de
 `src/commands/` y los registra **globalmente**. La propagación puede tardar hasta
 una hora. Para una prueba inmediata, definir `GUILD_ID` en `.env`: los comandos
 se registran entonces en ese único servidor, sin demora.

@@ -153,7 +153,7 @@ position, file d'attente, historique, mode de répétition, lecture ou pause.
 
 ### Rythme
 
-Toutes les 5 secondes (minuteur d'[`index.js`](../../../src/index.js)) et à chaque
+Toutes les 5 secondes (minuteur d'[`index.js`](../../../src/index.ts)) et à chaque
 événement notable : démarrage et fin de piste, ajout, file vide, changement
 d'état vocal du bot.
 

@@ -151,7 +151,7 @@ Tres puntos merecen conocerse antes de tocarlos:
 
 - **La señal de «listo» es el puerto del panel de control.** El bot lo abre en
   cuanto arranca su proceso, antes de conectarse a Discord (`webServer.listen`
-  en `src/index.js`): una simple conexión TCP a `127.0.0.1:PORT` prueba, pues,
+  en `src/index.ts`): una simple conexión TCP a `127.0.0.1:PORT` prueba, pues,
   que el panel puede mostrarse, cosa que la existencia del proceso no prueba. El
   panel dice luego por sí mismo qué espera al final del arranque. La ventana se borra en cuanto el
   puerto responde, y el navegador lo abre el bot mismo (`WebServer.start`),
@@ -212,7 +212,7 @@ prevalece.
 
 ## Secuencia de arranque
 
-`npm start` ejecuta [`src/index.js`](../../../src/index.js), en este orden:
+`npm start` ejecuta [`src/index.ts`](../../../src/index.ts), en este orden:
 
 **1. Corrección de Windows.** Antes de todo `require`, `child_process.spawn` se
 envuelve para forzar `windowsHide: true`. Sin ello, cada llamada a FFmpeg o
@@ -428,7 +428,7 @@ colisiones) ya está conseguido.
 
 **Añadir un comando de Discord** — crear un archivo en `src/commands/` que
 exporte `{ data, execute }`, y luego relanzar `npm run deploy`. El cargador de
-[`index.js`](../../../src/index.js) contiene un caso particular escrito a mano
+[`index.js`](../../../src/index.ts) contiene un caso particular escrito a mano
 para `queue.js`, que exporta cinco comandos.
 
 **Añadir un mensaje WebSocket** — véase

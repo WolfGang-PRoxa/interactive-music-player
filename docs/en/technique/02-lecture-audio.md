@@ -25,7 +25,7 @@ which avoids any system-wide installation.
 
 ## Extractors
 
-Registered at startup in [`index.js`](../../../src/index.js):
+Registered at startup in [`index.js`](../../../src/index.ts):
 
 | Extractor | Source | Note |
 |---|---|---|
@@ -60,7 +60,7 @@ search:
 ## Playback speed
 
 FFmpeg limits the `atempo` filter to the range `[0.5, 2.0]`. To cover 0.20× to
-3.05×, [`index.js`](../../../src/index.js) registers 286 filters named
+3.05×, [`index.js`](../../../src/index.ts) registers 286 filters named
 `speed_<value>` by chaining two `atempo` calls outside that range:
 
 ```js

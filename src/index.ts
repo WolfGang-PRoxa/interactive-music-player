@@ -7,6 +7,19 @@
  * - Gestion des événements player (track start, error, etc.)
  */
 
+import type { ChildProcess, SpawnOptions } from 'child_process';
+import type { GuildQueue, Player as DiscordPlayer } from 'discord-player';
+import type { Command, CommandInteraction } from './types/command';
+
+/*
+ * Les modules sont chargés par `require`, dans cet ordre précis : certains
+ * doivent passer avant les autres (fenêtres de Windows, .env, file-type,
+ * accesseurs de GuildQueue). Des `import` seraient tous remontés en tête du
+ * fichier et perdraient cet ordre ; les types, eux, ne chargent rien.
+ */
+
+type QueueCommands = typeof import('./commands/queue');
+
 // --- Version de Node ---
 // @discordjs/voice exige Node 22.12, comme le chargement de file-type par
 // require(). En deçà, mieux vaut un motif clair qu'une pile d'erreurs.
@@ -22,28 +35,33 @@
 // Monkey-patch global de child_process.spawn pour forcer windowsHide: true
 // Doit être appliqué AVANT tout autre require pour couvrir toutes les librairies.
 if (process.platform === 'win32') {
-  const cp = require('child_process');
+  const cp = require('child_process') as typeof import('child_process');
   const originalSpawn = cp.spawn;
-  cp.spawn = function patchedSpawn(command, args, options) {
+  cp.spawn = function patchedSpawn(
+    this: unknown,
+    command: string,
+    args?: readonly string[] | SpawnOptions,
+    options?: SpawnOptions,
+  ): ChildProcess {
     if (args && !Array.isArray(args)) {
       // spawn(command, options) signature
-      options = args;
+      options = args as SpawnOptions;
       args = [];
     }
     options = { windowsHide: true, ...(options || {}) };
-    return originalSpawn.call(this, command, args, options);
-  };
+    return originalSpawn.call(this, command, args as readonly string[], options);
+  } as typeof cp.spawn;
 }
 
-require('dotenv').config();
+(require('dotenv') as typeof import('dotenv')).config();
 
 // AttachmentExtractor attend l'ancienne API de file-type ; le paquet impose la
 // version corrigée, qui l'a renommée. Avant le premier require de
 // @discord-player/extractor. Voir le module.
-require('./utils/fileTypeCompat').installFileTypeCompat();
+(require('./utils/fileTypeCompat') as typeof import('./utils/fileTypeCompat')).installFileTypeCompat();
 
-const { Client, GatewayIntentBits, Collection, Events } = require('discord.js');
-const { Player, AudioFilters } = require('discord-player');
+const { Client, GatewayIntentBits, Collection, Events } = require('discord.js') as typeof import('discord.js');
+const { Player, AudioFilters } = require('discord-player') as typeof import('discord-player');
 
 // --- Register Custom Speed Filters ---
 // Enregistrement dynamique des filtres de tempo de 0.20 à 3.05 par pas de 0.01
@@ -59,33 +77,31 @@ for (let s = 0.2; s <= 3.05; s += 0.01) {
   } else {
     filterString = `atempo=${rounded}`;
   }
-  AudioFilters.filters[filterName] = filterString;
+  (AudioFilters.filters as Record<string, string>)[filterName] = filterString;
 }
 AudioFilters.filters.muffled = 'lowpass=f=400';
-const {
-  SpotifyExtractor,
-  SoundCloudExtractor,
-  AppleMusicExtractor,
-  AttachmentExtractor,
-} = require('@discord-player/extractor');
-const path = require('path');
+const { SpotifyExtractor, SoundCloudExtractor, AppleMusicExtractor, AttachmentExtractor } =
+  require('@discord-player/extractor') as typeof import('@discord-player/extractor');
+const path = require('path') as typeof import('path');
 
-const database = require('./database/Database').default;
-const playbackStateManager = require('./database/PlaybackStateManager').default;
+const database = (require('./database/Database') as typeof import('./database/Database')).default;
+const playbackStateManager = (
+  require('./database/PlaybackStateManager') as typeof import('./database/PlaybackStateManager')
+).default;
 // Doit être chargé avant toute création de queue : installe les accesseurs
 // d'état de lecture sur GuildQueue.prototype.
 require('./audio/PlaybackSession');
 // Même raison : branche le lecteur de discord-player sur le bus de mixage, qui
 // porte la diffusion commune et rend possible la superposition de deux pistes.
-require('./audio/mix/playerBridge').installBridge();
-const DuckingManager = require('./audio/DuckingManager').default;
-const VolumeController = require('./audio/VolumeController').default;
-const preloadManager = require('./audio/PreloadManager').default;
-const presenceManager = require('./audio/PresenceManager').default;
-const embeds = require('./utils/embeds').default;
-const webServer = require('./web/WebServer').default;
-const { versionLabel } = require('./utils/version');
-const log = require('./utils/logger').default;
+(require('./audio/mix/playerBridge') as typeof import('./audio/mix/playerBridge')).installBridge();
+const DuckingManager = (require('./audio/DuckingManager') as typeof import('./audio/DuckingManager')).default;
+const VolumeController = (require('./audio/VolumeController') as typeof import('./audio/VolumeController')).default;
+const preloadManager = (require('./audio/PreloadManager') as typeof import('./audio/PreloadManager')).default;
+const presenceManager = (require('./audio/PresenceManager') as typeof import('./audio/PresenceManager')).default;
+const embeds = (require('./utils/embeds') as typeof import('./utils/embeds')).default;
+const webServer = (require('./web/WebServer') as typeof import('./web/WebServer')).default;
+const { versionLabel } = require('./utils/version') as typeof import('./utils/version');
+const log = (require('./utils/logger') as typeof import('./utils/logger')).default;
 
 /*
  * Ce qui échappe à tous les try/catch aboutit ici.
@@ -101,7 +117,7 @@ const log = require('./utils/logger').default;
  * forme laisserait tourner un bot dans un état inconnu, ce qui est pire que
  * l'arrêt.
  */
-function dieLoudly(kind, error) {
+function dieLoudly(kind: string, error: unknown) {
   const detail = error instanceof Error ? error.stack || error.message : String(error);
   log.error(`[FATAL] ${kind}: ${detail}`);
   process.exit(1);
@@ -126,27 +142,28 @@ client.commands = new Collection();
 client.duckingManagers = new Map();
 
 // --- Globals ---
-let playerInstance = null;
+let playerInstance: DiscordPlayer | null = null;
 /** Fin de initPlayer() : la reprise de la lecture en a besoin. */
-let playerReady = Promise.resolve();
+let playerReady: Promise<unknown> = Promise.resolve();
 
 // --- Load Commands ---
 function loadCommands() {
-  const commandModules = require('./commands');
+  const commandModules = (require('./commands') as typeof import('./commands')).default;
 
   for (const [name, load] of Object.entries(commandModules)) {
     const command = load();
 
     // queue.js exports multiple commands
     if (name === 'queue') {
-      const { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand } = command;
+      const { queueCommand, skipCommand, stopCommand, pauseCommand, resumeCommand } = command as QueueCommands;
       client.commands.set(queueCommand.data.name, queueCommand);
       client.commands.set(skipCommand.data.name, skipCommand);
       client.commands.set(stopCommand.data.name, stopCommand);
       client.commands.set(pauseCommand.data.name, pauseCommand);
       client.commands.set(resumeCommand.data.name, resumeCommand);
-    } else if (command.data && command.execute) {
-      client.commands.set(command.data.name, command);
+    } else {
+      const single = command as Command;
+      if (single.data && typeof single.execute === 'function') client.commands.set(single.data.name, single);
     }
   }
 
@@ -155,9 +172,13 @@ function loadCommands() {
 
 // --- Initialize discord-player ---
 async function initPlayer() {
-  const ffmpegPath = require('ffmpeg-static');
+  const ffmpegPath = require('ffmpeg-static') as string;
 
   const player = new Player(client, {
+    // `ytdlOptions` n'est plus une option de discord-player : ignorée.
+    // Gardée telle quelle : la conversion en TypeScript ne change aucun
+    // comportement.
+    // @ts-expect-error -- voir ci-dessus
     ytdlOptions: {
       quality: 'highestaudio',
       highWaterMark: 1 << 25,
@@ -178,16 +199,18 @@ async function initPlayer() {
    * son IPv4 : l'extracteur youtubei se replie alors sur celle-ci. Avant
    * l'enregistrement, qui ouvre sa session dès ce moment. Voir le module.
    */
-  require('./utils/youtubeNetwork').installYoutubeiFallback();
+  (require('./utils/youtubeNetwork') as typeof import('./utils/youtubeNetwork')).installYoutubeiFallback();
   // Ni jsdom, inutile ici, ni le lecteur de YouTube retéléchargé et réanalysé
   // à chaque lancement : voir le module.
-  const youtubeiStartup = require('./utils/youtubeiStartup');
+  const youtubeiStartup = require('./utils/youtubeiStartup') as typeof import('./utils/youtubeiStartup');
   youtubeiStartup.deferJsdom();
-  youtubeiStartup.installPlayerCache(path.join(require('./utils/dataDirs').cacheDir(), 'youtubei'));
+  youtubeiStartup.installPlayerCache(
+    path.join((require('./utils/dataDirs') as typeof import('./utils/dataDirs')).cacheDir(), 'youtubei'),
+  );
   // Le tableau de bord est déjà affiché : rendre la main entre deux gros
   // chargements le laisse répondre au lieu de geler d'un bloc.
   await new Promise((resolve) => setImmediate(resolve));
-  const { YoutubeiExtractor } = require('discord-player-youtubei');
+  const { YoutubeiExtractor } = require('discord-player-youtubei') as typeof import('discord-player-youtubei');
   await player.extractors.register(YoutubeiExtractor, { useYoutubeDL: false });
   await player.extractors.register(SpotifyExtractor, {});
   await player.extractors.register(SoundCloudExtractor, {});
@@ -206,7 +229,7 @@ async function initPlayer() {
   await player.extractors.register(AttachmentExtractor, {});
 
   // Enregistrer les écouteurs d'événements du lecteur
-  const { registerPlayerEvents } = require('./audio/PlayerEvents');
+  const { registerPlayerEvents } = require('./audio/PlayerEvents') as typeof import('./audio/PlayerEvents');
   registerPlayerEvents(player, client);
 
   log.info('[Player] discord-player initialised with the default extractors.');
@@ -223,7 +246,7 @@ async function initPlayer() {
 
 // --- Ducking Setup ---
 // --- Ducking Setup ---
-function setupDucking(guildId) {
+function setupDucking(guildId: string) {
   if (!playerInstance) return;
   const queue = playerInstance.queues.get(guildId);
   log.debug(`[Ducking Debug] setupDucking call - queue found: ${!!queue}`);
@@ -283,11 +306,12 @@ function setupDucking(guildId) {
   log.info(`[Ducking] Ducking configured for guild ${guildId} (enabled: ${settings.duckingEnabled})`);
 }
 
-function startSilencePlayer(queue) {
+function startSilencePlayer(queue: GuildQueue) {
   if (queue.silencePlayer) return;
 
-  const { createAudioPlayer, createAudioResource, StreamType } = require('@discordjs/voice');
-  const { Readable } = require('stream');
+  const { createAudioPlayer, createAudioResource, StreamType } =
+    require('@discordjs/voice') as typeof import('@discordjs/voice');
+  const { Readable } = require('stream') as typeof import('stream');
 
   // Utilisation de objectMode: true pour éviter la concaténation de paquets Opus
   const silenceStream = new Readable({
@@ -320,14 +344,14 @@ function startSilencePlayer(queue) {
   });
 
   silencePlayer.play(resource);
-  queue.connection.subscribe(silencePlayer);
+  queue.connection!.subscribe(silencePlayer);
 
   queue.silencePlayer = silencePlayer;
   queue.silenceStream = silenceStream;
   log.info(`[SilencePlayer] Silence feed started (objectMode: true) for guild ${queue.guild.id}`);
 }
 
-function stopSilencePlayer(queue) {
+function stopSilencePlayer(queue: GuildQueue) {
   if (queue.silencePlayer) {
     try {
       queue.silencePlayer.stop();
@@ -343,7 +367,7 @@ function stopSilencePlayer(queue) {
   log.info(`[SilencePlayer] Silence feed stopped for guild ${queue.guild.id}`);
 }
 
-function cleanupDucking(guildId) {
+function cleanupDucking(guildId: string) {
   const manager = client.duckingManagers.get(guildId);
   if (manager) {
     manager.destroy();
@@ -371,13 +395,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (!command) return;
 
   try {
-    await command.execute(interaction);
+    // Une commande suppose un serveur : voir CommandInteraction.
+    await command.execute(interaction as CommandInteraction);
   } catch (error) {
     log.error(`[Command] Error in /${interaction.commandName}:`, error);
 
     const errorEmbed = embeds.error(
       'Erreur',
-      `Une erreur est survenue lors de l'exécution de la commande.\n\`${error.message}\``,
+      `Une erreur est survenue lors de l'exécution de la commande.\n\`${(error as Error).message}\``,
     );
 
     if (interaction.deferred || interaction.replied) {
@@ -393,7 +418,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
   const guildId = newState.guild?.id || oldState.guild?.id;
 
   // Si l'état vocal du bot lui-même a changé (connexion, déconnexion, déplacement de salon)
-  if (newState.id === client.user.id) {
+  if (newState.id === client.user!.id) {
     log.info(
       `[VoiceStateUpdate] Voice state change detected for bot: ${oldState.channel?.name || 'none'} -> ${newState.channel?.name || 'none'}`,
     );
@@ -423,9 +448,10 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 
   // Si un utilisateur quitte un salon vocal, vérifier s'il faut nettoyer un salon personnel
   if (oldState.channel && !newState.channel) {
-    const broadcastManager = require('./broadcast/BroadcastManager').default;
-    if (broadcastManager.hasPersonalChannel(oldState.guild.id, oldState.member.id)) {
-      await broadcastManager.cleanupPersonalChannel(oldState.guild, oldState.member.id);
+    const broadcastManager = (require('./broadcast/BroadcastManager') as typeof import('./broadcast/BroadcastManager'))
+      .default;
+    if (broadcastManager.hasPersonalChannel(oldState.guild.id, oldState.member!.id)) {
+      await broadcastManager.cleanupPersonalChannel(oldState.guild, oldState.member!.id);
     }
   }
 
@@ -472,7 +498,8 @@ client.once(Events.ClientReady, async (readyClient) => {
   // jusqu'au bout : il purge du cache toute piste absente des files, et
   // celles-ci ne sont complètes qu'une fois la restauration terminée.
   try {
-    await playbackStateManager.restoreAll(readyClient, playerInstance);
+    // Posé par initPlayer(), que `playerReady` vient d'attendre.
+    await playbackStateManager.restoreAll(readyClient, playerInstance!);
   } finally {
     preloadManager.setSuspended(false);
   }
@@ -510,7 +537,7 @@ process.on('SIGINT', async () => {
     try {
       await playbackStateManager.fadeOutAndSaveState(playerInstance, 3000);
     } catch (err) {
-      log.error('[Shutdown] Fade-out error:', err.message);
+      log.error('[Shutdown] Fade-out error:', (err as Error).message);
     }
   }
 
@@ -526,10 +553,10 @@ process.on('SIGINT', async () => {
   // Le carnet des invités et les sessions écrivent en différé : sans cet
   // appel, la dernière venue de quelqu'un se perdrait à chaque extinction.
   try {
-    require('./web/guests').flush();
-    require('./web/sessions').flush();
+    (require('./web/guests') as typeof import('./web/guests')).flush();
+    (require('./web/sessions') as typeof import('./web/sessions')).flush();
   } catch (err) {
-    log.error('[Shutdown] Could not save the guest book:', err.message);
+    log.error('[Shutdown] Could not save the guest book:', (err as Error).message);
   }
 
   // Destroy client
@@ -540,7 +567,8 @@ process.on('SIGINT', async () => {
 });
 
 // --- Start ---
-const DASHBOARD_PORT = process.env.PORT || 3000;
+// Une chaîne quand PORT est défini : passée telle quelle au serveur, comme avant.
+const DASHBOARD_PORT = (process.env.PORT || 3000) as number;
 const DASHBOARD_HOST = process.env.HOST || '127.0.0.1';
 
 (async () => {

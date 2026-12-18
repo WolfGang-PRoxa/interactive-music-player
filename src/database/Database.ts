@@ -1082,9 +1082,10 @@ class GuildDatabase {
    * Vérifie si la détection vocale est désactivée pour un utilisateur dans un salon.
    * @returns true si l'utilisateur est ignoré (détection OFF)
    */
-  isVoiceDetectionDisabled(guildId: string, channelId: string, userId: string): boolean {
+  isVoiceDetectionDisabled(guildId: string, channelId: string | null, userId: string): boolean {
     const settings = this.getSettings(guildId);
-    const ignored = settings.ignoredVoiceUsers?.[channelId];
+    // Sans salon (null), aucune entrée ne correspond : rien n'est désactivé.
+    const ignored = settings.ignoredVoiceUsers?.[channelId as string];
     return ignored ? ignored.includes(userId) : false;
   }
 

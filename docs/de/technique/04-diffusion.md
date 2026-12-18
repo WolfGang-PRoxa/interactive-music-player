@@ -114,7 +114,7 @@ Problem: ohne Audiostrom schließt Discord die UDP-Verbindung nach einigen
 Sekunden, und die Rückkehr in den gemeinsamen Modus verlangte eine vollständige
 Neuverbindung.
 
-Lösung — `startSilencePlayer()` in [`index.js`](../../../src/index.js): ein
+Lösung — `startSilencePlayer()` in [`index.js`](../../../src/index.ts): ein
 `Readable` im `objectMode` sendet alle 20 ms einen Opus-Stille-Frame.
 
 ```js
@@ -183,7 +183,7 @@ privaten Sprachkanal anlegen:
 - Berechtigungen: `@everyone` verweigert, Mitglied und Bot erlaubt;
 - Nachverfolgung in `personalChannels`: `Map<guildId, Map<userId, channelId>>`;
 - selbsttätiges Löschen, wenn das Mitglied den Sprachkanal verlässt, über den
-  `VoiceStateUpdate`-Listener von [`index.js`](../../../src/index.js).
+  `VoiceStateUpdate`-Listener von [`index.js`](../../../src/index.ts).
 
 > Diese Nachverfolgung liegt **allein im Speicher**. Ein Neustart des Bots,
 > während persönliche Kanäle bestehen, lässt sie verwaist zurück: sie müssen von

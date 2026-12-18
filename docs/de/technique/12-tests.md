@@ -62,7 +62,7 @@ wirklich startet. Er geht in zwei Stufen vor, von der billigsten zur teuersten:
 
 1. **Laden** — jedes Modul von `src/` wird eingebunden. Fängt zerbrochene
    `require()`-Aufrufe, verschwundene Exporte und Syntaxfehler. Die beiden
-   Einstiegspunkte (`src/index.js`, `src/deploy-commands.js`) sind ausgenommen:
+   Einstiegspunkte (`src/index.ts`, `src/deploy-commands.ts`) sind ausgenommen:
    sie zu laden startete den Bot.
 2. **Integration** — der Bot wird gestartet und dann über HTTP und WebSocket
    befragt. Fängt, was das Laden nicht sieht: ein nur auf einer Seite umbenanntes

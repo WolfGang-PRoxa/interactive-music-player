@@ -47,7 +47,8 @@ module.exports = [
       '@typescript-eslint/no-unused-vars': ['error', { ...unusedVars, argsIgnorePattern: '^_' }],
       'no-empty': ['error', { allowEmptyCatch: true }],
       // Un `require` dans une fonction charge un module à la demande (jsdom,
-      // discord-player) ou rompt un cycle : il reste, typé par `import type`.
+      // discord-player) ou rompt un cycle ; dans src/index, il garde l'ordre
+      // de chargement. Il reste, typé par `typeof import(...)`.
       '@typescript-eslint/no-require-imports': 'off',
     },
   },

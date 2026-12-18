@@ -153,7 +153,7 @@ Drei Punkte sollte man kennen, bevor man daran rührt:
 
 - **Das Signal „bereit" ist der Port des Dashboards.** Der Bot öffnet ihn gleich
   beim Start seines Prozesses, noch vor der Verbindung zu Discord
-  (`webServer.listen` in `src/index.js`): eine schlichte TCP-Verbindung zu
+  (`webServer.listen` in `src/index.ts`): eine schlichte TCP-Verbindung zu
   `127.0.0.1:PORT` beweist daher, dass das Dashboard angezeigt werden kann, was
   die Existenz des Prozesses nicht beweist. Was auf das Ende des Starts wartet,
   sagt das Dashboard dann selbst. Das Fenster
@@ -220,7 +220,7 @@ Kleinschreibung, und der Parameter setzt sich durch.
 
 ## Startsequenz
 
-`npm start` führt [`src/index.js`](../../../src/index.js) in dieser Reihenfolge
+`npm start` führt [`src/index.ts`](../../../src/index.ts) in dieser Reihenfolge
 aus:
 
 **1. Windows-Korrektur.** Vor jedem `require` wird `child_process.spawn`
@@ -440,7 +440,7 @@ bereits eingefahren.
 
 **Einen Discord-Befehl hinzufügen** — eine Datei in `src/commands/` anlegen, die
 `{ data, execute }` exportiert, und anschließend `npm run deploy` erneut
-ausführen. Der Lader von [`index.js`](../../../src/index.js) enthält einen fest
+ausführen. Der Lader von [`index.js`](../../../src/index.ts) enthält einen fest
 verdrahteten Sonderfall für `queue.js`, das fünf Befehle exportiert.
 
 **Eine WebSocket-Nachricht hinzufügen** — siehe

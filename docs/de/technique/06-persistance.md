@@ -156,7 +156,7 @@ Position, Warteschlange, Verlauf, Wiederholungsmodus, Wiedergabe oder Pause.
 
 ### Rhythmus
 
-Alle 5 Sekunden (Zeitgeber in [`index.js`](../../../src/index.js)) und bei jedem
+Alle 5 Sekunden (Zeitgeber in [`index.js`](../../../src/index.ts)) und bei jedem
 nennenswerten Ereignis: Beginn und Ende eines Titels, Hinzufügen, leere
 Warteschlange, Änderung des Sprachzustands des Bots.
 

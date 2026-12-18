@@ -62,7 +62,7 @@ verdad. Procede en dos pisos, del más barato al más caro:
 
 1. **Carga** — cada módulo de `src/` se requiere. Atrapa los `require()` rotos,
    las exportaciones desaparecidas y los errores de sintaxis. Los dos puntos de
-   entrada (`src/index.js`, `src/deploy-commands.js`) quedan excluidos: cargarlos
+   entrada (`src/index.ts`, `src/deploy-commands.ts`) quedan excluidos: cargarlos
    arrancaría el bot.
 2. **Integración** — el bot se arranca y luego se interroga en HTTP y en
    WebSocket. Atrapa lo que la carga no ve: un campo del protocolo renombrado de

@@ -313,7 +313,7 @@ Incoming messages are protected in the same way: `ws.on('message')` wraps the
 call to the router.
 
 Higher up, `uncaughtException` and `unhandledRejection` are wired to
-`dieLoudly()` in [`index.js`](../../../src/index.js). Those two handlers
+`dieLoudly()` in [`index.js`](../../../src/index.ts). Those two handlers
 **catch nothing**: they write `[FATAL]` to the log, then let the process die.
 That is deliberate — carrying on after an error whose shape nobody anticipated
 would leave a bot running in an unknown state, which is worse than stopping.

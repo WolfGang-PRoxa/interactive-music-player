@@ -254,7 +254,7 @@ not one in any world. It is read back as `Infinity`, which the `slice(0, n)` and
 
 ### Deploying the commands
 
-[`deploy-commands.js`](../../../src/deploy-commands.js) collects the commands
+[`deploy-commands.js`](../../../src/deploy-commands.ts) collects the commands
 from `src/commands/` and registers them **globally**. Propagation can take up to
 an hour. For an immediate test, define `GUILD_ID` in `.env`: the commands are
 then registered on that one server, with no delay.

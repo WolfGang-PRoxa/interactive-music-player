@@ -169,7 +169,7 @@ log.configure({
 
 `IMP_LOG_DIR` est posée par l'application de bureau. Sans appel à
 `configure()`, le logger n'écrit que sur la sortie standard. C'est le cas pour
-[`deploy-commands.js`](../../../src/deploy-commands.js), qui ne charge pas le
+[`deploy-commands.js`](../../../src/deploy-commands.ts), qui ne charge pas le
 serveur web.
 
 ---
@@ -194,7 +194,7 @@ système et — pour le propriétaire seulement — les 40 dernières lignes du 
 ([`report.js`](../../../src/web/report.ts), route `/api/report`).
 
 Les erreurs non prévues sont toutes capturées : celles du bot
-([`index.js`](../../../src/index.js), qui les écrit puis s'arrête), celles du
+([`index.js`](../../../src/index.ts), qui les écrit puis s'arrête), celles du
 processus principal de l'application et de ses fenêtres
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), celles du navigateur
 (`clientErrors.js`).

@@ -2,12 +2,13 @@
  * Commande /broadcast — Changer le mode de diffusion (admin uniquement).
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const embeds = require('../utils/embeds').default;
-const perms = require('../utils/permissions').default;
-const broadcastManager = require('../broadcast/BroadcastManager').default;
+import { SlashCommandBuilder } from 'discord.js';
+import embeds from '../utils/embeds';
+import perms from '../utils/permissions';
+import broadcastManager from '../broadcast/BroadcastManager';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder()
     .setName('broadcast')
     .setDescription('Configurer le mode de diffusion (admin uniquement)')
@@ -33,7 +34,8 @@ module.exports = {
       });
     }
 
-    const mode = interaction.options.getString('mode');
+    // Option obligatoire, limitée à ces deux choix.
+    const mode = interaction.options.getString('mode') as 'everyone' | 'personal';
 
     // Pour le mode personnel, vérifier que le bot peut gérer les salons
     if (mode === 'personal' && !perms.canManageChannels(interaction.guild)) {
@@ -52,7 +54,7 @@ module.exports = {
 
     // Informer le Dashboard web de la mise à jour
     try {
-      const webServer = require('../web/WebServer').default;
+      const webServer = (require('../web/WebServer') as typeof import('../web/WebServer')).default;
       webServer.broadcastState(interaction.guildId);
     } catch (err) {
       // Ignorer
@@ -63,3 +65,5 @@ module.exports = {
     });
   },
 };
+
+export default command;

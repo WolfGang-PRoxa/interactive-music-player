@@ -25,7 +25,7 @@ Das Projekt bearbeitet das Audio nicht selbst: es konfiguriert
 
 ## Extraktoren
 
-Beim Start in [`index.js`](../../../src/index.js) registriert:
+Beim Start in [`index.js`](../../../src/index.ts) registriert:
 
 | Extraktor | Quelle | Anmerkung |
 |---|---|---|
@@ -61,7 +61,7 @@ Suche:
 ## Wiedergabegeschwindigkeit
 
 FFmpeg beschränkt den Filter `atempo` auf den Bereich `[0.5, 2.0]`. Um 0,20× bis
-3,05× abzudecken, registriert [`index.js`](../../../src/index.js) 286 Filter
+3,05× abzudecken, registriert [`index.js`](../../../src/index.ts) 286 Filter
 namens `speed_<Wert>`, indem es außerhalb dieses Bereichs zwei `atempo`
 hintereinanderschaltet:
 

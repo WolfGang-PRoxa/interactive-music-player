@@ -109,7 +109,7 @@ onto `virtualHistory`, popping from `virtualTracks`, and synchronisation of
 Problem: without an audio stream, Discord closes the UDP connection after a few
 seconds, and returning to shared mode would require a full reconnection.
 
-Solution — `startSilencePlayer()` in [`index.js`](../../../src/index.js): a
+Solution — `startSilencePlayer()` in [`index.js`](../../../src/index.ts): a
 `Readable` in `objectMode` emits an Opus silence frame every 20 ms.
 
 ```js
@@ -176,7 +176,7 @@ private voice channel:
 - permissions: `@everyone` denied, member and bot allowed;
 - tracked in `personalChannels`: `Map<guildId, Map<userId, channelId>>`;
 - automatic deletion when the member leaves the voice channel, through the
-  `VoiceStateUpdate` listener of [`index.js`](../../../src/index.js).
+  `VoiceStateUpdate` listener of [`index.js`](../../../src/index.ts).
 
 > This tracking is **in memory only**. A restart of the bot while personal
 > channels exist leaves them orphaned: they will have to be deleted by hand.

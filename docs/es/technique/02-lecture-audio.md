@@ -25,7 +25,7 @@ que evita cualquier instalación en el sistema.
 
 ## Extractores
 
-Registrados en el arranque en [`index.js`](../../../src/index.js):
+Registrados en el arranque en [`index.js`](../../../src/index.ts):
 
 | Extractor | Fuente | Observación |
 |---|---|---|
@@ -60,7 +60,7 @@ búsqueda:
 ## Velocidad de reproducción
 
 FFmpeg limita el filtro `atempo` al intervalo `[0.5, 2.0]`. Para cubrir de 0,20×
-a 3,05×, [`index.js`](../../../src/index.js) registra 286 filtros llamados
+a 3,05×, [`index.js`](../../../src/index.ts) registra 286 filtros llamados
 `speed_<valor>` encadenando dos `atempo` fuera de ese intervalo:
 
 ```js

@@ -9,7 +9,7 @@
  * restauré — ne doit jamais être écrasé.
  *
  * Ces cas tiennent cette barrière : les messages WebSocket, les routes HTTP, le
- * redémarrage, et l'ordre de démarrage de src/index.js.
+ * redémarrage, et l'ordre de démarrage de src/index.ts.
  */
 
 const assert = require('assert');
@@ -134,7 +134,7 @@ function get(server, pathname) {
     try {
       const { restartProcess } = require(path.join(SRC, 'web', 'websocket', 'handlers', 'systemHandlers'));
       try {
-        restartProcess(startingServer(), { entryPoint: path.join(bac, 'src', 'index.js') });
+        restartProcess(startingServer(), { entryPoint: path.join(bac, 'src', 'index.ts') });
       } catch (err) {
         if (err.message !== '__exit__') throw err;
       }
@@ -172,8 +172,8 @@ function get(server, pathname) {
     }
   });
 
-  await test('src/index.js ouvre le serveur avant de charger le lecteur et de se connecter à Discord', () => {
-    const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+  await test('src/index.ts ouvre le serveur avant de charger le lecteur et de se connecter à Discord', () => {
+    const source = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
     const listen = source.indexOf('webServer.listen(');
     const player = source.indexOf('playerReady = initPlayer()');
     const login = source.indexOf('client.login(process.env.DISCORD_TOKEN)');
@@ -182,8 +182,8 @@ function get(server, pathname) {
     assert.ok(listen < player && listen < login, "le serveur doit s'ouvrir avant le lecteur et la connexion");
   });
 
-  await test('src/index.js charge youtubei avec le lecteur, pas au démarrage', () => {
-    const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+  await test('src/index.ts charge youtubei avec le lecteur, pas au démarrage', () => {
+    const source = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
     const init = source.indexOf('async function initPlayer()');
     const extractor = source.indexOf("require('discord-player-youtubei')");
     const fallback = source.indexOf('installYoutubeiFallback()');
@@ -192,7 +192,7 @@ function get(server, pathname) {
   });
 
   await test('la reprise de la lecture attend la fin de initPlayer()', () => {
-    const source = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+    const source = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
     const ready = source.indexOf('client.once(Events.ClientReady');
     const wait = source.indexOf('await playerReady', ready);
     const restore = source.indexOf('playbackStateManager.restoreAll(', ready);

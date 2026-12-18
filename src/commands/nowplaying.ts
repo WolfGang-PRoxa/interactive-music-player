@@ -2,11 +2,12 @@
  * Commande /nowplaying — Afficher le morceau en cours.
  */
 
-const { SlashCommandBuilder } = require('discord.js');
-const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds').default;
+import { SlashCommandBuilder } from 'discord.js';
+import { useQueue } from 'discord-player';
+import embeds from '../utils/embeds';
+import type { Command } from '../types/command';
 
-module.exports = {
+const command: Command = {
   data: new SlashCommandBuilder().setName('nowplaying').setDescription('Afficher le morceau en cours de lecture'),
 
   async execute(interaction) {
@@ -53,3 +54,5 @@ module.exports = {
     return interaction.reply({ embeds: [embed] });
   },
 };
+
+export default command;

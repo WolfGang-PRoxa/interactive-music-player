@@ -166,7 +166,7 @@ log.configure({
 
 La aplicación de escritorio define `IMP_LOG_DIR`. Sin llamada a `configure()`,
 el logger solo escribe en la salida estándar. Es el caso de
-[`deploy-commands.js`](../../../src/deploy-commands.js), que no carga el
+[`deploy-commands.js`](../../../src/deploy-commands.ts), que no carga el
 servidor web.
 
 ---
@@ -191,7 +191,7 @@ el sistema y — solo para el propietario — las 40 últimas líneas del regist
 ([`report.js`](../../../src/web/report.ts), ruta `/api/report`).
 
 Los errores imprevistos se capturan todos: los del bot
-([`index.js`](../../../src/index.js), que los escribe y luego se detiene), los
+([`index.js`](../../../src/index.ts), que los escribe y luego se detiene), los
 del proceso principal de la aplicación y de sus ventanas
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), los del navegador
 (`clientErrors.js`).

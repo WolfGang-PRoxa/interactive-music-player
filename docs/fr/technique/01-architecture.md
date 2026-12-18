@@ -153,7 +153,7 @@ Trois points méritent d'être connus avant d'y toucher :
 
 - **Le signal de « prêt » est le port du tableau de bord.** Le bot l'ouvre dès
   le lancement de son processus, avant la connexion à Discord
-  (`webServer.listen` dans `src/index.js`) : une simple connexion TCP sur
+  (`webServer.listen` dans `src/index.ts`) : une simple connexion TCP sur
   `127.0.0.1:PORT` prouve donc que le tableau de bord peut s'afficher, ce que
   l'existence du processus ne prouve pas. Le tableau de bord dit ensuite
   lui-même ce qui attend la fin du démarrage. La fenêtre s'efface dès que le
@@ -216,7 +216,7 @@ l'interface — PowerShell ne distingue pas la casse, et le paramètre l'emporte
 
 ## Séquence de démarrage
 
-`npm start` exécute [`src/index.js`](../../../src/index.js), dans cet ordre :
+`npm start` exécute [`src/index.ts`](../../../src/index.ts), dans cet ordre :
 
 **1. Correctif Windows.** Avant tout `require`, `child_process.spawn` est
 enveloppé pour forcer `windowsHide: true`. Sans cela, chaque appel à FFmpeg ou
@@ -430,7 +430,7 @@ initiales garanties, protection contre les collisions) est déjà acquis.
 
 **Ajouter une commande Discord** — créer un fichier dans `src/commands/`
 exportant `{ data, execute }`, puis relancer `npm run deploy`. Le chargeur de
-[`index.js`](../../../src/index.js) contient un cas particulier en dur pour
+[`index.js`](../../../src/index.ts) contient un cas particulier en dur pour
 `queue.js`, qui exporte cinq commandes.
 
 **Ajouter un message WebSocket** — voir
