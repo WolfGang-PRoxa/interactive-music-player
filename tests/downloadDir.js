@@ -396,7 +396,7 @@ let storedDir = null;
 
 const express = require('express');
 const http = require('http');
-const createApiRouter = require('../src/web/routes/api.js');
+const createApiRouter = require('../src/web/routes/api.ts').default;
 
 const app = express();
 // Le même analyseur de corps que WebServer monte devant ses routes : sans lui

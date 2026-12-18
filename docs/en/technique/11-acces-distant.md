@@ -38,7 +38,7 @@ a callback that does not have the token — see
 Discord only agrees to send a visitor back to an address declared in advance.
 Quick sharing's address changes at every launch: you would have to go back to
 the portal at every start. The relay
-([`oauthRelay.js`](../../../src/web/oauthRelay.js), and the Worker in
+([`oauthRelay.js`](../../../src/web/oauthRelay.ts), and the Worker in
 `tools/oauth-relay/`) is a fixed step between the two:
 
 ```
@@ -77,7 +77,7 @@ took four gestures nothing announced: installing Tailscale with administrator
 rights, creating an account, getting the network's right to publish, mounting
 the Funnel. Every user of the bot had to do all four again.
 
-[`cloudflare.js`](../../../src/web/cloudflare.js) replaces them with two, which
+[`cloudflare.js`](../../../src/web/cloudflare.ts) replaces them with two, which
 the bot does on a click. `cloudflared` is a single executable: it is not
 installed, it is dropped into `data/bin/` and started, with no special rights.
 The bot downloads it from Cloudflare's official releases, then opens the
@@ -157,7 +157,7 @@ one shares.
 - **100 MB per request** on the free plan, beyond which Cloudflare answers 413
   without the bot seeing anything. The browser therefore splits any file over
   64 MB, and the server puts the pieces back together
-  ([`chunkedUpload.js`](../../../src/web/chunkedUpload.js)). `MAX_UPLOAD_MB`
+  ([`chunkedUpload.js`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
   applies to the total and keeps its full meaning.
 - **A single source address.** Every request arrives from `cloudflared`, hence
   from the machine itself: the rate limiter reads the real address in
@@ -207,9 +207,9 @@ everywhere else.
 A Discord session does not cross the border between two browsers, and lasts less
 long than the rights one grants. Two questions are therefore separated, and that
 separation is enough: **who is this person?** belongs to the book
-([`guests.js`](../../../src/web/guests.js), `data/guests.json`), **is this tab
+([`guests.js`](../../../src/web/guests.ts), `data/guests.json`), **is this tab
 theirs?** belongs to the session
-([`sessions.js`](../../../src/web/sessions.js)).
+([`sessions.js`](../../../src/web/sessions.ts)).
 
 The book contains **no secret**: no access token, no Discord token, nothing that
 would allow anyone to pass for someone else. Appearing in it means "this account
@@ -223,7 +223,7 @@ See [07 — Security](07-securite.md#remembering-a-guest) for silent recognition
 ## When making changes
 
 - A new message touching the tunnel or sharing must be declared `MASTER_ONLY`
-  in [`permissions.js`](../../../src/web/permissions.js). A message unknown to
+  in [`permissions.js`](../../../src/web/permissions.ts). A message unknown to
   the table already is by default, but relying on the fallback makes the intent
   unreadable.
 - Never build the callback URL on the client side: the Discord portal expects

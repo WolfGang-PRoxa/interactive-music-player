@@ -247,7 +247,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
       'without -vn, any file carrying artwork fails to transcode at all',
     );
 
-    const apiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'), 'utf8');
+    const apiSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts'), 'utf8');
     const streamRoute = apiSource.slice(
       apiSource.indexOf("router.get('/stream'"),
       apiSource.indexOf("router.get('/download'"),
@@ -257,7 +257,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
 
   // 8. Le téléchargement repart de l'original, jamais de la copie du cache.
   {
-    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts'), 'utf8');
     const downloadRoute = source.slice(
       source.indexOf("router.get('/download'"),
       source.indexOf("router.get('/video-info'"),
@@ -274,7 +274,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
 
   // 9. La route de flux ne peut plus streamer une piste sans l'avoir résolue.
   {
-    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts'), 'utf8');
     const streamRoute = source.slice(source.indexOf("router.get('/stream'"), source.indexOf("router.get('/download'"));
 
     check(
@@ -352,7 +352,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
     // Fins de ligne ramenées à \n : sous Windows, Git extrait souvent en CRLF,
     // et la recherche de la fin de fonction ci-dessous ne trouverait rien.
     const source = fs
-      .readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'), 'utf8')
+      .readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts'), 'utf8')
       .replace(/\r\n/g, '\n');
     const videoSource = require(path.join(__dirname, '..', 'src', 'audio', 'videoSource.ts'));
 
@@ -363,7 +363,8 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
     const bac = { console };
     bac.globalThis = bac;
     vm.createContext(bac);
-    vm.runInContext(`${source.slice(debut, fin)}\nglobalThis.__f = pickVideoFormat;`, bac);
+    const { stripTypes } = require('./support/stripTypes');
+    vm.runInContext(`${stripTypes(source.slice(debut, fin))}\nglobalThis.__f = pickVideoFormat;`, bac);
     const choisir = bac.__f;
 
     const image = (o) =>

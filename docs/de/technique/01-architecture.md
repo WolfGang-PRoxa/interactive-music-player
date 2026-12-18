@@ -178,7 +178,7 @@ Dashboards gibt nach neunzig Sekunden auf, statt endlos zu warten.
 „Ausschalten" fügen keinen Zugangspunkt hinzu: sie nutzen den Kanal des
 Dashboards, einen authentifizierten WebSocket, über den `restartBot` und
 `shutdownBot` laufen
-(`src/web/websocket/handlers/systemHandlers.js`). Das Herunterfahren des
+(`src/web/websocket/handlers/systemHandlers.ts`). Das Herunterfahren des
 Prozesses ein zweites Mal offenzulegen, über HTTP, hätte die Angriffsfläche
 vergrößert, ohne etwas beizutragen. Das Token reist in der Query — eine Form,
 die `auth.extractToken` sowohl für `/api` als auch für den WebSocket-Handshake

@@ -14,7 +14,7 @@ window.MusicPlayer.reconnectTimeout = null;
  * `starting` ; `ready`, ou le premier état reçu, lève la barrière (voir
  * app.js). Entre les deux, seuls passent les messages que le serveur accepte
  * pendant le démarrage — la même liste que `STARTUP_TYPES` dans
- * src/web/websocket/wsHandler.js. Les autres sont retenus ici, et
+ * src/web/websocket/wsHandler.ts. Les autres sont retenus ici, et
  * l'utilisateur apprend qu'il faut attendre la fin du lancement.
  */
 window.MusicPlayer.botStarting = false;

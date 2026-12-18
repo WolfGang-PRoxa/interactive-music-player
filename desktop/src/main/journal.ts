@@ -9,12 +9,11 @@
  * qui arrive avant que le journal du bot ne soit ouvert.
  *
  * La mise en forme, la rotation et le masquage des secrets viennent du bot
- * lui-même (`src/utils/logCore.ts`), chargé tel quel : les deux processus
- * écrivent ainsi exactement le même format, et une seule liste de secrets à
- * masquer existe.
+ * lui-même (`src/utils/logCore.ts`), importé et regroupé avec la coquille :
+ * les deux processus écrivent ainsi exactement le même format, et une seule
+ * liste de secrets à masquer existe.
  */
 
-import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 
 /** Ce que `src/utils/logCore.ts` offre, réduit à ce que la coquille utilise. */
@@ -115,34 +114,5 @@ export function createJournal(options: JournalOptions): Journal {
     },
     redact,
     tail: (count) => file.tail(count).map(redact),
-  };
-}
-
-/**
- * Charge un module du bot livré avec l'application (ou du dépôt, en
- * développement) : `src/utils/logCore.ts`, `src/web/report.js`.
- */
-export function loadBotModule<T>(path: string): T | null {
-  try {
-    return createRequire(__filename)(path) as T;
-  } catch {
-    return null;
-  }
-}
-
-/** Journal de secours quand le cœur est introuvable : la sortie d'erreur, faute de mieux. */
-export function fallbackJournal(file: string): Journal {
-  const write = (scope: string, args: unknown[]): void => {
-    process.stderr.write(`[${scope}] ${args.map(String).join(' ')}\n`);
-  };
-  return {
-    file,
-    info: (scope, ...args) => write(scope, args),
-    warn: (scope, ...args) => write(scope, args),
-    error: (scope, ...args) => write(scope, args),
-    output: () => {},
-    endOutput: () => {},
-    redact: (text) => text,
-    tail: () => [],
   };
 }

@@ -23,7 +23,7 @@ leben seine tatsächlichen Einstellungen in `settings.json` (siehe
 `.env.example` nach `.env` kopieren und mindestens `DISCORD_TOKEN` eintragen.
 
 Der Eigentümer kann sie auch im Abschnitt **Bot-Konfiguration** der
-Dashboard-Einstellungen setzen ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
+Dashboard-Einstellungen setzen ([`src/web/botConfig.ts`](../../../src/web/botConfig.ts),
 geschrieben von [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Drei Regeln:
 
 - Geheimnisse (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)

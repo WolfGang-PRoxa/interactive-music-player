@@ -83,7 +83,7 @@ const VolumeController = require('./audio/VolumeController').default;
 const preloadManager = require('./audio/PreloadManager').default;
 const presenceManager = require('./audio/PresenceManager').default;
 const embeds = require('./utils/embeds').default;
-const webServer = require('./web/WebServer');
+const webServer = require('./web/WebServer').default;
 const { versionLabel } = require('./utils/version');
 const log = require('./utils/logger').default;
 

@@ -98,7 +98,7 @@ module.exports = {
         }
 
         // Sauvegarder l'état et notifier les clients web
-        const webServer = require('../web/WebServer');
+        const webServer = require('../web/WebServer').default;
         webServer.broadcastState(interaction.guildId);
         const playbackStateManager = require('../database/PlaybackStateManager').default;
         playbackStateManager.saveState(player);

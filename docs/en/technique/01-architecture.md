@@ -172,7 +172,7 @@ after ninety seconds rather than waiting forever.
 **Steering an already running bot.** The "Restart" and "Shut down" cards add no
 access point: they borrow the dashboard's channel, an authenticated WebSocket
 over which `restartBot` and `shutdownBot` travel
-(`src/web/websocket/handlers/systemHandlers.js`). Exposing process shutdown a
+(`src/web/websocket/handlers/systemHandlers.ts`). Exposing process shutdown a
 second time, over HTTP, would have widened the attack surface without bringing
 anything. The token travels in the query — a form accepted by
 `auth.extractToken` both for `/api` and for the WebSocket handshake.

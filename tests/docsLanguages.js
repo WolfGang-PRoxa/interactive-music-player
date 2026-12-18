@@ -26,7 +26,7 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 
-const createApiRouter = require(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'));
+const createApiRouter = require(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts')).default;
 
 /** Langues du tableau de bord, dans l'ordre du sélecteur des réglages. */
 const LANGS = ['fr', 'en', 'es', 'de'];

@@ -62,7 +62,7 @@ Si el archivo fijado desaparece en plena reproducción, la petición se rechaza
 con un 404 en vez de servirse en el otro formato — el panel recarga la pista en
 la posición alcanzada, bajo una dirección nueva, lo que cuesta un silencio de
 unos cientos de milisegundos en lugar del ruido. Véase
-[`api.js`](../../../src/web/routes/api.js) y el test `tests/streamSource.js`.
+[`api.js`](../../../src/web/routes/api.ts) y el test `tests/streamSource.js`.
 
 ---
 
@@ -101,7 +101,7 @@ reproducción.
 
 ### Fin de pista
 
-`handleVirtualSkip()` en [`WebServer.js`](../../../src/web/WebServer.js)
+`handleVirtualSkip()` en [`WebServer.js`](../../../src/web/WebServer.ts)
 reproduce el comportamiento de un reproductor real: gestión del modo de
 repetición, apilado en `virtualHistory`, desapilado de `virtualTracks`, y
 sincronización de `playlistCurrentIndex` si hay una lista de reproducción activa.
@@ -196,7 +196,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` en [`WebServer.js`](../../../src/web/WebServer.js) es
+`getChannelPlaybackState()` en [`WebServer.js`](../../../src/web/WebServer.ts) es
 su expresión más densa: un solo `return` combina tres ejes (`isPersonal` ×
 `transitioningToEveryone` × presencia de una marca de tiempo) en ternarios
 anidados.
@@ -284,7 +284,7 @@ otro sitio.
 
 Vistos desde el arranque, los dos lanzamientos son indistinguibles: es la
 instancia que se relanza la que los diferencia, poniendo `IMP_RESTART` en la que
-lanza (véase [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.js)).
+lanza (véase [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.ts)).
 La misma variable sirve para suprimir el fundido de apertura, y solo se consume
 más tarde, en la restauración.
 

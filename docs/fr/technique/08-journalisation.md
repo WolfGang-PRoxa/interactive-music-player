@@ -41,7 +41,7 @@ Les sorties de sévérité `warn` et supérieure vont sur `stderr`, les autres s
 
 ## Ce que ce module a remplacé
 
-Auparavant, [`WebServer.js`](../../../src/web/WebServer.js) **remplaçait
+Auparavant, [`WebServer.js`](../../../src/web/WebServer.ts) **remplaçait
 `console.log`, `console.warn`, `console.error` et `console.info`** au chargement
 du module, pour capter les messages et les envoyer au tableau de bord. Deux
 défauts en découlaient.
@@ -156,7 +156,7 @@ Les journaux des versions 0.1.0 et avant (un fichier par démarrage,
 ## Configuration
 
 `log.configure()` est appelée une fois, au chargement de
-[`WebServer.js`](../../../src/web/WebServer.js) :
+[`WebServer.js`](../../../src/web/WebServer.ts) :
 
 ```js
 log.configure({
@@ -191,7 +191,7 @@ dans la fenêtre de l'application, « Signaler un problème » ailleurs. Voir
 « Signaler un problème », dans les réglages et sur les écrans de panne de
 l'application, ouvre la page « New issue » du dépôt remplie avec la version, le
 système et — pour le propriétaire seulement — les 40 dernières lignes du journal
-([`report.js`](../../../src/web/report.js), route `/api/report`).
+([`report.js`](../../../src/web/report.ts), route `/api/report`).
 
 Les erreurs non prévues sont toutes capturées : celles du bot
 ([`index.js`](../../../src/index.js), qui les écrit puis s'arrête), celles du

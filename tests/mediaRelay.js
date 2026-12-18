@@ -41,7 +41,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
-const { parseRange, probeRemote, relayRemote } = require(path.join(ROOT, 'src', 'web', 'mediaRelay.js'));
+const { parseRange, probeRemote, relayRemote } = require(path.join(ROOT, 'src', 'web', 'mediaRelay.ts'));
 
 let failed = 0;
 let passed = 0;

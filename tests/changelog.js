@@ -29,7 +29,7 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 
-const createApiRouter = require(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'));
+const createApiRouter = require(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.ts')).default;
 
 /**
  * La date de la dernière livraison, écrite comme on l'attend à l'écran. Tirée
@@ -43,7 +43,7 @@ function longDate(iso, locale) {
     timeZone: 'UTC',
   });
 }
-const changelog = require(path.join(__dirname, '..', 'src', 'web', 'changelog.js'));
+const changelog = require(path.join(__dirname, '..', 'src', 'web', 'changelog.ts'));
 
 /** Langues dans lesquelles le journal est écrit à la main. */
 const WRITTEN = ['fr', 'en'];

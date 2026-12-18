@@ -111,7 +111,7 @@ stub('discord-player', {
   TrackSkipReason: {},
 });
 
-const webServer = require('../src/web/WebServer');
+const webServer = require('../src/web/WebServer').default;
 webServer.broadcastState = () => {};
 
 /** Réinitialise les réglages et la file avant chaque cas. */

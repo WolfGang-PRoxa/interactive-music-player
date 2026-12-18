@@ -44,7 +44,7 @@ const envFile = require(path.join(ROOT, 'src', 'utils', 'envFile'));
 const botConfig = require(path.join(ROOT, 'src', 'web', 'botConfig'));
 const permissions = require(path.join(ROOT, 'src', 'web', 'permissions'));
 const auth = require(path.join(ROOT, 'src', 'web', 'auth'));
-const handlers = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers'));
+const handlers = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers')).default;
 
 const ENV = path.join(bac, '.env');
 const TOKEN = 'MTAxMjM0NTY3ODkwMTIzNDU2.GabcDe.abcdefghijklmnopqrstuvwxyz0123';

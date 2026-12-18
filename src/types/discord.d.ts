@@ -36,10 +36,11 @@ declare module 'discord.js' {
   interface Client {
     commands: Collection<string, import('./command').Command>;
     duckingManagers: Map<string, import('../audio/DuckingManager').default>;
-    setupDucking(guildId: string): void;
-    cleanupDucking(guildId: string): void;
-    startSilencePlayer(queue: import('discord-player').GuildQueue): void;
-    stopSilencePlayer(queue: import('discord-player').GuildQueue): void;
+    /** Posés par src/index au démarrage ; absents avant. */
+    setupDucking?(guildId: string): void;
+    cleanupDucking?(guildId: string): void;
+    startSilencePlayer?(queue: import('discord-player').GuildQueue): void;
+    stopSilencePlayer?(queue: import('discord-player').GuildQueue): void;
     selectedGuildId?: string | null;
     selectedVoiceChannelId?: string | null;
     _lastStateSignature?: string;

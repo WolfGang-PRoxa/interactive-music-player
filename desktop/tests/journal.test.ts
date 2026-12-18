@@ -1,10 +1,9 @@
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createJournal, loadBotModule, type LogCore } from '../src/main/journal';
-
-const core = loadBotModule<LogCore>(resolve(__dirname, '..', '..', 'src', 'utils', 'logCore.ts'))!;
+import * as core from '../../src/utils/logCore';
+import { createJournal } from '../src/main/journal';
 
 function journal(env: NodeJS.ProcessEnv = {}, secrets: () => string[] = () => []) {
   const dir = mkdtempSync(join(tmpdir(), 'imp-journal-'));

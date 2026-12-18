@@ -921,7 +921,7 @@ window.MusicPlayer.updateVideoPlayer = async function (track) {
      *
      * `/api/video-info` rendait jusqu'ici l'adresse `*.googlevideo.com` que
      * la balise <video> allait chercher elle-même. Elle rend désormais une
-     * adresse du bot — voir src/web/mediaRelay.js pour ce qui l'imposait :
+     * adresse du bot — voir src/web/mediaRelay.ts pour ce qui l'imposait :
      * une adresse signée pour le bot ne vaut pas pour l'invité qui la suit
      * depuis son propre réseau.
      */

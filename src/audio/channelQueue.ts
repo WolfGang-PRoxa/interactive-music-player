@@ -44,7 +44,7 @@
 
 import database from '../database/Database';
 import * as transitions from './transitions';
-import type { GuildSettings, ListEntry, TrackLike } from '../types/data';
+import type { GuildSettings, ListEntry, StoredTrack, TrackLike } from '../types/data';
 
 /**
  * Clé de rangement quand aucun salon n'a jamais été fréquenté.
@@ -178,7 +178,7 @@ function sameList(a: TrackLike[], b: TrackLike[]) {
 /**
  * Ce que le lecteur doit recevoir de la file : jusqu'au premier aiguillage.
  */
-function playable(settings: GuildSettings): ListEntry[] {
+function playable(settings: GuildSettings): StoredTrack[] {
   return transitions.upTo(read(settings), 0).tracks;
 }
 

@@ -177,7 +177,7 @@ main au bout de quatre-vingt-dix secondes plutôt que d'attendre sans fin.
 **Piloter un bot déjà lancé.** Les cartes « Redémarrer » et « Éteindre »
 n'ajoutent aucun point d'accès : elles empruntent le canal du tableau de bord,
 une WebSocket authentifiée sur laquelle transitent `restartBot` et
-`shutdownBot` (`src/web/websocket/handlers/systemHandlers.js`). Exposer
+`shutdownBot` (`src/web/websocket/handlers/systemHandlers.ts`). Exposer
 l'extinction du process une seconde fois, en HTTP, aurait élargi la surface
 d'attaque sans rien apporter. Le jeton voyage en query — forme acceptée par
 `auth.extractToken` aussi bien pour `/api` que pour la poignée de main

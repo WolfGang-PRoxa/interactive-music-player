@@ -474,7 +474,7 @@ class PresenceManager {
    */
   async connectIfInhabited(
     queue: import('discord-player').GuildQueue,
-    voiceChannel: import('discord.js').VoiceBasedChannel,
+    voiceChannel: import('discord.js').VoiceBasedChannel | null | undefined,
   ): Promise<boolean> {
     if (!queue || !voiceChannel) return false;
     const guildId = queue.guild.id;
@@ -504,7 +504,7 @@ class PresenceManager {
    * @returns true si la commande a été absorbée par l'état figé
    */
   applyFrozenCommand(
-    queue: import('discord-player').GuildQueue,
+    queue: import('discord-player').GuildQueue | null | undefined,
     action: 'pause' | 'resume' | 'stop' | 'skip' | 'previous' | 'seek',
     value = 0,
   ): boolean {
@@ -644,10 +644,11 @@ class PresenceManager {
 
   _notify(guildId: string) {
     try {
-      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer').default = require('../web/WebServer').default;
       webServer.broadcastState(guildId);
-      const playbackStateManager: typeof import('../database/PlaybackStateManager').default =
-        require('../database/PlaybackStateManager').default;
+      const playbackStateManager: typeof import('../database/PlaybackStateManager').default = (
+        require('../database/PlaybackStateManager') as typeof import('../database/PlaybackStateManager')
+      ).default;
       playbackStateManager.saveState(this.player);
     } catch (err) {
       log.error('[Presence] Error notifying the dashboard:', (err as Error).message);

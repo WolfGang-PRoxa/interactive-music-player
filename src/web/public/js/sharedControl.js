@@ -11,13 +11,13 @@
  *
  * **Le grisage ne protège rien.** Il dit à l'invité ce qu'il peut faire, et lui
  * évite de cliquer dans le vide. La barrière est côté serveur, dans
- * src/web/permissions.js, et c'est elle qui refuse pour de bon : la console du
+ * src/web/permissions.ts, et c'est elle qui refuse pour de bon : la console du
  * navigateur contourne l'une, jamais l'autre.
  *
  * L'état reçu du serveur porte `role`, `permissions`, et pour le maître seul un
  * bloc `sharing` — configuration OAuth, partages en vigueur, carnet des invités
  * avec leur présence, et le catalogue des droits lui-même. Voir `_shareStateFor`
- * dans src/web/WebServer.js.
+ * dans src/web/WebServer.ts.
  *
  * ## Le catalogue ne vit pas ici
  *
@@ -1481,7 +1481,7 @@ window.MusicPlayer = window.MusicPlayer || {};
    * Les invités dont un tableau de bord est ouvert en ce moment.
    *
    * `online` vient du serveur, qui le lit sur les connexions elles-mêmes — voir
-   * `_onlineGuestIds` dans src/web/WebServer.js. Le maître en est écarté : il
+   * `_onlineGuestIds` dans src/web/WebServer.ts. Le maître en est écarté : il
    * entre au carnet dès qu'il se nomme avec Discord, et se compterait sinon
    * parmi ses propres invités en ouvrant le tableau de bord depuis un second
    * poste.

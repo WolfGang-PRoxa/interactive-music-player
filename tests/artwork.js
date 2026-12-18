@@ -125,7 +125,7 @@ console.log("\nL'image elle-même\n");
 console.log("\nOù elle s'applique, et où elle se garde de le faire\n");
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
 
   check(
     "le sérialiseur du tableau de bord l'applique",

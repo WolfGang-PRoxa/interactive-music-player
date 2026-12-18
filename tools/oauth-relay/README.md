@@ -36,10 +36,10 @@ npx wrangler deploy
 ## Changer d'adresse
 
 Le bot emploie `https://imp-auth.romainpiau.dev/discord/callback` par défaut
-(`DEFAULT_RELAY_URL`, dans `src/web/oauth.js`). Une installation peut désigner
+(`DEFAULT_RELAY_URL`, dans `src/web/oauth.ts`). Une installation peut désigner
 un autre relais avec `OAUTH_RELAY_URL` dans son `.env`.
 
 Les destinations acceptées sont écrites deux fois : ici et dans
-`src/web/oauthRelay.js`. `tests/oauthRelay.js` vérifie qu'elles s'accordent ;
+`src/web/oauthRelay.ts`. `tests/oauthRelay.js` vérifie qu'elles s'accordent ;
 toute modification de l'une demande la même dans l'autre, puis un nouveau
 déploiement.

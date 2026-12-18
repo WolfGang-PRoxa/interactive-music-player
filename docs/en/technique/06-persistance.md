@@ -191,7 +191,7 @@ exponential curve before the final save. Called on `SIGINT` and on
 
 ## Storage of imports
 
-[`uploadService.js`](../../../src/web/uploadService.js) — see also
+[`uploadService.js`](../../../src/web/uploadService.ts) — see also
 [07 — Security](07-securite.md).
 
 ### Naming by fingerprint

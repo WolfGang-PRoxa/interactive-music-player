@@ -189,9 +189,9 @@ function listenersOf(state, sharing) {
 console.log('\nCe qui tient les deux bouts\n');
 
 {
-  const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.js'), 'utf8');
+  const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.ts'), 'utf8');
   const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
-  const PERMS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'permissions.js'), 'utf8');
+  const PERMS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'permissions.ts'), 'utf8');
 
   check(
     "accepter n'accorde aucun droit",

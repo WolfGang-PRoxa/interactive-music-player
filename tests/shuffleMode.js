@@ -71,7 +71,7 @@ console.log('\n=== Le mode de lecture aléatoire ===\n');
 
 console.log("Le titre suivant se tire à l'enchaînement\n");
 
-const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.js'));
+const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.ts')).default;
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 // Le réglage de la guilde, tenu en mémoire : la vraie base écrirait dans le bac
@@ -181,7 +181,7 @@ console.log("\nCe qu'un clic sur un bouton de mode change\n");
  * le mode de répétition qu'on lui pose : ce qui est mesuré est donc la règle
  * livrée, et non une copie qui pourrait s'en écarter sans que rien ne le dise.
  */
-const { handleSetPlayMode } = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playbackHandlers.js'));
+const { handleSetPlayMode } = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playbackHandlers.ts'));
 const playbackStateManager = require(path.join(ROOT, 'src', 'database', 'PlaybackStateManager')).default;
 playbackStateManager.saveState = () => {};
 
@@ -287,7 +287,7 @@ function clic(mode, depart) {
 
 console.log('\nCe que le serveur en garde\n');
 
-const HANDLERS = read('src', 'web', 'websocket', 'handlers', 'playbackHandlers.js');
+const HANDLERS = read('src', 'web', 'websocket', 'handlers', 'playbackHandlers.ts');
 
 check(
   'le changement de mode accorde la file au réglage',
@@ -301,7 +301,7 @@ check(
   'une file recréée naîtrait sinon sans le mode que le serveur croit actif',
 );
 
-check("le réglage part dans l'état diffusé", /shuffle: !!settings\.shuffle/.test(read('src', 'web', 'WebServer.js')));
+check("le réglage part dans l'état diffusé", /shuffle: !!settings\.shuffle/.test(read('src', 'web', 'WebServer.ts')));
 
 check('et la base le connaît, éteint', /shuffle: false/.test(read('src', 'database', 'Database.ts')));
 

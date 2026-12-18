@@ -58,12 +58,12 @@ const check = (label, ok, detail = '') => {
 };
 
 const express = require(path.join(ROOT, 'node_modules', 'express'));
-const auth = require(path.join(ROOT, 'src', 'web', 'auth.js'));
-const owner = require(path.join(ROOT, 'src', 'web', 'owner.js'));
-const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.js'));
-const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.js'));
-const createAuthRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'auth.js'));
-const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.js'));
+const auth = require(path.join(ROOT, 'src', 'web', 'auth.ts'));
+const owner = require(path.join(ROOT, 'src', 'web', 'owner.ts'));
+const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.ts'));
+const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.ts'));
+const createAuthRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'auth.ts')).default;
+const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.ts')).default;
 
 const TOKEN = auth.getToken();
 
@@ -364,7 +364,7 @@ server.listen(0, '127.0.0.1', async () => {
   );
 
   // La demande d'autorisation reste au strict nécessaire.
-  const OAUTH = fs.readFileSync(path.join(ROOT, 'src', 'web', 'oauth.js'), 'utf8');
+  const OAUTH = fs.readFileSync(path.join(ROOT, 'src', 'web', 'oauth.ts'), 'utf8');
   check(
     'seule la portée « identify » est demandée',
     /scope[^\n]*identify/.test(OAUTH) && !/guilds\.join|email/.test(OAUTH),
@@ -389,7 +389,7 @@ server.listen(0, '127.0.0.1', async () => {
      * Le piège tenait même sans PUBLIC_URL, `localhost` et `127.0.0.1`
      * étant deux origines distinctes pour un navigateur.
      */
-    const oauthPath = path.join(ROOT, 'src', 'web', 'oauth.js');
+    const oauthPath = path.join(ROOT, 'src', 'web', 'oauth.ts');
     const origine = (u) => new URL(u).origin;
     const avant = process.env.PUBLIC_URL;
     process.env.PORT = process.env.PORT || '3000';
@@ -421,7 +421,7 @@ server.listen(0, '127.0.0.1', async () => {
       delete require.cache[require.resolve(oauthPath)];
       delete process.env.PUBLIC_URL;
       const oauth = require(oauthPath);
-      const relay = require(path.join(ROOT, 'src', 'web', 'oauthRelay.js'));
+      const relay = require(path.join(ROOT, 'src', 'web', 'oauthRelay.ts'));
 
       check(
         'sans PUBLIC_URL : le retour passe par le relais',
@@ -443,11 +443,12 @@ server.listen(0, '127.0.0.1', async () => {
     if (avant) process.env.PUBLIC_URL = avant;
     else delete process.env.PUBLIC_URL;
 
-    const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+    const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
     check(
       "l'ouverture automatique suit cette origine",
-      /const url = `\$\{require\('\.\/oauth'\)\.entryUrl\(\)\}\/\?token=\$\{token\}`;/.test(SERVER) &&
-        !/const url = `http:\/\/\$\{displayHost\}/.test(SERVER),
+      /const url = `\$\{\(?require\('\.\/oauth'\)(?: as typeof import\('\.\/oauth'\)\))?\.entryUrl\(\)\}\/\?token=\$\{token\}`;/.test(
+        SERVER,
+      ) && !/const url = `http:\/\/\$\{displayHost\}/.test(SERVER),
     );
     check('  … et la trace de démarrage annonce la même', /Dashboard reachable at: \$\{entry\}/.test(SERVER));
 

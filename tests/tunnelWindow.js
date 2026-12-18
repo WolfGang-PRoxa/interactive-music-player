@@ -27,7 +27,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'shareTunnel.js'), 'utf8');
-const HANDLERS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.js'), 'utf8');
+const HANDLERS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.ts'), 'utf8');
 
 let failed = 0;
 let passed = 0;
@@ -376,7 +376,7 @@ console.log('\nCe que le serveur vérifie\n');
     'cloudflared a pu être installé entre-temps',
   );
 
-  const PERMS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'permissions.js'), 'utf8');
+  const PERMS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'permissions.ts'), 'utf8');
   for (const action of ['tunnelState', 'tunnelInstall', 'tunnelMount', 'tunnelUnmount']) {
     check(`${action} est réservé au maître`, new RegExp(`${action}: MASTER_ONLY`).test(PERMS));
   }
@@ -424,7 +424,7 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
 
 {
   const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'shareTunnel.js'), 'utf8');
-  const HANDLER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.js'), 'utf8');
+  const HANDLER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.ts'), 'utf8');
   const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
   /*

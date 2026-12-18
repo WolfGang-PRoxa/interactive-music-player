@@ -14,5 +14,13 @@
     "isolatedModules": true,
     "composite": true
   },
-  "include": ["electron.vite.config.ts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "tests/**/*"]
+  "include": [
+    "electron.vite.config.ts",
+    "src/main/**/*",
+    "../src/utils/logCore.ts",
+    "../src/web/report.ts",
+    "src/preload/**/*",
+    "src/shared/**/*",
+    "tests/**/*"
+  ]
 }

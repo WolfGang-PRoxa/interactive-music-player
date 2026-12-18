@@ -42,7 +42,7 @@ Registered at startup in [`index.js`](../../../src/index.js):
 ### Resolving a request
 
 `searchLocalAwareTrack()` in
-[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.js) wraps the
+[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.ts) wraps the
 search:
 
 1. If the request points to an existing file → search forced to

@@ -9,7 +9,7 @@ die Wiedergabe in Echtzeit und bildet sämtliche Discord-Befehle nach.
 
 ## Server
 
-[`WebServer.js`](../../../src/web/WebServer.js) ist ein Singleton, das
+[`WebServer.js`](../../../src/web/WebServer.ts) ist ein Singleton, das
 zusammenfügt:
 
 - einen **HTTP**-Server auf Express-Basis: statische Dateien und `/api/*`-Routen;
@@ -25,16 +25,16 @@ verbunden ist, unter einer URL, die das Zugangstoken enthält.
 
 | Datei | Rolle |
 |---|---|
-| [`WebServer.js`](../../../src/web/WebServer.js) | Lebenszyklus, Zustandszusammenführung, Aussendung |
-| [`auth.js`](../../../src/web/auth.js) | Zugangstoken für HTTP und WebSocket |
-| [`oauth.js`](../../../src/web/oauth.js), [`sessions.js`](../../../src/web/sessions.js) | Discord-OAuth-Ablauf, Sitzungen je Tab |
-| [`owner.js`](../../../src/web/owner.js), [`guests.js`](../../../src/web/guests.js) | Eigentümer der Installation, Gästebuch |
-| [`permissions.js`](../../../src/web/permissions.js) | Was ein Gast tun darf |
-| [`cloudflare.js`](../../../src/web/cloudflare.js), [`oauthRelay.js`](../../../src/web/oauthRelay.js) | Veröffentlichung des Dashboards im Internet, OAuth-Rückkehr-Relais |
-| [`routes/api.js`](../../../src/web/routes/api.js) | HTTP-Routen |
-| [`routes/auth.js`](../../../src/web/routes/auth.js) | Authentifizierungsablauf eines Gastes |
-| [`uploadService.js`](../../../src/web/uploadService.js), [`chunkedUpload.js`](../../../src/web/chunkedUpload.js) | Annahme und Einbindung der Importe, Senden in Stücken |
-| [`websocket/wsHandler.js`](../../../src/web/websocket/wsHandler.js) | Nachrichten-Router |
+| [`WebServer.js`](../../../src/web/WebServer.ts) | Lebenszyklus, Zustandszusammenführung, Aussendung |
+| [`auth.js`](../../../src/web/auth.ts) | Zugangstoken für HTTP und WebSocket |
+| [`oauth.js`](../../../src/web/oauth.ts), [`sessions.js`](../../../src/web/sessions.ts) | Discord-OAuth-Ablauf, Sitzungen je Tab |
+| [`owner.js`](../../../src/web/owner.ts), [`guests.js`](../../../src/web/guests.ts) | Eigentümer der Installation, Gästebuch |
+| [`permissions.js`](../../../src/web/permissions.ts) | Was ein Gast tun darf |
+| [`cloudflare.js`](../../../src/web/cloudflare.ts), [`oauthRelay.js`](../../../src/web/oauthRelay.ts) | Veröffentlichung des Dashboards im Internet, OAuth-Rückkehr-Relais |
+| [`routes/api.js`](../../../src/web/routes/api.ts) | HTTP-Routen |
+| [`routes/auth.js`](../../../src/web/routes/auth.ts) | Authentifizierungsablauf eines Gastes |
+| [`uploadService.js`](../../../src/web/uploadService.ts), [`chunkedUpload.js`](../../../src/web/chunkedUpload.ts) | Annahme und Einbindung der Importe, Senden in Stücken |
+| [`websocket/wsHandler.js`](../../../src/web/websocket/wsHandler.ts) | Nachrichten-Router |
 | [`websocket/handlers/`](../../../src/web/websocket/handlers/) | Fachlogik, ein Modul je Bereich |
 
 ---
@@ -115,7 +115,7 @@ weshalb das Vorladen den Cache füttern soll.
 ### Authentifizierungsrouten
 
 Vier Routen entgehen dem Präfix `/api` und werden von
-[`routes/auth.js`](../../../src/web/routes/auth.js) getragen:
+[`routes/auth.js`](../../../src/web/routes/auth.ts) getragen:
 
 | Route | Aufgabe |
 |---|---|
@@ -125,7 +125,7 @@ Vier Routen entgehen dem Präfix `/api` und werden von
 | `POST /auth/logout` | Schließt die Sitzung dieses Tabs |
 
 Die ersten beiden sind **ohne Token offen** (`PUBLIC_PATHS` in
-[`auth.js`](../../../src/web/auth.js)): wer den im Chat des Sprachkanals
+[`auth.js`](../../../src/web/auth.ts)): wer den im Chat des Sprachkanals
 geposteten Link anklickt, hat per Definition nichts, womit er sich ausweisen
 könnte — genau das kommt er holen. Siehe
 [07 — Sicherheit](07-securite.md#authentifizierung).
@@ -155,7 +155,7 @@ könnte — genau das kommt er holen. Siehe
 ### Nachrichten Client → Server
 
 56 Typen, deklariert in der Routing-Tabelle
-[`handlers/index.js`](../../../src/web/websocket/handlers/index.js). Jeder
+[`handlers/index.js`](../../../src/web/websocket/handlers/index.ts). Jeder
 Bereich entspricht einem Modul von `handlers/`:
 
 | Bereich | Nachrichten |
@@ -171,7 +171,7 @@ Bereich entspricht einem Modul von `handlers/`:
 
 Die letzten vier Bereiche sind **dem Sitzungsmeister vorbehalten**: sie
 erscheinen nicht im Teilungsfenster, und ein Gast, der sie von Hand sendete,
-würde von [`permissions.js`](../../../src/web/permissions.js) abgewiesen (siehe
+würde von [`permissions.js`](../../../src/web/permissions.ts) abgewiesen (siehe
 [07 — Sicherheit](07-securite.md#geteilte-rechte)). Teilen, das Dashboard im
 Internet veröffentlichen oder den Bot abschalten sind keine Wiedergabebefehle.
 
@@ -235,7 +235,7 @@ ableitet.
 
 ## Weiterleitung der Nachrichten
 
-[`wsHandler.js`](../../../src/web/websocket/wsHandler.js) enthält **keinerlei
+[`wsHandler.js`](../../../src/web/websocket/wsHandler.ts) enthält **keinerlei
 Fachlogik**. Es stellt einen Kontext zusammen und delegiert:
 
 ```js
@@ -258,7 +258,7 @@ fehlt, was jedem Handler erspart, sich davor zu schützen.
    Signatur `(ctx)`.
 2. Sie exportieren.
 3. Die Zeile `meineNachricht: meinModul.handleMeineNachricht,` in
-   [`handlers/index.js`](../../../src/web/websocket/handlers/index.js) ergänzen.
+   [`handlers/index.js`](../../../src/web/websocket/handlers/index.ts) ergänzen.
 
 Der Router wird nie geändert.
 

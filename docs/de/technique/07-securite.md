@@ -38,7 +38,7 @@ Was es nicht ist:
 
 ## Authentifizierung
 
-[`auth.js`](../../../src/web/auth.js) schützt **HTTP und WebSocket**.
+[`auth.js`](../../../src/web/auth.ts) schützt **HTTP und WebSocket**.
 
 ### Das Token öffnet, es benennt nicht
 
@@ -54,7 +54,7 @@ in ein Fenster übersetzt, das sich nicht schließen lässt
 ([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
 
 Eigentümer ist das erste Konto, das **unter Vorlage des Tokens** von Discord
-zurückkommt ([`owner.js`](../../../src/web/owner.js)). Das ist keine Abkürzung:
+zurückkommt ([`owner.js`](../../../src/web/owner.ts)). Das ist keine Abkürzung:
 das Token steht in der Konsole dessen, der den Bot gestartet hat, und der an
 Zuhörer geschickte Einladungslink trägt es nicht. Die Beanspruchung geschieht
 einmal — ein zweites Konto enteignet das erste nicht, sonst übernähme der
@@ -91,10 +91,10 @@ blieben.
 Zwei Fragen waren vermengt, und sie zu trennen genügt:
 
 - **wer ist diese Person?** — das Gästebuch
-  ([`guests.js`](../../../src/web/guests.js)), nach `data/guests.json`
+  ([`guests.js`](../../../src/web/guests.ts)), nach `data/guests.json`
   geschrieben, das mindestens so lange hält wie die Rechte, die es begleitet;
 - **gehört dieser Tab ihr?** — die Sitzung
-  ([`sessions.js`](../../../src/web/sessions.js)), mit der kurzen Lebensdauer,
+  ([`sessions.js`](../../../src/web/sessions.ts)), mit der kurzen Lebensdauer,
   die das verdient.
 
 Das Buch enthält **kein Geheimnis**: kein Token, kein Discord-Zugangstoken,
@@ -121,7 +121,7 @@ Rechte zurück, die man ihm gelassen hatte, kein einziges mehr.
 
 ### Geteilte Rechte
 
-[`permissions.js`](../../../src/web/permissions.js) entscheidet, was ein Gast
+[`permissions.js`](../../../src/web/permissions.ts) entscheidet, was ein Gast
 tun darf. **Die Kontrolle liegt dort und nirgends sonst**: das Dashboard graut
 verbotene Befehle aus, doch das ist nur eine Höflichkeit gegenüber dem Gast —
 nichts hindert daran, die Browserkonsole zu öffnen und die Nachricht von Hand zu

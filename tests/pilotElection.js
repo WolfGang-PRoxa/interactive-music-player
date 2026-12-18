@@ -76,7 +76,7 @@ console.log('Ce qui déclenche une élection\n');
  * n'a que faire. Ce qui est mesuré est donc la méthode livrée, pas une copie de
  * son algorithme qui pourrait s'en écarter sans que rien ne le dise.
  */
-const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.js'));
+const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.ts')).default;
 
 function makeServer() {
   const clients = new Set();
@@ -208,7 +208,7 @@ console.log("\nQui l'emporte\n");
 console.log('\nQui fait foi pour la position\n');
 
 {
-  const { handleSyncProgress } = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playbackHandlers.js'));
+  const { handleSyncProgress } = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playbackHandlers.ts'));
 
   const s = makeServer();
   const pilot = { ...socket('G1'), identity: { master: true } };
@@ -256,7 +256,7 @@ console.log("\nCe qui l'appelle\n");
 
 {
   const guildHandlers = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'guildHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'guildHandlers.ts'),
     'utf8',
   );
 
@@ -271,7 +271,7 @@ console.log("\nCe qui l'appelle\n");
     'un autre tableau de bord y est peut-être resté',
   );
 
-  const server = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const server = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   // Le pilote n'est gardé que s'il figure parmi ceux qui regardent la guilde,
   // et ceux-là se trient sur la guilde choisie, pas sur la connexion.
   check(

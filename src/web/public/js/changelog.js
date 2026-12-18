@@ -20,7 +20,7 @@
  *
  * **Le découpage vient du serveur.** `/api/changelog` ne rend pas du Markdown
  * brut mais la charpente déjà extraite : livraisons, dates, catégories,
- * entrées. Le pourquoi est dans src/web/changelog.js. Le Markdown *à
+ * entrées. Le pourquoi est dans src/web/changelog.ts. Le Markdown *à
  * l'intérieur* d'une entrée, lui, est rendu ici.
  *
  * **La langue.** L'habillage — titres, dates, libellés de catégorie — suit la
@@ -37,7 +37,7 @@ window.MusicPlayer = window.MusicPlayer || {};
 
   /**
    * Catégories connues, dans l'ordre où elles paraissent — celui de
-   * src/web/changelog.js, qui trie les groupes avant de les servir. Cette
+   * src/web/changelog.ts, qui trie les groupes avant de les servir. Cette
    * liste-ci ne sert qu'aux pastilles de filtre, qui doivent suivre le même
    * ordre que les sections de la frise.
    */

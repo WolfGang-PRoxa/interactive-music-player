@@ -79,7 +79,7 @@ require.cache[discordPlayerPath].exports = new Proxy(realDiscordPlayer, {
   },
 });
 
-const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.js'));
+const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.ts')).default;
 const preloadManager = require(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts')).default;
 
 /**

@@ -38,7 +38,9 @@ const DEFAULT_DIR = (require('./dataDirs') as typeof import('./dataDirs')).downl
  * impossible a besoin de savoir lequel des cas il a rencontré, et « chemin
  * invalide » ne le renseigne sur rien.
  */
-function validate(candidate: string): { ok: boolean; resolved?: string; reason?: string } {
+function validate(
+  candidate: string,
+): { ok: true; resolved: string; reason?: undefined } | { ok: false; reason: string; resolved?: undefined } {
   if (typeof candidate !== 'string' || !candidate.trim()) {
     return { ok: false, reason: 'empty' };
   }

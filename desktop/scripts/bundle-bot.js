@@ -30,7 +30,7 @@
  *    avant.
  *
  * Dans un fichier unique, `__dirname` vaudrait partout le dossier du fichier
- * regroupé : `src/web/WebServer.js` chercherait sa page dans `src/public`.
+ * regroupé : `src/web/WebServer.ts` chercherait sa page dans `src/public`.
  * Chaque module reçoit donc son propre `__dirname` (et `__filename`,
  * `import.meta.url`), celui de son fichier d'origine, calculé à l'exécution
  * depuis l'emplacement du fichier regroupé.

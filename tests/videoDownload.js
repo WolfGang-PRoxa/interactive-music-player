@@ -345,7 +345,7 @@ console.log("\nCe que la recherche d'image répond\n");
   console.log('\nCe qui tient les deux bouts\n');
 
   const HANDLER = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'downloadHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'downloadHandlers.ts'),
     'utf8',
   );
 
@@ -397,7 +397,7 @@ console.log("\nCe que la recherche d'image répond\n");
   check(
     'image et son séparés passent par des fichiers',
     /rangeStream\.fetchToFile\(adresse, chemin/.test(HANDLER) &&
-      /await rapatrier\(source\.videoUrl, 'video', source\.videoHeaders\)/.test(HANDLER),
+      /await rapatrier\(source\.videoUrl(?: as string)?, 'video', source\.videoHeaders\)/.test(HANDLER),
     "ffmpeg n'a qu'une entrée standard, et il en faudrait deux",
   );
 

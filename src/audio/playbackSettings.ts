@@ -78,7 +78,7 @@ function cancelMixEffects(queue: import('discord-player').GuildQueue) {
  * personnelle, c'est le navigateur qui applique le gain, sur les mêmes valeurs
  * reçues dans l'état.
  */
-function applyLoudness(queue: import('discord-player').GuildQueue) {
+function applyLoudness(queue: import('discord-player').GuildQueue | null | undefined) {
   if (!queue) return;
 
   const engine = activeEngine(queue);

@@ -280,7 +280,7 @@ console.log('\nCe que la base en fait\n');
 console.log("\nCe que l'épuisement essaie, et dans quel ordre\n");
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   const EVENTS = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PlayerEvents.ts'), 'utf8');
 
   /*
@@ -342,7 +342,7 @@ console.log("\nCe que l'épuisement essaie, et dans quel ordre\n");
 console.log("\nCe qui ne descend pas jusqu'au lecteur\n");
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
   check(
@@ -446,9 +446,9 @@ console.log("\nCe que l'interface en montre, et interdit\n");
 console.log("\nLa file, qui se lit autrement qu'une playlist\n");
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   const HANDLER = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.ts'),
     'utf8',
   );
   const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
@@ -542,7 +542,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   const MENU = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
   const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
   const HANDLER = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.ts'),
     'utf8',
   );
 
@@ -602,7 +602,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
 
   check(
     'le serveur sait changer une destination dans les deux contenants',
-    /function handleSetTransitionTarget\(ctx\)/.test(HANDLER) &&
+    /function handleSetTransitionTarget\(ctx(?: ?: ?HandlerContext)?\)/.test(HANDLER) &&
       /if \(container === 'queue'\)/.test(HANDLER) &&
       /database\.setPlaylistTransitionTarget\(container, id, target\)/.test(HANDLER),
   );
@@ -625,7 +625,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
    * ce nom-là vit dans un tableau, et le grep échouait alors que le droit
    * était bel et bien exigé. Poser la question au module ne peut pas mentir.
    */
-  const droits = require(path.join(ROOT, 'src', 'web', 'permissions.js'));
+  const droits = require(path.join(ROOT, 'src', 'web', 'permissions.ts'));
   check(
     'la modification est soumise à un droit',
     droits.MESSAGE_RIGHTS.setTransitionTarget === 'playlists.transitions',
@@ -706,7 +706,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   );
 
   // L'état doit porter la destination, sinon rien de tout cela n'arrive.
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   check(
     "l'état diffusé porte la destination",
     /return \{ isTransition: true, id: t\.id, target: t\.target, url: t\.url \};/.test(SERVER),
@@ -847,9 +847,9 @@ console.log('\nVers quoi le mix croise quand un aiguillage suit\n');
 console.log('\nCe que le fondu a déjà entamé de la destination\n');
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   const HANDLER = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.ts'),
     'utf8',
   );
 
@@ -865,7 +865,7 @@ console.log('\nCe que le fondu a déjà entamé de la destination\n');
    */
   check(
     'la position atteinte traverse la consommation',
-    /consumeTransition\(guildId, startProgressMs = 0\)/.test(SERVER) &&
+    /consumeTransition\(guildId(?:: string)?, startProgressMs(?:: number)? = 0\)/.test(SERVER) &&
       /applyPlaybackSource\(guildId, transition\.target, 0, startProgressMs\)/.test(SERVER),
     'sinon le titre entrant repart de zéro à la fin du fondu',
   );

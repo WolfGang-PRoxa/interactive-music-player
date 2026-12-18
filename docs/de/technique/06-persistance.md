@@ -194,7 +194,7 @@ bleibt.
 
 ## Ablage der Importe
 
-[`uploadService.js`](../../../src/web/uploadService.js) — siehe auch
+[`uploadService.js`](../../../src/web/uploadService.ts) — siehe auch
 [07 — Sicherheit](07-securite.md).
 
 ### Benennung nach Prüfsumme

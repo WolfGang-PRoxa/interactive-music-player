@@ -40,6 +40,8 @@ import { ytdlp } from '../utils/youtubeNetwork';
 /** Un format décrit par yt-dlp (`--dump-single-json`), pour ce qu'on en lit. */
 export interface YtFormat {
   url?: string;
+  ext?: string;
+  container?: string;
   format_id?: string;
   protocol?: string;
   acodec?: string;
@@ -60,6 +62,11 @@ export interface YtEntry {
   formats?: YtFormat[];
   language?: string | null;
   entries?: YtEntry[];
+  title?: string;
+  uploader?: string;
+  artist?: string;
+  id?: string;
+  webpage_url?: string;
 }
 
 /** Ce que `resolve` rend : les adresses à donner à FFmpeg. */
@@ -330,7 +337,7 @@ function nominalKbps(format: YtFormat): number {
  * @param ladder - Les barreaux du menu, pour mémoire.
  * @param available - Ce que la source porte réellement.
  */
-function stepDown(ladder: number[], requested: number, available: number[]): number | null {
+function stepDown(ladder: number[], requested: number | string, available: number[]): number | null {
   const has = [...new Set(available.map(Number))].filter((v) => Number.isFinite(v) && v > 0);
   const target = Number(requested);
   if (!has.length) return null;
@@ -360,7 +367,7 @@ function stepDown(ladder: number[], requested: number, available: number[]): num
  */
 async function resolveAudio(
   url: string,
-  kbps: number,
+  kbps: number | string,
 ): Promise<{ url: string; kbps: number | null; headers: Record<string, string> } | null> {
   if (!url || !/^https?:\/\//i.test(url)) return null;
 

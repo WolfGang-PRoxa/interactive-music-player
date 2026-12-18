@@ -64,7 +64,7 @@ Si le fichier retenu disparaît en pleine lecture, la requête est refusée par 
 404 plutôt que servie dans l'autre format — le tableau de bord recharge la piste
 à la position atteinte, sous une adresse neuve, ce qui coûte un blanc de
 quelques centaines de millisecondes au lieu du bruit. Voir
-[`api.js`](../../../src/web/routes/api.js) et le test `tests/streamSource.js`.
+[`api.js`](../../../src/web/routes/api.ts) et le test `tests/streamSource.js`.
 
 ---
 
@@ -103,7 +103,7 @@ premier arrivé : un invité connecté avant l'hôte ne mène plus sa lecture.
 
 ### Fin de piste
 
-`handleVirtualSkip()` dans [`WebServer.js`](../../../src/web/WebServer.js) reproduit
+`handleVirtualSkip()` dans [`WebServer.js`](../../../src/web/WebServer.ts) reproduit
 le comportement d'un vrai lecteur : gestion du mode répétition, empilage dans
 `virtualHistory`, dépilage de `virtualTracks`, et synchronisation de
 `playlistCurrentIndex` si une playlist est active.
@@ -199,7 +199,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` dans [`WebServer.js`](../../../src/web/WebServer.js) en
+`getChannelPlaybackState()` dans [`WebServer.js`](../../../src/web/WebServer.ts) en
 est l'expression la plus dense : un seul `return` combine trois axes
 (`isPersonal` × `transitioningToEveryone` × présence d'un horodatage) en
 ternaires imbriqués.
@@ -287,7 +287,7 @@ ailleurs.
 
 Les deux lancements se ressemblent trait pour trait vus du démarrage : c'est
 l'instance qui se relance qui les distingue, en posant `IMP_RESTART` sur celle
-qu'elle lance (cf. [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.js)).
+qu'elle lance (cf. [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.ts)).
 La même variable sert à supprimer le fondu d'ouverture, et n'est consommée que
 plus tard, par la restauration.
 

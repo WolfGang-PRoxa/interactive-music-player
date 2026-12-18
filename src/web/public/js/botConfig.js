@@ -2,7 +2,7 @@
  * botConfig — La section « Configuration du bot » des paramètres.
  *
  * Montre et règle le fichier `.env` du bot sans avoir à le chercher sur le
- * disque. Les règles sont côté serveur (src/web/botConfig.js) et ne se
+ * disque. Les règles sont côté serveur (src/web/botConfig.ts) et ne se
  * discutent pas ici : ce module affiche ce qu'on lui envoie, et grise ce que
  * le serveur refuserait.
  *

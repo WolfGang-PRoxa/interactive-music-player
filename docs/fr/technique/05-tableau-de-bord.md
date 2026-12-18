@@ -9,7 +9,7 @@ la lecture en temps réel et double la totalité des commandes Discord.
 
 ## Serveur
 
-[`WebServer.js`](../../../src/web/WebServer.js) est un singleton qui assemble :
+[`WebServer.js`](../../../src/web/WebServer.ts) est un singleton qui assemble :
 
 - un serveur **HTTP** Express : fichiers statiques et routes `/api/*` ;
 - un serveur **WebSocket** (`ws`) partageant le même port ;
@@ -23,16 +23,16 @@ connecté, sur une URL contenant le jeton d'accès.
 
 | Fichier | Rôle |
 |---|---|
-| [`WebServer.js`](../../../src/web/WebServer.js) | Cycle de vie, agrégation d'état, diffusion |
-| [`auth.js`](../../../src/web/auth.js) | Jeton d'accès HTTP et WebSocket |
-| [`oauth.js`](../../../src/web/oauth.js), [`sessions.js`](../../../src/web/sessions.js) | Trajet OAuth Discord, sessions d'onglet |
-| [`owner.js`](../../../src/web/owner.js), [`guests.js`](../../../src/web/guests.js) | Propriétaire de l'installation, carnet des invités |
-| [`permissions.js`](../../../src/web/permissions.js) | Ce qu'un invité a le droit de faire |
-| [`cloudflare.js`](../../../src/web/cloudflare.js), [`oauthRelay.js`](../../../src/web/oauthRelay.js) | Publication du tableau de bord sur l'internet, relais de retour OAuth |
-| [`routes/api.js`](../../../src/web/routes/api.js) | Routes HTTP |
-| [`routes/auth.js`](../../../src/web/routes/auth.js) | Trajet d'authentification d'un invité |
-| [`uploadService.js`](../../../src/web/uploadService.js), [`chunkedUpload.js`](../../../src/web/chunkedUpload.js) | Réception et intégration des imports, envoi en morceaux |
-| [`websocket/wsHandler.js`](../../../src/web/websocket/wsHandler.js) | Routeur de messages |
+| [`WebServer.js`](../../../src/web/WebServer.ts) | Cycle de vie, agrégation d'état, diffusion |
+| [`auth.js`](../../../src/web/auth.ts) | Jeton d'accès HTTP et WebSocket |
+| [`oauth.js`](../../../src/web/oauth.ts), [`sessions.js`](../../../src/web/sessions.ts) | Trajet OAuth Discord, sessions d'onglet |
+| [`owner.js`](../../../src/web/owner.ts), [`guests.js`](../../../src/web/guests.ts) | Propriétaire de l'installation, carnet des invités |
+| [`permissions.js`](../../../src/web/permissions.ts) | Ce qu'un invité a le droit de faire |
+| [`cloudflare.js`](../../../src/web/cloudflare.ts), [`oauthRelay.js`](../../../src/web/oauthRelay.ts) | Publication du tableau de bord sur l'internet, relais de retour OAuth |
+| [`routes/api.js`](../../../src/web/routes/api.ts) | Routes HTTP |
+| [`routes/auth.js`](../../../src/web/routes/auth.ts) | Trajet d'authentification d'un invité |
+| [`uploadService.js`](../../../src/web/uploadService.ts), [`chunkedUpload.js`](../../../src/web/chunkedUpload.ts) | Réception et intégration des imports, envoi en morceaux |
+| [`websocket/wsHandler.js`](../../../src/web/websocket/wsHandler.ts) | Routeur de messages |
 | [`websocket/handlers/`](../../../src/web/websocket/handlers/) | Logique métier, un module par domaine |
 
 ---
@@ -107,7 +107,7 @@ préchargement alimente le cache.
 ### Routes d'authentification
 
 Quatre routes échappent au préfixe `/api` et sont portées par
-[`routes/auth.js`](../../../src/web/routes/auth.js) :
+[`routes/auth.js`](../../../src/web/routes/auth.ts) :
 
 | Route | Rôle |
 |---|---|
@@ -117,7 +117,7 @@ Quatre routes échappent au préfixe `/api` et sont portées par
 | `POST /auth/logout` | Ferme la session de cet onglet |
 
 Les deux premières sont **ouvertes sans jeton** (`PUBLIC_PATHS` dans
-[`auth.js`](../../../src/web/auth.js)) : celui qui clique le lien posté dans le
+[`auth.js`](../../../src/web/auth.ts)) : celui qui clique le lien posté dans le
 tchat du salon vocal n'a par définition rien pour s'authentifier, c'est
 justement ce qu'il vient chercher. Voir
 [07 — Sécurité](07-securite.md#authentification).
@@ -147,7 +147,7 @@ justement ce qu'il vient chercher. Voir
 ### Messages client → serveur
 
 56 types, déclarés dans la table de routage
-[`handlers/index.js`](../../../src/web/websocket/handlers/index.js). Chaque
+[`handlers/index.js`](../../../src/web/websocket/handlers/index.ts). Chaque
 domaine correspond à un module de `handlers/` :
 
 | Domaine | Messages |
@@ -163,7 +163,7 @@ domaine correspond à un module de `handlers/` :
 
 Les quatre derniers domaines sont **réservés au maître de session** : ils
 n'apparaissent pas dans la fenêtre de partage et un invité qui les enverrait à
-la main serait refusé par [`permissions.js`](../../../src/web/permissions.js)
+la main serait refusé par [`permissions.js`](../../../src/web/permissions.ts)
 (voir [07 — Sécurité](07-securite.md#droits-partagés)). Partager, publier le
 tableau de bord sur l'internet ou éteindre le bot ne sont pas des commandes de
 lecture.
@@ -225,7 +225,7 @@ personnelle déduit toute seule de ses deux éléments `<audio>`.
 
 ## Routage des messages
 
-[`wsHandler.js`](../../../src/web/websocket/wsHandler.js) ne contient **aucune
+[`wsHandler.js`](../../../src/web/websocket/wsHandler.ts) ne contient **aucune
 logique métier**. Il assemble un contexte et délègue :
 
 ```js
@@ -248,7 +248,7 @@ dispense chaque handler de s'en prémunir.
    avec la signature `(ctx)`.
 2. L'exporter.
 3. Ajouter la ligne `monMessage: monModule.handleMonMessage,` dans
-   [`handlers/index.js`](../../../src/web/websocket/handlers/index.js).
+   [`handlers/index.js`](../../../src/web/websocket/handlers/index.ts).
 
 Le routeur n'est jamais modifié.
 

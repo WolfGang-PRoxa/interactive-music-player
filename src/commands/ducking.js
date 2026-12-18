@@ -83,7 +83,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer');
+            const webServer = require('../web/WebServer').default;
             webServer.broadcastState(guildId);
           } catch {}
         }
@@ -104,7 +104,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer');
+            const webServer = require('../web/WebServer').default;
             webServer.broadcastState(guildId);
           } catch {}
         }
@@ -123,7 +123,7 @@ module.exports = {
           duckingManager.refresh();
         } else {
           try {
-            const webServer = require('../web/WebServer');
+            const webServer = require('../web/WebServer').default;
             webServer.broadcastState(guildId);
           } catch {}
         }

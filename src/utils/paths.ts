@@ -11,7 +11,7 @@ import path from 'path';
  * Compare deux chemins de fichiers ou URLs en tolérant les différences
  * d'encodage, de séparateur et de casse.
  */
-function arePathsOrUrlsEqual(p1: string, p2: string): boolean {
+function arePathsOrUrlsEqual(p1: string | null | undefined, p2: string | null | undefined): boolean {
   if (!p1 || !p2) return false;
   try {
     const norm1 = decodeURIComponent(p1).replace(/\\/g, '/').toLowerCase();

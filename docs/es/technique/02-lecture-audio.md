@@ -42,7 +42,7 @@ Registrados en el arranque en [`index.js`](../../../src/index.js):
 ### Resolución de una petición
 
 `searchLocalAwareTrack()` en
-[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.js) encapsula la
+[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.ts) encapsula la
 búsqueda:
 
 1. Si la petición apunta a un archivo existente → búsqueda forzada en

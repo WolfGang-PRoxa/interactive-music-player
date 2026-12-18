@@ -33,7 +33,7 @@
  * l'animation reste fluide sur un document de vingt pages.
  *
  * Le serveur ne sert que ce qu'il a lui-même inventorié dans `docs/` : voir
- * `/api/docs` dans src/web/routes/api.js.
+ * `/api/docs` dans src/web/routes/api.ts.
  *
  * **La langue suit celle du tableau de bord.** `docs/` est rangé par langue —
  * `docs/fr/`, `docs/en/`… — et les identifiants de document sont les mêmes dans

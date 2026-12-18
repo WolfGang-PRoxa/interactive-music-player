@@ -52,7 +52,7 @@ module.exports = {
 
     // Informer le Dashboard web de la mise à jour
     try {
-      const webServer = require('../web/WebServer');
+      const webServer = require('../web/WebServer').default;
       webServer.broadcastState(interaction.guildId);
     } catch (err) {
       // Ignorer

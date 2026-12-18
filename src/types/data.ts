@@ -16,6 +16,8 @@ export interface StoredTrack {
   /** Données de l'extracteur, et son nom, quand la piste vient du lecteur. */
   raw?: object;
   extractorName?: string | null;
+  /** Durée en millisecondes, quand la source la connaît. */
+  durationMS?: number;
 }
 
 /**
@@ -158,11 +160,16 @@ export interface SavedTrack {
   author: string;
   duration: string;
   thumbnail: string | null;
-  url: string;
+  url: string | null;
   queryType?: string | null;
   raw?: object;
   extractorName?: string | null;
+  /** Durée en millisecondes, quand la source la connaît. */
+  durationMS?: number;
 }
+
+/** Ce que `new Track(player, …)` de discord-player accepte. */
+export type TrackInit = ConstructorParameters<typeof import('discord-player').Track>[1];
 
 /** L'état de lecture d'un salon vocal, retrouvé quand le bot y revient. */
 export interface ChannelState {

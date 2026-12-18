@@ -17,7 +17,9 @@ import { adoptLegacyAutostart, isAutostartEnabled, setAutostart, BACKGROUND_FLAG
 import { envFile, findInPath, isBotRoot, resolveLayout, type Layout } from './botLayout';
 import { readEnv } from './envFile';
 import { checkTarget, moveFiles } from './filesFolder';
-import { createJournal, fallbackJournal, loadBotModule, type Journal, type LogCore } from './journal';
+import * as logCore from '../../../src/utils/logCore';
+import { issueUrl } from '../../../src/web/report';
+import { createJournal, type Journal } from './journal';
 import { isExternalLink } from './links';
 import { hasLegacyCopy, legacyBotRoot, MARKER, migrate, needsMigration, removeLegacyCopy } from './migration';
 import { folders } from './paths';
@@ -54,9 +56,6 @@ const previousVersion = settings.get().lastVersion;
  */
 const repoRoot = resolve(app.getAppPath(), '..');
 const logDir = app.isPackaged ? join(dirs.light, 'logs') : join(repoRoot, 'data', 'logs');
-/** Le code du bot livré (ou du dépôt) : le journal et le signalement en viennent. */
-const botSource = app.isPackaged ? join(process.resourcesPath, 'bot', 'src') : join(repoRoot, 'src');
-const coreFile = join(botSource, 'utils', 'logCore.ts');
 
 /** Le bot lancé : connu une fois le superviseur créé, plus bas. */
 let currentLayout: () => Layout | null = () => null;
@@ -74,16 +73,18 @@ function botSecrets(): string[] {
   return values;
 }
 
-const core = loadBotModule<LogCore>(coreFile);
-const journal: Journal = core
-  ? createJournal({ core, dir: logDir, version, echo: !app.isPackaged, secrets: botSecrets })
-  : fallbackJournal(join(logDir, 'interactive-music-player.log'));
+const journal: Journal = createJournal({
+  core: logCore,
+  dir: logDir,
+  version,
+  echo: !app.isPackaged,
+  secrets: botSecrets,
+});
 journal.info(
   'app',
   `Interactive Music Player ${version} (${app.isPackaged ? 'installed' : 'development'}) — ` +
     `${osType()} ${release()} ${process.arch}, Electron ${process.versions.electron}`,
 );
-if (!core) journal.error('app', `Log core not found: ${coreFile}`);
 
 // Les journaux de la 0.1.0 (un fichier par lancement, dans data\logs) : le
 // journal en rotation les remplace.
@@ -643,15 +644,9 @@ const ACTIONS: Record<string, (value: string | null) => unknown> = {
   report: () => reportProblem(),
 };
 
-interface ReportModule {
-  issueUrl(input: { version: string; system: string; logLines: string[] }): string;
-}
-
-/** « Signaler un problème » : la page « New issue » du dépôt, remplie (src/web/report.js). */
+/** « Signaler un problème » : la page « New issue » du dépôt, remplie (src/web/report.ts). */
 function reportProblem(): void {
-  const report = loadBotModule<ReportModule>(join(botSource, 'web', 'report.js'));
-  if (!report) return;
-  const url = report.issueUrl({
+  const url = issueUrl({
     version: `v${version}`,
     system: `${osType()} ${release()} ${process.arch}`,
     logLines: journal.tail(40),

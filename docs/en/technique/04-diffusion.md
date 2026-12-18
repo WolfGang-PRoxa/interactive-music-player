@@ -60,7 +60,7 @@ one resource.
 If the settled file disappears mid-playback, the request is refused with a 404
 rather than served in the other format — the dashboard reloads the track at the
 position reached, under a fresh URL, which costs a few hundred milliseconds of
-silence instead of the noise. See [`api.js`](../../../src/web/routes/api.js) and
+silence instead of the noise. See [`api.js`](../../../src/web/routes/api.ts) and
 the test `tests/streamSource.js`.
 
 ---
@@ -99,7 +99,7 @@ arrive: a guest connected before the host no longer leads the host's playback.
 
 ### End of track
 
-`handleVirtualSkip()` in [`WebServer.js`](../../../src/web/WebServer.js)
+`handleVirtualSkip()` in [`WebServer.js`](../../../src/web/WebServer.ts)
 reproduces the behaviour of a real player: handling of the repeat mode, pushing
 onto `virtualHistory`, popping from `virtualTracks`, and synchronisation of
 `playlistCurrentIndex` if a playlist is active.
@@ -194,7 +194,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` in [`WebServer.js`](../../../src/web/WebServer.js) is
+`getChannelPlaybackState()` in [`WebServer.js`](../../../src/web/WebServer.ts) is
 its densest expression: a single `return` combines three axes (`isPersonal` ×
 `transitioningToEveryone` × presence of a timestamp) in nested ternaries.
 
@@ -280,7 +280,7 @@ at every restart, including after an update installed while listening elsewhere.
 
 Seen from startup the two launches are indistinguishable: it is the instance
 relaunching itself that tells them apart, by setting `IMP_RESTART` on the one it
-spawns (see [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.js)).
+spawns (see [`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.ts)).
 The same variable serves to skip the startup fade-in, and is consumed only later,
 by the restore.
 

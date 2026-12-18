@@ -4,7 +4,7 @@
  *
  * Discord renvoie ici le visiteur qui vient d'autoriser l'application. Le
  * `state` porte l'origine d'où la connexion est partie (voir
- * src/web/oauthRelay.js, côté bot) ; le relais l'y renvoie, avec le code, sur
+ * src/web/oauthRelay.ts, côté bot) ; le relais l'y renvoie, avec le code, sur
  * `/auth/discord/callback`. C'est tout.
  *
  * Ce qu'il ne fait pas, délibérément :

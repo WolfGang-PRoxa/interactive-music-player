@@ -192,7 +192,7 @@ exponencial antes del guardado final. Invocada ante `SIGINT` y ante
 
 ## Almacenamiento de las importaciones
 
-[`uploadService.js`](../../../src/web/uploadService.js) — véase también
+[`uploadService.js`](../../../src/web/uploadService.ts) — véase también
 [07 — Seguridad](07-securite.md).
 
 ### Nombrado por huella

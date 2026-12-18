@@ -190,7 +190,7 @@ exponentielle avant l'enregistrement final. Appelée sur `SIGINT` et sur
 
 ## Stockage des imports
 
-[`uploadService.js`](../../../src/web/uploadService.js) — voir aussi
+[`uploadService.js`](../../../src/web/uploadService.ts) — voir aussi
 [07 — Sécurité](07-securite.md).
 
 ### Nommage par empreinte

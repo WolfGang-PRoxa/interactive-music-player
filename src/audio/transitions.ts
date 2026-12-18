@@ -49,7 +49,7 @@ const QUEUE = 'queue';
  *
  * @param target - `queue`, ou l'identifiant d'une playlist.
  */
-function create(target: string): object {
+function create(target: string): TransitionMarker {
   const id = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
   return {
     isTransition: true,
@@ -98,15 +98,15 @@ function withoutTransitions<T extends TrackLike>(list: T[] | null | undefined): 
 function upTo<T extends TrackLike>(
   tracks: T[],
   startIndex: number,
-): { tracks: T[]; transition: TransitionMarker | null; at: number } {
+): { tracks: Exclude<T, TransitionMarker>[]; transition: TransitionMarker | null; at: number } {
   const list = Array.isArray(tracks) ? tracks : [];
   const debut = Number.isInteger(startIndex) && startIndex > 0 ? startIndex : 0;
-  const sortie: T[] = [];
+  const sortie: Exclude<T, TransitionMarker>[] = [];
 
   for (let i = debut; i < list.length; i += 1) {
     const entry = list[i];
     if (isTransition(entry)) return { tracks: sortie, transition: entry, at: i };
-    sortie.push(entry);
+    sortie.push(entry as Exclude<T, TransitionMarker>);
   }
   return { tracks: sortie, transition: null, at: -1 };
 }

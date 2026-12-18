@@ -173,7 +173,7 @@ el mando al cabo de noventa segundos en lugar de esperar sin fin.
 **Gobernar un bot ya lanzado.** Las tarjetas «Reiniciar» y «Apagar» no añaden
 ningún punto de acceso: toman prestado el canal del panel de control, un
 WebSocket autenticado por el que transitan `restartBot` y `shutdownBot`
-(`src/web/websocket/handlers/systemHandlers.js`). Exponer el apagado del proceso
+(`src/web/websocket/handlers/systemHandlers.ts`). Exponer el apagado del proceso
 una segunda vez, en HTTP, habría ampliado la superficie de ataque sin aportar
 nada. El testigo viaja en la consulta — forma aceptada por `auth.extractToken`
 tanto para `/api` como para el apretón de manos WebSocket.

@@ -40,7 +40,7 @@ Las salidas de gravedad `warn` y superior van a `stderr`, las demás a `stdout`.
 
 ## Lo que este módulo ha sustituido
 
-Antes, [`WebServer.js`](../../../src/web/WebServer.js) **sustituía
+Antes, [`WebServer.js`](../../../src/web/WebServer.ts) **sustituía
 `console.log`, `console.warn`, `console.error` y `console.info`** al cargarse el
 módulo, para captar los mensajes y enviarlos al panel de control. De ello se
 derivaban dos defectos.
@@ -153,7 +153,7 @@ Los registros de las versiones 0.1.0 y anteriores (un archivo por arranque,
 ## Configuración
 
 `log.configure()` se llama una vez, al cargar
-[`WebServer.js`](../../../src/web/WebServer.js):
+[`WebServer.js`](../../../src/web/WebServer.ts):
 
 ```js
 log.configure({
@@ -188,7 +188,7 @@ en la ventana de la aplicación, «Informar de un problema» en otros lugares. V
 «Informar de un problema», en los ajustes y en las pantallas de fallo de la
 aplicación, abre la página «New issue» del repositorio rellenada con la versión,
 el sistema y — solo para el propietario — las 40 últimas líneas del registro
-([`report.js`](../../../src/web/report.js), ruta `/api/report`).
+([`report.js`](../../../src/web/report.ts), ruta `/api/report`).
 
 Los errores imprevistos se capturan todos: los del bot
 ([`index.js`](../../../src/index.js), que los escribe y luego se detiene), los

@@ -64,9 +64,9 @@ process.env.DISCORD_CLIENT_ID = 'client-de-test';
 process.env.DISCORD_CLIENT_SECRET = 'secret-de-test';
 process.env.PUBLIC_URL = 'https://exemple.test';
 
-const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.js'));
-const owner = require(path.join(ROOT, 'src', 'web', 'owner.js'));
-const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.js'));
+const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.ts'));
+const owner = require(path.join(ROOT, 'src', 'web', 'owner.ts'));
+const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.ts'));
 
 console.log('\n=== Entrer une fois, puis changer de compte ===\n');
 
@@ -124,7 +124,7 @@ console.log('Ce qui est demandé à Discord\n');
    */
   check('logConfiguration est exportée', typeof oauth.logConfiguration === 'function');
 
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   check(
     '  … et réellement appelée au démarrage',
     /logConfiguration\(\)/.test(SERVER),

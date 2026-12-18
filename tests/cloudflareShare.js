@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const cf = require(path.join(ROOT, 'src', 'web', 'cloudflare.js'));
+const cf = require(path.join(ROOT, 'src', 'web', 'cloudflare.ts'));
 
 let failed = 0;
 let passed = 0;
@@ -171,7 +171,7 @@ console.log('\nCe que la commande porte\n');
   );
   delete process.env.CLOUDFLARE_TUNNEL_TOKEN;
 
-  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.js'), 'utf8');
+  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.ts'), 'utf8');
   check("  … il passe par l'environnement", /env\.TUNNEL_TOKEN = tunnelToken\(\)/.test(SOURCE));
   check("  … et le partage rapide n'hérite pas d'un jeton égaré", /delete env\.TUNNEL_TOKEN/.test(SOURCE));
   check('le jeton ne se journalise pas', !/log\.[a-z]+\([^)]*tunnelToken\(\)/.test(SOURCE));
@@ -196,7 +196,7 @@ console.log('\nOù cloudflared se télécharge\n');
     !mac.direct && mac.url.startsWith('https://developers.cloudflare.com/'),
   );
 
-  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.js'), 'utf8');
+  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.ts'), 'utf8');
   check(
     "le fichier ne prend son nom qu'une fois complet",
     /fs\.renameSync\(partial, target\)/.test(SOURCE),
@@ -209,8 +209,8 @@ console.log('\nOù cloudflared se télécharge\n');
 console.log('\nCe qui ne se fait jamais tout seul\n');
 
 {
-  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.js'), 'utf8');
-  const announce = SOURCE.slice(SOURCE.indexOf('async function announce'), SOURCE.indexOf('module.exports'));
+  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'cloudflare.ts'), 'utf8');
+  const announce = SOURCE.slice(SOURCE.indexOf('async function announce'), SOURCE.indexOf('\nexport {'));
   check(
     "au démarrage, le tunnel ne s'ouvre que s'il l'était avant l'arrêt",
     /if \(remembered\(\) &&/.test(announce),
@@ -218,11 +218,11 @@ console.log('\nCe qui ne se fait jamais tout seul\n');
   );
   check(
     "retirer le partage oublie qu'il fallait le rouvrir",
-    /async function unmount\(\) \{\s*\n\s*remember\(false\);/.test(SOURCE),
+    /async function unmount\(\)[^\n]*\{\s*\n\s*remember\(false\);/.test(SOURCE),
   );
   check('le tunnel meurt avec le bot', /process\.on\('exit'/.test(SOURCE));
 
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
   check(
     "l'adresse du partage rapide n'est jamais recopiée dans PUBLIC_URL",
     !/process\.env\.PUBLIC_URL\s*=/.test(SERVER),

@@ -23,7 +23,7 @@ known, its effective settings live in `settings.json` (see
 Copy `.env.example` to `.env` and fill in at least `DISCORD_TOKEN`.
 
 The owner can also set them from the **Bot configuration** section of the
-dashboard settings ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
+dashboard settings ([`src/web/botConfig.ts`](../../../src/web/botConfig.ts),
 written by [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Three rules:
 
 - secrets (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)

@@ -28,6 +28,7 @@ const SRC = path.join(__dirname, '..', 'src');
 
 // Des gestionnaires factices, posés dans le cache avant que wsHandler ne
 // charge les vrais : on veut savoir lesquels il appelle, pas les exécuter.
+const { moduleDouble } = require('./support/moduleDouble');
 const calls = [];
 const handlersPath = require.resolve(path.join(SRC, 'web', 'websocket', 'handlers'));
 const fakeHandler = (type) => (ctx) => calls.push({ type, queue: ctx.queue });
@@ -35,12 +36,12 @@ require.cache[handlersPath] = {
   id: handlersPath,
   filename: handlersPath,
   loaded: true,
-  exports: {
+  exports: moduleDouble({
     play: fakeHandler('play'),
     requestState: fakeHandler('requestState'),
     shutdownBot: fakeHandler('shutdownBot'),
     restartBot: fakeHandler('restartBot'),
-  },
+  }),
 };
 
 const wsHandler = require(path.join(SRC, 'web', 'websocket', 'wsHandler'));
@@ -148,7 +149,7 @@ function get(server, pathname) {
 
   await test('les routes HTTP qui demandent le bot répondent 503, la version et la documentation non', async () => {
     const express = require('express');
-    const createApiRouter = require(path.join(SRC, 'web', 'routes', 'api'));
+    const createApiRouter = require(path.join(SRC, 'web', 'routes', 'api')).default;
     const webServer = startingServer();
     const app = express();
     app.use('/api', createApiRouter(webServer));

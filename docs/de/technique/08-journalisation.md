@@ -41,7 +41,7 @@ Ausgaben der Schwere `warn` und darüber gehen auf `stderr`, die übrigen auf
 
 ## Was dieses Modul ersetzt hat
 
-Früher **ersetzte** [`WebServer.js`](../../../src/web/WebServer.js) beim Laden
+Früher **ersetzte** [`WebServer.js`](../../../src/web/WebServer.ts) beim Laden
 des Moduls **`console.log`, `console.warn`, `console.error` und
 `console.info`**, um die Meldungen aufzufangen und ans Dashboard zu schicken.
 Daraus folgten zwei Mängel.
@@ -156,7 +156,7 @@ Die Protokolle der Versionen 0.1.0 und früher (eine Datei pro Start,
 ## Konfiguration
 
 `log.configure()` wird einmal aufgerufen, beim Laden von
-[`WebServer.js`](../../../src/web/WebServer.js):
+[`WebServer.js`](../../../src/web/WebServer.ts):
 
 ```js
 log.configure({
@@ -191,7 +191,7 @@ einen Gast nur dessen erste Zeile, ohne Pfade), und die Benachrichtigung bietet
 „Problem melden“, in den Einstellungen und auf den Fehlerbildschirmen der App,
 öffnet die „New issue“-Seite des Repositorys, ausgefüllt mit Version, System
 und — nur für den Besitzer — den letzten 40 Zeilen des Protokolls
-([`report.js`](../../../src/web/report.js), Route `/api/report`).
+([`report.js`](../../../src/web/report.ts), Route `/api/report`).
 
 Unerwartete Fehler werden alle erfasst: die des Bots
 ([`index.js`](../../../src/index.js), der sie schreibt und dann anhält), die des

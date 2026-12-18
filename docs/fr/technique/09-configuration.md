@@ -23,7 +23,7 @@ connu, ses réglages effectifs vivent dans `settings.json` (voir
 Copier `.env.example` vers `.env` et renseigner au minimum `DISCORD_TOKEN`.
 
 Le propriétaire peut aussi les régler depuis la section **Configuration du bot**
-des paramètres du tableau de bord ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
+des paramètres du tableau de bord ([`src/web/botConfig.ts`](../../../src/web/botConfig.ts),
 écriture par [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Trois règles :
 
 - les secrets (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)

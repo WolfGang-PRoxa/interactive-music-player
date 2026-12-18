@@ -36,7 +36,7 @@ Lo que no lo está:
 
 ## Autenticación
 
-[`auth.js`](../../../src/web/auth.js) protege **HTTP y WebSocket**.
+[`auth.js`](../../../src/web/auth.ts) protege **HTTP y WebSocket**.
 
 ### El token abre, no nombra
 
@@ -52,7 +52,7 @@ ventana que no se cierra
 ([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
 
 La persona propietaria es la primera cuenta que vuelve de Discord **presentando
-el token** ([`owner.js`](../../../src/web/owner.js)). No es un atajo: el token
+el token** ([`owner.js`](../../../src/web/owner.ts)). No es un atajo: el token
 aparece en la consola de quien ha lanzado el bot, y el enlace de invitación
 enviado a los oyentes no lo lleva. La reivindicación es única — una segunda
 cuenta no desposee a la primera, pues de lo contrario el último en llegar
@@ -86,10 +86,10 @@ abiertas, mientras que sus permisos seguían inscritos en los ajustes.
 Dos preguntas estaban mezcladas, y basta con separarlas:
 
 - **¿quién es esta persona?** — el libro
-  ([`guests.js`](../../../src/web/guests.js)), escrito en `data/guests.json`,
+  ([`guests.js`](../../../src/web/guests.ts)), escrito en `data/guests.json`,
   que dura al menos tanto como los permisos que acompaña;
 - **¿esta pestaña es suya?** — la sesión
-  ([`sessions.js`](../../../src/web/sessions.js)), con la vida breve que eso
+  ([`sessions.js`](../../../src/web/sessions.ts)), con la vida breve que eso
   merece.
 
 El libro no contiene **ningún secreto**: ni testigo, ni testigo de acceso de
@@ -116,7 +116,7 @@ más.
 
 ### Derechos compartidos
 
-[`permissions.js`](../../../src/web/permissions.js) decide lo que un invitado
+[`permissions.js`](../../../src/web/permissions.ts) decide lo que un invitado
 tiene derecho a hacer. **El control está ahí, y en ningún otro sitio**: el panel
 atenúa las órdenes prohibidas, pero eso no es más que una cortesía hacia el
 invitado — nada impide abrir la consola del navegador y enviar el mensaje a

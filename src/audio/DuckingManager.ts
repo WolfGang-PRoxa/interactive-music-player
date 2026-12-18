@@ -238,7 +238,7 @@ class DuckingManager {
 
     // Informer le serveur web en temps réel
     try {
-      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer').default = require('../web/WebServer').default;
       webServer.broadcastState(this.guildId);
     } catch (err) {
       // Ignorer
@@ -334,7 +334,7 @@ class DuckingManager {
    */
   _notifyDashboard() {
     try {
-      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer').default = require('../web/WebServer').default;
       webServer.broadcastSpeakers(this.guildId);
     } catch (err) {
       // Serveur web non démarré : rien à notifier.

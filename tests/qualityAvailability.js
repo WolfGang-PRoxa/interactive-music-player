@@ -211,7 +211,7 @@ console.log('\nCe que la demande va réellement chercher\n');
   );
 
   const HANDLER = fs.readFileSync(
-    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'downloadHandlers.js'),
+    path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'downloadHandlers.ts'),
     'utf8',
   );
 
@@ -400,7 +400,7 @@ console.log('\nCe qui tient les deux bouts\n');
     'désactiver un bouton ne suffit pas toujours',
   );
 
-  const HANDLER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'qualityHandlers.js'), 'utf8');
+  const HANDLER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'qualityHandlers.ts'), 'utf8');
 
   /*
    * Spotify et Deezer ne portent aucun flux : c'est la vidéo vers laquelle le

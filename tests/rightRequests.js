@@ -156,7 +156,7 @@ async function main() {
 
   console.log("\nCe que l'état porte\n");
 
-  const webServerModule = require(path.join(ROOT, 'src', 'web', 'WebServer'));
+  const webServerModule = require(path.join(ROOT, 'src', 'web', 'WebServer')).default;
   const guestState = webServerModule._shareStateFor(guest, GUILD);
   check(
     "l'invité sait ce qu'il a demandé",

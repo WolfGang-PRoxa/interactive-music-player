@@ -63,7 +63,7 @@ Verschwindet die festgelegte Datei mitten in der Wiedergabe, wird die Anfrage
 mit einem 404 abgelehnt statt im anderen Format bedient — das Dashboard lädt den
 Titel an der erreichten Position unter einer neuen Adresse neu, was einige
 hundert Millisekunden Stille statt des Rauschens kostet. Siehe
-[`api.js`](../../../src/web/routes/api.js) und den Test `tests/streamSource.js`.
+[`api.js`](../../../src/web/routes/api.ts) und den Test `tests/streamSource.js`.
 
 ---
 
@@ -103,7 +103,7 @@ dem Gastgeber verbunden hat, führt dessen Wiedergabe nicht mehr.
 
 ### Titelende
 
-`handleVirtualSkip()` in [`WebServer.js`](../../../src/web/WebServer.js) bildet
+`handleVirtualSkip()` in [`WebServer.js`](../../../src/web/WebServer.ts) bildet
 das Verhalten eines echten Players nach: Behandlung des Wiederholungsmodus,
 Ablegen in `virtualHistory`, Entnehmen aus `virtualTracks` und Abgleich von
 `playlistCurrentIndex`, falls eine Wiedergabeliste aktiv ist.
@@ -202,7 +202,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` in [`WebServer.js`](../../../src/web/WebServer.js) ist
+`getChannelPlaybackState()` in [`WebServer.js`](../../../src/web/WebServer.ts) ist
 sein dichtester Ausdruck: ein einziges `return` verbindet drei Achsen
 (`isPersonal` × `transitioningToEveryone` × Vorhandensein eines Zeitstempels) in
 verschachtelten Ternäroperatoren.
@@ -296,7 +296,7 @@ des Hörens anderswo eingespielt wurde.
 Vom Start aus gesehen gleichen sich beide Starts aufs Haar: die Instanz, die sich
 neu startet, unterscheidet sie, indem sie `IMP_RESTART` bei der von ihr
 gestarteten setzt (siehe
-[`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.js)). Dieselbe
+[`systemHandlers`](../../../src/web/websocket/handlers/systemHandlers.ts)). Dieselbe
 Variable dient dazu, die Einblendung beim Start zu unterdrücken, und wird erst
 später verbraucht, bei der Wiederherstellung.
 

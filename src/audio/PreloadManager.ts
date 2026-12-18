@@ -2184,3 +2184,4 @@ class PreloadManager {
 
 const preloadManager = new PreloadManager();
 export default preloadManager;
+export type { LegacyExtractors, PreloadTrack, RawStream };

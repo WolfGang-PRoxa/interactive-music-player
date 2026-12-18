@@ -23,7 +23,7 @@ un servidor, sus ajustes efectivos viven en `settings.json` (véase
 Copiar `.env.example` a `.env` e indicar como mínimo `DISCORD_TOKEN`.
 
 El propietario también puede ajustarlas desde la sección **Configuración del
-bot** de los ajustes del panel ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
+bot** de los ajustes del panel ([`src/web/botConfig.ts`](../../../src/web/botConfig.ts),
 escritura mediante [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Tres reglas:
 
 - los secretos (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)

@@ -119,7 +119,7 @@ function DashboardPort {
 function DashboardToken {
     # Le jeton vient de DASHBOARD_TOKEN s'il est renseigné, sinon de
     # data/dashboard-token que le bot écrit à son premier démarrage (voir
-    # src/web/auth.js). Il ouvre aussi bien l'interface que /api et la WebSocket.
+    # src/web/auth.ts). Il ouvre aussi bien l'interface que /api et la WebSocket.
     $token = EnvValue 'DASHBOARD_TOKEN'
     if ($token) { return $token }
     $tokenFile = Join-Path $ProjectRoot 'data\dashboard-token'
@@ -189,7 +189,7 @@ function DashboardInfo {
         pas se lire comme « aucun onglet ». Entry est vide si le bot ne l'a pas
         donnée, ce que fait une version antérieure à ce champ.
 
-        Le point d'accès est /api/clients (voir src/web/routes/api.js). Un seul
+        Le point d'accès est /api/clients (voir src/web/routes/api.ts). Un seul
         appel pour les deux : l'appel est synchrone et bloque le fil de
         l'interface, et un bot qui ne répond pas ferait sinon attendre deux
         fois. Le délai reste court, d'autant qu'on ne le pose qu'à un serveur
@@ -230,7 +230,7 @@ function SendBotCommand {
         Envoie au bot une commande du tableau de bord, par le même canal que
         celui-ci : une WebSocket authentifiée. Aucun point d'accès HTTP n'est
         ajouté pour l'occasion — `shutdownBot` et `restartBot` existent déjà
-        (src/web/websocket/handlers/systemHandlers.js) et rien ne justifie
+        (src/web/websocket/handlers/systemHandlers.ts) et rien ne justifie
         d'exposer l'extinction du process une seconde fois.
 
         L'appel bloque le fil de l'interface le temps de la poignée de main,

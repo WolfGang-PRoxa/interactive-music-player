@@ -282,7 +282,7 @@ class GuildDatabase {
        * Contrôle partagé : droits accordés aux invités, par compte Discord.
        *
        * `{ "<userId>": { playback, queue, playlists, volume } }`, les quatre
-       * groupes de src/web/permissions.js. Un compte absent de la table n'a
+       * groupes de src/web/permissions.ts. Un compte absent de la table n'a
        * aucun droit — c'est aussi ce qui reste après révocation.
        *
        * Par serveur, et non par salon : le maître accorde à une personne,

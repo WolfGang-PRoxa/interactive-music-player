@@ -164,7 +164,7 @@ check(
 // Le témoin que l'instance relancée transmet, et que le démarrage relit.
 {
   const fsRead = (...parts) => require('fs').readFileSync(require('path').join(__dirname, '..', ...parts), 'utf8');
-  const handlers = fsRead('src', 'web', 'websocket', 'handlers', 'systemHandlers.js');
+  const handlers = fsRead('src', 'web', 'websocket', 'handlers', 'systemHandlers.ts');
   const entry = fsRead('src', 'index.js');
 
   check("l'instance qui se relance passe le témoin", /IMP_RESTART: '1'/.test(handlers));

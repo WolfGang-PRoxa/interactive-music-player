@@ -249,9 +249,9 @@ console.log("\nCe que les vingt appelants continuent d'obtenir\n");
 console.log('\nCe qui tient les deux bouts\n');
 
 {
-  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
-  const GUILD = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'guildHandlers.js'), 'utf8');
-  const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'queueHandlers.js'), 'utf8');
+  const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
+  const GUILD = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'guildHandlers.ts'), 'utf8');
+  const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'queueHandlers.ts'), 'utf8');
 
   /*
    * L'ordre du rangement au changement de salon.

@@ -24,8 +24,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..');
-const relay = require(path.join(ROOT, 'src', 'web', 'oauthRelay.js'));
-const oauthPath = path.join(ROOT, 'src', 'web', 'oauth.js');
+const relay = require(path.join(ROOT, 'src', 'web', 'oauthRelay.ts'));
+const oauthPath = path.join(ROOT, 'src', 'web', 'oauth.ts');
 
 let failed = 0;
 let passed = 0;

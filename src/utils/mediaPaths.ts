@@ -73,7 +73,7 @@ function isUnderAllowedRoot(absolutePath: string): boolean {
  * @param input - Chemin brut ou encodé reçu du client
  * @returns Chemin absolu canonique, ou null si non autorisé
  */
-function resolveMediaPath(input: string): string | null {
+function resolveMediaPath(input: string | null | undefined): string | null {
   if (!input || typeof input !== 'string') return null;
 
   let decoded = input;

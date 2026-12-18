@@ -123,7 +123,7 @@ async function main() {
 
   // Le module exporte une instance : ses méthodes s'éprouvent sur un serveur
   // de fortune, sans port ni client Discord.
-  const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer'));
+  const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer')).default;
   const proto = Object.getPrototypeOf(webServer);
 
   const sent = { healthy: 0, jammed: 0 };

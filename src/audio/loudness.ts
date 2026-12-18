@@ -100,6 +100,9 @@ function measurement(url: string): { measured: number; peak: number } | null {
   };
 }
 
+/** Ce que le niveau sonore lit des réglages du serveur. */
+type LoudnessSettings = Pick<GuildSettings, 'lufsSyncEnabled' | 'lufsSyncTarget'>;
+
 /**
  * Cible en vigueur pour une piste, ou null si son niveau est laissé tel quel.
  *
@@ -110,7 +113,7 @@ function measurement(url: string): { measured: number; peak: number } | null {
  *
  * @param settings - Réglages du serveur
  */
-function effectiveTarget(url: string, settings: GuildSettings): number | null {
+function effectiveTarget(url: string, settings: LoudnessSettings): number | null {
   if (settings && settings.lufsSyncEnabled) {
     return clampTarget(settings.lufsSyncTarget !== undefined ? settings.lufsSyncTarget : DEFAULT_SYNC_TARGET);
   }
@@ -126,7 +129,7 @@ function effectiveTarget(url: string, settings: GuildSettings): number | null {
  * Vaut zéro tant que la piste n'a pas été mesurée : sans point de départ, une
  * cible ne veut rien dire, et corriger au jugé serait pire que ne rien faire.
  */
-function gainDb(url: string, settings: GuildSettings): number {
+function gainDb(url: string, settings: LoudnessSettings): number {
   const measure = measurement(url);
   if (!measure) return 0;
 
@@ -144,7 +147,7 @@ function linear(db: unknown) {
 /**
  * Gain multiplicatif d'une piste, prêt à être appliqué à un flux.
  */
-function linearGain(url: string, settings: GuildSettings): number {
+function linearGain(url: string, settings: LoudnessSettings): number {
   return linear(gainDb(url, settings));
 }
 

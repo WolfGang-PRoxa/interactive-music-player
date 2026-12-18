@@ -25,7 +25,7 @@ const crypto = require('crypto');
 const { Readable } = require('stream');
 
 const ROOT = path.join(__dirname, '..');
-const chunked = require(path.join(ROOT, 'src', 'web', 'chunkedUpload.js'));
+const chunked = require(path.join(ROOT, 'src', 'web', 'chunkedUpload.ts'));
 
 let failed = 0;
 let passed = 0;

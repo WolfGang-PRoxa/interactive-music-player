@@ -38,7 +38,7 @@ Ce qui ne l'est pas :
 
 ## Authentification
 
-[`auth.js`](../../../src/web/auth.js) protège **HTTP et WebSocket**.
+[`auth.js`](../../../src/web/auth.ts) protège **HTTP et WebSocket**.
 
 ### Le jeton ouvre, il ne nomme pas
 
@@ -54,7 +54,7 @@ traduit par une fenêtre qui ne se ferme pas
 ([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
 
 Le propriétaire est le premier compte revenu de Discord **en présentant le
-jeton** ([`owner.js`](../../../src/web/owner.js)). Ce n'est pas un raccourci :
+jeton** ([`owner.js`](../../../src/web/owner.ts)). Ce n'est pas un raccourci :
 le jeton s'affiche dans la console de celui qui a lancé le bot, et le lien
 d'invitation posté aux auditeurs ne le porte pas. La revendication est unique —
 un second compte ne dépossède pas le premier, sans quoi le dernier arrivé
@@ -88,10 +88,10 @@ alors que ses droits, eux, restaient inscrits dans les réglages.
 Deux questions étaient mêlées, et les séparer suffit :
 
 - **qui est cette personne ?** — le carnet
-  ([`guests.js`](../../../src/web/guests.js)), écrit dans `data/guests.json`,
+  ([`guests.js`](../../../src/web/guests.ts)), écrit dans `data/guests.json`,
   qui ne dure pas moins que les droits qu'il accompagne ;
 - **cet onglet est-il à elle ?** — la session
-  ([`sessions.js`](../../../src/web/sessions.js)), avec la durée de vie courte
+  ([`sessions.js`](../../../src/web/sessions.ts)), avec la durée de vie courte
   que cela mérite.
 
 Le carnet ne contient **aucun secret** : ni jeton, ni jeton d'accès Discord,
@@ -117,7 +117,7 @@ retrouve exactement les droits qu'on lui avait laissés, pas un de plus.
 
 ### Droits partagés
 
-[`permissions.js`](../../../src/web/permissions.js) décide de ce qu'un invité a
+[`permissions.js`](../../../src/web/permissions.ts) décide de ce qu'un invité a
 le droit de faire. **Le contrôle est là, et nulle part ailleurs** : le tableau
 de bord grise les commandes interdites, mais ce n'est qu'une politesse envers
 l'invité — rien n'empêche d'ouvrir la console du navigateur et d'envoyer le

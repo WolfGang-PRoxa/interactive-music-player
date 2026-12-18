@@ -42,7 +42,7 @@ Beim Start in [`index.js`](../../../src/index.js) registriert:
 ### Auflösung einer Anfrage
 
 `searchLocalAwareTrack()` in
-[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.js) kapselt die
+[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.ts) kapselt die
 Suche:
 
 1. Zeigt die Anfrage auf eine vorhandene Datei → Suche auf `QueryType.FILE`

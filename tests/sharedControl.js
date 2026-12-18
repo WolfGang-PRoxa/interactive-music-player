@@ -73,7 +73,7 @@ stub('../src/utils/atomicJson', {
 
 const permissions = require('../src/web/permissions');
 const database = require('../src/database/Database').default;
-const routes = require('../src/web/websocket/handlers');
+const routes = require('../src/web/websocket/handlers').default;
 
 const GUILD = 'guilde-test';
 const PAUL = '111111111111111111';

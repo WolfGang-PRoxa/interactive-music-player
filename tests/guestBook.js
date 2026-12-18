@@ -64,7 +64,7 @@ fs.mkdirSync(path.join(SANDBOX, 'data'));
 const CWD = process.cwd();
 process.chdir(SANDBOX);
 
-const guests = require(path.join(ROOT, 'src', 'web', 'guests.js'));
+const guests = require(path.join(ROOT, 'src', 'web', 'guests.ts'));
 
 {
   const marie = { id: '111', username: 'marie', global_name: 'Marie', avatar: 'abc' };
@@ -314,7 +314,7 @@ function mountShare() {
 }
 
 /** Le catalogue tel que le serveur l'envoie, pris à la source. */
-const permissions = require(path.join(ROOT, 'src', 'web', 'permissions.js'));
+const permissions = require(path.join(ROOT, 'src', 'web', 'permissions.ts'));
 const CATALOGUE = {
   groups: permissions.GROUPS,
   actions: permissions.GROUP_ACTIONS,
@@ -569,7 +569,7 @@ console.log("\nQui est là, qui ne l'est plus\n");
 console.log('\nCe qui tient les deux bouts\n');
 
 {
-  const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.js'), 'utf8');
+  const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.ts'), 'utf8');
   const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
   const GATE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'loginGate.js'), 'utf8');
 
@@ -612,7 +612,7 @@ console.log('\nLa reconnaissance muette, là où elle sert vraiment\n');
  * doit avoir lieu dans le middleware, avant le 401.
  */
 {
-  const auth = require(path.join(ROOT, 'src', 'web', 'auth.js'));
+  const auth = require(path.join(ROOT, 'src', 'web', 'auth.ts'));
 
   /** Une requête factice, et la réponse qu'on lui rend. */
   function visit(headers, url = '/', method = 'GET') {

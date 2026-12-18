@@ -37,7 +37,7 @@ for (const level of ['info', 'debug', 'warn', 'success'])
   if (typeof quietLog[level] === 'function') quietLog[level] = () => {};
 
 const database = require(path.join(SRC, 'database', 'Database')).default;
-const webServer = require(path.join(SRC, 'web', 'WebServer'));
+const webServer = require(path.join(SRC, 'web', 'WebServer')).default;
 
 function fillPlaylists(playlists, tracksEach) {
   database.globalData.playlists = Array.from({ length: playlists }, (_, p) => ({
