@@ -25,7 +25,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { copyFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { botEnvironment, entryPoint, envFile, isBotRoot, logsDir, type Layout } from './botLayout';
+import { botEnvironment, envFile, isBotRoot, logsDir, scriptArgs, type Layout } from './botLayout';
 import { inviteUrl, looksLikeToken, PORTAL_URL, validateToken } from './discord';
 import { answers, dashboardUrl, endpointOf, send } from './endpoint';
 import { hasToken, readEnv, setEnvValues } from './envFile';
@@ -394,8 +394,14 @@ export class Supervisor {
     // lancement.
     if (deploy) {
       const log = join(logsDir(layout), 'npm-deploy.log');
-      const script = join(layout.codeRoot, 'src', 'deploy-commands.js');
-      void this.runLogged(layout, layout.node.command, [script], log, layout.workDir, layout.node.env).then((ok) => {
+      void this.runLogged(
+        layout,
+        layout.node.command,
+        scriptArgs(layout, 'deploy-commands'),
+        log,
+        layout.workDir,
+        layout.node.env,
+      ).then((ok) => {
         if (!ok) this.deployPending = true;
       });
     }
@@ -460,9 +466,9 @@ export class Supervisor {
     // Ce que Node écrit avant que le journal du bot ne soit ouvert — un module
     // introuvable, une erreur de syntaxe — n'irait nulle part sans console :
     // la sortie du processus entre dans le journal de l'application.
-    const entry = entryPoint(layout);
-    this.journal?.info('app', `Starting the bot (${layout.origin}): ${layout.node.command} ${entry}`);
-    const child = spawn(layout.node.command, [entry], {
+    const args = scriptArgs(layout, 'index');
+    this.journal?.info('app', `Starting the bot (${layout.origin}): ${layout.node.command} ${args.join(' ')}`);
+    const child = spawn(layout.node.command, args, {
       cwd: layout.workDir,
       env: botEnvironment(layout, this.env, { restart }),
       stdio: ['ignore', 'pipe', 'pipe'],

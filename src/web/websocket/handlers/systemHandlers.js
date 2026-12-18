@@ -95,7 +95,9 @@ function restartProcess(webServer) {
     log.info(`[WebServer] Server stopped. Starting the new instance: ${entryPoint}`);
 
     const spawn = require('child_process').spawn;
-    const args = [entryPoint, ...process.argv.slice(2)];
+    // Les options de Node aussi : un clone exécute le source TypeScript à
+    // travers tsx (`--import tsx`).
+    const args = [...process.execArgv, entryPoint, ...process.argv.slice(2)];
     const executor = process.argv[0];
 
     const child = spawn(executor, args, {

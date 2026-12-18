@@ -22,10 +22,11 @@ const http = require('http');
 const cp = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
+const { botScript } = require('./perf/lib');
 require(path.join(ROOT, 'node_modules', 'dotenv')).config({ path: path.join(ROOT, '.env') });
 
 /** Entrées qui démarrent le bot : à ne surtout pas charger en étage 1. */
-const ENTRY_POINTS = ['src/index.js', 'src/deploy-commands.js'];
+const ENTRY_POINTS = ['src/index.js', 'src/index.ts', 'src/deploy-commands.js', 'src/deploy-commands.ts'];
 
 /**
  * Champs de premier niveau que le serveur place dans le message `state` et que
@@ -87,7 +88,7 @@ function listModules() {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(fullPath);
-      else if (entry.name.endsWith('.js')) {
+      else if (/\.(js|ts)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
         found.push(path.relative(ROOT, fullPath).split(path.sep).join('/'));
       }
     }
@@ -150,7 +151,7 @@ function stageLoading() {
 async function stageIntegration() {
   console.log('\n=== 2. Starting the bot and querying it ===\n');
 
-  const bot = cp.spawn(process.execPath, ['src/index.js'], {
+  const bot = cp.spawn(process.execPath, botScript(ROOT), {
     cwd: ROOT,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,

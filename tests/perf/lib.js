@@ -140,4 +140,20 @@ function scratchDir(prefix) {
   return dir;
 }
 
-module.exports = { ROOT, summarize, eventLoopMonitor, timeRuns, fmt, Report, parseArgs, scratchDir };
+/**
+ * Arguments de Node qui lancent un script du bot (`index`, `deploy-commands`).
+ * Le bot livré est compilé (`src/index.js`) ; le dépôt porte le source
+ * TypeScript (`src/index.ts`), exécuté à travers tsx — comme le fait
+ * l'application (desktop/src/main/botLayout.ts, scriptArgs).
+ *
+ * @param {string} bot - Dossier du bot
+ * @param {string} [name]
+ * @returns {string[]}
+ */
+function botScript(bot, name = 'index') {
+  const js = path.join(bot, 'src', `${name}.js`);
+  if (fs.existsSync(js)) return [js];
+  return ['--import', 'tsx', path.join(bot, 'src', `${name}.ts`)];
+}
+
+module.exports = { ROOT, summarize, eventLoopMonitor, timeRuns, fmt, Report, parseArgs, scratchDir, botScript };

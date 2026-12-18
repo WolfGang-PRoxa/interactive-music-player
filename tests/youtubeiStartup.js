@@ -57,7 +57,9 @@ const check = (label, ok, detail = '') => {
 
   console.log('\n=== Cache du lecteur YouTube ===\n');
 
-  const yt = await import('youtubei.js');
+  // Comme l'extracteur (discord-player-youtubei, dist/index.js) : par
+  // `require`. Sous tsx, `import()` rendrait une autre instance du module.
+  const yt = require('youtubei.js');
   const Innertube = yt.Innertube;
   const realCreate = Innertube.create;
   const received = [];

@@ -17,15 +17,17 @@
  *
  * ## Comment
  *
- * `src/index.js` est remplacé par sa version regroupée ; tout le reste de
- * `src/` et `node_modules/` reste en place, pour trois raisons :
+ Le bot est écrit en TypeScript : esbuild le compile en le regroupant. Les
+ * deux points d'entrée que lance l'application, `src/index` et
+ * `src/deploy-commands`, deviennent chacun un fichier JavaScript regroupé,
+ * `src/index.js` et `src/deploy-commands.js`, puis le source TypeScript est
+ * retiré du bot livré. Tout le reste de `src/` et `node_modules/` reste en
+ * place, pour deux raisons :
  *
  *  - les fichiers qui ne sont pas du code (pages du tableau de bord, langues,
  *    binaires de FFmpeg et yt-dlp, modules natifs) sont lus là où ils sont ;
  *  - les modules laissés hors du regroupement (EXTERNAL) se chargent comme
- *    avant ;
- *  - `src/deploy-commands.js`, lancé à part par l'application, n'est pas
- *    regroupé.
+ *    avant.
  *
  * Dans un fichier unique, `__dirname` vaudrait partout le dossier du fichier
  * regroupé : `src/web/WebServer.js` chercherait sa page dans `src/public`.
@@ -84,7 +86,9 @@ function originalPaths(outDir) {
   return {
     name: 'original-paths',
     setup(build) {
-      build.onLoad({ filter: /\.(c|m)?js$/ }, async (args) => {
+      build.onLoad({ filter: /\.(c|m)?[jt]s$/ }, async (args) => {
+        // Les déclarations de types ne sont jamais chargées : rien à compiler.
+        if (args.path.endsWith('.d.ts')) return undefined;
         const source = await fs.promises.readFile(args.path, 'utf8');
         const usesDir = /\b__dirname\b/.test(source);
         const usesFile = /\b__filename\b/.test(source);
@@ -104,46 +108,67 @@ function originalPaths(outDir) {
         const directive = contents.match(/^(\s*(['"])use strict\2;?)/);
         if (directive) contents = directive[1] + prelude + contents.slice(directive[1].length);
         else contents = prelude + contents;
-        return { contents, loader: 'js' };
+        return { contents, loader: /\.(c|m)?ts$/.test(args.path) ? 'ts' : 'js' };
       });
     },
   };
 }
 
+/** Points d'entrée lancés par l'application, sans extension, depuis `src/`. */
+const ENTRIES = ['index', 'deploy-commands'];
+
+/** Le source d'un point d'entrée : `.ts`, ou `.js` pour un bot pas encore converti. */
+function entrySource(srcDir, name) {
+  const ts = path.join(srcDir, `${name}.ts`);
+  return fs.existsSync(ts) ? ts : path.join(srcDir, `${name}.js`);
+}
+
+/** Retire le source TypeScript du bot livré, une fois regroupé : il ne sert plus. */
+function removeTypeScript(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) removeTypeScript(full);
+    else if (/\.(c|m)?ts$/.test(entry.name)) fs.rmSync(full);
+  }
+}
+
 /**
  * @param {string} botDir - Le bot copié et installé (desktop/.bot)
- * @returns {Promise<{ bytes: number, inputs: number }>}
+ * @returns {Promise<{ bytes: number, inputs: number }>} Taille et nombre de modules de `src/index.js`
  */
 async function bundleBot(botDir) {
   const esbuild = require(require.resolve('esbuild', { paths: [path.join(REPO, 'desktop')] }));
-  const entry = path.join(botDir, 'src', 'index.js');
-  const outDir = path.dirname(entry);
-  const outfile = path.join(outDir, 'index.bundle.js');
+  const srcDir = path.join(botDir, 'src');
+  const built = [];
+  for (const name of ENTRIES) {
+    const entry = entrySource(srcDir, name);
+    const outfile = path.join(srcDir, `${name}.bundle.js`);
+    const result = await esbuild.build({
+      entryPoints: [entry],
+      outfile,
+      bundle: true,
+      platform: 'node',
+      target: 'node22',
+      format: 'cjs',
+      // file-type et quelques autres ne s'ouvrent à `require` que sous cette condition.
+      conditions: ['module-sync'],
+      external: EXTERNAL,
+      minifySyntax: true,
+      minifyWhitespace: true,
+      legalComments: 'none',
+      banner: { js: `var ${ROOT_SYMBOL} = __dirname;` },
+      plugins: [originalPaths(srcDir)],
+      metafile: true,
+      logLevel: 'error',
+    });
+    built.push({ name, entry, outfile, inputs: Object.keys(result.metafile.inputs).length });
+  }
 
-  const result = await esbuild.build({
-    entryPoints: [entry],
-    outfile,
-    bundle: true,
-    platform: 'node',
-    target: 'node22',
-    format: 'cjs',
-    // file-type et quelques autres ne s'ouvrent à `require` que sous cette condition.
-    conditions: ['module-sync'],
-    external: EXTERNAL,
-    minifySyntax: true,
-    minifyWhitespace: true,
-    legalComments: 'none',
-    banner: { js: `var ${ROOT_SYMBOL} = __dirname;` },
-    plugins: [originalPaths(outDir)],
-    metafile: true,
-    logLevel: 'error',
-  });
-
-  const inputs = Object.keys(result.metafile.inputs).length;
-  // Le point d'entrée devient le fichier regroupé : l'application lance
-  // toujours src/index.js.
-  fs.renameSync(outfile, entry);
-  return { bytes: fs.statSync(entry).size, inputs };
+  // L'application lance toujours src/index.js et src/deploy-commands.js.
+  removeTypeScript(srcDir);
+  for (const { name, outfile } of built) fs.renameSync(outfile, path.join(srcDir, `${name}.js`));
+  const index = path.join(srcDir, 'index.js');
+  return { bytes: fs.statSync(index).size, inputs: built[0].inputs };
 }
 
 module.exports = { bundleBot, EXTERNAL };

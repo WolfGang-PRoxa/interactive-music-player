@@ -24,7 +24,7 @@ const cp = require('child_process');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
-const { ROOT, summarize, Report, parseArgs, scratchDir } = require('./lib');
+const { ROOT, summarize, Report, parseArgs, scratchDir, botScript } = require('./lib');
 const budgets = require('./budgets');
 
 const PROBE = path.join(__dirname, 'startupProbe.js');
@@ -45,7 +45,7 @@ async function startBot(bot = ROOT) {
   const port = await freePort();
   const env = { ...process.env, DISCORD_TOKEN: 'perf.invalid.token', PORT: String(port), HOST: '127.0.0.1' };
   Object.assign(env, { IMP_LOG_DIR: path.join(work, 'logs'), PERF_KEEP_ALIVE: '1', AUTO_OPEN_DASHBOARD: 'false' });
-  const child = cp.spawn(process.execPath, ['-r', PROBE, path.join(bot, 'src', 'index.js')], {
+  const child = cp.spawn(process.execPath, ['-r', PROBE, ...botScript(bot)], {
     cwd: work,
     env,
     stdio: ['ignore', 'ignore', 'pipe'],

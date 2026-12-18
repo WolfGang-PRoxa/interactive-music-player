@@ -18,9 +18,9 @@
  * yt-dlp ne vient pas du `postinstall` de youtube-dl-exec mais du lien direct
  * de sa dernière release : voir stageYtDlp.
  *
- * Enfin, `src/index.js` est remplacé par le bot regroupé en un seul fichier
- * (bundle-bot.js) : à froid, sous Windows, c'est la lecture de milliers de
- * fichiers qui faisait la lenteur du démarrage.
+ * Enfin, le bot, écrit en TypeScript, est compilé et regroupé en un seul
+ * fichier, `src/index.js` (bundle-bot.js) : à froid, sous Windows, c'est la
+ * lecture de milliers de fichiers qui faisait la lenteur du démarrage.
  */
 
 'use strict';
@@ -36,8 +36,14 @@ const { bundleBot } = require('./bundle-bot');
 const REPO = path.resolve(__dirname, '..', '..');
 const OUTPUT = path.join(REPO, 'desktop', '.bot');
 
-/** Dépendances installées mais inutiles au bot livré. */
-const UNUSED = ['better-sqlite3'];
+/**
+ * Dépendances installées mais inutiles au bot livré, chemins sous
+ * node_modules. Le bot livré est déjà compilé et regroupé : tsx (et l'esbuild
+ * qu'il emporte) n'exécute le source TypeScript que dans un clone, et le
+ * compilateur TypeScript (24 Mo), que réclame la copie de discord-voip écartée
+ * par tools/keep-voice-receiver.js, n'est chargé par rien.
+ */
+const UNUSED = ['better-sqlite3', 'tsx', 'esbuild', '@esbuild', 'typescript', 'discord-player/node_modules/typescript'];
 
 /**
  * Ce que le bot n'emporte pas : les tests, l'application elle-même, les
@@ -48,7 +54,10 @@ function shipped(file) {
   if (file === 'tools/keep-voice-receiver.js') return true;
   const excludedDirs = ['tests/', 'desktop/', '.github/', 'tools/', 'branding/', 'cloudflare/'];
   if (excludedDirs.some((dir) => file.startsWith(dir))) return false;
-  const excludedFiles = ['Start bot.vbs', 'Create shortcut.vbs', 'TODO.md', '.gitignore'];
+  // tsconfig.json non plus : esbuild l'appliquerait aussi aux dépendances
+  // regroupées (« use strict » ajouté partout). Sans lui, il compile le bot
+  // comme tsx (cible ES2023 et plus : champs de classe standard).
+  const excludedFiles = ['Start bot.vbs', 'Create shortcut.vbs', 'TODO.md', '.gitignore', 'tsconfig.json'];
   return !excludedFiles.includes(file);
 }
 

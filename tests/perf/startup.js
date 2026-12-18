@@ -36,7 +36,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { performance } = require('perf_hooks');
-const { ROOT, summarize, Report, parseArgs, scratchDir } = require('./lib');
+const { ROOT, summarize, Report, parseArgs, scratchDir, botScript } = require('./lib');
 const budgets = require('./budgets');
 
 const PROBE = path.join(__dirname, 'startupProbe.js');
@@ -84,7 +84,7 @@ async function runOnce({ bot, node, heavy }) {
   if (isElectron) env.ELECTRON_RUN_AS_NODE = '1';
 
   const started = performance.now();
-  const child = cp.spawn(node, ['-r', PROBE, path.join(bot, 'src', 'index.js')], {
+  const child = cp.spawn(node, ['-r', PROBE, ...botScript(bot)], {
     cwd: work,
     env,
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -136,7 +136,8 @@ async function runOnce({ bot, node, heavy }) {
 /** Copie le bot (code + node_modules) dans un dossier neuf : des fichiers jamais lus. */
 function freshCopy(bot) {
   const dest = fs.mkdtempSync(path.join(require('os').tmpdir(), 'imp-perf-cold-'));
-  for (const entry of ['src', 'node_modules', 'package.json']) {
+  for (const entry of ['src', 'node_modules', 'package.json', 'tsconfig.json']) {
+    if (!fs.existsSync(path.join(bot, entry))) continue;
     fs.cpSync(path.join(bot, entry), path.join(dest, entry), { recursive: true, dereference: false });
   }
   return dest;

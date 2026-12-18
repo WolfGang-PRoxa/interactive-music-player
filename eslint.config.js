@@ -1,5 +1,9 @@
 const js = require('@eslint/js');
 const globals = require('globals');
+const tseslint = require('typescript-eslint');
+
+/** Les règles « house » sur les variables inutilisées, communes au JS et au TS. */
+const unusedVars = { caughtErrors: 'none', ignoreRestSiblings: true, destructuredArrayIgnorePattern: '^_' };
 
 module.exports = [
   {
@@ -29,11 +33,22 @@ module.exports = [
       // `catch (e) {}` is the house idiom for "a failure here changes
       // nothing": the binding and the empty block are both deliberate. So are
       // `[_, value]` and `{ dropped, ...rest }`, which name what they skip.
-      'no-unused-vars': [
-        'error',
-        { caughtErrors: 'none', ignoreRestSiblings: true, destructuredArrayIgnorePattern: '^_' },
-      ],
+      'no-unused-vars': ['error', unusedVars],
       'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+  // Le bot, en TypeScript. La coquille (desktop/) et le service de compte
+  // (cloudflare/) ont leur propre vérification de types.
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
+  {
+    files: ['src/**/*.ts'],
+    languageOptions: { globals: { ...globals.node } },
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { ...unusedVars, argsIgnorePattern: '^_' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      // Un `require` dans une fonction charge un module à la demande (jsdom,
+      // discord-player) ou rompt un cycle : il reste, typé par `import type`.
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   {

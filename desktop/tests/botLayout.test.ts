@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { botEnvironment, isBotRoot, resolveLayout, type ResolveInput } from '../src/main/botLayout';
+import { botEnvironment, isBotRoot, resolveLayout, scriptArgs, type ResolveInput } from '../src/main/botLayout';
 
-function botAt(dir: string, name = 'interactive-music-player'): string {
+function botAt(dir: string, name = 'interactive-music-player', entry = 'index.js'): string {
   mkdirSync(join(dir, 'src'), { recursive: true });
-  writeFileSync(join(dir, 'src', 'index.js'), '');
+  writeFileSync(join(dir, 'src', entry), '');
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }));
   return dir;
 }
@@ -36,6 +36,28 @@ describe('botLayout', () => {
     expect(isBotRoot(root)).toBe(false);
     botAt(root);
     expect(isBotRoot(root)).toBe(true);
+  });
+
+  it('reconnaît aussi un clone en TypeScript (src/index.ts)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'imp-bot-ts-'));
+    botAt(root, 'interactive-music-player', 'index.ts');
+    expect(isBotRoot(root)).toBe(true);
+  });
+
+  it('lance le JavaScript compilé tel quel, et le source TypeScript à travers tsx', () => {
+    const i = input({ packaged: true });
+    const packaged = botAt(join(i.resourcesPath, 'bot'));
+    const layout = resolveLayout(i);
+    expect(scriptArgs(layout, 'index')).toEqual([join(packaged, 'src', 'index.js')]);
+
+    const clone = botAt(mkdtempSync(join(tmpdir(), 'imp-clone-')), 'interactive-music-player', 'index.ts');
+    const fromClone = resolveLayout({ ...i, chosenRoot: clone });
+    expect(scriptArgs(fromClone, 'index')).toEqual(['--import', 'tsx', join(clone, 'src', 'index.ts')]);
+    expect(scriptArgs(fromClone, 'deploy-commands')).toEqual([
+      '--import',
+      'tsx',
+      join(clone, 'src', 'deploy-commands.ts'),
+    ]);
   });
 
   it('le bot livré tourne dans le dossier léger avec le Node d’Electron', () => {

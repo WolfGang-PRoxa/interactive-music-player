@@ -31,7 +31,7 @@ export interface NodeCommand {
 
 export interface Layout {
   origin: Origin;
-  /** Dossier qui porte `src/index.js`. */
+  /** Dossier qui porte `src/index.js` (bot livré) ou `src/index.ts` (clone). */
   codeRoot: string;
   /** Répertoire de travail du bot : `.env` et `data/`. */
   workDir: string;
@@ -44,16 +44,38 @@ export interface Layout {
 
 export const envFile = (layout: Layout): string => join(layout.workDir, '.env');
 export const logsDir = (layout: Layout): string => layout.logDir;
-export const entryPoint = (layout: Layout): string => join(layout.codeRoot, 'src', 'index.js');
+
+const isFile = (file: string): boolean => {
+  try {
+    return statSync(file).isFile();
+  } catch {
+    return false;
+  }
+};
 
 /**
- * Ce dossier est-il un bot lançable ? `src/index.js` et un `package.json` au
- * nom du projet : assez pour écarter un dossier choisi par erreur, sans exiger
- * `node_modules`, que l'application sait installer.
+ * Les arguments de Node qui lancent un script du bot, `index` ou
+ * `deploy-commands`.
+ *
+ * Le bot livré est compilé en JavaScript (`src/index.js`). Un clone porte le
+ * source TypeScript (`src/index.ts`), que Node exécute à travers tsx,
+ * dépendance du bot. Un clone d'avant la conversion n'a que du JavaScript : il
+ * se lance comme avant.
+ */
+export function scriptArgs(layout: Layout, name: 'index' | 'deploy-commands'): string[] {
+  const js = join(layout.codeRoot, 'src', `${name}.js`);
+  if (isFile(js)) return [js];
+  return ['--import', 'tsx', join(layout.codeRoot, 'src', `${name}.ts`)];
+}
+
+/**
+ * Ce dossier est-il un bot lançable ? `src/index.js` ou `src/index.ts` et un
+ * `package.json` au nom du projet : assez pour écarter un dossier choisi par
+ * erreur, sans exiger `node_modules`, que l'application sait installer.
  */
 export function isBotRoot(dir: string): boolean {
   try {
-    if (!statSync(join(dir, 'src', 'index.js')).isFile()) return false;
+    if (!isFile(join(dir, 'src', 'index.js')) && !isFile(join(dir, 'src', 'index.ts'))) return false;
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { name?: unknown };
     return pkg.name === 'interactive-music-player';
   } catch {

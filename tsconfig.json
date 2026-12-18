@@ -1,0 +1,27 @@
+{
+  // Le bot (src/, hors tableau de bord). Vérification seule : tsx exécute le
+  // source en développement, esbuild le regroupe pour l'application
+  // (desktop/scripts/bundle-bot.js). Les deux compilent un fichier à la fois,
+  // d'où isolatedModules.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    // Transition : les fichiers pas encore convertis restent en JS, sans être
+    // vérifiés (pas de checkJs, standard du 21/11).
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["src/**/*"],
+  "exclude": ["src/web/public/**"]
+}

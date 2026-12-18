@@ -21,10 +21,14 @@ const passThrough = process.argv.slice(2).filter((a, i, all) => a !== '--only' &
 let over = 0;
 const summary = [];
 for (const suite of SUITES.filter((s) => only.includes(s))) {
-  const res = cp.spawnSync(process.execPath, [path.join(__dirname, `${suite}.js`), ...passThrough], {
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-  });
+  const res = cp.spawnSync(
+    process.execPath,
+    [...process.execArgv, path.join(__dirname, `${suite}.js`), ...passThrough],
+    {
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    },
+  );
   // Les messages des bibliothèques (youtubei.js…) ne sont pas le rapport.
   const lines = (res.stdout || '').split('\n').filter((l) => !/^\[YOUTUBEJS\]/.test(l));
   process.stdout.write(lines.join('\n'));
