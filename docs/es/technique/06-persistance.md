@@ -26,7 +26,7 @@ caché en memoria que hace fe durante la ejecución.
 
 ## Escritura atómica
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) es el único punto de
+[`utils/atomicJson.ts`](../../../src/utils/atomicJson.ts) es el único punto de
 escritura JSON autorizado.
 
 ### El problema resuelto
@@ -76,7 +76,7 @@ serialización.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.ts) — singleton, ajustes por
+[`Database.ts`](../../../src/database/Database.ts) — singleton, ajustes por
 servidor y listas de reproducción globales.
 
 ### Estructura del archivo
@@ -145,7 +145,7 @@ preferencia permanente, que devolvería sin fin al bot y al panel de control sob
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
+[`PlaybackStateManager.ts`](../../../src/database/PlaybackStateManager.ts) —
 instantánea de reproducción, para retomar allí donde uno se había detenido.
 
 ### Contenido guardado
@@ -155,7 +155,7 @@ posición, cola de espera, historial, modo de repetición, reproducción o pausa
 
 ### Ritmo
 
-Cada 5 segundos (temporizador de [`index.js`](../../../src/index.ts)) y ante cada
+Cada 5 segundos (temporizador de [`index.ts`](../../../src/index.ts)) y ante cada
 evento notable: arranque y fin de pista, adición, cola vacía, cambio de estado
 vocal del bot.
 
@@ -192,7 +192,7 @@ exponencial antes del guardado final. Invocada ante `SIGINT` y ante
 
 ## Almacenamiento de las importaciones
 
-[`uploadService.js`](../../../src/web/uploadService.ts) — véase también
+[`uploadService.ts`](../../../src/web/uploadService.ts) — véase también
 [07 — Seguridad](07-securite.md).
 
 ### Nombrado por huella
@@ -213,7 +213,7 @@ purgan en el arranque mediante `cleanIncomingUploads()`.
 
 ### Nombre mostrado
 
-`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.ts) retira el
+`getCleanFilename()` de [`utils/paths.ts`](../../../src/utils/paths.ts) retira el
 prefijo técnico. Gestiona ambas formas: la huella actual y la marca de tiempo de
 los archivos importados antes de la deduplicación, todavía referenciados por las
 listas de reproducción existentes.

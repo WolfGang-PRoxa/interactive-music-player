@@ -19,7 +19,7 @@
  *
  * ## La synchronisation
  *
- * Trois états par élément (voir items.js) : celui de ce PC, celui du service,
+ * Trois états par élément (voir items.ts) : celui de ce PC, celui du service,
  * et la base — l'empreinte sur laquelle les deux étaient d'accord la dernière
  * fois (`data/sync-state.json`). Ce qui n'a changé que d'un côté passe de
  * l'autre ; ce qui a changé des deux côtés passe par resolveConflict. Un envoi

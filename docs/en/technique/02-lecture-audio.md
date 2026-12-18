@@ -25,7 +25,7 @@ which avoids any system-wide installation.
 
 ## Extractors
 
-Registered at startup in [`index.js`](../../../src/index.ts):
+Registered at startup in [`index.ts`](../../../src/index.ts):
 
 | Extractor | Source | Note |
 |---|---|---|
@@ -42,7 +42,7 @@ Registered at startup in [`index.js`](../../../src/index.ts):
 ### Resolving a request
 
 `searchLocalAwareTrack()` in
-[`handlerUtils.js`](../../../src/web/websocket/handlerUtils.ts) wraps the
+[`handlerUtils.ts`](../../../src/web/websocket/handlerUtils.ts) wraps the
 search:
 
 1. If the request points to an existing file → search forced to
@@ -60,7 +60,7 @@ search:
 ## Playback speed
 
 FFmpeg limits the `atempo` filter to the range `[0.5, 2.0]`. To cover 0.20× to
-3.05×, [`index.js`](../../../src/index.ts) registers 286 filters named
+3.05×, [`index.ts`](../../../src/index.ts) registers 286 filters named
 `speed_<value>` by chaining two `atempo` calls outside that range:
 
 ```js
@@ -95,7 +95,7 @@ volume starts from 0 and reaches `baseVolume` over `fadeinDuration` seconds. The
 
 Applied on stop (`shutdownBot`) and on process shutdown, by
 `fadeOutAndSaveState()` in
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts): 35
+[`PlaybackStateManager.ts`](../../../src/database/PlaybackStateManager.ts): 35
 steps, exponential curve (`factor^2.5`) for a decay perceived as linear.
 
 ### DJ-style crossfade
@@ -134,12 +134,12 @@ track B ──► FFmpeg ──► PCM ──┘   (sum,       (permanent)
 
 | Module | Role |
 |---|---|
-| [`format.js`](../../../src/audio/mix/format.ts) | Exchange format: PCM s16le, 48 kHz, stereo, 20 ms frames |
-| [`input.js`](../../../src/audio/mix/input.ts) | Reduces a track to an FFmpeg input (cache, local file, extractor) |
-| [`MixSource.js`](../../../src/audio/mix/MixSource.ts) | One decoded piece: buffer, gain envelope, filter sweep |
-| [`MixBus.js`](../../../src/audio/mix/MixBus.ts) | The permanent stream: sums the sources frame by frame |
-| [`MixEngine.js`](../../../src/audio/mix/MixEngine.ts) | Per-server orchestration, steering of the discord-player queue |
-| [`playerBridge.js`](../../../src/audio/mix/playerBridge.ts) | Wraps the methods of `GuildQueuePlayerNode` to route them to the bus |
+| [`format.ts`](../../../src/audio/mix/format.ts) | Exchange format: PCM s16le, 48 kHz, stereo, 20 ms frames |
+| [`input.ts`](../../../src/audio/mix/input.ts) | Reduces a track to an FFmpeg input (cache, local file, extractor) |
+| [`MixSource.ts`](../../../src/audio/mix/MixSource.ts) | One decoded piece: buffer, gain envelope, filter sweep |
+| [`MixBus.ts`](../../../src/audio/mix/MixBus.ts) | The permanent stream: sums the sources frame by frame |
+| [`MixEngine.ts`](../../../src/audio/mix/MixEngine.ts) | Per-server orchestration, steering of the discord-player queue |
+| [`playerBridge.ts`](../../../src/audio/mix/playerBridge.ts) | Wraps the methods of `GuildQueuePlayerNode` to route them to the bus |
 
 **Clock.** The bus only produces a frame when the voice player asks for one,
 that is every 20 ms. All the sources therefore advance by the same exact number
@@ -294,7 +294,7 @@ hundred times faster than it consumes. But here we are not listening, we are
 archiving — and FFmpeg, which opens a single request and keeps it open from
 start to finish, lands squarely in that case.
 
-[`rangeStream.js`](../../../src/audio/rangeStream.ts) therefore asks for the
+[`rangeStream.ts`](../../../src/audio/rangeStream.ts) therefore asks for the
 same address piece by piece, with a `Range` header, and sews the responses back
 into a single stream. No request stays open long enough to be throttled, and
 FFmpeg receives the whole thing on its standard input without knowing where it
@@ -379,7 +379,7 @@ LUFS (EBU R128) measures *perceived* loudness, not amplitude: two files at the
 same LUFS are heard at the same level, whatever their dynamics. Three modules
 share the subject, and the separation matters.
 
-[`loudness.js`](../../../src/audio/loudness.ts) only does the conversion: it
+[`loudness.ts`](../../../src/audio/loudness.ts) only does the conversion: it
 knows neither FFmpeg nor the audio path. A track carries a **measurement**
 (`measured`, `peak`) and, possibly, a **target** (`target`); the gain in
 decibels is their difference, bounded. Without a measurement the gain is zero —
@@ -423,6 +423,6 @@ scan used by the `/playlist` command: recursive traversal, filtering on
 `config.supportedExtensions`, sorting by name, optional Fisher-Yates shuffle.
 
 The recognised extensions are declared in
-[`config.js`](../../../src/config.ts): `supportedExtensions` for audio,
+[`config.ts`](../../../src/config.ts): `supportedExtensions` for audio,
 `supportedVideoExtensions` for video. These lists also serve the path security
 guard rail ([07 — Security](07-securite.md)).

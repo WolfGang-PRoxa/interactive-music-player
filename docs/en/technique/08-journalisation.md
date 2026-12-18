@@ -6,8 +6,8 @@
 
 ## Usage
 
-```js
-const log = require('../utils/logger');   // path relative to the file
+```ts
+import log from '../utils/logger';   // path relative to the file
 
 log.debug('[Ducking Debug] Détection parole - Début');
 log.info('[Player] ▶ En lecture : ' + track.title);
@@ -40,7 +40,7 @@ Output of severity `warn` and above goes to `stderr`, the rest to `stdout`.
 
 ## What this module replaced
 
-Previously, [`WebServer.js`](../../../src/web/WebServer.ts) **replaced
+Previously, [`WebServer.ts`](../../../src/web/WebServer.ts) **replaced
 `console.log`, `console.warn`, `console.error` and `console.info`** when the
 module was loaded, in order to capture messages and send them to the dashboard.
 Two flaws followed from this.
@@ -110,7 +110,7 @@ displayed nothing usable for diagnosing a breakdown.
 ### Writing to disk
 
 A single file, rotated, following the "Errors and logs" standard of the
-author's apps ([`logCore.js`](../../../src/utils/logCore.ts)):
+author's apps ([`logCore.ts`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, then `.1.log` and `.2.log`: about 1 MB each,
   three files at most; beyond that, the oldest goes;
@@ -151,7 +151,7 @@ The logs of versions 0.1.0 and earlier (one file per start, `latest.log`,
 ## Configuration
 
 `log.configure()` is called once, when
-[`WebServer.js`](../../../src/web/WebServer.ts) loads:
+[`WebServer.ts`](../../../src/web/WebServer.ts) loads:
 
 ```js
 log.configure({
@@ -164,7 +164,7 @@ log.configure({
 
 `IMP_LOG_DIR` is set by the desktop app. Without a call to `configure()`, the
 logger only writes to the standard output. That is the case for
-[`deploy-commands.js`](../../../src/deploy-commands.ts), which does not load the
+[`deploy-commands.ts`](../../../src/deploy-commands.ts), which does not load the
 web server.
 
 ---
@@ -186,10 +186,10 @@ guest), and the notification offers "Open the log" in the app's window,
 "Report a problem", in the settings and on the app's failure screens, opens the
 repository's "New issue" page filled with the version, the system and — for the
 owner only — the last 40 lines of the log
-([`report.js`](../../../src/web/report.ts), route `/api/report`).
+([`report.ts`](../../../src/web/report.ts), route `/api/report`).
 
 Unexpected errors are all caught: the bot's
-([`index.js`](../../../src/index.ts), which writes them and then stops), those
+([`index.ts`](../../../src/index.ts), which writes them and then stops), those
 of the app's main process and windows
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), the browser's
 (`clientErrors.js`).

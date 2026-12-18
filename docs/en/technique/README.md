@@ -21,7 +21,7 @@ This folder is for people who modify the code. For everyday use, see the
 | [06 — Persistence](06-persistance.md) | Settings, playback state, atomic writes, import storage |
 | [07 — Security](07-securite.md) | Authentication, path restriction, ceilings |
 | [08 — Logging](08-journalisation.md) | Logger, levels, broadcast to the dashboard |
-| [09 — Configuration](09-configuration.md) | Environment variables, `config.js`, command deployment |
+| [09 — Configuration](09-configuration.md) | Environment variables, `config.ts`, command deployment |
 | [10 — Versions](10-versions.md) | One version per app, all-in-one updates, where data lives |
 | [11 — Remote access](11-acces-distant.md) | Cloudflare tunnel, OAuth return relay, `PUBLIC_URL`, control sharing |
 | [12 — Tests](12-tests.md) | The suites in `tests/`, what they cover, how to write one |
@@ -75,9 +75,12 @@ The server broadcasts a complete state; the client displays it. Every client
 action is a WebSocket message that modifies the server state, which then
 rebroadcasts.
 
-**Nothing is transpiled.**
-CommonJS on the server, global scripts in the browser. No bundler, no
-TypeScript. Frontend files are served as-is by Express.
+**The bot is TypeScript, the dashboard plain JavaScript.**
+The server (`src/`, apart from `web/public/`) is written in strict TypeScript.
+In development, `npm start` runs it through tsx, with no build step; the
+desktop app ships it bundled into a single JavaScript file by esbuild
+(`desktop/scripts/bundle-bot.js`). The dashboard stays as global scripts in the
+browser, served as-is by Express, with no bundler.
 
 ---
 
@@ -85,8 +88,11 @@ TypeScript. Frontend files are served as-is by Express.
 
 - **Language**: comments, logs and documentation in French; identifiers in
   English.
-- **Modules**: CommonJS (`require`). Singletons are exported already
-  instantiated (`module.exports = new Foo()`).
+- **Modules**: `import`/`export`. Singletons are exported already
+  instantiated (`export default`). A module loaded on demand, or that would
+  close a cycle, comes through a typed `require()`
+  (`require('./x') as typeof import('./x')`). Types shared between modules
+  live in `src/types/`.
 - **Logging**: never `console.*`, always `log.debug|info|success|warn|error`
   (see [08 — Logging](08-journalisation.md)).
 - **Disk paths exposed to the client**: never raw, always through

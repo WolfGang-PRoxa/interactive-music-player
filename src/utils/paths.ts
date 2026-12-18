@@ -1,7 +1,7 @@
 /**
  * paths — Utilitaires de comparaison et de nommage de chemins de pistes.
  *
- * À ne pas confondre avec mediaPaths.js, qui décide si un chemin peut être
+ * À ne pas confondre avec mediaPaths.ts, qui décide si un chemin peut être
  * servi au client. Ici, il ne s'agit que de comparer et de nettoyer.
  */
 

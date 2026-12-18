@@ -26,7 +26,7 @@ that is authoritative while the process runs.
 
 ## Atomic writing
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) is the only authorised
+[`utils/atomicJson.ts`](../../../src/utils/atomicJson.ts) is the only authorised
 JSON write point.
 
 ### The problem solved
@@ -75,7 +75,7 @@ serialisation.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.ts) — singleton, per-server
+[`Database.ts`](../../../src/database/Database.ts) — singleton, per-server
 settings and global playlists.
 
 ### Structure of the file
@@ -144,7 +144,7 @@ back to it — see
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
+[`PlaybackStateManager.ts`](../../../src/database/PlaybackStateManager.ts) —
 playback snapshot, to pick up where things were left off.
 
 ### Content saved
@@ -154,7 +154,7 @@ position, queue, history, repeat mode, playing or paused.
 
 ### Rhythm
 
-Every 5 seconds (timer in [`index.js`](../../../src/index.ts)) and on every
+Every 5 seconds (timer in [`index.ts`](../../../src/index.ts)) and on every
 notable event: start and end of a track, addition, empty queue, change of the
 bot's voice state.
 
@@ -191,7 +191,7 @@ exponential curve before the final save. Called on `SIGINT` and on
 
 ## Storage of imports
 
-[`uploadService.js`](../../../src/web/uploadService.ts) — see also
+[`uploadService.ts`](../../../src/web/uploadService.ts) — see also
 [07 — Security](07-securite.md).
 
 ### Naming by fingerprint
@@ -212,7 +212,7 @@ library. Orphans from an abrupt stop are purged at startup by
 
 ### Displayed name
 
-`getCleanFilename()` from [`utils/paths.js`](../../../src/utils/paths.ts) strips
+`getCleanFilename()` from [`utils/paths.ts`](../../../src/utils/paths.ts) strips
 the technical prefix. It handles both forms: the current fingerprint and the
 timestamp of files imported before deduplication, still referenced by existing
 playlists.

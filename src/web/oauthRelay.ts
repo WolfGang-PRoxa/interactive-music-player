@@ -6,7 +6,7 @@
  *
  * Discord n'accepte de renvoyer un visiteur que sur une URL de rappel déclarée
  * à l'avance, au caractère près, dans le portail de l'application. Or le
- * partage rapide (voir cloudflare.js) reçoit une adresse neuve à chaque
+ * partage rapide (voir cloudflare.ts) reçoit une adresse neuve à chaque
  * lancement — `https://<mots-au-hasard>.trycloudflare.com` — et rien ne permet
  * de la déclarer d'avance. Il faudrait retourner au portail à chaque démarrage.
  *

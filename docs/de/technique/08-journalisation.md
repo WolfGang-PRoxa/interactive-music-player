@@ -6,8 +6,8 @@
 
 ## Verwendung
 
-```js
-const log = require('../utils/logger');   // Pfad relativ zur Datei
+```ts
+import log from '../utils/logger';   // Pfad relativ zur Datei
 
 log.debug('[Ducking Debug] Détection parole - Début');
 log.info('[Player] ▶ En lecture : ' + track.title);
@@ -41,7 +41,7 @@ Ausgaben der Schwere `warn` und darüber gehen auf `stderr`, die übrigen auf
 
 ## Was dieses Modul ersetzt hat
 
-Früher **ersetzte** [`WebServer.js`](../../../src/web/WebServer.ts) beim Laden
+Früher **ersetzte** [`WebServer.ts`](../../../src/web/WebServer.ts) beim Laden
 des Moduls **`console.log`, `console.warn`, `console.error` und
 `console.info`**, um die Meldungen aufzufangen und ans Dashboard zu schicken.
 Daraus folgten zwei Mängel.
@@ -115,7 +115,7 @@ eine Störung einzugrenzen.
 ### Schreiben auf die Festplatte
 
 Eine einzige Datei, rotiert, nach dem Standard „Fehler und Protokolle“ der Apps
-des Autors ([`logCore.js`](../../../src/utils/logCore.ts)):
+des Autors ([`logCore.ts`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, dann `.1.log` und `.2.log`: je etwa 1 MB,
   höchstens drei Dateien; darüber hinaus entfällt die älteste;
@@ -156,7 +156,7 @@ Die Protokolle der Versionen 0.1.0 und früher (eine Datei pro Start,
 ## Konfiguration
 
 `log.configure()` wird einmal aufgerufen, beim Laden von
-[`WebServer.js`](../../../src/web/WebServer.ts):
+[`WebServer.ts`](../../../src/web/WebServer.ts):
 
 ```js
 log.configure({
@@ -169,7 +169,7 @@ log.configure({
 
 `IMP_LOG_DIR` setzt die Desktop-App. Ohne Aufruf von `configure()` schreibt der
 Logger nur auf die Standardausgabe. Das ist bei
-[`deploy-commands.js`](../../../src/deploy-commands.ts) der Fall, das den
+[`deploy-commands.ts`](../../../src/deploy-commands.ts) der Fall, das den
 Webserver nicht lädt.
 
 ---
@@ -191,10 +191,10 @@ einen Gast nur dessen erste Zeile, ohne Pfade), und die Benachrichtigung bietet
 „Problem melden“, in den Einstellungen und auf den Fehlerbildschirmen der App,
 öffnet die „New issue“-Seite des Repositorys, ausgefüllt mit Version, System
 und — nur für den Besitzer — den letzten 40 Zeilen des Protokolls
-([`report.js`](../../../src/web/report.ts), Route `/api/report`).
+([`report.ts`](../../../src/web/report.ts), Route `/api/report`).
 
 Unerwartete Fehler werden alle erfasst: die des Bots
-([`index.js`](../../../src/index.ts), der sie schreibt und dann anhält), die des
+([`index.ts`](../../../src/index.ts), der sie schreibt und dann anhält), die des
 Hauptprozesses der App und ihrer Fenster
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), die des Browsers
 (`clientErrors.js`).

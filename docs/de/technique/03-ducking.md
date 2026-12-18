@@ -140,8 +140,8 @@ Sprechenden und geht nur an jene Dashboards, die den vom Bot abgehörten Kanal
 anzeigen.
 
 Diese Meldung war zerbrochen: der Code rief
-`WebServer.instance.broadcastState()` auf, während `require('../web/WebServer')`
-**die Instanz** liefert, wobei `instance` eine statische Eigenschaft der Klasse
+`WebServer.instance.broadcastState()` auf, während das Modul `WebServer`
+**die Instanz** exportiert, wobei `instance` eine statische Eigenschaft der Klasse
 ist — also stets `undefined`. Es ging keinerlei Benachrichtigung hinaus. Das
 Dashboard erfuhr erst beim nächsten aus anderem Grund gesendeten Zustand, wer
 sprach, daher eine Fläche „Sprachaktivität", die sich fast nie regte. Bei
@@ -256,7 +256,7 @@ Ausblendungen sowie die DJ-Übergänge, über unmittelbare Aufrufe von `_fadeTo(
 | `baseVolume` | `70` | Lautstärke außerhalb des Sprechens |
 
 Änderbar über `/ducking …`, `/volume` oder das Dashboard. Die Vorgabekonstanten
-leben in [`config.js`](../../../src/config.ts), die tatsächlichen Werte in
+leben in [`config.ts`](../../../src/config.ts), die tatsächlichen Werte in
 `data/settings.json`.
 
 ---

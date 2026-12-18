@@ -303,12 +303,13 @@ Détail et exemples dans le [guide utilisateur](docs/fr/GUIDE.md#référence-com
 
 ```
 src/
-├── index.js          Point d'entrée : client Discord, lecteur, arrêt propre
-├── config.js         Constantes et valeurs par défaut
+├── index.ts          Point d'entrée : client Discord, lecteur, arrêt propre
+├── config.ts         Constantes et valeurs par défaut
 ├── audio/            Ducking, volume, événements du lecteur, préchargement
 ├── broadcast/        Modes de diffusion, salons personnels
 ├── commands/         Commandes slash
 ├── database/         Réglages et état de lecture
+├── types/            Types partagés entre modules
 ├── utils/            Journalisation, JSON atomique, chemins, durées
 └── web/              Serveur HTTP + WebSocket, API, tableau de bord
 
@@ -328,20 +329,20 @@ Arborescence détaillée et carte des dépendances :
 
 ## Développement
 
-| Commande               | Effet                                                       |
-| ---------------------- | ----------------------------------------------------------- |
-| `npm install`          | Installe les dépendances (FFmpeg et yt-dlp compris)         |
-| `npm start`            | Démarre le bot                                              |
-| `npm run dev`          | Démarre avec redémarrage au changement de fichier           |
-| `npm run deploy`       | Enregistre les commandes slash auprès de Discord            |
-| `npm test`             | Lance tous les tests automatisés                            |
-| `npm run check`        | Vérifie la mise en forme (Prettier) et le code (ESLint)     |
-| `npm run format`       | Met en forme tout le projet avec Prettier                   |
-| `npm run lint`         | Lance ESLint seul                                           |
-| `npm run update-ytdlp` | Met à jour yt-dlp                                           |
-| `Start bot.vbs`        | _(Windows)_ Démarre le bot sans console, par double-clic    |
-| `Create shortcut.vbs`  | _(Windows)_ Assistant de création du raccourci de lancement |
-| `tools/start-bot.vbs`  | _(Windows)_ Cible du raccourci : démarrage sans console     |
+| Commande               | Effet                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `npm install`          | Installe les dépendances (FFmpeg et yt-dlp compris)                             |
+| `npm start`            | Démarre le bot                                                                  |
+| `npm run dev`          | Démarre avec redémarrage au changement de fichier                               |
+| `npm run deploy`       | Enregistre les commandes slash auprès de Discord                                |
+| `npm test`             | Lance tous les tests automatisés                                                |
+| `npm run check`        | Vérifie la mise en forme (Prettier), le code (ESLint) et les types (TypeScript) |
+| `npm run format`       | Met en forme tout le projet avec Prettier                                       |
+| `npm run lint`         | Lance ESLint seul                                                               |
+| `npm run update-ytdlp` | Met à jour yt-dlp                                                               |
+| `Start bot.vbs`        | _(Windows)_ Démarre le bot sans console, par double-clic                        |
+| `Create shortcut.vbs`  | _(Windows)_ Assistant de création du raccourci de lancement                     |
+| `tools/start-bot.vbs`  | _(Windows)_ Cible du raccourci : démarrage sans console                         |
 
 L'intégration continue lance `npm run check` et `npm test` à chaque push. Le
 dernier étage du test de fumée démarre le vrai bot : il demande un

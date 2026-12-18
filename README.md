@@ -290,12 +290,13 @@ Details and examples in the [user guide](docs/en/GUIDE.md#complete-discord-comma
 
 ```
 src/
-├── index.js          Entry point: Discord client, player, clean shutdown
-├── config.js         Constants and default values
+├── index.ts          Entry point: Discord client, player, clean shutdown
+├── config.ts         Constants and default values
 ├── audio/            Ducking, volume, player events, preloading
 ├── broadcast/        Broadcast modes, personal channels
 ├── commands/         Slash commands
 ├── database/         Settings and playback state
+├── types/            Types shared between modules
 ├── utils/            Logging, atomic JSON, paths, durations
 └── web/              HTTP + WebSocket server, API, dashboard
 
@@ -315,20 +316,20 @@ Detailed tree and dependency map:
 
 ## Development
 
-| Command                | Effect                                                        |
-| ---------------------- | ------------------------------------------------------------- |
-| `npm install`          | Installs the dependencies (FFmpeg and yt-dlp included)        |
-| `npm start`            | Starts the bot                                                |
-| `npm run dev`          | Starts with a restart on every file change                    |
-| `npm run deploy`       | Registers the slash commands with Discord                     |
-| `npm test`             | Runs all the automated tests                                  |
-| `npm run check`        | Checks formatting (Prettier) and code (ESLint)                |
-| `npm run format`       | Formats the whole project with Prettier                       |
-| `npm run lint`         | Runs ESLint alone                                             |
-| `npm run update-ytdlp` | Updates yt-dlp                                                |
-| `Start bot.vbs`        | _(Windows)_ Starts the bot without a console, by double-click |
-| `Create shortcut.vbs`  | _(Windows)_ Wizard that creates the launch shortcut           |
-| `tools/start-bot.vbs`  | _(Windows)_ The shortcut's target: starts without a console   |
+| Command                | Effect                                                             |
+| ---------------------- | ------------------------------------------------------------------ |
+| `npm install`          | Installs the dependencies (FFmpeg and yt-dlp included)             |
+| `npm start`            | Starts the bot                                                     |
+| `npm run dev`          | Starts with a restart on every file change                         |
+| `npm run deploy`       | Registers the slash commands with Discord                          |
+| `npm test`             | Runs all the automated tests                                       |
+| `npm run check`        | Checks formatting (Prettier), code (ESLint) and types (TypeScript) |
+| `npm run format`       | Formats the whole project with Prettier                            |
+| `npm run lint`         | Runs ESLint alone                                                  |
+| `npm run update-ytdlp` | Updates yt-dlp                                                     |
+| `Start bot.vbs`        | _(Windows)_ Starts the bot without a console, by double-click      |
+| `Create shortcut.vbs`  | _(Windows)_ Wizard that creates the launch shortcut                |
+| `tools/start-bot.vbs`  | _(Windows)_ The shortcut's target: starts without a console        |
 
 Continuous integration runs `npm run check` and `npm test` on every push. The
 last stage of the smoke test starts the real bot: it needs a `DISCORD_TOKEN` in

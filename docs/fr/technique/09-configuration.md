@@ -12,7 +12,7 @@
 | Constantes applicatives | [`src/config.ts`](../../../src/config.ts) | Non — valeurs par défaut au code |
 | Réglages par serveur | `data/settings.json` | Oui — commandes ou tableau de bord |
 
-`config.js` ne contient que des **valeurs par défaut** : dès qu'un serveur est
+`config.ts` ne contient que des **valeurs par défaut** : dès qu'un serveur est
 connu, ses réglages effectifs vivent dans `settings.json` (voir
 [06 — Persistance](06-persistance.md)).
 
@@ -94,7 +94,7 @@ extracteur correspondant n'est installé ni enregistré. Ce sont des reliquats.
 
 ---
 
-## config.js
+## config.ts
 
 ```js
 ducking: {
@@ -141,7 +141,7 @@ client (voir [07 — Sécurité](07-securite.md)).
 ## Réglages par serveur
 
 Valeurs par défaut définies dans `_defaults()` de
-[`Database.js`](../../../src/database/Database.ts). Ajouter une clé ici suffit :
+[`Database.ts`](../../../src/database/Database.ts). Ajouter une clé ici suffit :
 tous les serveurs existants en héritent, `getSettings()` fusionnant les défauts à
 chaque lecture.
 
@@ -232,7 +232,7 @@ côté vide laisse la lecture s'arrêter, comme auparavant.
 
 Le sous-objet `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) est réglé depuis le tableau de bord mais **consommé côté
-serveur** par [`PreloadManager.js`](../../../src/audio/PreloadManager.ts) : la
+serveur** par [`PreloadManager.ts`](../../../src/audio/PreloadManager.ts) : la
 valeur doit donc vivre ici, et non dans le seul `localStorage` du navigateur.
 
 Les trois compteurs vont de 0 à 5, plus un dernier cran qui ne compte plus et
@@ -256,7 +256,7 @@ est un dans aucun monde. Il se relit comme `Infinity`, que les `slice(0, n)` et
 
 ### Déploiement des commandes
 
-[`deploy-commands.js`](../../../src/deploy-commands.ts) collecte les commandes de
+[`deploy-commands.ts`](../../../src/deploy-commands.ts) collecte les commandes de
 `src/commands/` et les enregistre **globalement**. La propagation peut prendre
 jusqu'à une heure. Pour un test immédiat, définir `GUILD_ID` dans `.env` : les
 commandes sont alors enregistrées sur ce seul serveur, sans délai.
@@ -281,7 +281,7 @@ nécessite pas.
 | `/broadcast` | `mode` — `everyone` ou `personal` | **Administrateur** |
 
 Les vérifications de droits utilisent
-[`utils/permissions.js`](../../../src/utils/permissions.ts).
+[`utils/permissions.ts`](../../../src/utils/permissions.ts).
 
 ---
 

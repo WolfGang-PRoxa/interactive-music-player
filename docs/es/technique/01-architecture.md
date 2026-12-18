@@ -8,77 +8,79 @@
 
 ```
 src/
-├── index.js                  Punto de entrada: cliente Discord, player, ducking, parada
-├── config.js                 Constantes y valores predeterminados (no modificados en ejecución)
-├── deploy-commands.js        Script de registro de los comandos de barra
+├── index.ts                  Punto de entrada: cliente Discord, player, ducking, parada
+├── config.ts                 Constantes y valores predeterminados (no modificados en ejecución)
+├── deploy-commands.ts        Script de registro de los comandos de barra
 │
 ├── audio/
-│   ├── PlaybackSession.js    Estado de reproducción por servidor (esquema declarado)
-│   ├── DuckingManager.js     Detección de voz → gobierno del volumen
-│   ├── VolumeController.js   Fundidos progresivos sobre el nodo de audio
-│   ├── PlayerEvents.js       Escuchadores de eventos de discord-player
-│   ├── PresenceManager.js    Llegada y salida del bot según la ocupación del canal
-│   ├── PreloadManager.js     Caché en disco de las pistas remotas
-│   ├── rangeStream.js        Descarga por tramos, para sortear la limitación
-│   ├── LocalFilePlayer.js    Utilidades de escaneo de carpetas de audio
-│   ├── LoudnessAnalyzer.js   Medición LUFS de un archivo, mediante FFmpeg
-│   ├── loudness.js           Medición + objetivo → ganancia, sin saber nada de audio
-│   ├── channelQueue.js       La cola, ordenada canal de voz por canal de voz
-│   ├── transitions.js        Desvíos colocados entre dos títulos de una lista
-│   ├── videoSource.js        Resolución del flujo de imagen de una pista
-│   ├── playbackSettings.js   Velocidad y efectos de mezcla, sea cual sea la vía de audio
+│   ├── PlaybackSession.ts    Estado de reproducción por servidor (esquema declarado)
+│   ├── DuckingManager.ts     Detección de voz → gobierno del volumen
+│   ├── VolumeController.ts   Fundidos progresivos sobre el nodo de audio
+│   ├── PlayerEvents.ts       Escuchadores de eventos de discord-player
+│   ├── PresenceManager.ts    Llegada y salida del bot según la ocupación del canal
+│   ├── PreloadManager.ts     Caché en disco de las pistas remotas
+│   ├── rangeStream.ts        Descarga por tramos, para sortear la limitación
+│   ├── LocalFilePlayer.ts    Utilidades de escaneo de carpetas de audio
+│   ├── LoudnessAnalyzer.ts   Medición LUFS de un archivo, mediante FFmpeg
+│   ├── loudness.ts           Medición + objetivo → ganancia, sin saber nada de audio
+│   ├── channelQueue.ts       La cola, ordenada canal de voz por canal de voz
+│   ├── transitions.ts        Desvíos colocados entre dos títulos de una lista
+│   ├── videoSource.ts        Resolución del flujo de imagen de una pista
+│   ├── playbackSettings.ts   Velocidad y efectos de mezcla, sea cual sea la vía de audio
 │   └── mix/                  Bus de mezcla: la difusión común, dos pistas superponibles
-│       ├── format.js         Formato de intercambio PCM y troceado en tramas
-│       ├── input.js          Resolución de una pista en entrada FFmpeg
-│       ├── MixSource.js      Una canción decodificada, con ganancia y filtro
-│       ├── MixBus.js         El flujo permanente enviado a Discord
-│       ├── MixEngine.js      Orquestación por servidor y gobierno de la cola
-│       ├── playerBridge.js   Encaminamiento de los métodos del reproductor hacia el bus
-│       └── index.js          Registro de los buses, uno por servidor
+│       ├── format.ts         Formato de intercambio PCM y troceado en tramas
+│       ├── input.ts          Resolución de una pista en entrada FFmpeg
+│       ├── MixSource.ts      Una canción decodificada, con ganancia y filtro
+│       ├── MixBus.ts         El flujo permanente enviado a Discord
+│       ├── MixEngine.ts      Orquestación por servidor y gobierno de la cola
+│       ├── playerBridge.ts   Encaminamiento de los métodos del reproductor hacia el bus
+│       └── index.ts          Registro de los buses, uno por servidor
 │
 ├── broadcast/
-│   └── BroadcastManager.js   Modos de difusión, canales personales
+│   └── BroadcastManager.ts   Modos de difusión, canales personales
 │
 ├── commands/                 Comandos de barra de Discord (uno por archivo)
 │
 ├── database/
-│   ├── Database.js           Ajustes por servidor + listas de reproducción globales
-│   └── PlaybackStateManager.js  Instantánea y restauración de la reproducción
+│   ├── Database.ts           Ajustes por servidor + listas de reproducción globales
+│   └── PlaybackStateManager.ts  Instantánea y restauración de la reproducción
 │
 ├── utils/
-│   ├── logger.js             Registro de la aplicación
-│   ├── atomicJson.js         Lectura/escritura JSON resistentes a los fallos
-│   ├── mediaPaths.js         Salvaguarda de las rutas servidas al cliente
-│   ├── downloadDir.js        Carpeta donde se escriben los archivos descargados
-│   ├── downloadFormats.js    Contenedores ofrecidos → argumentos de FFmpeg
-│   ├── mp3.js                Análisis de un MP3 parcial, para reanudar una precarga
-│   ├── artwork.js            Carátula de reserva, servida por el bot y no por un tercero
-│   ├── setAsideQueue.js      Cola apartada por una lista de reproducción
-│   ├── historyOrder.js       Reinserción de un historial en una cola LIFO
-│   ├── paths.js              Comparación y limpieza de rutas
-│   ├── duration.js           Formateo y análisis de las duraciones
-│   ├── version.js            Versión en curso, leída de package.json
-│   ├── dataDirs.js           Carpetas de los datos ligeros y pesados
-│   ├── embeds.js             Recuadros de Discord
-│   └── permissions.js        Verificaciones de permisos de Discord
+│   ├── logger.ts             Registro de la aplicación
+│   ├── atomicJson.ts         Lectura/escritura JSON resistentes a los fallos
+│   ├── mediaPaths.ts         Salvaguarda de las rutas servidas al cliente
+│   ├── downloadDir.ts        Carpeta donde se escriben los archivos descargados
+│   ├── downloadFormats.ts    Contenedores ofrecidos → argumentos de FFmpeg
+│   ├── mp3.ts                Análisis de un MP3 parcial, para reanudar una precarga
+│   ├── artwork.ts            Carátula de reserva, servida por el bot y no por un tercero
+│   ├── setAsideQueue.ts      Cola apartada por una lista de reproducción
+│   ├── historyOrder.ts       Reinserción de un historial en una cola LIFO
+│   ├── paths.ts              Comparación y limpieza de rutas
+│   ├── duration.ts           Formateo y análisis de las duraciones
+│   ├── version.ts            Versión en curso, leída de package.json
+│   ├── dataDirs.ts           Carpetas de los datos ligeros y pesados
+│   ├── embeds.ts             Recuadros de Discord
+│   └── permissions.ts        Verificaciones de permisos de Discord
+│
+├── types/                  Tipos compartidos entre módulos
 │
 └── web/
-    ├── WebServer.js          Servidor HTTP + WebSocket, agregación del estado
-    ├── auth.js               Testigo de acceso (HTTP y WebSocket)
-    ├── oauth.js              Recorrido OAuth2 de Discord
-    ├── sessions.js           Sesiones de pestaña, de corta duración
-    ├── owner.js              Cuenta propietaria de la instalación
-    ├── guests.js             Libro de los invitados ya venidos
-    ├── permissions.js        Lo que un invitado tiene derecho a hacer
-    ├── cloudflare.js         Publicación del panel en internet
-    ├── oauthRelay.js         Relé de retorno OAuth del uso compartido rápido
-    ├── uploadService.js      Recepción e integración de los archivos importados
-    ├── chunkedUpload.js      Archivos enviados en trozos, recompuestos
-    ├── routes/api.js         Rutas HTTP (stream, download, upload, video-info)
-    ├── routes/auth.js        Recorrido de autenticación de un invitado
+    ├── WebServer.ts          Servidor HTTP + WebSocket, agregación del estado
+    ├── auth.ts               Testigo de acceso (HTTP y WebSocket)
+    ├── oauth.ts              Recorrido OAuth2 de Discord
+    ├── sessions.ts           Sesiones de pestaña, de corta duración
+    ├── owner.ts              Cuenta propietaria de la instalación
+    ├── guests.ts             Libro de los invitados ya venidos
+    ├── permissions.ts        Lo que un invitado tiene derecho a hacer
+    ├── cloudflare.ts         Publicación del panel en internet
+    ├── oauthRelay.ts         Relé de retorno OAuth del uso compartido rápido
+    ├── uploadService.ts      Recepción e integración de los archivos importados
+    ├── chunkedUpload.ts      Archivos enviados en trozos, recompuestos
+    ├── routes/api.ts         Rutas HTTP (stream, download, upload, video-info)
+    ├── routes/auth.ts        Recorrido de autenticación de un invitado
     ├── websocket/
-    │   ├── wsHandler.js      Enrutador de los mensajes WebSocket
-    │   ├── handlerUtils.js   Ayudantes compartidos por los handlers
+    │   ├── wsHandler.ts      Enrutador de los mensajes WebSocket
+    │   ├── handlerUtils.ts   Ayudantes compartidos por los handlers
     │   └── handlers/         Un módulo por dominio + tabla de enrutamiento
     └── public/               Frontend servido tal cual (HTML, CSS, JS)
 ```
@@ -299,7 +301,7 @@ Las flechas van del consumidor hacia el proveedor.
               (logger, atomicJson, paths, duration, mediaPaths)
 ```
 
-`utils/` no depende de nada más que de `config.js`. Es la capa hoja: todo puede
+`utils/` no depende de nada más que de `config.ts`. Es la capa hoja: todo puede
 importarla sin riesgo de ciclo.
 
 **Existen dos ciclos**, resueltos mediante `require()` diferidos en el interior
@@ -310,6 +312,12 @@ de las funciones:
 
 Estos `require()` en línea son deliberados. Desplazarlos a la cabecera del
 archivo provocaría importaciones circulares sin resolver.
+
+`src/index.ts` carga también sus módulos mediante `require()`, por otra razón:
+su orden importa (ventanas ocultas en Windows, luego `.env`, luego `file-type`,
+luego los accesores de `GuildQueue`), y unos `import` subirían todos a la
+cabecera del archivo. Estos `require()` están tipados
+(`require('./x') as typeof import('./x')`).
 
 ---
 
@@ -428,12 +436,12 @@ colisiones) ya está conseguido.
 
 **Añadir un comando de Discord** — crear un archivo en `src/commands/` que
 exporte `{ data, execute }`, y luego relanzar `npm run deploy`. El cargador de
-[`index.js`](../../../src/index.ts) contiene un caso particular escrito a mano
+[`index.ts`](../../../src/index.ts) contiene un caso particular escrito a mano
 para `queue.js`, que exporta cinco comandos.
 
 **Añadir un mensaje WebSocket** — véase
 [05 — Panel de control](05-tableau-de-bord.md#añadir-un-mensaje).
 
 **Añadir un ajuste persistente** — añadirlo a `_defaults()` en
-[`Database.js`](../../../src/database/Database.ts); los servidores ya
+[`Database.ts`](../../../src/database/Database.ts); los servidores ya
 registrados heredan automáticamente el valor predeterminado en la lectura.

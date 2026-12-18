@@ -137,7 +137,7 @@ message ne porte que la liste des locuteurs, et n'est adressé qu'aux tableaux d
 bord affichant le salon que le bot écoute.
 
 Cette remontée était rompue : le code appelait `WebServer.instance.broadcastState()`
-alors que `require('../web/WebServer')` rend **l'instance**, `instance` étant une
+alors que le module `WebServer` exporte **l'instance**, `instance` étant une
 propriété statique posée sur la classe — donc toujours `undefined`. Aucune
 notification ne partait. Le tableau de bord n'apprenait qui parlait qu'au
 prochain état diffusé pour une autre raison, d'où une boîte « Activité vocale »
@@ -251,7 +251,7 @@ sortie et les enchaînements DJ, via des appels directs à `_fadeTo()`.
 | `baseVolume` | `70` | Volume hors parole |
 
 Modifiables par `/ducking …`, `/volume` ou le tableau de bord. Les constantes de
-défaut vivent dans [`config.js`](../../../src/config.ts), les valeurs effectives
+défaut vivent dans [`config.ts`](../../../src/config.ts), les valeurs effectives
 dans `data/settings.json`.
 
 ---

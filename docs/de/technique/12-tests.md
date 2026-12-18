@@ -28,12 +28,19 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-Das passt zum Rest des Projekts — nichts wird übersetzt, nichts gebündelt — und
+Das passt zum Dashboard — weder übersetzt noch gebündelt — und
 folgt einem wirklichen Zwang: das Wesentliche dessen, was hier zu erproben ist,
 ist Browser-JavaScript, das ohne Module ausgeliefert wird und über
 `window.MusicPlayer` verkehrt. Ein Rahmenwerk, das ES-Importe voraussetzt, hätte
 damit nichts zu schaffen. Die Frontend-Suiten laden die Datei daher, werten sie
 in einem von Hand vorbereiteten Kontext aus und schauen, was sie ablegt.
+
+**Die Suiten bleiben in JavaScript.** `npm test` startet sie über tsx
+(`node --import tsx tests/<Name>.js`), sodass sie die TypeScript-Module des Bots
+per `require()` laden können; ein Modul, das einen einzigen Wert exportiert
+(`export default`), wird über `.default` gelesen. Eine Suite, die einen
+Ausschnitt einer TypeScript-Quelle in einem `vm`-Kontext auswertet, schickt ihn
+zuerst durch `tests/support/stripTypes.js`.
 
 **Eine Suite erzählt, warum es sie gibt.** Der Kopf jeder Datei beschreibt den
 Mangel, den sie fängt, und was dieser Mangel gekostet hat. Das ist der Teil, den
@@ -137,7 +144,7 @@ dreißig Suiten fallen, und die erste zu lesen ist nützlicher, als durch die
    hat. Nicht, was der Code tut: was ohne sie zerbrach.
 3. Den obigen Zähler `check()` übernehmen und mit
    `process.exit(failed === 0 ? 0 : 1)` enden.
-4. `"test:<Name>": "node tests/<Name>.js"` in `package.json` ergänzen **und** es
+4. `"test:<Name>": "node --import tsx tests/<Name>.js"` in `package.json` ergänzen **und** es
    in die Kette des Skripts `test` einfügen. Beides: das einzelne Skript dient
    der Entwicklung, die Kette der Gesamtprüfung.
 

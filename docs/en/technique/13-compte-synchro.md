@@ -19,7 +19,7 @@ can hide the "Buy Me a Coffee" button.
 
 The bot token, the owner, sessions, guests and logs never leave. A path inside
 the files folder travels as `imp-file:uploads/<name>` and comes back in the
-other PC's folder: see [`items.js`](../../../src/sync/items.ts). A track whose
+other PC's folder: see [`items.ts`](../../../src/sync/items.ts). A track whose
 file is missing shows dimmed, "file on another PC".
 
 ## Signing in
@@ -39,7 +39,7 @@ dashboard token: the bot does not have Electron's encryption.
 
 ## Syncing
 
-[`engine.js`](../../../src/sync/engine.ts) compares three fingerprints per item:
+[`engine.ts`](../../../src/sync/engine.ts) compares three fingerprints per item:
 the PC's, the service's, and the base in `data/sync-state.json`. What changed on
 one side only goes to the other. What changed on both goes through
 `resolveConflict`: for a playlist, the service wins and the PC's version is kept
@@ -53,7 +53,7 @@ tries again.
 
 ## The donation button
 
-[`support.js`](../../../src/utils/support.ts) follows Lantern's mechanism: the
+[`support.ts`](../../../src/utils/support.ts) follows Lantern's mechanism: the
 choice lives in `%APPDATA%\WolfGang-PRoxa\soutien.json`, shared by the author's
 apps, and only counts if the signed-in account carries the `github:194086681`
 identity, checked by the service. In IMP, the button is hidden only in the
@@ -68,7 +68,7 @@ own README for deployment, secrets and local testing (`wrangler dev` with
 ## Pitfalls
 
 - A new synced key must be accepted on both sides: `itemKeyValid` in
-  `cloudflare/src/tools.ts` and `buildItems` in `items.js`.
+  `cloudflare/src/tools.ts` and `buildItems` in `items.ts`.
 - A server setting added to `Database._defaults()` only travels if it joins
   `SYNCED_GUILD_KEYS`.
 - `getSyncSource()` must stay deterministic: a key order that changed from one

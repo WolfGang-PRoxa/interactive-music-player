@@ -1,7 +1,7 @@
 /**
  * shareHandlers — Partage du contrôle du bot par le maître de session.
  *
- * Quatre messages, tous réservés au maître (voir permissions.js, où ils sont
+ * Quatre messages, tous réservés au maître (voir permissions.ts, où ils sont
  * marqués comme tels — un invité qui s'accorderait ses propres droits n'aurait
  * plus grand intérêt) :
  *
@@ -25,8 +25,8 @@
  * qui devra frapper de nouveau. C'est le refus, et le renvoi.
  *
  * Les droits vivent dans les réglages du serveur (Database.setUserPermissions),
- * l'identité dans web/sessions.js, et le souvenir des personnes dans
- * web/guests.js. Congédier touche les trois : sans quoi l'onglet de l'invité
+ * l'identité dans web/sessions.ts, et le souvenir des personnes dans
+ * web/guests.ts. Congédier touche les trois : sans quoi l'onglet de l'invité
  * garderait une identité valable et son nom resterait dans la fenêtre, ce qui
  * reviendrait à ne l'avoir renvoyé qu'à moitié.
  */

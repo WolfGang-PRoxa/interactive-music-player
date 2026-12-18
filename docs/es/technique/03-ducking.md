@@ -136,8 +136,8 @@ reproducción. El mensaje solo lleva la lista de los hablantes, y se dirige
 únicamente a los paneles de control que muestran el canal que el bot escucha.
 
 Este remonte estaba roto: el código llamaba a
-`WebServer.instance.broadcastState()` cuando `require('../web/WebServer')`
-devuelve **la instancia**, siendo `instance` una propiedad estática puesta sobre
+`WebServer.instance.broadcastState()` cuando el módulo `WebServer`
+exporta **la instancia**, siendo `instance` una propiedad estática puesta sobre
 la clase — luego siempre `undefined`. No partía ninguna notificación. El panel de
 control solo se enteraba de quién hablaba en la siguiente difusión de estado
 motivada por otra razón, de ahí una caja «Actividad vocal» que casi nunca se
@@ -251,7 +251,7 @@ entrada, de salida y los encadenamientos DJ, mediante llamadas directas a
 | `baseVolume` | `70` | Volumen fuera de la voz |
 
 Modificables con `/ducking …`, `/volume` o el panel de control. Las constantes
-predeterminadas viven en [`config.js`](../../../src/config.ts), los valores
+predeterminadas viven en [`config.ts`](../../../src/config.ts), los valores
 efectivos en `data/settings.json`.
 
 ---

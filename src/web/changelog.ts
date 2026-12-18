@@ -61,7 +61,7 @@ import path from 'path';
  * ses traductions.
  *
  * Résolue depuis `__dirname` et non depuis `process.cwd()`, pour la même raison
- * que `DOCS_DIR` dans routes/api.js : sur une release installée, le journal lu
+ * que `DOCS_DIR` dans routes/api.ts : sur une release installée, le journal lu
  * dans le tableau de bord doit être celui de la version qui tourne.
  */
 const CHANGELOG_DIR = path.resolve(__dirname, '..', '..');

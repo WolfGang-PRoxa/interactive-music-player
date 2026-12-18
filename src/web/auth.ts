@@ -21,9 +21,9 @@
  * **Le jeton ouvre la porte, il ne dit plus qui entre.** Il fut un temps où le
  * porter suffisait à tout pouvoir, anonymement. Le tableau de bord demande
  * désormais à chacun de se nommer : les droits sont attachés à une session
- * Discord (voir oauth.js et sessions.js), qu'on soit propriétaire de
- * l'installation (owner.js) ou invité pourvu de quelques droits
- * (permissions.js). Un jeton sans session obtient l'accès à la page — il faut
+ * Discord (voir oauth.ts et sessions.ts), qu'on soit propriétaire de
+ * l'installation (owner.ts) ou invité pourvu de quelques droits
+ * (permissions.ts). Un jeton sans session obtient l'accès à la page — il faut
  * bien servir celle qui porte la fenêtre de connexion — et rien d'autre :
  * `pendingLogin` le signale, et l'interface bloque tant qu'il n'a pas répondu.
  *
@@ -286,7 +286,7 @@ function identify(req: import('http').IncomingMessage): Identity {
    * Le jeton n'a pas pour autant disparu : il reste ce qui distingue celui
    * qui est devant la machine de celui qui a cliqué sur un lien
    * d'invitation, et c'est à ce titre qu'il désigne le propriétaire lors de
-   * la toute première connexion (voir owner.js).
+   * la toute première connexion (voir owner.ts).
    */
   if (session) {
     /*
@@ -364,7 +364,7 @@ function identify(req: import('http').IncomingMessage): Identity {
 /**
  * L'application Discord est-elle en état de recevoir une connexion ?
  *
- * Chargé à l'appel et non en tête de fichier : `oauth.js` n'a de sens que pour
+ * Chargé à l'appel et non en tête de fichier : `oauth.ts` n'a de sens que pour
  * l'identification par Discord, et l'exiger au chargement ferait dépendre
  * l'authentification de base d'un module qui peut très bien rester inerte.
  */
@@ -411,7 +411,7 @@ function shouldTrySilentLogin(req: Request): boolean {
 }
 
 function unauthorizedPage() {
-  // Chargé ici et non en tête de fichier : oauth.js ne sert qu'au moment du
+  // Chargé ici et non en tête de fichier : oauth.ts ne sert qu'au moment du
   // refus, et l'exiger au chargement ferait dépendre l'authentification de
   // base d'un module qui n'a de sens que pour le partage.
   let button = '';

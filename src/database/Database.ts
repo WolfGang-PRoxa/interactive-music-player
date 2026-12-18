@@ -78,7 +78,7 @@ class GuildDatabase {
     // Migration : deplacer les playlists par guild vers le stockage global
     this._migratePerGuildPlaylists();
 
-    // Fichiers importés dont le dossier a changé de place (utils/relocate.js).
+    // Fichiers importés dont le dossier a changé de place (utils/relocate.ts).
     const { relocateMovedFiles }: typeof import('../utils/relocate') = require('../utils/relocate');
     const relocated = relocateMovedFiles({
       global: this.globalData,
@@ -625,7 +625,7 @@ class GuildDatabase {
    *
    * Le nul est rendu tel quel plutot que remplace ici par le dossier par
    * defaut : cette classe ne connait pas le systeme de fichiers, et c'est
-   * utils/downloadDir.js qui sait ou tombe le defaut.
+   * utils/downloadDir.ts qui sait ou tombe le defaut.
    */
   getDownloadDir(): string | null {
     return this.globalData.downloadDir || null;
@@ -881,7 +881,7 @@ class GuildDatabase {
    * ainsi jamais à distinguer « jamais invité » de « invité puis tout retiré ».
    *
    * `sanitize` relit au passage les jeux de droits écrits par une version
-   * antérieure, où ils tenaient en quatre groupes — voir web/permissions.js.
+   * antérieure, où ils tenaient en quatre groupes — voir web/permissions.ts.
    *
    * @returns Un booléen par droit du catalogue.
    */

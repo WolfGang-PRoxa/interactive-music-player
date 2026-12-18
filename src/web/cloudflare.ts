@@ -19,7 +19,7 @@
  *    tunnel et Cloudflare lui attribue une adresse `https://….trycloudflare.com`.
  *    Elle change à chaque lancement, ce qui ne gêne pas les invités — le lien
  *    leur est posté par le bot — mais gênerait Discord, qui exige une adresse
- *    de retour fixe. Le relais (oauthRelay.js) s'en charge.
+ *    de retour fixe. Le relais (oauthRelay.ts) s'en charge.
  *
  *  - **L'adresse fixe**, en option. Qui possède un domaine chez Cloudflare crée
  *    un tunnel nommé dans son tableau de bord, colle son jeton dans

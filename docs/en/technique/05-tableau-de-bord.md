@@ -9,7 +9,7 @@ in real time and duplicates every one of the Discord commands.
 
 ## Server
 
-[`WebServer.js`](../../../src/web/WebServer.ts) is a singleton that assembles:
+[`WebServer.ts`](../../../src/web/WebServer.ts) is a singleton that assembles:
 
 - an Express **HTTP** server: static files and `/api/*` routes;
 - a **WebSocket** server (`ws`) sharing the same port;
@@ -23,16 +23,16 @@ URL containing the access token.
 
 | File | Role |
 |---|---|
-| [`WebServer.js`](../../../src/web/WebServer.ts) | Life cycle, state aggregation, broadcast |
-| [`auth.js`](../../../src/web/auth.ts) | HTTP and WebSocket access token |
-| [`oauth.js`](../../../src/web/oauth.ts), [`sessions.js`](../../../src/web/sessions.ts) | Discord OAuth journey, per-tab sessions |
-| [`owner.js`](../../../src/web/owner.ts), [`guests.js`](../../../src/web/guests.ts) | Owner of the installation, book of guests |
-| [`permissions.js`](../../../src/web/permissions.ts) | What a guest is allowed to do |
-| [`cloudflare.js`](../../../src/web/cloudflare.ts), [`oauthRelay.js`](../../../src/web/oauthRelay.ts) | Publishing the dashboard on the internet, OAuth return relay |
-| [`routes/api.js`](../../../src/web/routes/api.ts) | HTTP routes |
-| [`routes/auth.js`](../../../src/web/routes/auth.ts) | A guest's authentication journey |
-| [`uploadService.js`](../../../src/web/uploadService.ts), [`chunkedUpload.js`](../../../src/web/chunkedUpload.ts) | Reception and integration of imports, upload in pieces |
-| [`websocket/wsHandler.js`](../../../src/web/websocket/wsHandler.ts) | Message router |
+| [`WebServer.ts`](../../../src/web/WebServer.ts) | Life cycle, state aggregation, broadcast |
+| [`auth.ts`](../../../src/web/auth.ts) | HTTP and WebSocket access token |
+| [`oauth.ts`](../../../src/web/oauth.ts), [`sessions.ts`](../../../src/web/sessions.ts) | Discord OAuth journey, per-tab sessions |
+| [`owner.ts`](../../../src/web/owner.ts), [`guests.ts`](../../../src/web/guests.ts) | Owner of the installation, book of guests |
+| [`permissions.ts`](../../../src/web/permissions.ts) | What a guest is allowed to do |
+| [`cloudflare.ts`](../../../src/web/cloudflare.ts), [`oauthRelay.ts`](../../../src/web/oauthRelay.ts) | Publishing the dashboard on the internet, OAuth return relay |
+| [`routes/api.ts`](../../../src/web/routes/api.ts) | HTTP routes |
+| [`routes/auth.ts`](../../../src/web/routes/auth.ts) | A guest's authentication journey |
+| [`uploadService.ts`](../../../src/web/uploadService.ts), [`chunkedUpload.ts`](../../../src/web/chunkedUpload.ts) | Reception and integration of imports, upload in pieces |
+| [`websocket/wsHandler.ts`](../../../src/web/websocket/wsHandler.ts) | Message router |
 | [`websocket/handlers/`](../../../src/web/websocket/handlers/) | Business logic, one module per domain |
 
 ---
@@ -107,7 +107,7 @@ for preloading to feed the cache.
 ### Authentication routes
 
 Four routes escape the `/api` prefix and are carried by
-[`routes/auth.js`](../../../src/web/routes/auth.ts):
+[`routes/auth.ts`](../../../src/web/routes/auth.ts):
 
 | Route | Role |
 |---|---|
@@ -117,7 +117,7 @@ Four routes escape the `/api` prefix and are carried by
 | `POST /auth/logout` | Closes this tab's session |
 
 The first two are **open without a token** (`PUBLIC_PATHS` in
-[`auth.js`](../../../src/web/auth.ts)): whoever clicks the link posted in the
+[`auth.ts`](../../../src/web/auth.ts)): whoever clicks the link posted in the
 voice channel's chat has by definition nothing to authenticate with — that is
 precisely what they have come for. See
 [07 — Security](07-securite.md#authentication).
@@ -147,7 +147,7 @@ precisely what they have come for. See
 ### Client → server messages
 
 56 types, declared in the routing table
-[`handlers/index.js`](../../../src/web/websocket/handlers/index.ts). Each domain
+[`handlers/index.ts`](../../../src/web/websocket/handlers/index.ts). Each domain
 matches one module of `handlers/`:
 
 | Domain | Messages |
@@ -163,7 +163,7 @@ matches one module of `handlers/`:
 
 The last four domains are **reserved for the session master**: they do not
 appear in the sharing window, and a guest who sent them by hand would be refused
-by [`permissions.js`](../../../src/web/permissions.ts) (see
+by [`permissions.ts`](../../../src/web/permissions.ts) (see
 [07 — Security](07-securite.md#shared-rights)). Sharing, publishing the
 dashboard on the internet or shutting the bot down are not playback commands.
 
@@ -225,7 +225,7 @@ own from its two `<audio>` elements.
 
 ## Message routing
 
-[`wsHandler.js`](../../../src/web/websocket/wsHandler.ts) contains **no business
+[`wsHandler.ts`](../../../src/web/websocket/wsHandler.ts) contains **no business
 logic**. It assembles a context and delegates:
 
 ```js
@@ -248,7 +248,7 @@ of having to guard against it.
    the signature `(ctx)`.
 2. Export it.
 3. Add the line `myMessage: myModule.handleMyMessage,` in
-   [`handlers/index.js`](../../../src/web/websocket/handlers/index.ts).
+   [`handlers/index.ts`](../../../src/web/websocket/handlers/index.ts).
 
 The router is never modified.
 
@@ -313,7 +313,7 @@ Incoming messages are protected in the same way: `ws.on('message')` wraps the
 call to the router.
 
 Higher up, `uncaughtException` and `unhandledRejection` are wired to
-`dieLoudly()` in [`index.js`](../../../src/index.ts). Those two handlers
+`dieLoudly()` in [`index.ts`](../../../src/index.ts). Those two handlers
 **catch nothing**: they write `[FATAL]` to the log, then let the process die.
 That is deliberate — carrying on after an error whose shape nobody anticipated
 would leave a bot running in an unknown state, which is worse than stopping.

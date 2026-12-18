@@ -1,7 +1,7 @@
 /**
  * configHandlers — La section « Configuration » des paramètres.
  *
- * Deux messages, réservés au propriétaire (voir permissions.js) : lire ce que
+ * Deux messages, réservés au propriétaire (voir permissions.ts) : lire ce que
  * le `.env` contient, et y écrire. Les règles — ce qui peut se lire, ce qui ne
  * se change que devant la machine — sont dans botConfig.js ; ici, on ne fait
  * que transmettre, avec ce que seule la connexion sait : d'où elle vient.

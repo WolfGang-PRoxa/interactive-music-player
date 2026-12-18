@@ -6,7 +6,7 @@ version 0.0.1, changes were logged by the day they were delivered: those
 entries keep their date and their title.
 
 <!--
-    Format — read by src/web/changelog.js, displayed by js/changelog.js.
+    Format — read by src/web/changelog.ts, displayed by js/changelog.js.
 
     ## [Unreleased]
     ## [X.Y.Z] - YYYY-MM-DD
@@ -19,8 +19,14 @@ entries keep their date and their title.
     same number of entries in each section, under French section names
     (Ajouts, Améliorations, Corrections, Suppressions, Dépréciations,
     Sécurité). The dashboard's other languages fall back to English: see
-    REFERENCE_LANG in src/web/changelog.js.
+    REFERENCE_LANG in src/web/changelog.ts.
 -->
+
+## [Unreleased]
+
+### Changed
+
+- The bot is now written in TypeScript, and checked as such before every release. No change in behaviour: everything works as before.
 
 ## [0.4.0] - 2026-12-13
 

@@ -145,7 +145,7 @@ class WebServer {
      * secondes au lieu d'attendre la passerelle. Tant que `ready` est faux,
      * il n'y a ni serveur Discord, ni salon, ni file : les onglets connectés
      * l'apprennent par le statut `starting`, et les messages qui en
-     * dépendent sont écartés (voir wsHandler.js). `start` lève la barrière.
+     * dépendent sont écartés (voir wsHandler.ts). `start` lève la barrière.
      */
     this.listening = false;
     this.ready = false;
@@ -190,7 +190,7 @@ class WebServer {
      *
      * Le maître le reçoit tel quel. Un invité n'en reçoit que les lignes
      * qui parlent de ce qu'il écoute, caviardées de ce qui nomme l'hôte :
-     * voir `logVisibility.js`, qui porte la règle et son pourquoi. Le filtre
+     * voir `logVisibility.ts`, qui porte la règle et son pourquoi. Le filtre
      * s'applique par socket, d'où la sérialisation à l'intérieur de la
      * boucle plutôt qu'une charge unique partagée.
      *
@@ -323,13 +323,13 @@ class WebServer {
        * Le partage d'abord, la trace OAuth ensuite.
        *
        * Le tunnel se rouvre ici quand le maître l'avait ouvert avant
-       * l'arrêt du bot (voir cloudflare.js) : la trace OAuth qui suit,
+       * l'arrêt du bot (voir cloudflare.ts) : la trace OAuth qui suit,
        * et l'adresse annoncée après elle, décrivent alors la situation
        * réelle plutôt que celle d'avant la réouverture.
        *
        * L'adresse du partage rapide n'est jamais recopiée dans
        * PUBLIC_URL : elle change à chaque lancement, et le relais de
-       * retour OAuth rend cette copie inutile (voir oauth.js).
+       * retour OAuth rend cette copie inutile (voir oauth.ts).
        */
       (require('./cloudflare') as typeof import('./cloudflare'))
         .announce(port)
@@ -576,7 +576,7 @@ class WebServer {
   _initExpress() {
     // L'authentification passe avant tout le reste, fichiers statiques compris.
     // Elle laisse passer le trajet OAuth2, seul chemin par lequel un invité
-    // peut se présenter : voir PUBLIC_PATHS dans web/auth.js.
+    // peut se présenter : voir PUBLIC_PATHS dans web/auth.ts.
     /*
      * Les en-têtes de sécurité, avant tout le reste.
      *
@@ -726,7 +726,7 @@ class WebServer {
 
     /*
      * Retour de la connexion au compte GitHub ou Google, dans le navigateur
-     * du système (voir src/sync/engine.ts et PUBLIC_PATHS dans web/auth.js).
+     * du système (voir src/sync/engine.ts et PUBLIC_PATHS dans web/auth.ts).
      */
     this.app.get('/sync/callback', async (req, res) => {
       const { getEngine } = require('../sync/engine') as typeof import('../sync/engine');
@@ -779,7 +779,7 @@ class WebServer {
       // sans identité ne pouvait être que celle du porteur du jeton, donc
       // du maître ; depuis que le jeton ne suffit plus à l'être, ce repli
       // ouvrirait tout à un incident. C'est le même raisonnement que
-      // `identityOf()` dans wsHandler.js : faire pencher l'accident du
+      // `identityOf()` dans wsHandler.ts : faire pencher l'accident du
       // côté qui ne coûte rien.
       const socket: DashboardSocket = ws;
       socket.identity = req?.identity || { authorized: true, master: false, session: null, pendingLogin: true };
@@ -1149,7 +1149,7 @@ class WebServer {
    * Ce que ce tableau de bord a le droit de faire, tel qu'il doit l'afficher.
    *
    * Le client s'en sert pour griser ce qui lui est interdit ; le serveur ne
-   * s'y fie pas — il revérifie tout à l'arrivée, dans websocket/wsHandler.js.
+   * s'y fie pas — il revérifie tout à l'arrivée, dans websocket/wsHandler.ts.
    *
    * Le maître reçoit en plus la liste des partages en vigueur et l'état de la
    * configuration OAuth : c'est de quoi remplir sa fenêtre de partage.
@@ -1302,7 +1302,7 @@ class WebServer {
   /**
    * Le carnet des invités, augmenté de qui est là en ce moment.
    *
-   * Le carnet (web/guests.js) survit aux sessions : un invité pourvu de droits
+   * Le carnet (web/guests.ts) survit aux sessions : un invité pourvu de droits
    * mais dont le cookie a expiré reste donc nommé et illustré dans la fenêtre
    * de partage, simplement marqué hors ligne. C'était l'inverse auparavant —
    * la liste venait des sessions, et l'invité s'effaçait avec la sienne.

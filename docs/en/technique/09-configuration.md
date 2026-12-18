@@ -12,7 +12,7 @@
 | Application constants | [`src/config.ts`](../../../src/config.ts) | No — defaults in the code |
 | Per-server settings | `data/settings.json` | Yes — commands or dashboard |
 
-`config.js` contains nothing but **default values**: as soon as a server is
+`config.ts` contains nothing but **default values**: as soon as a server is
 known, its effective settings live in `settings.json` (see
 [06 — Persistence](06-persistance.md)).
 
@@ -94,7 +94,7 @@ no corresponding extractor is installed or registered. They are leftovers.
 
 ---
 
-## config.js
+## config.ts
 
 ```js
 ducking: {
@@ -141,7 +141,7 @@ served to the client (see [07 — Security](07-securite.md)).
 ## Per-server settings
 
 Default values defined in `_defaults()` of
-[`Database.js`](../../../src/database/Database.ts). Adding a key here is enough:
+[`Database.ts`](../../../src/database/Database.ts). Adding a key here is enough:
 all existing servers inherit it, `getSettings()` merging the defaults on every
 read.
 
@@ -230,7 +230,7 @@ playback stop, as before.
 
 The `preloading` sub-object (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) is set from the dashboard but **consumed on the server side**
-by [`PreloadManager.js`](../../../src/audio/PreloadManager.ts): the value must
+by [`PreloadManager.ts`](../../../src/audio/PreloadManager.ts): the value must
 therefore live here, and not in the browser's `localStorage` alone.
 
 The three counters run from 0 to 5, plus a final notch that no longer counts and
@@ -254,7 +254,7 @@ not one in any world. It is read back as `Infinity`, which the `slice(0, n)` and
 
 ### Deploying the commands
 
-[`deploy-commands.js`](../../../src/deploy-commands.ts) collects the commands
+[`deploy-commands.ts`](../../../src/deploy-commands.ts) collects the commands
 from `src/commands/` and registers them **globally**. Propagation can take up to
 an hour. For an immediate test, define `GUILD_ID` in `.env`: the commands are
 then registered on that one server, with no delay.
@@ -278,7 +278,7 @@ signature of a command. Modifying only the body of a command does not require it
 | `/broadcast` | `mode` — `everyone` or `personal` | **Administrator** |
 
 Rights checks use
-[`utils/permissions.js`](../../../src/utils/permissions.ts).
+[`utils/permissions.ts`](../../../src/utils/permissions.ts).
 
 ---
 

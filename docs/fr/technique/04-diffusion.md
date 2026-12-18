@@ -64,7 +64,7 @@ Si le fichier retenu disparaît en pleine lecture, la requête est refusée par 
 404 plutôt que servie dans l'autre format — le tableau de bord recharge la piste
 à la position atteinte, sous une adresse neuve, ce qui coûte un blanc de
 quelques centaines de millisecondes au lieu du bruit. Voir
-[`api.js`](../../../src/web/routes/api.ts) et le test `tests/streamSource.js`.
+[`api.ts`](../../../src/web/routes/api.ts) et le test `tests/streamSource.js`.
 
 ---
 
@@ -103,7 +103,7 @@ premier arrivé : un invité connecté avant l'hôte ne mène plus sa lecture.
 
 ### Fin de piste
 
-`handleVirtualSkip()` dans [`WebServer.js`](../../../src/web/WebServer.ts) reproduit
+`handleVirtualSkip()` dans [`WebServer.ts`](../../../src/web/WebServer.ts) reproduit
 le comportement d'un vrai lecteur : gestion du mode répétition, empilage dans
 `virtualHistory`, dépilage de `virtualTracks`, et synchronisation de
 `playlistCurrentIndex` si une playlist est active.
@@ -113,7 +113,7 @@ le comportement d'un vrai lecteur : gestion du mode répétition, empilage dans
 Problème : sans flux audio, Discord ferme la connexion UDP après quelques
 secondes, et la reprise du mode commun exigerait une reconnexion complète.
 
-Solution — `startSilencePlayer()` dans [`index.js`](../../../src/index.ts) : un
+Solution — `startSilencePlayer()` dans [`index.ts`](../../../src/index.ts) : un
 `Readable` en `objectMode` émet une trame de silence Opus toutes les 20 ms.
 
 ```js
@@ -180,7 +180,7 @@ temporaire privé :
 - permissions : `@everyone` refusé, membre et bot autorisés ;
 - suivi dans `personalChannels` : `Map<guildId, Map<userId, channelId>>` ;
 - suppression automatique quand le membre quitte le vocal, via l'écouteur
-  `VoiceStateUpdate` de [`index.js`](../../../src/index.ts).
+  `VoiceStateUpdate` de [`index.ts`](../../../src/index.ts).
 
 > Ce suivi est **en mémoire seule**. Un redémarrage du bot alors que des salons
 > personnels existent les laisse orphelins : ils devront être supprimés à la
@@ -199,7 +199,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` dans [`WebServer.js`](../../../src/web/WebServer.ts) en
+`getChannelPlaybackState()` dans [`WebServer.ts`](../../../src/web/WebServer.ts) en
 est l'expression la plus dense : un seul `return` combine trois axes
 (`isPersonal` × `transitioningToEveryone` × présence d'un horodatage) en
 ternaires imbriqués.

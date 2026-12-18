@@ -2,8 +2,8 @@
  * permissions — Ce qu'un invité a le droit de faire.
  *
  * Le maître de session — le compte Discord propriétaire de l'installation, voir
- * owner.js — peut tout. Les invités reconnus par Discord (voir oauth.js et
- * sessions.js) n'ont que ce qu'il leur a accordé, geste par geste.
+ * owner.ts — peut tout. Les invités reconnus par Discord (voir oauth.ts et
+ * sessions.ts) n'ont que ce qu'il leur a accordé, geste par geste.
  *
  * **Le contrôle est ici, et nulle part ailleurs.** Le tableau de bord grise les
  * commandes interdites, mais ce n'est qu'une politesse envers l'invité : rien

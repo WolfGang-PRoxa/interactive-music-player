@@ -14,7 +14,7 @@
  *   1. l'invité ouvre `/auth/discord`   → redirigé vers discord.com
  *   2. il autorise l'application        → Discord le renvoie sur `/auth/discord/callback?code=…`
  *   3. le serveur échange le code       → jeton d'accès, puis `GET /users/@me`
- *   4. une session s'ouvre (sessions.js) → le cookie identifie l'onglet
+ *   4. une session s'ouvre (sessions.ts) → le cookie identifie l'onglet
  *
  * Le jeton d'accès Discord ne sert qu'à l'étape 3 et n'est jamais conservé : ce
  * qu'on retient tient dans la session, et l'application n'a rien à faire au nom
@@ -71,7 +71,7 @@ function isConfigured(): boolean {
  * Relais de retour employé par défaut.
  *
  * Un Worker Cloudflare déployé une fois pour toutes les installations (voir
- * oauthRelay.js et tools/oauth-relay/). Chaque installation peut désigner le
+ * oauthRelay.ts et tools/oauth-relay/). Chaque installation peut désigner le
  * sien par `OAUTH_RELAY_URL`, ou s'en passer avec `OAUTH_RELAY_URL=off`.
  */
 const DEFAULT_RELAY_URL = 'https://imp-auth.romainpiau.dev/discord/callback';
@@ -209,7 +209,7 @@ function purgeStates() {
  *
  * @param returnTo Chemin à rouvrir une fois l'invité reconnu.
  * Derrière le relais, le `state` porte en plus l'origine où revenir (voir
- * oauthRelay.js) : c'est le seul champ que Discord rende tel quel, et donc le
+ * oauthRelay.ts) : c'est le seul champ que Discord rende tel quel, et donc le
  * seul où le relais puisse la lire.
  *
  * @param {{ holdsToken?: boolean, claim?: boolean, silent?: boolean,

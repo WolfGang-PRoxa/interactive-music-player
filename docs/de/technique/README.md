@@ -21,7 +21,7 @@ alltäglichen Gebrauch siehe das [Benutzerhandbuch](../GUIDE.md).
 | [06 — Persistenz](06-persistance.md) | Einstellungen, Wiedergabezustand, atomares Schreiben, Speicherung der Importe |
 | [07 — Sicherheit](07-securite.md) | Authentifizierung, Pfadbeschränkung, Obergrenzen |
 | [08 — Protokollierung](08-journalisation.md) | Logger, Stufen, Übertragung ans Dashboard |
-| [09 — Konfiguration](09-configuration.md) | Umgebungsvariablen, `config.js`, Bereitstellung der Befehle |
+| [09 — Konfiguration](09-configuration.md) | Umgebungsvariablen, `config.ts`, Bereitstellung der Befehle |
 | [10 — Versionen](10-versions.md) | Eine Version je Anwendung, Updates aus einem Guss, Ort der Daten |
 | [11 — Fernzugriff](11-acces-distant.md) | Cloudflare-Tunnel, OAuth-Rückkehr-Relais, `PUBLIC_URL`, Teilung der Steuerung |
 | [12 — Tests](12-tests.md) | Die Suiten in `tests/`, was sie abdecken, wie man eine schreibt |
@@ -78,9 +78,12 @@ Der Server sendet einen vollständigen Zustand; der Client zeigt ihn an. Jede
 Aktion des Clients ist eine WebSocket-Nachricht, die den Serverzustand ändert,
 der daraufhin erneut sendet.
 
-**Nichts wird transpiliert.**
-CommonJS auf der Serverseite, globale Skripte auf der Browserseite. Kein
-Bundler, kein TypeScript. Express liefert die Frontend-Dateien unverändert aus.
+**Der Bot ist in TypeScript, das Dashboard in JavaScript.**
+Der Server (`src/`, ohne `web/public/`) ist in striktem TypeScript geschrieben.
+In der Entwicklung führt `npm start` ihn über tsx aus, ohne Build-Schritt; die
+Desktop-App liefert ihn von esbuild zu einer einzigen JavaScript-Datei gebündelt
+aus (`desktop/scripts/bundle-bot.js`). Das Dashboard bleibt bei globalen
+Skripten im Browser, die Express unverändert und ohne Bundler ausliefert.
 
 ---
 
@@ -88,8 +91,11 @@ Bundler, kein TypeScript. Express liefert die Frontend-Dateien unverändert aus.
 
 - **Sprache**: Kommentare, Protokolle und Dokumentation auf Französisch;
   Bezeichner auf Englisch.
-- **Module**: CommonJS (`require`). Singletons werden bereits instanziiert
-  exportiert (`module.exports = new Foo()`).
+- **Module**: `import`/`export`. Singletons werden bereits instanziiert
+  exportiert (`export default`). Ein Modul, das bei Bedarf geladen wird oder
+  einen Zyklus schließen würde, kommt über ein typisiertes `require()`
+  (`require('./x') as typeof import('./x')`). Zwischen Modulen geteilte Typen
+  liegen in `src/types/`.
 - **Protokollierung**: niemals `console.*`, immer
   `log.debug|info|success|warn|error` (siehe
   [08 — Protokollierung](08-journalisation.md)).

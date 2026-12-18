@@ -6,8 +6,8 @@
 
 ## Usage
 
-```js
-const log = require('../utils/logger');   // chemin relatif au fichier
+```ts
+import log from '../utils/logger';   // chemin relatif au fichier
 
 log.debug('[Ducking Debug] Détection parole - Début');
 log.info('[Player] ▶ En lecture : ' + track.title);
@@ -41,7 +41,7 @@ Les sorties de sévérité `warn` et supérieure vont sur `stderr`, les autres s
 
 ## Ce que ce module a remplacé
 
-Auparavant, [`WebServer.js`](../../../src/web/WebServer.ts) **remplaçait
+Auparavant, [`WebServer.ts`](../../../src/web/WebServer.ts) **remplaçait
 `console.log`, `console.warn`, `console.error` et `console.info`** au chargement
 du module, pour capter les messages et les envoyer au tableau de bord. Deux
 défauts en découlaient.
@@ -113,7 +113,7 @@ n'affichait donc rien d'exploitable pour diagnostiquer une panne.
 ### Écriture disque
 
 Un seul fichier, en rotation, selon le standard « Erreurs et logs » des
-applications de l'auteur ([`logCore.js`](../../../src/utils/logCore.ts)) :
+applications de l'auteur ([`logCore.ts`](../../../src/utils/logCore.ts)) :
 
 - `interactive-music-player.log`, puis `.1.log` et `.2.log` : environ 1 Mo
   chacun, trois fichiers au plus ; au-delà, le plus ancien disparaît ;
@@ -156,7 +156,7 @@ Les journaux des versions 0.1.0 et avant (un fichier par démarrage,
 ## Configuration
 
 `log.configure()` est appelée une fois, au chargement de
-[`WebServer.js`](../../../src/web/WebServer.ts) :
+[`WebServer.ts`](../../../src/web/WebServer.ts) :
 
 ```js
 log.configure({
@@ -169,7 +169,7 @@ log.configure({
 
 `IMP_LOG_DIR` est posée par l'application de bureau. Sans appel à
 `configure()`, le logger n'écrit que sur la sortie standard. C'est le cas pour
-[`deploy-commands.js`](../../../src/deploy-commands.ts), qui ne charge pas le
+[`deploy-commands.ts`](../../../src/deploy-commands.ts), qui ne charge pas le
 serveur web.
 
 ---
@@ -191,10 +191,10 @@ dans la fenêtre de l'application, « Signaler un problème » ailleurs. Voir
 « Signaler un problème », dans les réglages et sur les écrans de panne de
 l'application, ouvre la page « New issue » du dépôt remplie avec la version, le
 système et — pour le propriétaire seulement — les 40 dernières lignes du journal
-([`report.js`](../../../src/web/report.ts), route `/api/report`).
+([`report.ts`](../../../src/web/report.ts), route `/api/report`).
 
 Les erreurs non prévues sont toutes capturées : celles du bot
-([`index.js`](../../../src/index.ts), qui les écrit puis s'arrête), celles du
+([`index.ts`](../../../src/index.ts), qui les écrit puis s'arrête), celles du
 processus principal de l'application et de ses fenêtres
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), celles du navigateur
 (`clientErrors.js`).

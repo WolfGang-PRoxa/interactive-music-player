@@ -37,7 +37,7 @@ What is not:
 
 ## Authentication
 
-[`auth.js`](../../../src/web/auth.ts) protects **both HTTP and WebSocket**.
+[`auth.ts`](../../../src/web/auth.ts) protects **both HTTP and WebSocket**.
 
 ### The token opens, it does not name
 
@@ -53,7 +53,7 @@ into a window that does not close
 ([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
 
 The owner is the first account back from Discord **while presenting the token**
-([`owner.js`](../../../src/web/owner.ts)). That is not a shortcut: the token is
+([`owner.ts`](../../../src/web/owner.ts)). That is not a shortcut: the token is
 printed in the console of whoever started the bot, and the invitation link
 posted to listeners does not carry it. The claim happens once — a second account
 does not dispossess the first, otherwise the latest arrival would take over and
@@ -86,10 +86,10 @@ stayed recorded in the settings.
 Two questions were tangled together, and separating them is enough:
 
 - **who is this person?** — the guest book
-  ([`guests.js`](../../../src/web/guests.ts)), written to `data/guests.json`,
+  ([`guests.ts`](../../../src/web/guests.ts)), written to `data/guests.json`,
   which lasts at least as long as the rights it accompanies;
 - **does this tab belong to them?** — the session
-  ([`sessions.js`](../../../src/web/sessions.ts)), with the short lifetime that
+  ([`sessions.ts`](../../../src/web/sessions.ts)), with the short lifetime that
   deserves.
 
 The book holds **no secret**: no token, no Discord access token, nothing that
@@ -115,7 +115,7 @@ rights they were left with, not one more.
 
 ### Shared rights
 
-[`permissions.js`](../../../src/web/permissions.ts) decides what a guest is
+[`permissions.ts`](../../../src/web/permissions.ts) decides what a guest is
 allowed to do. **The control is there, and nowhere else**: the dashboard greys
 out forbidden commands, but that is only a courtesy to the guest — nothing
 prevents opening the browser console and sending the message by hand. The only
@@ -225,7 +225,7 @@ is filtered by the `verifyClient` option of `ws`.
 
 ## Path restriction
 
-[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.ts) decides which files may
+[`utils/mediaPaths.ts`](../../../src/utils/mediaPaths.ts) decides which files may
 be served.
 
 ### The problem solved
@@ -247,7 +247,7 @@ reading now goes through `resolveMediaPath()`.
 A path is only accepted if it meets **all** the conditions:
 
 1. **known media extension** — taken from `supportedExtensions` and
-   `supportedVideoExtensions` in [`config.js`](../../../src/config.ts);
+   `supportedVideoExtensions` in [`config.ts`](../../../src/config.ts);
 2. **actual existence**, resolved by `fs.realpathSync` — which neutralises
    symbolic links pointing outside the perimeter;
 3. **location under an allowed root**.
@@ -278,7 +278,7 @@ never a read.
 
 ### Writing, by contrast, is not confined
 
-[`utils/downloadDir.js`](../../../src/utils/downloadDir.ts) keeps the folder the
+[`utils/downloadDir.ts`](../../../src/utils/downloadDir.ts) keeps the folder the
 fourth destination of the add box writes its files to, and it has no allowed
 roots. The asymmetry is deliberate, and worth stating rather than being put up
 with:

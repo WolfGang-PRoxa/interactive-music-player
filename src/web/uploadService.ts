@@ -2,7 +2,7 @@
  * uploadService — Traitement d'un fichier reçu via POST /api/upload.
  *
  * Appelé par la route HTTP, et non par le routeur WebSocket : ce module vit
- * donc hors de websocket/handlers/. Extrait de l'ancien playbackHandlers.js.
+ * donc hors de websocket/handlers/. Extrait de l'ancien playbackHandlers.ts.
  */
 
 import fs from 'fs';

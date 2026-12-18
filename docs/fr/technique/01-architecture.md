@@ -8,77 +8,79 @@
 
 ```
 src/
-├── index.js                  Point d'entrée : client Discord, player, ducking, arrêt
-├── config.js                 Constantes et valeurs par défaut (non modifiées à l'exécution)
-├── deploy-commands.js        Script d'enregistrement des commandes slash
+├── index.ts                  Point d'entrée : client Discord, player, ducking, arrêt
+├── config.ts                 Constantes et valeurs par défaut (non modifiées à l'exécution)
+├── deploy-commands.ts        Script d'enregistrement des commandes slash
 │
 ├── audio/
-│   ├── PlaybackSession.js    État de lecture par serveur (schéma déclaré)
-│   ├── DuckingManager.js     Détection de parole → pilotage du volume
-│   ├── VolumeController.js   Fondus progressifs sur le nœud audio
-│   ├── PlayerEvents.js       Écouteurs d'événements discord-player
-│   ├── PresenceManager.js    Arrivée et départ du bot selon l'occupation du salon
-│   ├── PreloadManager.js     Cache disque des pistes distantes
-│   ├── rangeStream.js        Téléchargement par tranches, pour contourner le bridage
-│   ├── LocalFilePlayer.js    Utilitaires de scan de dossiers audio
-│   ├── LoudnessAnalyzer.js   Mesure LUFS d'un fichier, par FFmpeg
-│   ├── loudness.js           Conversion mesure + cible → gain, sans rien connaître d'audio
-│   ├── channelQueue.js       La file d'attente, rangée salon vocal par salon vocal
-│   ├── transitions.js        Aiguillages posés entre deux titres d'une playlist
-│   ├── videoSource.js        Résolution du flux d'image d'une piste
-│   ├── playbackSettings.js   Vitesse et effets de mix, quel que soit le chemin audio
+│   ├── PlaybackSession.ts    État de lecture par serveur (schéma déclaré)
+│   ├── DuckingManager.ts     Détection de parole → pilotage du volume
+│   ├── VolumeController.ts   Fondus progressifs sur le nœud audio
+│   ├── PlayerEvents.ts       Écouteurs d'événements discord-player
+│   ├── PresenceManager.ts    Arrivée et départ du bot selon l'occupation du salon
+│   ├── PreloadManager.ts     Cache disque des pistes distantes
+│   ├── rangeStream.ts        Téléchargement par tranches, pour contourner le bridage
+│   ├── LocalFilePlayer.ts    Utilitaires de scan de dossiers audio
+│   ├── LoudnessAnalyzer.ts   Mesure LUFS d'un fichier, par FFmpeg
+│   ├── loudness.ts           Conversion mesure + cible → gain, sans rien connaître d'audio
+│   ├── channelQueue.ts       La file d'attente, rangée salon vocal par salon vocal
+│   ├── transitions.ts        Aiguillages posés entre deux titres d'une playlist
+│   ├── videoSource.ts        Résolution du flux d'image d'une piste
+│   ├── playbackSettings.ts   Vitesse et effets de mix, quel que soit le chemin audio
 │   └── mix/                  Bus de mixage : la diffusion commune, deux pistes superposables
-│       ├── format.js         Format d'échange PCM et découpage en trames
-│       ├── input.js          Résolution d'une piste en entrée FFmpeg
-│       ├── MixSource.js      Un morceau décodé, avec gain et filtre
-│       ├── MixBus.js         Le flux permanent envoyé à Discord
-│       ├── MixEngine.js      Orchestration par serveur et pilotage de la file
-│       ├── playerBridge.js   Routage des méthodes du lecteur vers le bus
-│       └── index.js          Registre des bus, un par serveur
+│       ├── format.ts         Format d'échange PCM et découpage en trames
+│       ├── input.ts          Résolution d'une piste en entrée FFmpeg
+│       ├── MixSource.ts      Un morceau décodé, avec gain et filtre
+│       ├── MixBus.ts         Le flux permanent envoyé à Discord
+│       ├── MixEngine.ts      Orchestration par serveur et pilotage de la file
+│       ├── playerBridge.ts   Routage des méthodes du lecteur vers le bus
+│       └── index.ts          Registre des bus, un par serveur
 │
 ├── broadcast/
-│   └── BroadcastManager.js   Modes de diffusion, salons personnels
+│   └── BroadcastManager.ts   Modes de diffusion, salons personnels
 │
 ├── commands/                 Commandes slash Discord (une par fichier)
 │
 ├── database/
-│   ├── Database.js           Réglages par serveur + playlists globales
-│   └── PlaybackStateManager.js  Instantané et restauration de la lecture
+│   ├── Database.ts           Réglages par serveur + playlists globales
+│   └── PlaybackStateManager.ts  Instantané et restauration de la lecture
 │
 ├── utils/
-│   ├── logger.js             Journalisation applicative
-│   ├── atomicJson.js         Lecture/écriture JSON résistantes aux crashs
-│   ├── mediaPaths.js         Garde-fou des chemins servis au client
-│   ├── downloadDir.js        Dossier où sont écrits les fichiers téléchargés
-│   ├── downloadFormats.js    Conteneurs proposés au téléchargement → arguments FFmpeg
-│   ├── mp3.js                Analyse d'un MP3 partiel, pour reprendre un préchargement
-│   ├── artwork.js            Pochette de repli, servie par le bot plutôt qu'un tiers
-│   ├── setAsideQueue.js      File mise de côté par une playlist
-│   ├── historyOrder.js       Réinsertion d'un historique dans une file LIFO
-│   ├── paths.js              Comparaison et nettoyage de chemins
-│   ├── duration.js           Formatage et analyse des durées
-│   ├── version.js            Version en cours, lue dans package.json
-│   ├── dataDirs.js           Dossiers des données légères et lourdes
-│   ├── embeds.js             Encadrés Discord
-│   └── permissions.js        Vérifications de permissions Discord
+│   ├── logger.ts             Journalisation applicative
+│   ├── atomicJson.ts         Lecture/écriture JSON résistantes aux crashs
+│   ├── mediaPaths.ts         Garde-fou des chemins servis au client
+│   ├── downloadDir.ts        Dossier où sont écrits les fichiers téléchargés
+│   ├── downloadFormats.ts    Conteneurs proposés au téléchargement → arguments FFmpeg
+│   ├── mp3.ts                Analyse d'un MP3 partiel, pour reprendre un préchargement
+│   ├── artwork.ts            Pochette de repli, servie par le bot plutôt qu'un tiers
+│   ├── setAsideQueue.ts      File mise de côté par une playlist
+│   ├── historyOrder.ts       Réinsertion d'un historique dans une file LIFO
+│   ├── paths.ts              Comparaison et nettoyage de chemins
+│   ├── duration.ts           Formatage et analyse des durées
+│   ├── version.ts            Version en cours, lue dans package.json
+│   ├── dataDirs.ts           Dossiers des données légères et lourdes
+│   ├── embeds.ts             Encadrés Discord
+│   └── permissions.ts        Vérifications de permissions Discord
+│
+├── types/                  Types partagés entre modules
 │
 └── web/
-    ├── WebServer.js          Serveur HTTP + WebSocket, agrégation de l'état
-    ├── auth.js               Jeton d'accès (HTTP et WebSocket)
-    ├── oauth.js              Trajet OAuth2 Discord
-    ├── sessions.js           Sessions d'onglet, courte durée
-    ├── owner.js              Compte propriétaire de l'installation
-    ├── guests.js             Carnet des invités déjà venus
-    ├── permissions.js        Ce qu'un invité a le droit de faire
-    ├── cloudflare.js         Publication du tableau de bord sur l'internet
-    ├── oauthRelay.js         Relais de retour OAuth du partage rapide
-    ├── uploadService.js      Réception et intégration des fichiers importés
-    ├── chunkedUpload.js      Fichiers envoyés en morceaux, recollés
-    ├── routes/api.js         Routes HTTP (stream, download, upload, video-info)
-    ├── routes/auth.js        Trajet d'authentification d'un invité
+    ├── WebServer.ts          Serveur HTTP + WebSocket, agrégation de l'état
+    ├── auth.ts               Jeton d'accès (HTTP et WebSocket)
+    ├── oauth.ts              Trajet OAuth2 Discord
+    ├── sessions.ts           Sessions d'onglet, courte durée
+    ├── owner.ts              Compte propriétaire de l'installation
+    ├── guests.ts             Carnet des invités déjà venus
+    ├── permissions.ts        Ce qu'un invité a le droit de faire
+    ├── cloudflare.ts         Publication du tableau de bord sur l'internet
+    ├── oauthRelay.ts         Relais de retour OAuth du partage rapide
+    ├── uploadService.ts      Réception et intégration des fichiers importés
+    ├── chunkedUpload.ts      Fichiers envoyés en morceaux, recollés
+    ├── routes/api.ts         Routes HTTP (stream, download, upload, video-info)
+    ├── routes/auth.ts        Trajet d'authentification d'un invité
     ├── websocket/
-    │   ├── wsHandler.js      Routeur des messages WebSocket
-    │   ├── handlerUtils.js   Helpers partagés par les handlers
+    │   ├── wsHandler.ts      Routeur des messages WebSocket
+    │   ├── handlerUtils.ts   Helpers partagés par les handlers
     │   └── handlers/         Un module par domaine + table de routage
     └── public/               Frontend servi tel quel (HTML, CSS, JS)
 ```
@@ -303,7 +305,7 @@ Les flèches vont du consommateur vers le fournisseur.
               (logger, atomicJson, paths, duration, mediaPaths)
 ```
 
-`utils/` ne dépend de rien d'autre que de `config.js`. C'est la couche feuille :
+`utils/` ne dépend de rien d'autre que de `config.ts`. C'est la couche feuille :
 tout peut l'importer sans risque de cycle.
 
 **Deux cycles existent** et sont résolus par des `require()` différés à
@@ -314,6 +316,12 @@ l'intérieur des fonctions :
 
 Ces `require()` en ligne sont volontaires. Les déplacer en tête de fichier
 provoquerait des imports circulaires non résolus.
+
+`src/index.ts` charge lui aussi ses modules par des `require()`, pour une autre
+raison : leur ordre compte (fenêtres masquées sous Windows, puis `.env`, puis
+`file-type`, puis les accesseurs de `GuildQueue`), et des `import` seraient tous
+remontés en tête du fichier. Ces `require()` sont typés
+(`require('./x') as typeof import('./x')`).
 
 ---
 
@@ -430,12 +438,12 @@ initiales garanties, protection contre les collisions) est déjà acquis.
 
 **Ajouter une commande Discord** — créer un fichier dans `src/commands/`
 exportant `{ data, execute }`, puis relancer `npm run deploy`. Le chargeur de
-[`index.js`](../../../src/index.ts) contient un cas particulier en dur pour
+[`index.ts`](../../../src/index.ts) contient un cas particulier en dur pour
 `queue.js`, qui exporte cinq commandes.
 
 **Ajouter un message WebSocket** — voir
 [05 — Tableau de bord](05-tableau-de-bord.md#ajouter-un-message).
 
 **Ajouter un réglage persistant** — l'ajouter à `_defaults()` dans
-[`Database.js`](../../../src/database/Database.ts) ; les serveurs déjà enregistrés
+[`Database.ts`](../../../src/database/Database.ts) ; les serveurs déjà enregistrés
 héritent automatiquement de la valeur par défaut à la lecture.

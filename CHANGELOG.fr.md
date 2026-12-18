@@ -6,7 +6,7 @@ versionnage sémantique. Avant la version 0.0.1, les changements étaient notés
 au jour de leur livraison : ces entrées gardent leur date et leur titre.
 
 <!--
-    Format — lu par src/web/changelog.js, affiché par js/changelog.js.
+    Format — lu par src/web/changelog.ts, affiché par js/changelog.js.
 
     ## [Unreleased]
     ## [X.Y.Z] - AAAA-MM-JJ
@@ -17,8 +17,14 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     Les entrées d'avant la 0.0.1 gardent leur ancien titre, `## AAAA-MM-JJ — Titre`.
     Ce fichier est la traduction de CHANGELOG.md : mêmes versions, même nombre
     d'entrées dans chaque rubrique. Les autres langues du tableau de bord
-    retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.js.
+    retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.ts.
 -->
+
+## [Unreleased]
+
+### Améliorations
+
+- Le bot est désormais écrit en TypeScript, et vérifié comme tel avant chaque version. Aucun changement de comportement : tout fonctionne comme avant.
 
 ## [0.4.0] - 2026-12-13
 

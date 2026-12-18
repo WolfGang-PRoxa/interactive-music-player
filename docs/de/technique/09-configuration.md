@@ -12,7 +12,7 @@
 | Konstanten der Anwendung | [`src/config.ts`](../../../src/config.ts) | Nein — Vorgabewerte im Code |
 | Einstellungen je Server | `data/settings.json` | Ja — Befehle oder Dashboard |
 
-`config.js` enthält nichts als **Vorgabewerte**: sobald ein Server bekannt ist,
+`config.ts` enthält nichts als **Vorgabewerte**: sobald ein Server bekannt ist,
 leben seine tatsächlichen Einstellungen in `settings.json` (siehe
 [06 — Persistenz](06-persistance.md)).
 
@@ -96,7 +96,7 @@ ist kein entsprechender Extraktor installiert oder registriert. Es sind
 
 ---
 
-## config.js
+## config.ts
 
 ```js
 ducking: {
@@ -145,7 +145,7 @@ Sicherheitsgeländers** für die dem Client gelieferten Pfade (siehe
 ## Einstellungen je Server
 
 Vorgabewerte in `_defaults()` von
-[`Database.js`](../../../src/database/Database.ts) festgelegt. Hier einen
+[`Database.ts`](../../../src/database/Database.ts) festgelegt. Hier einen
 Schlüssel zu ergänzen genügt: alle bestehenden Server erben ihn, da
 `getSettings()` die Vorgaben bei jedem Lesen zusammenführt.
 
@@ -240,7 +240,7 @@ Warteschlange lässt die Wiedergabe enden, wie zuvor.
 
 Das Unterobjekt `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) wird vom Dashboard eingestellt, aber **serverseitig verbraucht**
-von [`PreloadManager.js`](../../../src/audio/PreloadManager.ts): der Wert muss
+von [`PreloadManager.ts`](../../../src/audio/PreloadManager.ts): der Wert muss
 daher hier leben und nicht allein im `localStorage` des Browsers.
 
 Die drei Zähler reichen von 0 bis 5, dazu eine letzte Raste, die nicht mehr zählt
@@ -264,7 +264,7 @@ nachgelagerten `slice(0, n)` und `Math.min(n, …)` bereits richtig behandeln.
 
 ### Bereitstellung der Befehle
 
-[`deploy-commands.js`](../../../src/deploy-commands.ts) sammelt die Befehle aus
+[`deploy-commands.ts`](../../../src/deploy-commands.ts) sammelt die Befehle aus
 `src/commands/` und meldet sie **global** an. Die Verbreitung kann bis zu einer
 Stunde dauern. Für einen sofortigen Test `GUILD_ID` in `.env` setzen: die Befehle
 werden dann auf diesem einen Server angemeldet, ohne Verzögerung.
@@ -289,7 +289,7 @@ erfordert es nicht.
 | `/broadcast` | `mode` — `everyone` oder `personal` | **Administrator** |
 
 Die Rechteprüfungen nutzen
-[`utils/permissions.js`](../../../src/utils/permissions.ts).
+[`utils/permissions.ts`](../../../src/utils/permissions.ts).
 
 ---
 

@@ -25,7 +25,7 @@
  * qui n'existe pas retombe sur la plus proche en dessous, et à défaut sur la plus
  * petite disponible — rendre une erreur là où une image existe serait mesquin.
  *
- * ## À rapprocher de `routes/api.js`
+ * ## À rapprocher de `routes/api.ts`
  *
  * La route de lecture fait le même choix de flux, pour l'envoyer au navigateur
  * plutôt que sur le disque. Les deux n'ont pas encore été fondues : celle-là vit

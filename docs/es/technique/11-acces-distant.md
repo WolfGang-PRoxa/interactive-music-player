@@ -38,7 +38,7 @@ y un retorno que no tiene el token — véase
 Discord solo acepta devolver a un visitante a una dirección declarada de
 antemano. La del uso compartido rápido cambia en cada arranque: habría que
 volver al portal en cada inicio. El relé
-([`oauthRelay.js`](../../../src/web/oauthRelay.ts), y el Worker de
+([`oauthRelay.ts`](../../../src/web/oauthRelay.ts), y el Worker de
 `tools/oauth-relay/`) es una etapa fija entre ambos:
 
 ```
@@ -78,7 +78,7 @@ que nada anunciaba: instalar Tailscale con derechos de administrador, crear una
 cuenta, obtener de la red el derecho a publicar, montar el Funnel. Cada usuario
 del bot tenía que repetir los cuatro.
 
-[`cloudflare.js`](../../../src/web/cloudflare.ts) los sustituye por dos, que el
+[`cloudflare.ts`](../../../src/web/cloudflare.ts) los sustituye por dos, que el
 bot hace con un clic. `cloudflared` es un ejecutable único: no se instala, se
 deja en `data/bin/` y se lanza, sin derechos especiales. El bot lo descarga de
 las publicaciones oficiales de Cloudflare y luego abre el túnel. Como el módulo
@@ -157,7 +157,7 @@ es una orden que se comparta.
 - **100 MB por petición** en el plan gratuito, más allá de los cuales
   Cloudflare responde 413 sin que el bot vea nada. El navegador divide, pues,
   todo archivo de más de 64 MB, y el servidor recompone los trozos
-  ([`chunkedUpload.js`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
+  ([`chunkedUpload.ts`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
   se aplica al total y conserva todo su sentido.
 - **Una sola dirección de origen.** Todas las peticiones llegan de
   `cloudflared`, es decir, de la propia máquina: el limitador de tasa lee la
@@ -207,9 +207,9 @@ puerta como en todas partes.
 Una sesión de Discord no cruza la frontera entre dos navegadores, y dura menos
 que los derechos que se conceden. Dos preguntas se separan por tanto, y esa
 separación basta: **¿quién es esta persona?** corresponde al libro
-([`guests.js`](../../../src/web/guests.ts), `data/guests.json`), **¿es suya esta
+([`guests.ts`](../../../src/web/guests.ts), `data/guests.json`), **¿es suya esta
 pestaña?** corresponde a la sesión
-([`sessions.js`](../../../src/web/sessions.ts)).
+([`sessions.ts`](../../../src/web/sessions.ts)).
 
 El libro no contiene **ningún secreto**: ni testigo de acceso, ni testigo de
 Discord, nada que permita hacerse pasar por alguien. Figurar en él significa
@@ -224,7 +224,7 @@ reconocimiento mudo (`prompt=none`) y sus salvaguardas.
 ## En caso de modificación
 
 - Un nuevo mensaje que toque el túnel o la compartición debe declararse
-  `MASTER_ONLY` en [`permissions.js`](../../../src/web/permissions.ts). Un
+  `MASTER_ONLY` en [`permissions.ts`](../../../src/web/permissions.ts). Un
   mensaje desconocido para la tabla ya lo está por defecto, pero confiarse al
   repliegue vuelve ilegible la intención.
 - No fabricar nunca la URL de retorno del lado del cliente: el portal de Discord

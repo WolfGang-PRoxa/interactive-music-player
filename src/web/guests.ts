@@ -3,7 +3,7 @@
  *
  * ## Le problème
  *
- * Le maître ne voyait ses invités qu'à travers `sessions.js`, c'est-à-dire à
+ * Le maître ne voyait ses invités qu'à travers `sessions.ts`, c'est-à-dire à
  * travers les cookies encore valables. Une session dure trente jours, se fait
  * évincer au-delà de huit appareils, et disparaît dès qu'on la révoque : passé
  * ce délai, l'invité s'effaçait de la fenêtre de partage — nom et avatar
@@ -16,7 +16,7 @@
  *
  *   - *qui est cette personne ?* — ici, durablement, indépendamment de tout
  *     cookie ;
- *   - *cet onglet-ci est-il à elle ?* — dans `sessions.js`, avec la durée de
+ *   - *cet onglet-ci est-il à elle ?* — dans `sessions.ts`, avec la durée de
  *     vie courte que cela mérite.
  *
  * ## Ce qu'il n'est pas

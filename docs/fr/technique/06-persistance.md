@@ -26,7 +26,7 @@ cache mémoire faisant autorité pendant l'exécution.
 
 ## Écriture atomique
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) est le seul point
+[`utils/atomicJson.ts`](../../../src/utils/atomicJson.ts) est le seul point
 d'écriture JSON autorisé.
 
 ### Le problème résolu
@@ -75,7 +75,7 @@ sérialisation.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.ts) — singleton, réglages par
+[`Database.ts`](../../../src/database/Database.ts) — singleton, réglages par
 serveur et playlists globales.
 
 ### Structure du fichier
@@ -143,7 +143,7 @@ de bord sur lui — voir
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
+[`PlaybackStateManager.ts`](../../../src/database/PlaybackStateManager.ts) —
 instantané de lecture, pour reprendre là où l'on s'était arrêté.
 
 ### Contenu sauvegardé
@@ -153,7 +153,7 @@ position, file d'attente, historique, mode de répétition, lecture ou pause.
 
 ### Rythme
 
-Toutes les 5 secondes (minuteur d'[`index.js`](../../../src/index.ts)) et à chaque
+Toutes les 5 secondes (minuteur d'[`index.ts`](../../../src/index.ts)) et à chaque
 événement notable : démarrage et fin de piste, ajout, file vide, changement
 d'état vocal du bot.
 
@@ -190,7 +190,7 @@ exponentielle avant l'enregistrement final. Appelée sur `SIGINT` et sur
 
 ## Stockage des imports
 
-[`uploadService.js`](../../../src/web/uploadService.ts) — voir aussi
+[`uploadService.ts`](../../../src/web/uploadService.ts) — voir aussi
 [07 — Sécurité](07-securite.md).
 
 ### Nommage par empreinte
@@ -211,7 +211,7 @@ démarrage par `cleanIncomingUploads()`.
 
 ### Nom affiché
 
-`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.ts) retire le
+`getCleanFilename()` de [`utils/paths.ts`](../../../src/utils/paths.ts) retire le
 préfixe technique. Il gère les deux formes : l'empreinte actuelle et
 l'horodatage des fichiers importés avant la déduplication, toujours référencés
 par les playlists existantes.

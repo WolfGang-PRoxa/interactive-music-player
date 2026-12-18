@@ -5,7 +5,7 @@
  *
  * Deux adresses sont ouvertes sans jeton ni session, et il le faut : celui qui
  * clique le lien posté dans le salon vocal n'a encore rien pour s'authentifier
- * (voir `PUBLIC_PATHS` dans web/auth.js). Elles ne donnent accès à rien, mais
+ * (voir `PUBLIC_PATHS` dans web/auth.ts). Elles ne donnent accès à rien, mais
  * elles font travailler le bot.
  *
  * `/auth/discord` fait grossir la table des trajets en attente, cinq minutes

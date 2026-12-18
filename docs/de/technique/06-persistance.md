@@ -26,7 +26,7 @@ Speicher-Cache, der während des Betriebs maßgeblich ist.
 
 ## Atomares Schreiben
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) ist die einzige
+[`utils/atomicJson.ts`](../../../src/utils/atomicJson.ts) ist die einzige
 zugelassene Stelle zum Schreiben von JSON.
 
 ### Das gelöste Problem
@@ -77,7 +77,7 @@ neu erzeugt werden.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.ts) — Singleton, Einstellungen je
+[`Database.ts`](../../../src/database/Database.ts) — Singleton, Einstellungen je
 Server und globale Wiedergabelisten.
 
 ### Aufbau der Datei
@@ -146,7 +146,7 @@ die Bot und Dashboard endlos zu ihm zurückholte — siehe
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
+[`PlaybackStateManager.ts`](../../../src/database/PlaybackStateManager.ts) —
 Wiedergabe-Momentaufnahme, um dort wieder anzusetzen, wo man aufgehört hat.
 
 ### Gesicherter Inhalt
@@ -156,7 +156,7 @@ Position, Warteschlange, Verlauf, Wiederholungsmodus, Wiedergabe oder Pause.
 
 ### Rhythmus
 
-Alle 5 Sekunden (Zeitgeber in [`index.js`](../../../src/index.ts)) und bei jedem
+Alle 5 Sekunden (Zeitgeber in [`index.ts`](../../../src/index.ts)) und bei jedem
 nennenswerten Ereignis: Beginn und Ende eines Titels, Hinzufügen, leere
 Warteschlange, Änderung des Sprachzustands des Bots.
 
@@ -194,7 +194,7 @@ bleibt.
 
 ## Ablage der Importe
 
-[`uploadService.js`](../../../src/web/uploadService.ts) — siehe auch
+[`uploadService.ts`](../../../src/web/uploadService.ts) — siehe auch
 [07 — Sicherheit](07-securite.md).
 
 ### Benennung nach Prüfsumme
@@ -216,7 +216,7 @@ Abbruchs werden beim Start durch `cleanIncomingUploads()` beseitigt.
 
 ### Angezeigter Name
 
-`getCleanFilename()` aus [`utils/paths.js`](../../../src/utils/paths.ts) entfernt
+`getCleanFilename()` aus [`utils/paths.ts`](../../../src/utils/paths.ts) entfernt
 das technische Präfix. Es behandelt beide Formen: die heutige Prüfsumme und den
 Zeitstempel der Dateien, die vor der Doppelerkennung importiert wurden und auf
 die bestehende Wiedergabelisten noch verweisen.

@@ -7,7 +7,7 @@
  * fond d'un dossier que personne n'ouvre, et le modifier à la main demandait de
  * savoir qu'il existe. La section « Configuration » des paramètres le montre et
  * le règle, réservée au propriétaire. Le fichier reste la seule source : la
- * section l'écrit, sans en changer la forme (voir utils/envFile.js), et qui
+ * section l'écrit, sans en changer la forme (voir utils/envFile.ts), et qui
  * préfère l'éditer à la main peut continuer.
  *
  * ## Ce qui n'est pas ici

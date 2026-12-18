@@ -5,7 +5,7 @@
  * et de la lecture immédiate : celle-ci n'envoie rien au lecteur, elle écrit
  * sur le disque du bot.
  *
- * Deux choses le distinguent des chemins que `mediaPaths.js` garde :
+ * Deux choses le distinguent des chemins que `mediaPaths.ts` garde :
  *
  *  - **Il s'écrit, il ne se lit pas.** `mediaPaths` protège la *lecture* — sans
  *    lui, un « ?trackUrl=…/.env » suffisait à faire servir n'importe quel

@@ -20,7 +20,7 @@ aplicaciones, el único que puede ocultar el botón «Buy Me a Coffee».
 El token del bot, el propietario, las sesiones, los invitados y los registros
 nunca salen. Una ruta dentro de la carpeta de archivos viaja como
 `imp-file:uploads/<nombre>` y vuelve en la carpeta del otro PC: ver
-[`items.js`](../../../src/sync/items.ts). Una pista cuyo archivo falta se
+[`items.ts`](../../../src/sync/items.ts). Una pista cuyo archivo falta se
 muestra atenuada, «archivo en otro PC».
 
 ## El inicio de sesión
@@ -40,7 +40,7 @@ el token del panel: el bot no tiene el cifrado de Electron.
 
 ## La sincronización
 
-[`engine.js`](../../../src/sync/engine.ts) compara tres huellas por elemento: la
+[`engine.ts`](../../../src/sync/engine.ts) compara tres huellas por elemento: la
 del PC, la del servicio y la base de `data/sync-state.json`. Lo que solo cambió
 en un lado pasa al otro. Lo que cambió en ambos pasa por `resolveConflict`: para
 una lista, gana el servicio y la versión del PC se guarda al lado, «<nombre>
@@ -54,7 +54,7 @@ silencio y la siguiente lo reintenta.
 
 ## El botón de donación
 
-[`support.js`](../../../src/utils/support.ts) sigue el mecanismo de Lantern: la
+[`support.ts`](../../../src/utils/support.ts) sigue el mecanismo de Lantern: la
 elección vive en `%APPDATA%\WolfGang-PRoxa\soutien.json`, común a las
 aplicaciones del autor, y solo cuenta si la cuenta conectada tiene la identidad
 `github:194086681`, verificada por el servicio. En IMP, el botón solo se oculta
@@ -69,7 +69,7 @@ con `TEST=1`). El bot cambia de dirección con `IMP_SYNC_URL`.
 ## Trampas
 
 - Una nueva clave sincronizada debe aceptarse en ambos lados: `itemKeyValid` en
-  `cloudflare/src/tools.ts` y `buildItems` en `items.js`.
+  `cloudflare/src/tools.ts` y `buildItems` en `items.ts`.
 - Un ajuste de servidor añadido a `Database._defaults()` solo viaja si entra en
   `SYNCED_GUILD_KEYS`.
 - `getSyncSource()` debe seguir siendo determinista: un orden de claves que

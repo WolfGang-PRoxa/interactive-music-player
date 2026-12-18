@@ -63,7 +63,7 @@ Verschwindet die festgelegte Datei mitten in der Wiedergabe, wird die Anfrage
 mit einem 404 abgelehnt statt im anderen Format bedient — das Dashboard lädt den
 Titel an der erreichten Position unter einer neuen Adresse neu, was einige
 hundert Millisekunden Stille statt des Rauschens kostet. Siehe
-[`api.js`](../../../src/web/routes/api.ts) und den Test `tests/streamSource.js`.
+[`api.ts`](../../../src/web/routes/api.ts) und den Test `tests/streamSource.js`.
 
 ---
 
@@ -103,7 +103,7 @@ dem Gastgeber verbunden hat, führt dessen Wiedergabe nicht mehr.
 
 ### Titelende
 
-`handleVirtualSkip()` in [`WebServer.js`](../../../src/web/WebServer.ts) bildet
+`handleVirtualSkip()` in [`WebServer.ts`](../../../src/web/WebServer.ts) bildet
 das Verhalten eines echten Players nach: Behandlung des Wiederholungsmodus,
 Ablegen in `virtualHistory`, Entnehmen aus `virtualTracks` und Abgleich von
 `playlistCurrentIndex`, falls eine Wiedergabeliste aktiv ist.
@@ -114,7 +114,7 @@ Problem: ohne Audiostrom schließt Discord die UDP-Verbindung nach einigen
 Sekunden, und die Rückkehr in den gemeinsamen Modus verlangte eine vollständige
 Neuverbindung.
 
-Lösung — `startSilencePlayer()` in [`index.js`](../../../src/index.ts): ein
+Lösung — `startSilencePlayer()` in [`index.ts`](../../../src/index.ts): ein
 `Readable` im `objectMode` sendet alle 20 ms einen Opus-Stille-Frame.
 
 ```js
@@ -183,7 +183,7 @@ privaten Sprachkanal anlegen:
 - Berechtigungen: `@everyone` verweigert, Mitglied und Bot erlaubt;
 - Nachverfolgung in `personalChannels`: `Map<guildId, Map<userId, channelId>>`;
 - selbsttätiges Löschen, wenn das Mitglied den Sprachkanal verlässt, über den
-  `VoiceStateUpdate`-Listener von [`index.js`](../../../src/index.ts).
+  `VoiceStateUpdate`-Listener von [`index.ts`](../../../src/index.ts).
 
 > Diese Nachverfolgung liegt **allein im Speicher**. Ein Neustart des Bots,
 > während persönliche Kanäle bestehen, lässt sie verwaist zurück: sie müssen von
@@ -202,7 +202,7 @@ const tracks       = isPersonal ? queue.virtualTracks       : queue.tracks.toArr
 const isPlaying    = isPersonal ? !!queue.virtualIsPlaying  : queue.node.isPlaying();
 ```
 
-`getChannelPlaybackState()` in [`WebServer.js`](../../../src/web/WebServer.ts) ist
+`getChannelPlaybackState()` in [`WebServer.ts`](../../../src/web/WebServer.ts) ist
 sein dichtester Ausdruck: ein einziges `return` verbindet drei Achsen
 (`isPersonal` × `transitioningToEveryone` × Vorhandensein eines Zeitstempels) in
 verschachtelten Ternäroperatoren.

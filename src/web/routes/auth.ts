@@ -2,7 +2,7 @@
  * routes/auth — Le trajet d'authentification d'un invité.
  *
  * Deux adresses seulement, et toutes deux ouvertes sans jeton — voir
- * `PUBLIC_PATHS` dans web/auth.js : celui qui clique le lien posté dans le
+ * `PUBLIC_PATHS` dans web/auth.ts : celui qui clique le lien posté dans le
  * tchat du salon vocal n'a encore rien pour s'authentifier, c'est précisément
  * ce qu'il vient chercher.
  *
@@ -32,11 +32,11 @@ import type { WebServer } from '../../types/web';
  * Cookie qui lie un trajet d'authentification au navigateur qui l'a ouvert.
  *
  * Éphémère : il ne vit que le temps d'aller chez Discord et d'en revenir, et
- * le rappel l'efface. Voir le `nonce` dans oauth.js pour ce qu'il ferme.
+ * le rappel l'efface. Voir le `nonce` dans oauth.ts pour ce qu'il ferme.
  */
 const OAUTH_COOKIE = 'dashboard_oauth';
 
-/** Comparaison à temps constant, comme celle du jeton dans web/auth.js. */
+/** Comparaison à temps constant, comme celle du jeton dans web/auth.ts. */
 function safeEquals(a: unknown, b: unknown): boolean {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const bufA = Buffer.from(a);
@@ -110,7 +110,7 @@ function cheminInterne(valeur: unknown): string {
   }
 }
 
-/** Page d'erreur du trajet, dans le style de celle de web/auth.js. */
+/** Page d'erreur du trajet, dans le style de celle de web/auth.ts. */
 function errorPage(rawTitle: string, rawMessage: string, rawDetail?: unknown): string {
   const title = echapperHtml(rawTitle);
   const message = echapperHtml(rawMessage);
@@ -243,7 +243,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
    *
    * Trente tentatives par minute et par adresse : se connecter en coûte deux,
    * et une rafale s'arrête avant d'épuiser quoi que ce soit. Voir
-   * web/rateLimit.js pour ce que « par adresse » veut dire derrière un tunnel.
+   * web/rateLimit.ts pour ce que « par adresse » veut dire derrière un tunnel.
    */
   const porte = (require('../rateLimit') as typeof import('../rateLimit')).createLimiter({
     name: 'oauth',
@@ -568,7 +568,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
      * code que le bot écrit dans sa console, et qu'il faut y aller lire.
      *
      * Le jeton reste ce qui ouvre la demande : il en faut deux, et ils ne
-     * se trouvent pas au même endroit. Voir ownerTransfer.js.
+     * se trouvent pas au même endroit. Voir ownerTransfer.ts.
      *
      * La revendication initiale, elle, ne change pas : elle n'écrase
      * personne, et l'encombrer d'un code ferait buter le premier démarrage

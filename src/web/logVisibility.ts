@@ -21,7 +21,7 @@
  *  1. **l'étiquette de module** décide du sujet. `[Player]` raconte la file,
  *     `[Owner]` raconte l'installation : le premier regarde l'invité, le second
  *     non. La table est une liste blanche — une étiquette inconnue est refusée,
- *     comme un message inconnu l'est dans `permissions.js`. Un module ajouté
+ *     comme un message inconnu l'est dans `permissions.ts`. Un module ajouté
  *     plus tard sera donc muet pour les invités jusqu'à ce que quelqu'un l'ait
  *     relu, plutôt que bavard par accident ;
  *  2. **le caviardage** décide du contenu. Même un module autorisé verse des
@@ -30,7 +30,7 @@
  *     l'interpolation y a mis.
  *
  * Ce module ne décide de rien d'autre. Il ne dit pas qui est maître — c'est
- * `auth.js` — ni ce qu'un invité peut commander — c'est `permissions.js`. Il
+ * `auth.ts` — ni ce qu'un invité peut commander — c'est `permissions.ts`. Il
  * répond seulement à « cette ligne-ci peut-elle être montrée ? ».
  */
 

@@ -79,7 +79,7 @@ class PresenceManager {
     // Prend la main sur le gestionnaire d'état vocal de discord-player
     // (cf. en-tête). Il n'est appelé que lorsque le bot est connecté ;
     // l'arrivée de quelqu'un alors qu'il est absent passe, elle, par
-    // l'écouteur de client dans index.js.
+    // l'écouteur de client dans index.ts.
     player.events.on('voiceStateUpdate', (queue, oldState, newState) => {
       try {
         this._trackBotVoiceState(queue, oldState, newState);

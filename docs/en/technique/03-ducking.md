@@ -136,7 +136,7 @@ message carries only the list of speakers, and is addressed only to the
 dashboards displaying the channel the bot is listening to.
 
 This reporting was broken: the code called `WebServer.instance.broadcastState()`
-whereas `require('../web/WebServer')` returns **the instance**, `instance` being
+whereas the `WebServer` module exports **the instance**, `instance` being
 a static property set on the class — therefore always `undefined`. No
 notification went out. The dashboard only learnt who was speaking at the next
 state broadcast for some other reason, hence a "Voice activity" box that almost
@@ -248,7 +248,7 @@ crossfades, through direct calls to `_fadeTo()`.
 | `baseVolume` | `70` | Volume outside speech |
 
 Modifiable through `/ducking …`, `/volume` or the dashboard. The default
-constants live in [`config.js`](../../../src/config.ts), the effective values in
+constants live in [`config.ts`](../../../src/config.ts), the effective values in
 `data/settings.json`.
 
 ---

@@ -28,12 +28,18 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-That is consistent with the rest of the project — nothing is transpiled, nothing
-is bundled — and it follows from a real constraint: most of what there is to
+That is consistent with the dashboard — neither transpiled nor bundled — and it
+follows from a real constraint: most of what there is to
 exercise here is browser JavaScript served without modules, communicating through
 `window.MusicPlayer`. A framework that assumes ES imports would have nothing to
 do with it. The frontend suites therefore load the file, evaluate it in a
 hand-prepared context, and look at what it puts there.
+
+**The suites stay in JavaScript.** `npm test` runs them through tsx
+(`node --import tsx tests/<name>.js`), which lets them `require()` the bot's
+TypeScript modules; a module that exports a single value (`export default`) is
+read through `.default`. A suite that evaluates a slice of a TypeScript source
+in a `vm` context first passes it through `tests/support/stripTypes.js`.
 
 **A suite says why it exists.** The header of each file describes the defect it
 catches, and what that defect cost. That is the part worth reading first when a
@@ -131,7 +137,7 @@ reading the first is more useful than scrolling through the others.
    what the code does: what used to break without it.
 3. Reuse the `check()` counter above, and exit with
    `process.exit(failed === 0 ? 0 : 1)`.
-4. Add `"test:<name>": "node tests/<name>.js"` to `package.json`, **and** insert
+4. Add `"test:<name>": "node --import tsx tests/<name>.js"` to `package.json`, **and** insert
    it into the chain of the `test` script. Both: the individual script serves
    development, the chain serves the overall check.
 

@@ -3,7 +3,7 @@
  *
  * ## Le problème
  *
- * `owner.js` pose une règle juste : la propriété revient à qui est devant la
+ * `owner.ts` pose une règle juste : la propriété revient à qui est devant la
  * machine. Elle en déduisait une preuve qui a cessé de l'être — tenir le jeton.
  *
  * Le jeton s'écrivait dans la console, et rien d'autre ne le portait ; le tenir
@@ -88,7 +88,7 @@ function normalise(code: unknown): string {
     .replace(/[^A-Z0-9]/g, '');
 }
 
-/** Comparaison à temps constant, comme celle du jeton dans web/auth.js. */
+/** Comparaison à temps constant, comme celle du jeton dans web/auth.ts. */
 function safeEquals(a: unknown, b: unknown): boolean {
   const bufA = Buffer.from(String(a));
   const bufB = Buffer.from(String(b));
@@ -123,7 +123,7 @@ function open(user: { id: string; username?: string; avatar?: string | null }): 
    * Écrit en évidence, et pour la console seule.
    *
    * Ces lignes passent par le logger, donc par l'historique que le tableau de
-   * bord sert — au maître, et filtré pour les autres (voir logVisibility.js,
+   * bord sert — au maître, et filtré pour les autres (voir logVisibility.ts,
    * où `[Owner]` ne figure pas dans les étiquettes ouvertes aux invités). Le
    * code reste ainsi sous les yeux de qui est devant la machine.
    */

@@ -21,7 +21,7 @@ courante, voir le [guide utilisateur](../GUIDE.md).
 | [06 — Persistance](06-persistance.md) | Réglages, état de lecture, écriture atomique, stockage des imports |
 | [07 — Sécurité](07-securite.md) | Authentification, restriction des chemins, plafonds |
 | [08 — Journalisation](08-journalisation.md) | Logger, niveaux, diffusion vers le tableau de bord |
-| [09 — Configuration](09-configuration.md) | Variables d'environnement, `config.js`, déploiement des commandes |
+| [09 — Configuration](09-configuration.md) | Variables d'environnement, `config.ts`, déploiement des commandes |
 | [10 — Versions](10-versions.md) | Une version par application, mises à jour d'un bloc, emplacement des données |
 | [11 — Accès distant](11-acces-distant.md) | Tunnel Cloudflare, relais de retour OAuth, `PUBLIC_URL`, partage du contrôle |
 | [12 — Tests](12-tests.md) | Les suites de `tests/`, ce qu'elles couvrent, comment en écrire une |
@@ -76,9 +76,12 @@ sans schéma sur l'objet `GuildQueue` de discord-player. Voir
 Le serveur diffuse un état complet ; le client l'affiche. Toute action du client
 est un message WebSocket qui modifie l'état serveur, lequel rediffuse.
 
-**Rien n'est transpilé.**
-CommonJS côté serveur, scripts globaux côté navigateur. Pas de bundler, pas de
-TypeScript. Les fichiers frontend sont servis tels quels par Express.
+**Le bot est en TypeScript, le tableau de bord en JavaScript.**
+Le serveur (`src/`, hors `web/public/`) est écrit en TypeScript strict. En
+développement, `npm start` l'exécute à travers tsx, sans étape de compilation ;
+l'application de bureau le livre regroupé en un seul fichier JavaScript par
+esbuild (`desktop/scripts/bundle-bot.js`). Le tableau de bord reste fait de
+scripts globaux côté navigateur, servis tels quels par Express, sans bundler.
 
 ---
 
@@ -86,8 +89,10 @@ TypeScript. Les fichiers frontend sont servis tels quels par Express.
 
 - **Langue** : commentaires, journaux et documentation en français ; identifiants
   en anglais.
-- **Modules** : CommonJS (`require`). Les singletons sont exportés instanciés
-  (`module.exports = new Foo()`).
+- **Modules** : `import`/`export`. Les singletons sont exportés instanciés
+  (`export default`). Un module chargé à la demande, ou qui fermerait un cycle,
+  passe par un `require()` typé (`require('./x') as typeof import('./x')`). Les
+  types partagés entre modules sont dans `src/types/`.
 - **Journalisation** : jamais `console.*`, toujours `log.debug|info|success|warn|error`
   (voir [08 — Journalisation](08-journalisation.md)).
 - **Chemins disque exposés au client** : jamais bruts, toujours via

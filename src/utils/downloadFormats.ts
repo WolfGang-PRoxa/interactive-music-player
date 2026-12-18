@@ -16,7 +16,7 @@
  * la place répondrait à côté de la question posée, et échouer laisserait
  * l'utilisateur sans rien alors qu'un fichier était possible.
  *
- * À rapprocher de la table de `routes/api.js`, qui sert le téléchargement d'une
+ * À rapprocher de la table de `routes/api.ts`, qui sert le téléchargement d'une
  * piste vers le navigateur. Les deux disent les mêmes codecs, mais ne répondent
  * pas à la même question : celle-là offre des combinaisons format + qualité
  * toutes faites — « MP3 320 », « FLAC studio » —, celle-ci compose un conteneur

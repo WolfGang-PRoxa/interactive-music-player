@@ -11,7 +11,7 @@
  * s'y abonne pour retransmettre les entrées au tableau de bord.
  *
  * Sur disque, il écrit le journal du standard des applications de l'auteur
- * (voir logCore.js) : `interactive-music-player.log` en rotation, une ligne
+ * (voir logCore.ts) : `interactive-music-player.log` en rotation, une ligne
  * datée par entrée avec son niveau et la version, secrets masqués. Le masquage
  * vaut aussi pour le terminal du tableau de bord : un jeton n'y paraît jamais.
  */

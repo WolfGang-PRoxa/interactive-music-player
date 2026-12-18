@@ -3,7 +3,7 @@
  *
  * ## Le problème
  *
- * `permissions.js` est le seul endroit qui tranche ce qu'un invité peut faire,
+ * `permissions.ts` est le seul endroit qui tranche ce qu'un invité peut faire,
  * et il le fait bien : un droit par geste, relu à chaque message, fermé par
  * défaut sur ce qu'il ne connaît pas. Mais il n'était branché que sur le
  * routeur WebSocket. Le routeur `/api` était monté derrière `auth.middleware`
@@ -23,13 +23,13 @@
  * Trois niveaux, et le choix de l'un d'eux est un acte délibéré :
  *
  *  - **`local`** — être devant la machine. Le jeton en est la preuve, comme
- *    dans `owner.js` : il s'écrit au démarrage et ne circule pas dans le lien
+ *    dans `owner.ts` : il s'écrit au démarrage et ne circule pas dans le lien
  *    d'invitation. Réservé à ce qui touche l'hôte lui-même — parcourir ses
  *    dossiers, choisir où il écrit.
  *  - **`right('x')`** — le droit nommé, tel que le maître l'a coché.
  *  - **aucune garde** — la route ne commande rien : elle décrit l'état, sert
  *    la documentation ou laisse écouter. La laisser ouverte est alors un choix
- *    motivé route par route dans `api.js`, pas un oubli.
+ *    motivé route par route dans `api.ts`, pas un oubli.
  *
  * ## Ce que `local` n'est pas
  *
@@ -70,7 +70,7 @@ function deny(res: Response, what: string) {
  *
  * `req.identity` est posée par `auth.middleware`. Le repli n'accorde rien : il
  * relit la requête plutôt que de supposer, exactement comme `identityOf` dans
- * wsHandler.js.
+ * wsHandler.ts.
  *
  * @param req
  * @param webServer
@@ -127,7 +127,7 @@ function createGuards(webServer: WebServer) {
   }
 
   /**
-   * Exige un droit nommé du catalogue de `permissions.js`.
+   * Exige un droit nommé du catalogue de `permissions.ts`.
    * @param key Par exemple `queue.add`.
    */
   function right(key: string) {

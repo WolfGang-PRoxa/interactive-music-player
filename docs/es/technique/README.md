@@ -21,7 +21,7 @@ véase la [guía de usuario](../GUIDE.md).
 | [06 — Persistencia](06-persistance.md) | Ajustes, estado de reproducción, escritura atómica, almacenamiento de importaciones |
 | [07 — Seguridad](07-securite.md) | Autenticación, restricción de rutas, topes |
 | [08 — Registro](08-journalisation.md) | Logger, niveles, difusión hacia el panel de control |
-| [09 — Configuración](09-configuration.md) | Variables de entorno, `config.js`, despliegue de los comandos |
+| [09 — Configuración](09-configuration.md) | Variables de entorno, `config.ts`, despliegue de los comandos |
 | [10 — Versiones](10-versions.md) | Una versión por aplicación, actualizaciones en bloque, ubicación de los datos |
 | [11 — Acceso remoto](11-acces-distant.md) | Túnel de Cloudflare, relé de retorno OAuth, `PUBLIC_URL`, compartición del control |
 | [12 — Pruebas](12-tests.md) | Las baterías de `tests/`, qué cubren, cómo escribir una |
@@ -78,9 +78,13 @@ El servidor difunde un estado completo; el cliente lo muestra. Toda acción del
 cliente es un mensaje WebSocket que modifica el estado del servidor, el cual
 vuelve a difundir.
 
-**Nada se transpila.**
-CommonJS del lado del servidor, scripts globales del lado del navegador. Sin
-bundler, sin TypeScript. Express sirve los archivos del frontend tal cual.
+**El bot está en TypeScript, el panel en JavaScript.**
+El servidor (`src/`, salvo `web/public/`) está escrito en TypeScript estricto.
+En desarrollo, `npm start` lo ejecuta a través de tsx, sin paso de compilación;
+la aplicación de escritorio lo entrega empaquetado por esbuild en un único
+archivo JavaScript (`desktop/scripts/bundle-bot.js`). El panel sigue hecho de
+scripts globales del lado del navegador, que Express sirve tal cual, sin
+bundler.
 
 ---
 
@@ -88,8 +92,10 @@ bundler, sin TypeScript. Express sirve los archivos del frontend tal cual.
 
 - **Idioma**: comentarios, registros y documentación en francés; identificadores
   en inglés.
-- **Módulos**: CommonJS (`require`). Los singletons se exportan ya instanciados
-  (`module.exports = new Foo()`).
+- **Módulos**: `import`/`export`. Los singletons se exportan ya instanciados
+  (`export default`). Un módulo cargado a demanda, o que cerraría un ciclo, pasa
+  por un `require()` tipado (`require('./x') as typeof import('./x')`). Los tipos
+  compartidos entre módulos están en `src/types/`.
 - **Registro**: nunca `console.*`, siempre
   `log.debug|info|success|warn|error` (véase [08 — Registro](08-journalisation.md)).
 - **Rutas de disco expuestas al cliente**: nunca en bruto, siempre a través de

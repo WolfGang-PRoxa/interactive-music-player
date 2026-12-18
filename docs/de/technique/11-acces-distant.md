@@ -39,7 +39,7 @@ ein Rückruf, der das Token nicht hat — siehe
 Discord leitet einen Besucher nur an eine im Voraus eingetragene Adresse
 zurück. Die der schnellen Freigabe ändert sich bei jedem Start: man müsste bei
 jedem Start ins Portal zurück. Das Relais
-([`oauthRelay.js`](../../../src/web/oauthRelay.ts), und der Worker in
+([`oauthRelay.ts`](../../../src/web/oauthRelay.ts), und der Worker in
 `tools/oauth-relay/`) ist eine feste Station zwischen beiden:
 
 ```
@@ -80,7 +80,7 @@ Gesten, die nichts ankündigte: Tailscale mit Administratorrechten installieren,
 ein Konto anlegen, vom Netz das Recht zum Veröffentlichen erhalten, den Funnel
 aufbauen. Jeder Nutzer des Bots musste alle vier wiederholen.
 
-[`cloudflare.js`](../../../src/web/cloudflare.ts) ersetzt sie durch zwei, die der
+[`cloudflare.ts`](../../../src/web/cloudflare.ts) ersetzt sie durch zwei, die der
 Bot auf einen Klick erledigt. `cloudflared` ist eine einzelne ausführbare Datei:
 sie wird nicht installiert, sondern in `data/bin/` abgelegt und gestartet, ohne
 besondere Rechte. Der Bot lädt sie von den offiziellen Veröffentlichungen
@@ -163,7 +163,7 @@ Gastgebers zu holen, ist kein Befehl, den man teilt.
 - **100 MB pro Anfrage** im kostenlosen Tarif, darüber antwortet Cloudflare mit
   413, ohne dass der Bot etwas davon sieht. Der Browser teilt deshalb jede Datei
   über 64 MB auf, und der Server setzt die Stücke wieder zusammen
-  ([`chunkedUpload.js`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
+  ([`chunkedUpload.ts`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
   gilt für die Gesamtgröße und behält seinen vollen Sinn.
 - **Eine einzige Herkunftsadresse.** Alle Anfragen kommen von `cloudflared`,
   also vom Rechner selbst: der Ratenbegrenzer liest die echte Adresse in
@@ -213,9 +213,9 @@ Tür wie überall.
 Eine Discord-Sitzung überschreitet die Grenze zwischen zwei Browsern nicht und
 dauert kürzer als die Rechte, die man gewährt. Zwei Fragen werden daher getrennt,
 und diese Trennung genügt: **wer ist diese Person?** gehört zum Buch
-([`guests.js`](../../../src/web/guests.ts), `data/guests.json`), **gehört dieser
+([`guests.ts`](../../../src/web/guests.ts), `data/guests.json`), **gehört dieser
 Tab ihr?** gehört zur Sitzung
-([`sessions.js`](../../../src/web/sessions.ts)).
+([`sessions.ts`](../../../src/web/sessions.ts)).
 
 Das Buch enthält **kein Geheimnis**: kein Zugangstoken, kein Discord-Token,
 nichts, womit man sich für jemanden ausgeben könnte. Darin zu stehen bedeutet
@@ -229,7 +229,7 @@ stumme Erkennung (`prompt=none`) und ihre Schutzgeländer.
 ## Bei Änderungen
 
 - Eine neue Nachricht, die den Tunnel oder die Teilung berührt, muss in
-  [`permissions.js`](../../../src/web/permissions.ts) als `MASTER_ONLY` deklariert
+  [`permissions.ts`](../../../src/web/permissions.ts) als `MASTER_ONLY` deklariert
   werden. Eine der Tabelle unbekannte Nachricht ist es zwar bereits
   standardmäßig, doch sich auf den Rückfall zu verlassen macht die Absicht
   unlesbar.

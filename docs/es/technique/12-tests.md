@@ -28,12 +28,19 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-Es coherente con el resto del proyecto — nada se transpila, nada se ensambla — y
+Es coherente con el panel — ni transpilado ni ensamblado — y
 responde a una restricción real: lo esencial de lo que hay que comprobar aquí es
 JavaScript de navegador servido sin módulos, que se comunica mediante
 `window.MusicPlayer`. Un marco que supone importaciones ES no tendría nada que
 hacer con ello. Las baterías de frontend cargan por tanto el archivo, lo evalúan
 en un contexto preparado a mano y miran lo que deja.
+
+**Las baterías siguen en JavaScript.** `npm test` las lanza a través de tsx
+(`node --import tsx tests/<nombre>.js`), lo que les permite hacer `require()` de
+los módulos TypeScript del bot; un módulo que exporta un único valor
+(`export default`) se lee mediante `.default`. Una batería que evalúa un
+fragmento de un fuente TypeScript en un contexto `vm` lo pasa antes por
+`tests/support/stripTypes.js`.
 
 **Una batería cuenta por qué existe.** La cabecera de cada archivo describe el
 defecto que atrapa, y lo que ese defecto costó. Es la parte que merece leerse
@@ -133,7 +140,7 @@ treinta baterías, y leer la primera es más útil que desplazarse por las demá
    lo que hace el código: lo que se rompía sin ella.
 3. Retomar el contador `check()` de más arriba, y salir con
    `process.exit(failed === 0 ? 0 : 1)`.
-4. Añadir `"test:<nombre>": "node tests/<nombre>.js"` en `package.json`, **y**
+4. Añadir `"test:<nombre>": "node --import tsx tests/<nombre>.js"` en `package.json`, **y**
    insertarlo en la cadena del script `test`. Ambas cosas: el script individual
    sirve para el desarrollo, la cadena para la verificación de conjunto.
 

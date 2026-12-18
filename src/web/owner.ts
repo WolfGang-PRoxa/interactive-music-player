@@ -3,7 +3,7 @@
  *
  * ## Le problème
  *
- * Le jeton de `auth.js` ouvre tout, mais il est anonyme : il dit « celui qui
+ * Le jeton de `auth.ts` ouvre tout, mais il est anonyme : il dit « celui qui
  * frappe connaît le secret », jamais « celui qui frappe est Paul ». Tant que le
  * maître restait le seul à ne pas s'identifier, les journaux, le partage du
  * contrôle et la liste des invités parlaient de tout le monde sauf de lui.
@@ -23,7 +23,7 @@
  * est perdu.
  *
  * Ce module ne connaît aucun droit. Il répond seulement « cette installation
- * appartient à Paul » ; c'est `permissions.js` qui dit ce que Paul peut faire.
+ * appartient à Paul » ; c'est `permissions.ts` qui dit ce que Paul peut faire.
  */
 
 import path from 'path';

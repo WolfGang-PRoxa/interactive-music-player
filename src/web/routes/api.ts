@@ -542,7 +542,7 @@ function createApiRouter(webServer: WebServer) {
    *
    * `auth.middleware` a déjà répondu « qui frappe ? » avant d'arriver ici ;
    * ce qui suit répond à « que peut-il faire ? », en lisant la table de
-   * `permissions.js` — la même que le WebSocket. Voir `httpGuards.js` pour
+   * `permissions.ts` — la même que le WebSocket. Voir `httpGuards.ts` pour
    * ce que `local` et `right` recouvrent.
    *
    * Une route sans garde est un choix, pas un oubli : elle décrit l'état,
@@ -728,7 +728,7 @@ function createApiRouter(webServer: WebServer) {
    * laquelle il l'affiche au lieu de laisser croire à une traduction manquante.
    *
    * Sans garde, comme `/api/docs` : la route ne commande rien, elle raconte ce
-   * qui a déjà été livré. Voir l'en-tête de httpGuards.js, où l'absence de
+   * qui a déjà été livré. Voir l'en-tête de httpGuards.ts, où l'absence de
    * garde est un choix motivé route par route.
    */
   router.get('/changelog', (req, res) => {
@@ -1115,7 +1115,7 @@ function createApiRouter(webServer: WebServer) {
      * du routeur, un service sur la boucle locale, un point de métadonnées.
      *
      * Le nom est résolu et non seulement lu : `interne.exemple.fr` n'a l'air
-     * de rien et peut pointer sur `10.0.0.1`. Voir utils/outbound.js.
+     * de rien et peut pointer sur `10.0.0.1`. Voir utils/outbound.ts.
      */
     if (!ffmpegInput && /^https?:\/\//i.test(targetUrl)) {
       const verdict = await (require('../../utils/outbound') as typeof import('../../utils/outbound')).isFetchable(
@@ -1543,7 +1543,7 @@ function createApiRouter(webServer: WebServer) {
        * part — le navigateur d'un invité n'atteint pas le réseau de l'hôte.
        * Maintenant que le bot va la chercher *et* rend le corps au client,
        * la piste ajoutée par un invité pourrait servir de longue-vue sur ce
-       * réseau. Voir utils/outbound.js, et le même contrôle sur /download.
+       * réseau. Voir utils/outbound.ts, et le même contrôle sur /download.
        */
       if (!outcome.probe) {
         outcome.probe = (async () => {
@@ -1606,7 +1606,7 @@ function createApiRouter(webServer: WebServer) {
      * D'un seul tenant, ou en morceaux.
      *
      * Le navigateur découpe tout fichier qui dépasserait ce qu'un tunnel
-     * Cloudflare laisse passer en une requête (voir chunkedUpload.js). Les
+     * Cloudflare laisse passer en une requête (voir chunkedUpload.ts). Les
      * morceaux arrivent sur cette même route, marqués de `uploadId` ; seul
      * le dernier poursuit jusqu'à la lecture, les autres reçoivent le
      * numéro du suivant.
@@ -1692,7 +1692,7 @@ function createApiRouter(webServer: WebServer) {
    * été refusé.
    *
    * Le jeton, et non la propriété : le lanceur interroge ces routes sans
-   * session Discord. Voir `httpGuards.js`.
+   * session Discord. Voir `httpGuards.ts`.
    */
 
   router.get('/download-dir', local, (req, res) => {

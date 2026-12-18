@@ -12,7 +12,7 @@
 | Constantes de la aplicación | [`src/config.ts`](../../../src/config.ts) | No — valores predeterminados en el código |
 | Ajustes por servidor | `data/settings.json` | Sí — comandos o panel de control |
 
-`config.js` no contiene más que **valores predeterminados**: en cuanto se conoce
+`config.ts` no contiene más que **valores predeterminados**: en cuanto se conoce
 un servidor, sus ajustes efectivos viven en `settings.json` (véase
 [06 — Persistencia](06-persistance.md)).
 
@@ -95,7 +95,7 @@ hay ningún extractor correspondiente instalado ni registrado. Son vestigios.
 
 ---
 
-## config.js
+## config.ts
 
 ```js
 ducking: {
@@ -143,7 +143,7 @@ rutas servidas al cliente (véase [07 — Seguridad](07-securite.md)).
 ## Ajustes por servidor
 
 Valores predeterminados definidos en `_defaults()` de
-[`Database.js`](../../../src/database/Database.ts). Añadir una clave aquí basta:
+[`Database.ts`](../../../src/database/Database.ts). Añadir una clave aquí basta:
 todos los servidores existentes la heredan, pues `getSettings()` fusiona los
 valores predeterminados en cada lectura.
 
@@ -233,7 +233,7 @@ vacía deja que la reproducción se detenga, como antes.
 
 El subobjeto `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) se ajusta desde el panel de control pero se **consume en el
-lado del servidor** por [`PreloadManager.js`](../../../src/audio/PreloadManager.ts):
+lado del servidor** por [`PreloadManager.ts`](../../../src/audio/PreloadManager.ts):
 el valor debe por tanto vivir aquí, y no solo en el `localStorage` del navegador.
 
 Los tres contadores van de 0 a 5, más una última muesca que ya no cuenta y toma
@@ -257,7 +257,7 @@ después ya tratan correctamente.
 
 ### Despliegue de los comandos
 
-[`deploy-commands.js`](../../../src/deploy-commands.ts) recoge los comandos de
+[`deploy-commands.ts`](../../../src/deploy-commands.ts) recoge los comandos de
 `src/commands/` y los registra **globalmente**. La propagación puede tardar hasta
 una hora. Para una prueba inmediata, definir `GUILD_ID` en `.env`: los comandos
 se registran entonces en ese único servidor, sin demora.
@@ -281,7 +281,7 @@ de un comando. Modificar únicamente el cuerpo de un comando no lo requiere.
 | `/broadcast` | `mode` — `everyone` o `personal` | **Administrador** |
 
 Las verificaciones de derechos utilizan
-[`utils/permissions.js`](../../../src/utils/permissions.ts).
+[`utils/permissions.ts`](../../../src/utils/permissions.ts).
 
 ---
 

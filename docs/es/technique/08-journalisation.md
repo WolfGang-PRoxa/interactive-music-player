@@ -6,8 +6,8 @@
 
 ## Uso
 
-```js
-const log = require('../utils/logger');   // ruta relativa al archivo
+```ts
+import log from '../utils/logger';   // ruta relativa al archivo
 
 log.debug('[Ducking Debug] Détection parole - Début');
 log.info('[Player] ▶ En lecture : ' + track.title);
@@ -40,7 +40,7 @@ Las salidas de gravedad `warn` y superior van a `stderr`, las demás a `stdout`.
 
 ## Lo que este módulo ha sustituido
 
-Antes, [`WebServer.js`](../../../src/web/WebServer.ts) **sustituía
+Antes, [`WebServer.ts`](../../../src/web/WebServer.ts) **sustituía
 `console.log`, `console.warn`, `console.error` y `console.info`** al cargarse el
 módulo, para captar los mensajes y enviarlos al panel de control. De ello se
 derivaban dos defectos.
@@ -112,7 +112,7 @@ mostraba, por tanto, nada aprovechable para diagnosticar una avería.
 ### Escritura en disco
 
 Un solo archivo, en rotación, según el estándar «Errores y registros» de las
-aplicaciones del autor ([`logCore.js`](../../../src/utils/logCore.ts)):
+aplicaciones del autor ([`logCore.ts`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, luego `.1.log` y `.2.log`: alrededor de 1 MB
   cada uno, tres archivos como máximo; más allá, el más antiguo desaparece;
@@ -153,7 +153,7 @@ Los registros de las versiones 0.1.0 y anteriores (un archivo por arranque,
 ## Configuración
 
 `log.configure()` se llama una vez, al cargar
-[`WebServer.js`](../../../src/web/WebServer.ts):
+[`WebServer.ts`](../../../src/web/WebServer.ts):
 
 ```js
 log.configure({
@@ -166,7 +166,7 @@ log.configure({
 
 La aplicación de escritorio define `IMP_LOG_DIR`. Sin llamada a `configure()`,
 el logger solo escribe en la salida estándar. Es el caso de
-[`deploy-commands.js`](../../../src/deploy-commands.ts), que no carga el
+[`deploy-commands.ts`](../../../src/deploy-commands.ts), que no carga el
 servidor web.
 
 ---
@@ -188,10 +188,10 @@ en la ventana de la aplicación, «Informar de un problema» en otros lugares. V
 «Informar de un problema», en los ajustes y en las pantallas de fallo de la
 aplicación, abre la página «New issue» del repositorio rellenada con la versión,
 el sistema y — solo para el propietario — las 40 últimas líneas del registro
-([`report.js`](../../../src/web/report.ts), ruta `/api/report`).
+([`report.ts`](../../../src/web/report.ts), ruta `/api/report`).
 
 Los errores imprevistos se capturan todos: los del bot
-([`index.js`](../../../src/index.ts), que los escribe y luego se detiene), los
+([`index.ts`](../../../src/index.ts), que los escribe y luego se detiene), los
 del proceso principal de la aplicación y de sus ventanas
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), los del navegador
 (`clientErrors.js`).

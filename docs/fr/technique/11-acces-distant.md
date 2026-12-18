@@ -38,7 +38,7 @@ cookies, et un rappel qui n'a pas le jeton — voir
 Discord n'accepte de renvoyer un visiteur que sur une adresse déclarée
 d'avance. Celle du partage rapide change à chaque lancement : il faudrait
 retourner au portail à chaque démarrage. Le relais
-([`oauthRelay.js`](../../../src/web/oauthRelay.ts), et le Worker de
+([`oauthRelay.ts`](../../../src/web/oauthRelay.ts), et le Worker de
 `tools/oauth-relay/`) est une étape fixe entre les deux :
 
 ```
@@ -77,7 +77,7 @@ demandait quatre gestes que rien n'annonçait : installer Tailscale avec les
 droits administrateur, créer un compte, obtenir du réseau le droit de publier,
 monter le Funnel. Chaque utilisateur du bot devait refaire les quatre.
 
-[`cloudflare.js`](../../../src/web/cloudflare.ts) les remplace par deux, que le
+[`cloudflare.ts`](../../../src/web/cloudflare.ts) les remplace par deux, que le
 bot fait sur un clic. `cloudflared` est un exécutable unique : il ne s'installe
 pas, il se pose dans `data/bin/` et se lance, sans droits particuliers. Le bot
 le télécharge depuis les publications officielles de Cloudflare, puis ouvre le
@@ -158,7 +158,7 @@ une commande qu'on partage.
 - **100 Mo par requête** sur le plan gratuit, au-delà desquels Cloudflare
   répond 413 sans que le bot n'en voie rien. Le navigateur découpe donc tout
   fichier de plus de 64 Mo, et le serveur recolle les morceaux
-  ([`chunkedUpload.js`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
+  ([`chunkedUpload.ts`](../../../src/web/chunkedUpload.ts)). `MAX_UPLOAD_MB`
   porte sur le total et garde tout son sens.
 - **Une seule adresse d'origine.** Toutes les requêtes arrivent de
   `cloudflared`, donc de la machine elle-même : le limiteur de débit lit
@@ -208,9 +208,9 @@ ailleurs.
 Une session Discord ne franchit pas la frontière entre deux navigateurs, et dure
 moins longtemps que les droits qu'on accorde. Deux questions sont donc séparées,
 et cette séparation suffit : **qui est cette personne ?** relève du carnet
-([`guests.js`](../../../src/web/guests.ts), `data/guests.json`), **cet onglet
+([`guests.ts`](../../../src/web/guests.ts), `data/guests.json`), **cet onglet
 est-il à elle ?** relève de la session
-([`sessions.js`](../../../src/web/sessions.ts)).
+([`sessions.ts`](../../../src/web/sessions.ts)).
 
 Le carnet ne contient **aucun secret** : ni jeton d'accès, ni jeton Discord,
 rien qui permette de se faire passer pour quelqu'un. Y figurer signifie « ce
@@ -225,7 +225,7 @@ reconnaissance muette (`prompt=none`) et ses garde-fous.
 ## En cas de modification
 
 - Un nouveau message touchant au tunnel ou au partage doit être déclaré
-  `MASTER_ONLY` dans [`permissions.js`](../../../src/web/permissions.ts). Un
+  `MASTER_ONLY` dans [`permissions.ts`](../../../src/web/permissions.ts). Un
   message inconnu de la table l'est déjà par défaut, mais s'en remettre au repli
   rend l'intention illisible.
 - Ne jamais fabriquer l'URL de rappel côté client : le portail Discord attend

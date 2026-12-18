@@ -28,12 +28,18 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-C'est cohérent avec le reste du projet — rien n'est transpilé, rien n'est
-assemblé — et cela tient à une contrainte réelle : l'essentiel de ce qu'il y a à
+C'est cohérent avec le tableau de bord — ni transpilé, ni assemblé — et cela tient à une contrainte réelle : l'essentiel de ce qu'il y a à
 éprouver ici est du JavaScript de navigateur servi sans module, communiquant par
 `window.MusicPlayer`. Un cadre qui suppose des imports ES n'aurait rien à en
 faire. Les suites frontend chargent donc le fichier, l'évaluent dans un contexte
 préparé à la main, et regardent ce qu'il pose.
+
+**Les suites restent en JavaScript.** `npm test` les lance à travers tsx
+(`node --import tsx tests/<nom>.js`), ce qui leur permet de `require()` les
+modules TypeScript du bot ; un module qui exporte une valeur unique
+(`export default`) se lit par `.default`. Une suite qui évalue un extrait de
+source TypeScript dans un contexte `vm` le passe d'abord par
+`tests/support/stripTypes.js`.
 
 **Une suite raconte pourquoi elle existe.** L'en-tête de chaque fichier décrit
 le défaut qu'elle attrape, et ce que ce défaut a coûté. C'est la partie qui
@@ -134,7 +140,7 @@ autres.
 2. En tête, décrire **le défaut que la suite attrape** et ce qu'il a coûté. Pas
    ce que fait le code : ce qui se cassait sans elle.
 3. Reprendre le compteur `check()` ci-dessus, et sortir en `process.exit(failed === 0 ? 0 : 1)`.
-4. Ajouter `"test:<nom>": "node tests/<nom>.js"` dans `package.json`, **et**
+4. Ajouter `"test:<nom>": "node --import tsx tests/<nom>.js"` dans `package.json`, **et**
    l'insérer dans la chaîne du script `test`. Les deux : le script individuel
    sert au développement, la chaîne à la vérification d'ensemble.
 

@@ -1,18 +1,18 @@
 /**
  * sessions — Identités Discord reconnues par le tableau de bord.
  *
- * Le jeton de `auth.js` protège le serveur, mais ne dit pas *qui* est derrière
+ * Le jeton de `auth.ts` protège le serveur, mais ne dit pas *qui* est derrière
  * le navigateur : il est unique et partagé, donc anonyme. Le partage du
  * contrôle a besoin du contraire — savoir que cet onglet-ci est Paul, pour ne
  * lui laisser que ce que le maître de session lui a accordé.
  *
- * Une session naît d'un aller-retour OAuth2 (voir oauth.js) et vit dans un
+ * Une session naît d'un aller-retour OAuth2 (voir oauth.ts) et vit dans un
  * cookie propre, distinct de celui du jeton maître. Elle est écrite sur disque :
  * l'invité ne doit pas avoir à se réauthentifier parce que le bot a redémarré,
  * ce qui arrive à chaque changement de version.
  *
  * Ce module ne connaît aucun droit. Il répond seulement « ce cookie est Paul,
- * identifiant 123… » ; c'est `permissions.js` qui dit ce que Paul peut faire.
+ * identifiant 123… » ; c'est `permissions.ts` qui dit ce que Paul peut faire.
  */
 
 import crypto from 'crypto';
