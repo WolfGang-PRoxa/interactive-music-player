@@ -4,7 +4,7 @@
  */
 
 const config = require('../config');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 class VolumeController {
   /**

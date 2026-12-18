@@ -56,7 +56,7 @@ const repoRoot = resolve(app.getAppPath(), '..');
 const logDir = app.isPackaged ? join(dirs.light, 'logs') : join(repoRoot, 'data', 'logs');
 /** Le code du bot livré (ou du dépôt) : le journal et le signalement en viennent. */
 const botSource = app.isPackaged ? join(process.resourcesPath, 'bot', 'src') : join(repoRoot, 'src');
-const coreFile = join(botSource, 'utils', 'logCore.js');
+const coreFile = join(botSource, 'utils', 'logCore.ts');
 
 /** Le bot lancé : connu une fois le superviseur créé, plus bas. */
 let currentLayout: () => Layout | null = () => null;

@@ -8,7 +8,7 @@
  * bord, ni à Discord.
  *
  * Ce test compare la création sans cache (0.3.0) à la création avec le cache
- * que pose le bot (src/utils/youtubeiStartup.js) : le lecteur analysé est gardé
+ * que pose le bot (src/utils/youtubeiStartup.ts) : le lecteur analysé est gardé
  * sur le disque tant que YouTube n'en publie pas un nouveau.
  *
  * Il demande l'accès à YouTube ; sans réseau, il est sauté.
@@ -74,7 +74,7 @@ async function main() {
     });
     report.add('blocage de la boucle, sans cache', tb.median, { detail: 'lecteur YouTube analysé d’un bloc' });
 
-    // Ce que fait le bot : src/utils/youtubeiStartup.js, appelé avant l'extracteur.
+    // Ce que fait le bot : src/utils/youtubeiStartup.ts, appelé avant l'extracteur.
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-perf-yt-'));
     const { installPlayerCache } = require(path.join(ROOT, 'src', 'utils', 'youtubeiStartup'));
     const realCreate = Innertube.create;

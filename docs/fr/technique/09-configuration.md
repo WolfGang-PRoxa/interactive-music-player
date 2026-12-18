@@ -9,7 +9,7 @@
 | Niveau | Fichier | Modifiable à chaud |
 |---|---|---|
 | Environnement | `.env` | Non — redémarrage requis |
-| Constantes applicatives | [`src/config.js`](../../../src/config.js) | Non — valeurs par défaut au code |
+| Constantes applicatives | [`src/config.ts`](../../../src/config.ts) | Non — valeurs par défaut au code |
 | Réglages par serveur | `data/settings.json` | Oui — commandes ou tableau de bord |
 
 `config.js` ne contient que des **valeurs par défaut** : dès qu'un serveur est
@@ -24,7 +24,7 @@ Copier `.env.example` vers `.env` et renseigner au minimum `DISCORD_TOKEN`.
 
 Le propriétaire peut aussi les régler depuis la section **Configuration du bot**
 des paramètres du tableau de bord ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
-écriture par [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Trois règles :
+écriture par [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Trois règles :
 
 - les secrets (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)
   ne repartent jamais vers le navigateur, seulement le fait qu'ils sont renseignés ;
@@ -141,7 +141,7 @@ client (voir [07 — Sécurité](07-securite.md)).
 ## Réglages par serveur
 
 Valeurs par défaut définies dans `_defaults()` de
-[`Database.js`](../../../src/database/Database.js). Ajouter une clé ici suffit :
+[`Database.js`](../../../src/database/Database.ts). Ajouter une clé ici suffit :
 tous les serveurs existants en héritent, `getSettings()` fusionnant les défauts à
 chaque lecture.
 
@@ -194,7 +194,7 @@ Les deux dernières clés sont **héritées**, et restent à `null` : elles
 portaient la file mise de côté avant le rangement par salon.
 [`channelQueue`](../../../src/audio/channelQueue.js) les relit une fois pour
 reverser ce qu'une version antérieure y avait laissé, puis les efface. Tout
-passe désormais par [`setAsideQueue`](../../../src/utils/setAsideQueue.js) :
+passe désormais par [`setAsideQueue`](../../../src/utils/setAsideQueue.ts) :
 une simple liste de pistes, dans laquelle rien n'est « courant » puisque rien
 n'en joue tant que la playlist occupe le lecteur. Les anciennes formes
 (`{ tracks }`, `{ virtualCurrentTrack, virtualTracks }`) restent acceptées en
@@ -281,7 +281,7 @@ nécessite pas.
 | `/broadcast` | `mode` — `everyone` ou `personal` | **Administrateur** |
 
 Les vérifications de droits utilisent
-[`utils/permissions.js`](../../../src/utils/permissions.js).
+[`utils/permissions.js`](../../../src/utils/permissions.ts).
 
 ---
 
@@ -289,7 +289,7 @@ Les vérifications de droits utilisent
 
 - **Node.js 22.12 ou supérieur** — c'est le minimum de `@discordjs/voice` 0.19,
   et la version à partir de laquelle `require()` charge un module ESM, ce dont
-  dépend `file-type` (voir `src/utils/fileTypeCompat.js`). Le champ `engines`
+  dépend `file-type` (voir `src/utils/fileTypeCompat.ts`). Le champ `engines`
   de `package.json` le déclare, et le lanceur Windows le vérifie.
 - **FFmpeg** — fourni par `ffmpeg-static`, aucune installation système requise.
 - **yt-dlp** — fourni par `youtube-dl-exec`, utilisé en repli de résolution et

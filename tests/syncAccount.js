@@ -1,6 +1,6 @@
 /**
  * Vérifie le compte et la synchronisation entre PC (src/sync/) et le bouton
- * de don masquable (src/utils/support.js), avec un faux service en mémoire et
+ * de don masquable (src/utils/support.ts), avec un faux service en mémoire et
  * deux faux PC.
  */
 const fs = require('fs');

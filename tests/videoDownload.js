@@ -29,7 +29,7 @@ const cp = require('child_process');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const formats = require(path.join(ROOT, 'src', 'utils', 'downloadFormats.js'));
+const formats = require(path.join(ROOT, 'src', 'utils', 'downloadFormats.ts'));
 const videoSource = require(path.join(ROOT, 'src', 'audio', 'videoSource.js'));
 
 let failed = 0;

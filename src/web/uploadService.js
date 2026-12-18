@@ -8,10 +8,10 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 const { switchToQueueSourceIfNeeded, addToSetAsideQueue } = require('./websocket/handlerUtils');
 const { formatMs } = require('../utils/duration');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const { settleIncoming } = require('./chunkedUpload');
 const dataDirs = require('../utils/dataDirs');
 

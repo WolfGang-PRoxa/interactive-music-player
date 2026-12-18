@@ -226,7 +226,7 @@ filtra mediante la opción `verifyClient` de `ws`.
 
 ## Restricción de las rutas
 
-[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.js) decide qué archivos
+[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.ts) decide qué archivos
 pueden servirse.
 
 ### El problema resuelto
@@ -248,7 +248,7 @@ lectura de archivo pasa ahora por `resolveMediaPath()`.
 Una ruta solo se acepta si cumple **todas** las condiciones:
 
 1. **extensión de medio conocida** — procedente de `supportedExtensions` y
-   `supportedVideoExtensions` de [`config.js`](../../../src/config.js);
+   `supportedVideoExtensions` de [`config.js`](../../../src/config.ts);
 2. **existencia real**, resuelta por `fs.realpathSync` — lo que neutraliza los
    enlaces simbólicos que apunten fuera del perímetro;
 3. **ubicación bajo una raíz autorizada**.
@@ -279,7 +279,7 @@ produce un `403`, nunca una lectura.
 
 ### La escritura, en cambio, no está encerrada
 
-[`utils/downloadDir.js`](../../../src/utils/downloadDir.js) guarda la carpeta
+[`utils/downloadDir.js`](../../../src/utils/downloadDir.ts) guarda la carpeta
 donde el cuarto destino de la caja de adición escribe sus archivos, y no tiene
 raíces autorizadas. La asimetría es deliberada, y merece enunciarse en lugar de
 padecerse:

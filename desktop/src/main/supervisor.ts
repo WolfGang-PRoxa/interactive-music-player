@@ -10,7 +10,7 @@
  * détachée, puis sort. Sous l'application, une instance détachée échapperait à
  * la surveillance ; le bot sait donc qu'il est supervisé (`IMP_SUPERVISOR`) et
  * sort avec le code 75. C'est l'application qui relance, avec `IMP_RESTART=1`.
- * Voir src/utils/supervisor.js.
+ * Voir src/utils/supervisor.ts.
  *
  * ## Pas de fenêtre de lancement
  *

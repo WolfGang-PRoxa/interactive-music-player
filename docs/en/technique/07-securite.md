@@ -225,7 +225,7 @@ is filtered by the `verifyClient` option of `ws`.
 
 ## Path restriction
 
-[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.js) decides which files may
+[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.ts) decides which files may
 be served.
 
 ### The problem solved
@@ -247,7 +247,7 @@ reading now goes through `resolveMediaPath()`.
 A path is only accepted if it meets **all** the conditions:
 
 1. **known media extension** — taken from `supportedExtensions` and
-   `supportedVideoExtensions` in [`config.js`](../../../src/config.js);
+   `supportedVideoExtensions` in [`config.js`](../../../src/config.ts);
 2. **actual existence**, resolved by `fs.realpathSync` — which neutralises
    symbolic links pointing outside the perimeter;
 3. **location under an allowed root**.
@@ -278,7 +278,7 @@ never a read.
 
 ### Writing, by contrast, is not confined
 
-[`utils/downloadDir.js`](../../../src/utils/downloadDir.js) keeps the folder the
+[`utils/downloadDir.js`](../../../src/utils/downloadDir.ts) keeps the folder the
 fourth destination of the add box writes its files to, and it has no allowed
 roots. The asymmetry is deliberate, and worth stating rather than being put up
 with:

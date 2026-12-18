@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const dataDirs = require('../utils/dataDirs');
 
 const DEFAULT_DIR = dataDirs.uploadsDir();

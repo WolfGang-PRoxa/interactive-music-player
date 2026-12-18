@@ -251,7 +251,7 @@ sortie et les enchaînements DJ, via des appels directs à `_fadeTo()`.
 | `baseVolume` | `70` | Volume hors parole |
 
 Modifiables par `/ducking …`, `/volume` ou le tableau de bord. Les constantes de
-défaut vivent dans [`config.js`](../../../src/config.js), les valeurs effectives
+défaut vivent dans [`config.js`](../../../src/config.ts), les valeurs effectives
 dans `data/settings.json`.
 
 ---

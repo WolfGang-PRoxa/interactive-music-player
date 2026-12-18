@@ -3,7 +3,7 @@
  *
  * `@discord-player/extractor` impose `file-type@^16.5.4`, qui boucle sans fin
  * sur un ASF malformé (GHSA-5v7r-6r5c-r473). Le paquet du projet impose la
- * version corrigée par ses `overrides`, et `src/utils/fileTypeCompat.js` lui
+ * version corrigée par ses `overrides`, et `src/utils/fileTypeCompat.ts` lui
  * rend l'ancien nom `fromFile` que l'extracteur appelle.
  *
  * Ces cas tiennent les deux bouts : l'extracteur reconnaît toujours un fichier
@@ -112,7 +112,10 @@ function malformedAsf() {
             const r = createRequire(require.resolve('@discord-player/extractor'));
             r('file-type').fromFile(${JSON.stringify(asf)}).then(() => process.exit(0), () => process.exit(0));
         `;
-    const run = childProcess.spawnSync(process.execPath, ['-e', script], { cwd: ROOT, timeout: 10000 });
+    const run = childProcess.spawnSync(process.execPath, [...process.execArgv, '-e', script], {
+      cwd: ROOT,
+      timeout: 10000,
+    });
     assert.strictEqual(run.signal, null, 'le processus a dû être tué : file-type boucle');
     assert.strictEqual(run.status, 0, String(run.stderr));
   });

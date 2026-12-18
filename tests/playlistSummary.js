@@ -29,7 +29,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const QUEUE_CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'queue.css'), 'utf8');
 const LISTES = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
-const { parseDurationToMs } = require(path.join(ROOT, 'src', 'utils', 'duration.js'));
+const { parseDurationToMs } = require(path.join(ROOT, 'src', 'utils', 'duration.ts'));
 
 let failed = 0;
 let passed = 0;

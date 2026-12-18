@@ -34,7 +34,7 @@ const ffmpeg = require('ffmpeg-static');
 
 const { SAMPLE_RATE, CHANNELS, BYTES_PER_FRAME, BYTES_PER_MS, bytesToMs } = require('./format');
 const { resolveInput, isUrl } = require('./input');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 
 /**
  * Son décodé conservé d'avance au maximum, en millisecondes.

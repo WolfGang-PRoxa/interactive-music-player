@@ -8,7 +8,7 @@
  */
 
 const botConfig = require('../../botConfig');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 function send(ws, data) {
   try {

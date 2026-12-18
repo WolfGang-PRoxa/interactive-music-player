@@ -42,7 +42,7 @@
  * la « file mise de côté », désormais obtenu sans second stockage.
  */
 
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 const transitions = require('./transitions');
 
 /**

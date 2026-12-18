@@ -7,10 +7,10 @@
 
 const { ChannelType, PermissionFlagsBits } = require('discord.js');
 const config = require('../config');
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 const { removeEngine } = require('../audio/mix');
 const { convertForMode } = require('../utils/setAsideQueue');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 class BroadcastManager {
   constructor() {

@@ -170,7 +170,7 @@ function chosen(root: string, node: NodeCommand, logDir: string): Layout {
  * Environnement du processus du bot.
  *
  * `IMP_SUPERVISOR` : il ne se relance pas lui-même, il sort en 75 (voir
- * src/utils/supervisor.js). `IMP_PACKAGED` : c'est une version publiée.
+ * src/utils/supervisor.ts). `IMP_PACKAGED` : c'est une version publiée.
  * `AUTO_OPEN_DASHBOARD=false` : le tableau de bord s'ouvre dans l'application,
  * pas dans un onglet.
  */

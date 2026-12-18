@@ -7,9 +7,9 @@
  */
 
 const routes = require('./handlers');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 const permissions = require('../permissions');
-const database = require('../../database/Database');
+const database = require('../../database/Database').default;
 
 /**
  * Messages qui ne visent aucun serveur Discord en particulier.

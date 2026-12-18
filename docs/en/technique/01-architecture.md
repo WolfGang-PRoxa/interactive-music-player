@@ -428,5 +428,5 @@ protection against collisions) is already secured.
 [05 — Dashboard](05-tableau-de-bord.md#adding-a-message).
 
 **Adding a persistent setting** — add it to `_defaults()` in
-[`Database.js`](../../../src/database/Database.js); servers already registered
+[`Database.js`](../../../src/database/Database.ts); servers already registered
 automatically inherit the default value on reading.

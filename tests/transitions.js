@@ -47,7 +47,7 @@ const CWD = process.cwd();
 process.chdir(SANDBOX);
 
 const transitions = require(path.join(ROOT, 'src', 'audio', 'transitions.js'));
-const database = require(path.join(ROOT, 'src', 'database', 'Database.js'));
+const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 let failed = 0;
 let passed = 0;

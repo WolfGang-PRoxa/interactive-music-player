@@ -39,9 +39,11 @@ const check = (label, ok, detail = '') => {
 };
 
 /** Remplace un module par un double avant que quiconque ne le charge. */
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(filePath, exports) {
   const resolved = require.resolve(filePath);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 // `config` est lu au chargement de PresenceManager : la règle doit être active,
@@ -77,7 +79,7 @@ stub('../src/utils/atomicJson', {
   cleanStaleTemp: () => {},
 });
 
-const base = require('../src/database/Database');
+const base = require('../src/database/Database').default;
 base.cache.set(GUILD, { guildId: GUILD, defaultVoiceChannelId: FAVORITE, lastVoiceChannelId: null });
 
 console.log("\napplyStartupChannel — le salon d'ouverture\n");
@@ -187,7 +189,7 @@ console.log('\nCe que la restauration de lecture choisit\n');
   // qui est vérifié, et c'est bien lui qui a changé. Le favori y passait
   // devant les deux autres.
   const restore = require('fs').readFileSync(
-    require('path').join(__dirname, '..', 'src', 'database', 'PlaybackStateManager.js'),
+    require('path').join(__dirname, '..', 'src', 'database', 'PlaybackStateManager.ts'),
     'utf8',
   );
 

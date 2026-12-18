@@ -115,7 +115,7 @@ eine Störung einzugrenzen.
 ### Schreiben auf die Festplatte
 
 Eine einzige Datei, rotiert, nach dem Standard „Fehler und Protokolle“ der Apps
-des Autors ([`logCore.js`](../../../src/utils/logCore.js)):
+des Autors ([`logCore.js`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, dann `.1.log` und `.2.log`: je etwa 1 MB,
   höchstens drei Dateien; darüber hinaus entfällt die älteste;

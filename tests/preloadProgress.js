@@ -32,11 +32,11 @@ require.cache[playerPath].exports = {
   useMainPlayer: () => ({ queues: { get: () => null, cache: new Map() } }),
 };
 
-const log = require(path.join(SRC, 'utils', 'logger'));
+const log = require(path.join(SRC, 'utils', 'logger')).default;
 for (const level of ['info', 'debug', 'warn', 'success']) if (typeof log[level] === 'function') log[level] = () => {};
 
 const preloadManager = require(path.join(SRC, 'audio', 'PreloadManager'));
-const database = require(path.join(SRC, 'database', 'Database'));
+const database = require(path.join(SRC, 'database', 'Database')).default;
 const webServer = require(path.join(SRC, 'web', 'WebServer'));
 
 let failed = 0;

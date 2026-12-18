@@ -13,8 +13,8 @@
  */
 
 const MixEngine = require('./MixEngine');
-const database = require('../../database/Database');
-const log = require('../../utils/logger');
+const database = require('../../database/Database').default;
+const log = require('../../utils/logger').default;
 
 /** @type {WeakMap<object, MixEngine>} file → moteur */
 const engines = new WeakMap();

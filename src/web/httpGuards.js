@@ -43,9 +43,9 @@
  */
 
 const auth = require('./auth');
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 const permissions = require('./permissions');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /**
  * Refus, en JSON et jamais en HTML.

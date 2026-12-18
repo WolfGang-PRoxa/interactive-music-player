@@ -228,7 +228,7 @@ filtré par l'option `verifyClient` de `ws`.
 
 ## Restriction des chemins
 
-[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.js) décide quels fichiers
+[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.ts) décide quels fichiers
 peuvent être servis.
 
 ### Le problème résolu
@@ -250,7 +250,7 @@ fichier passe désormais par `resolveMediaPath()`.
 Un chemin n'est accepté que s'il remplit **toutes** les conditions :
 
 1. **extension média connue** — issue de `supportedExtensions` et
-   `supportedVideoExtensions` de [`config.js`](../../../src/config.js) ;
+   `supportedVideoExtensions` de [`config.js`](../../../src/config.ts) ;
 2. **existence réelle**, résolue par `fs.realpathSync` — ce qui neutralise les
    liens symboliques pointant hors du périmètre ;
 3. **localisation sous une racine autorisée**.
@@ -281,7 +281,7 @@ de la file d'attente. Une piste dont le chemin est hors périmètre produit un
 
 ### L'écriture, elle, n'est pas enfermée
 
-[`utils/downloadDir.js`](../../../src/utils/downloadDir.js) garde le dossier où
+[`utils/downloadDir.js`](../../../src/utils/downloadDir.ts) garde le dossier où
 la quatrième destination de la boîte d'ajout écrit ses fichiers, et il n'a pas
 de racines autorisées. L'asymétrie est voulue, et vaut d'être énoncée plutôt que
 subie :

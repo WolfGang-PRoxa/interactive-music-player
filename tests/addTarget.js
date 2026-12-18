@@ -37,9 +37,11 @@ const check = (label, ok, detail = '') => {
 };
 
 /** Remplace un module par un double avant que quiconque ne le charge. */
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(moduleName, exports) {
   const resolved = require.resolve(moduleName);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 /*
@@ -165,7 +167,7 @@ async function run() {
   // La vraie base, en lecture seule : `getSettings` n'écrit rien sur le
   // disque, elle ne fait que réappliquer les valeurs par défaut.
   delete require.cache[require.resolve('../src/database/Database')];
-  const realDatabase = require('../src/database/Database');
+  const realDatabase = require('../src/database/Database').default;
   const fresh = realDatabase.getSettings(`test-add-target-${Date.now()}`);
   check('un serveur inconnu part sur la file d’attente', fresh.addTarget === 'queue', String(fresh.addTarget));
 

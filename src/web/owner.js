@@ -29,7 +29,7 @@
 const path = require('path');
 const fs = require('fs');
 const { writeJsonAtomic, readJsonSafe, cleanStaleTemp } = require('../utils/atomicJson');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 const OWNER_FILE = path.join(process.cwd(), 'data', 'owner.json');
 

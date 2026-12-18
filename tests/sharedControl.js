@@ -47,9 +47,11 @@ const check = (label, ok, detail = '') => {
 };
 
 /** Remplace un module par un double avant que quiconque ne le charge. */
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(filePath, exports) {
   const resolved = require.resolve(filePath);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 stub('../src/utils/logger', {
@@ -70,7 +72,7 @@ stub('../src/utils/atomicJson', {
 });
 
 const permissions = require('../src/web/permissions');
-const database = require('../src/database/Database');
+const database = require('../src/database/Database').default;
 const routes = require('../src/web/websocket/handlers');
 
 const GUILD = 'guilde-test';

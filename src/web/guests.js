@@ -49,7 +49,7 @@
 
 const path = require('path');
 const { writeJsonAtomic, readJsonSafe, cleanStaleTemp } = require('../utils/atomicJson');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 const GUESTS_FILE = path.join(process.cwd(), 'data', 'guests.json');
 

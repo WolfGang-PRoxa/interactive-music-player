@@ -43,9 +43,11 @@ const check = (label, ok, detail = '') => {
  * dépendances se charge normalement — c'est le meilleur moyen de s'assurer que
  * le fichier testé est bien celui qui tourne en production.
  */
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(filePath, exports) {
   const resolved = require.resolve(filePath);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 /** Réglages d'un serveur, que le test manipule directement. */

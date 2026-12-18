@@ -4,9 +4,9 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
-const playbackStateManager = require('../../../database/PlaybackStateManager');
-const log = require('../../../utils/logger');
+const database = require('../../../database/Database').default;
+const playbackStateManager = require('../../../database/PlaybackStateManager').default;
+const log = require('../../../utils/logger').default;
 const supervisor = require('../../../utils/supervisor');
 
 function handleRequestState(ctx) {
@@ -85,7 +85,7 @@ function restartProcess(webServer) {
 
     // Sous l'application de bureau, c'est elle qui relance : une
     // instance détachée échapperait à sa surveillance. Voir
-    // src/utils/supervisor.js.
+    // src/utils/supervisor.ts.
     if (supervisor.isSupervised()) {
       log.info('[WebServer] Server stopped. The desktop app restarts the bot.');
       process.exit(supervisor.RESTART_EXIT_CODE);

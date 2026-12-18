@@ -70,8 +70,8 @@ const {
 } = require('@discord-player/extractor');
 const path = require('path');
 
-const database = require('./database/Database');
-const playbackStateManager = require('./database/PlaybackStateManager');
+const database = require('./database/Database').default;
+const playbackStateManager = require('./database/PlaybackStateManager').default;
 // Doit être chargé avant toute création de queue : installe les accesseurs
 // d'état de lecture sur GuildQueue.prototype.
 require('./audio/PlaybackSession');
@@ -82,10 +82,10 @@ const DuckingManager = require('./audio/DuckingManager');
 const VolumeController = require('./audio/VolumeController');
 const preloadManager = require('./audio/PreloadManager');
 const presenceManager = require('./audio/PresenceManager');
-const embeds = require('./utils/embeds');
+const embeds = require('./utils/embeds').default;
 const webServer = require('./web/WebServer');
 const { versionLabel } = require('./utils/version');
-const log = require('./utils/logger');
+const log = require('./utils/logger').default;
 
 /*
  * Ce qui échappe à tous les try/catch aboutit ici.

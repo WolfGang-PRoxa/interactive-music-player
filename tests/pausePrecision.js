@@ -42,13 +42,15 @@ const check = (label, ok, detail = '') => {
  * demanderait un bot connecté ; la fonction éprouvée, elle, ne travaille que
  * sur les propriétés de la session.
  */
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(moduleName, exports) {
   const resolved = require.resolve(moduleName);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 stub('discord-player', { GuildQueue: function GuildQueue() {} });
-stub(path.join(__dirname, '..', 'src', 'database', 'Database.js'), { getSettings: () => ({}) });
+stub(path.join(__dirname, '..', 'src', 'database', 'Database.ts'), { getSettings: () => ({}) });
 
 const { foldVirtualElapsed } = require('../src/audio/PlaybackSession');
 
@@ -475,7 +477,7 @@ console.log('\n=== La durée d’un flux dont la fin est inconnue ===\n');
     context,
   );
   const format = context.window.MusicPlayer.formatMs;
-  const { formatMs: serverFormat } = require(path.join(__dirname, '..', 'src', 'utils', 'duration.js'));
+  const { formatMs: serverFormat } = require(path.join(__dirname, '..', 'src', 'utils', 'duration.ts'));
   check('formatMs écrit « 0:00 » pour l’infini, côté navigateur', format(Infinity) === '0:00', format(Infinity));
   check('  … comme côté serveur', serverFormat(Infinity) === '0:00', serverFormat(Infinity));
   check('  … et une durée ordinaire comme avant', format(125000) === '2:05' && serverFormat(3725000) === '1:02:05');

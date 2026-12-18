@@ -49,7 +49,7 @@ const loop = setInterval(() => {
 
 const loadedPackages = () => {
   const files = Object.keys(require.cache);
-  // Un module remplacé par un chargement différé (src/utils/youtubeiStartup.js)
+  // Un module remplacé par un chargement différé (src/utils/youtubeiStartup.ts)
   // est dans le cache sous la forme d'un Proxy : il n'a pas été lu.
   const loaded = (name) =>
     files.some(

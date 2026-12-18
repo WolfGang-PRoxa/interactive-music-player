@@ -95,7 +95,7 @@ volume starts from 0 and reaches `baseVolume` over `fadeinDuration` seconds. The
 
 Applied on stop (`shutdownBot`) and on process shutdown, by
 `fadeOutAndSaveState()` in
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js): 35
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts): 35
 steps, exponential curve (`factor^2.5`) for a decay perceived as linear.
 
 ### DJ-style crossfade
@@ -226,7 +226,7 @@ only renamed to `.mp3` once complete and validated.
 The player has only one physical list of tracks: when a playlist occupies it,
 that is what `session.getTracks()` returns, and the user's queue is set aside in
 the settings (see
-[setAsideQueue](../../../src/utils/setAsideQueue.js)). Preloading therefore goes
+[setAsideQueue](../../../src/utils/setAsideQueue.ts)). Preloading therefore goes
 looking for it there, without which it would lose its cache as soon as a
 playlist starts. It is a plain list, the same in both broadcast modes and the
 same as the one shown by the panel: the `queueCount` window therefore bears
@@ -323,7 +323,7 @@ enough for them never to be cached at all. They are now kept and completed.
 
 An MP3 is just a sequence of independent frames, each preceded by a 4-byte
 header that carries its own length.
-[`analyzePartial()`](../../../src/utils/mp3.js) walks through them to determine
+[`analyzePartial()`](../../../src/utils/mp3.ts) walks through them to determine
 up to which byte the file is sound — the last frame is almost always cut short,
 the process having been killed mid-write — and what time position that byte
 corresponds to.
@@ -423,6 +423,6 @@ scan used by the `/playlist` command: recursive traversal, filtering on
 `config.supportedExtensions`, sorting by name, optional Fisher-Yates shuffle.
 
 The recognised extensions are declared in
-[`config.js`](../../../src/config.js): `supportedExtensions` for audio,
+[`config.js`](../../../src/config.ts): `supportedExtensions` for audio,
 `supportedVideoExtensions` for video. These lists also serve the path security
 guard rail ([07 — Security](07-securite.md)).

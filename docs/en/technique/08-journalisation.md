@@ -110,7 +110,7 @@ displayed nothing usable for diagnosing a breakdown.
 ### Writing to disk
 
 A single file, rotated, following the "Errors and logs" standard of the
-author's apps ([`logCore.js`](../../../src/utils/logCore.js)):
+author's apps ([`logCore.js`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, then `.1.log` and `.2.log`: about 1 MB each,
   three files at most; beyond that, the oldest goes;

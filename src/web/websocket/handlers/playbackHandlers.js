@@ -4,13 +4,13 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
-const playbackStateManager = require('../../../database/PlaybackStateManager');
+const database = require('../../../database/Database').default;
+const playbackStateManager = require('../../../database/PlaybackStateManager').default;
 const presenceManager = require('../../../audio/PresenceManager');
 const { foldVirtualElapsed } = require('../../../audio/PlaybackSession');
 const { searchLocalAwareTrack, playlistIsSource, addToSetAsideQueue } = require('../handlerUtils');
 const { getCleanFilename } = require('../../../utils/paths');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 const { isInsideAllowedRoots } = require('../../../utils/mediaPaths');
 
 async function handlePlay(ctx) {

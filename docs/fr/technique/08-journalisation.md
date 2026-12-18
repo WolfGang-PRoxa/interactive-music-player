@@ -113,7 +113,7 @@ n'affichait donc rien d'exploitable pour diagnostiquer une panne.
 ### Écriture disque
 
 Un seul fichier, en rotation, selon le standard « Erreurs et logs » des
-applications de l'auteur ([`logCore.js`](../../../src/utils/logCore.js)) :
+applications de l'auteur ([`logCore.js`](../../../src/utils/logCore.ts)) :
 
 - `interactive-music-player.log`, puis `.1.log` et `.2.log` : environ 1 Mo
   chacun, trois fichiers au plus ; au-delà, le plus ancien disparaît ;

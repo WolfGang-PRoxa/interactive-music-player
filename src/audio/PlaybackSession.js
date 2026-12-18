@@ -27,7 +27,7 @@
  */
 
 const { GuildQueue } = require('discord-player');
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 
 /**
  * Schéma de l'état de lecture : nom → fabrique de valeur initiale.

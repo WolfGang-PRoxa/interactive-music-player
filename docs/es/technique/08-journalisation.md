@@ -112,7 +112,7 @@ mostraba, por tanto, nada aprovechable para diagnosticar una avería.
 ### Escritura en disco
 
 Un solo archivo, en rotación, según el estándar «Errores y registros» de las
-aplicaciones del autor ([`logCore.js`](../../../src/utils/logCore.js)):
+aplicaciones del autor ([`logCore.js`](../../../src/utils/logCore.ts)):
 
 - `interactive-music-player.log`, luego `.1.log` y `.2.log`: alrededor de 1 MB
   cada uno, tres archivos como máximo; más allá, el más antiguo desaparece;

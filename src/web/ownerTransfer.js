@@ -38,7 +38,7 @@
 
 const crypto = require('crypto');
 const owner = require('./owner');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /**
  * Durée de vie d'une demande, en millisecondes.

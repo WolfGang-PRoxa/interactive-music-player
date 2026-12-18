@@ -18,7 +18,7 @@
 const crypto = require('crypto');
 const path = require('path');
 const { writeJsonAtomic, readJsonSafe, cleanStaleTemp } = require('../utils/atomicJson');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 const COOKIE_NAME = 'dashboard_session';
 const SESSIONS_FILE = path.join(process.cwd(), 'data', 'sessions.json');

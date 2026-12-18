@@ -7,8 +7,8 @@ const http = require('http');
 const { WebSocketServer } = require('ws');
 const path = require('path');
 const fs = require('fs');
-const database = require('../database/Database');
-const playbackStateManager = require('../database/PlaybackStateManager');
+const database = require('../database/Database').default;
+const playbackStateManager = require('../database/PlaybackStateManager').default;
 const preloadManager = require('../audio/PreloadManager');
 const loudness = require('../audio/loudness');
 const loudnessAnalyzer = require('../audio/LoudnessAnalyzer');
@@ -23,7 +23,7 @@ const transitions = require('../audio/transitions');
 const channelQueue = require('../audio/channelQueue');
 const { formatMs, parseDurationToMs } = require('../utils/duration');
 const artwork = require('../utils/artwork');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const { currentVersion } = require('../utils/version');
 const { describe: describeError } = require('../utils/logCore');
 const { syncCallbackPage } = require('../sync/callbackPage');
@@ -216,7 +216,7 @@ class WebServer {
 
       log.info(`[WebServer] Listening on http://${displayHost}:${port}.`);
 
-      // Compte GitHub ou Google et synchronisation entre PC (src/sync/engine.js).
+      // Compte GitHub ou Google et synchronisation entre PC (src/sync/engine.ts).
       try {
         require('../sync/engine')
           .getEngine()
@@ -694,7 +694,7 @@ class WebServer {
 
     /*
      * Retour de la connexion au compte GitHub ou Google, dans le navigateur
-     * du système (voir src/sync/engine.js et PUBLIC_PATHS dans web/auth.js).
+     * du système (voir src/sync/engine.ts et PUBLIC_PATHS dans web/auth.js).
      */
     this.app.get('/sync/callback', async (req, res) => {
       const { getEngine } = require('../sync/engine');

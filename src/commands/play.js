@@ -6,11 +6,11 @@ const { SlashCommandBuilder } = require('discord.js');
 const { useMainPlayer, QueryType } = require('discord-player');
 const fs = require('fs');
 const path = require('path');
-const embeds = require('../utils/embeds');
-const perms = require('../utils/permissions');
+const embeds = require('../utils/embeds').default;
+const perms = require('../utils/permissions').default;
 const LocalFilePlayer = require('../audio/LocalFilePlayer');
-const database = require('../database/Database');
-const log = require('../utils/logger');
+const database = require('../database/Database').default;
+const log = require('../utils/logger').default;
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -100,7 +100,7 @@ module.exports = {
         // Sauvegarder l'état et notifier les clients web
         const webServer = require('../web/WebServer');
         webServer.broadcastState(interaction.guildId);
-        const playbackStateManager = require('../database/PlaybackStateManager');
+        const playbackStateManager = require('../database/PlaybackStateManager').default;
         playbackStateManager.saveState(player);
 
         return interaction.followUp({

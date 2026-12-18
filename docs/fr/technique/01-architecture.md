@@ -437,5 +437,5 @@ exportant `{ data, execute }`, puis relancer `npm run deploy`. Le chargeur de
 [05 — Tableau de bord](05-tableau-de-bord.md#ajouter-un-message).
 
 **Ajouter un réglage persistant** — l'ajouter à `_defaults()` dans
-[`Database.js`](../../../src/database/Database.js) ; les serveurs déjà enregistrés
+[`Database.js`](../../../src/database/Database.ts) ; les serveurs déjà enregistrés
 héritent automatiquement de la valeur par défaut à la lecture.

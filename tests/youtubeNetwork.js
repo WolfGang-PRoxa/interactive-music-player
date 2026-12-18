@@ -60,7 +60,7 @@ let behaviour = () => ({ title: 'ok' });
 }
 
 const net = require('../src/utils/youtubeNetwork');
-const log = require('../src/utils/logger');
+const log = require('../src/utils/logger').default;
 
 // Les avertissements du module ne doivent pas encombrer la sortie du test.
 for (const level of ['info', 'warn', 'error']) log[level] = () => {};
@@ -502,7 +502,7 @@ const refuseIpv6 = (flags) => {
     assert.ok(through >= 5, `${through} appel(s) par ytdlp()`);
 
     const direct = sources
-      .filter((s) => s.rel !== 'utils/youtubeNetwork.js')
+      .filter((s) => s.rel !== 'utils/youtubeNetwork.ts')
       .filter((s) => /\byoutubedl\s*\(|require\(['"]youtube-dl-exec['"]\)\s*\(/.test(s.text))
       .map((s) => s.rel);
     assert.deepStrictEqual(direct, [], `appel direct de youtube-dl-exec : ${direct.join(', ')}`);

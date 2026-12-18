@@ -376,6 +376,8 @@ console.log('\nLa route /api/browse-dirs\n');
  * le réglage de la personne qui lance les tests, et un plantage à mi-course le
  * lui laisserait modifié.
  */
+const { moduleDouble } = require('./support/moduleDouble');
+
 let storedDir = null;
 {
   const resolved = require.resolve('../src/database/Database');
@@ -383,12 +385,12 @@ let storedDir = null;
     id: resolved,
     filename: resolved,
     loaded: true,
-    exports: {
+    exports: moduleDouble({
       getDownloadDir: () => storedDir,
       setDownloadDir: (value) => {
         storedDir = value || null;
       },
-    },
+    }),
   };
 }
 

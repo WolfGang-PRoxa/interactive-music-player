@@ -6,7 +6,7 @@ window.MusicPlayer = window.MusicPlayer || {};
 
 /**
  * Formate une durée en `m:ss`, ou `h:mm:ss` au-delà d'une heure.
- * Doit rester aligné sur src/utils/duration.js côté serveur.
+ * Doit rester aligné sur src/utils/duration.ts côté serveur.
  */
 window.MusicPlayer.formatMs = function (ms) {
   // `isNaN` laissait passer l'infini — la durée d'un flux dont la fin n'est
@@ -28,7 +28,7 @@ window.MusicPlayer.formatMs = function (ms) {
  * Convertit une durée textuelle (`ss`, `m:ss` ou `h:mm:ss`) en millisecondes.
  *
  * Le pendant de `formatMs`, et le miroir de `parseDurationToMs` côté serveur
- * (src/utils/duration.js) : les durées circulent en texte d'un bout à l'autre
+ * (src/utils/duration.ts) : les durées circulent en texte d'un bout à l'autre
  * du tableau de bord, et tout ce qui veut les additionner doit d'abord les
  * relire.
  *

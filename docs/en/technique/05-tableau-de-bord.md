@@ -410,6 +410,6 @@ to be finished.
 
 `window.MusicPlayer.formatMs` in
 [`player.js`](../../../src/web/public/js/player.js) must stay aligned with
-`formatMs` from [`src/utils/duration.js`](../../../src/utils/duration.js): it is
+`formatMs` from [`src/utils/duration.ts`](../../../src/utils/duration.ts): it is
 the client that renders the timeline, from milliseconds and not from the string
 sent by the server.

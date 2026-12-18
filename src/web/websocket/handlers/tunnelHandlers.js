@@ -13,7 +13,7 @@
  */
 
 const cloudflare = require('../../cloudflare');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 /**
  * Renvoie l'état du tunnel à celui qui l'a demandé.

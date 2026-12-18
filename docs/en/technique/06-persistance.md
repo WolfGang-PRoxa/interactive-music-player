@@ -26,7 +26,7 @@ that is authoritative while the process runs.
 
 ## Atomic writing
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.js) is the only authorised
+[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) is the only authorised
 JSON write point.
 
 ### The problem solved
@@ -75,7 +75,7 @@ serialisation.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.js) — singleton, per-server
+[`Database.js`](../../../src/database/Database.ts) — singleton, per-server
 settings and global playlists.
 
 ### Structure of the file
@@ -144,7 +144,7 @@ back to it — see
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js) —
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
 playback snapshot, to pick up where things were left off.
 
 ### Content saved
@@ -212,7 +212,7 @@ library. Orphans from an abrupt stop are purged at startup by
 
 ### Displayed name
 
-`getCleanFilename()` from [`utils/paths.js`](../../../src/utils/paths.js) strips
+`getCleanFilename()` from [`utils/paths.js`](../../../src/utils/paths.ts) strips
 the technical prefix. It handles both forms: the current fingerprint and the
 timestamp of files imported before deduplication, still referenced by existing
 playlists.

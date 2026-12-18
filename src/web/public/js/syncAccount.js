@@ -10,7 +10,7 @@
  *
  * Le bouton de don se cache seulement dans la vue du maître, et seulement si
  * le service a reconnu le propriétaire des applications (identité GitHub
- * 194086681) : voir src/utils/support.js.
+ * 194086681) : voir src/utils/support.ts.
  */
 
 window.MusicPlayer = window.MusicPlayer || {};

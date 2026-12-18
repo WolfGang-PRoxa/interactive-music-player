@@ -4,8 +4,8 @@
 
 const { SlashCommandBuilder } = require('discord.js');
 const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds');
-const perms = require('../utils/permissions');
+const embeds = require('../utils/embeds').default;
+const perms = require('../utils/permissions').default;
 
 // --- /queue ---
 const queueCommand = {

@@ -1,11 +1,11 @@
 const { Track } = require('discord-player');
-const database = require('../database/Database');
-const playbackStateManager = require('../database/PlaybackStateManager');
-const embeds = require('../utils/embeds');
+const database = require('../database/Database').default;
+const playbackStateManager = require('../database/PlaybackStateManager').default;
+const embeds = require('../utils/embeds').default;
 const webServer = require('../web/WebServer');
 const { activeEngine } = require('./mix');
 const { applySpeed } = require('./playbackSettings');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /** Délai au-delà duquel on cesse d'attendre le rattrapage du seeker PCM. */
 const MAX_SEEK_CATCH_UP_MS = 8000;

@@ -435,5 +435,5 @@ para `queue.js`, que exporta cinco comandos.
 [05 — Panel de control](05-tableau-de-bord.md#añadir-un-mensaje).
 
 **Añadir un ajuste persistente** — añadirlo a `_defaults()` en
-[`Database.js`](../../../src/database/Database.js); los servidores ya
+[`Database.js`](../../../src/database/Database.ts); los servidores ya
 registrados heredan automáticamente el valor predeterminado en la lectura.

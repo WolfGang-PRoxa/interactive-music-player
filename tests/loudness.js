@@ -54,7 +54,7 @@ const check = (label, ok, detail = '') => {
 
 const near = (a, b, tolerance = 0.001) => Math.abs(a - b) <= tolerance;
 
-const database = require(path.join(ROOT, 'src/database/Database'));
+const database = require(path.join(ROOT, 'src/database/Database')).default;
 const loudness = require(path.join(ROOT, 'src/audio/loudness'));
 const { parseLoudnorm } = require(path.join(ROOT, 'src/audio/LoudnessAnalyzer'));
 

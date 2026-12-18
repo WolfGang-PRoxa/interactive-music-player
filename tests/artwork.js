@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const artwork = require(path.join(ROOT, 'src', 'utils', 'artwork.js'));
+const artwork = require(path.join(ROOT, 'src', 'utils', 'artwork.ts'));
 
 let failed = 0;
 let passed = 0;

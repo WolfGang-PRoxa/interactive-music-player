@@ -26,7 +26,7 @@ const { GuildQueue, GuildQueuePlayerNode, GuildQueueEvent, TrackSkipReason } = r
 
 const { ensureEngine, activeEngine } = require('./index');
 const { formatMs } = require('../../utils/duration');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 
 /**
  * Durée annoncée d'une piste, en millisecondes.

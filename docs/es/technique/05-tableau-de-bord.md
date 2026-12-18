@@ -414,6 +414,6 @@ terminar.
 
 `window.MusicPlayer.formatMs` en
 [`player.js`](../../../src/web/public/js/player.js) debe permanecer alineado con
-`formatMs` de [`src/utils/duration.js`](../../../src/utils/duration.js): es el
+`formatMs` de [`src/utils/duration.ts`](../../../src/utils/duration.ts): es el
 cliente quien dibuja la línea de tiempo, a partir de los milisegundos y no de la
 cadena enviada por el servidor.

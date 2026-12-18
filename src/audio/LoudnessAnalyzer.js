@@ -29,9 +29,9 @@ const fs = require('fs');
 const cp = require('child_process');
 const ffmpeg = require('ffmpeg-static');
 
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 const preloadManager = require('./PreloadManager');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /**
  * Délai au-delà duquel une analyse est abandonnée.

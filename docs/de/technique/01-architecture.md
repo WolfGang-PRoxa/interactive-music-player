@@ -447,5 +447,5 @@ verdrahteten Sonderfall für `queue.js`, das fünf Befehle exportiert.
 [05 — Dashboard](05-tableau-de-bord.md#eine-nachricht-hinzufügen).
 
 **Eine dauerhafte Einstellung hinzufügen** — sie in `_defaults()` in
-[`Database.js`](../../../src/database/Database.js) eintragen; bereits
+[`Database.js`](../../../src/database/Database.ts) eintragen; bereits
 registrierte Server erben den Vorgabewert beim Lesen automatisch.

@@ -98,7 +98,7 @@ die Blende zweimal auf denselben Titel angewandt wird.
 
 Wird beim Anhalten (`shutdownBot`) und beim Beenden des Prozesses angewandt,
 durch `fadeOutAndSaveState()` in
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js): 35
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts): 35
 Stufen, exponentielle Kurve (`Faktor^2.5`) für einen als linear empfundenen
 Abfall.
 
@@ -232,7 +232,7 @@ Datei wird erst in `.mp3` umbenannt, wenn sie vollständig und geprüft ist.
 Der Player hat nur eine einzige tatsächliche Titelliste: belegt eine
 Wiedergabeliste sie, ist sie es, die `session.getTracks()` liefert, und die
 Warteschlange des Benutzers wird in den Einstellungen beiseitegestellt (siehe
-[setAsideQueue](../../../src/utils/setAsideQueue.js)). Das Vorladen holt sie also
+[setAsideQueue](../../../src/utils/setAsideQueue.ts)). Das Vorladen holt sie also
 von dort, sonst verlöre sie ihren Cache, sobald eine Wiedergabeliste startet. Es
 ist eine schlichte Liste, dieselbe in beiden Übertragungsmodi und dieselbe, die
 die Fläche anzeigt: das Fenster `queueCount` bezieht sich daher genau auf die
@@ -333,7 +333,7 @@ vervollständigt.
 
 Eine MP3 ist nichts als eine Folge unabhängiger Frames, jeder mit einem 4 Byte
 langen Kopf davor, der seine eigene Länge trägt.
-[`analyzePartial()`](../../../src/utils/mp3.js) durchläuft sie, um zu bestimmen,
+[`analyzePartial()`](../../../src/utils/mp3.ts) durchläuft sie, um zu bestimmen,
 bis zu welchem Byte die Datei unversehrt ist — der letzte Frame ist fast immer
 abgeschnitten, da der Prozess mitten im Schreiben getötet wurde — und welcher
 Zeitposition dieses Byte entspricht.
@@ -439,7 +439,7 @@ Durchsuchen von Ordnern, das der Befehl `/playlist` nutzt: rekursiver Durchlauf,
 Filterung nach `config.supportedExtensions`, Sortierung nach Namen, optionales
 Mischen nach Fisher-Yates.
 
-Die erkannten Erweiterungen sind in [`config.js`](../../../src/config.js)
+Die erkannten Erweiterungen sind in [`config.js`](../../../src/config.ts)
 deklariert: `supportedExtensions` für Audio, `supportedVideoExtensions` für
 Video. Diese Listen dienen auch dem Sicherheitsgeländer für Pfade
 ([07 — Sicherheit](07-securite.md)).

@@ -15,7 +15,7 @@ El código del bot y sus `node_modules` se entregan en la carpeta del programa,
 bajo `resources/bot/`, y se sustituyen en cada actualización. Nada se copia en
 otro sitio: los datos viven aparte y nunca se tocan.
 
-[`src/utils/version.js`](../../../src/utils/version.js) lee la versión en el
+[`src/utils/version.ts`](../../../src/utils/version.ts) lee la versión en el
 `package.json` entregado con el código. La aplicación pone `IMP_PACKAGED=1` en
 el entorno del bot: se muestra entonces por su número, `v0.1.0` por ejemplo.
 Sin ella, es código en curso de escritura, mostrado como `DEV (0.1.0)`.
@@ -50,7 +50,7 @@ el estado de reproducción, que se recupera en el siguiente arranque.
 El bot se lanza con la primera carpeta como directorio de trabajo: todo lo que
 se resuelve desde `process.cwd()` encuentra allí `.env` y `data/`. La segunda se
 le indica con `IMP_HEAVY_DIR`, leída por
-[`src/utils/dataDirs.js`](../../../src/utils/dataDirs.js). En el primer
+[`src/utils/dataDirs.ts`](../../../src/utils/dataDirs.ts). En el primer
 arranque, la 0.1.0 recupera los datos de la 0.0.7, guardados en
 `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\`.
 

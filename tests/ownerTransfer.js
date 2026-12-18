@@ -57,7 +57,7 @@ function test(name, fn) {
  * est devant la machine. C'est aussi ce qui prouve qu'il n'emprunte aucun
  * autre chemin.
  */
-const log = require(path.join(__dirname, '..', 'src', 'utils', 'logger'));
+const log = require(path.join(__dirname, '..', 'src', 'utils', 'logger')).default;
 let capture = [];
 const realWarn = log.warn.bind(log);
 log.warn = (...args) => {

@@ -9,7 +9,7 @@
  * qui arrive avant que le journal du bot ne soit ouvert.
  *
  * La mise en forme, la rotation et le masquage des secrets viennent du bot
- * lui-même (`src/utils/logCore.js`), chargé tel quel : les deux processus
+ * lui-même (`src/utils/logCore.ts`), chargé tel quel : les deux processus
  * écrivent ainsi exactement le même format, et une seule liste de secrets à
  * masquer existe.
  */
@@ -17,7 +17,7 @@
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 
-/** Ce que `src/utils/logCore.js` offre, réduit à ce que la coquille utilise. */
+/** Ce que `src/utils/logCore.ts` offre, réduit à ce que la coquille utilise. */
 export interface LogCore {
   BASE_NAME: string;
   describe(value: unknown): string;
@@ -120,7 +120,7 @@ export function createJournal(options: JournalOptions): Journal {
 
 /**
  * Charge un module du bot livré avec l'application (ou du dépôt, en
- * développement) : `src/utils/logCore.js`, `src/web/report.js`.
+ * développement) : `src/utils/logCore.ts`, `src/web/report.js`.
  */
 export function loadBotModule<T>(path: string): T | null {
   try {

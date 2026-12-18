@@ -572,7 +572,7 @@ window.MusicPlayer.appendLogEntry = function (logData) {
     rawText = logData.text || '';
   }
 
-  // Le niveau est fixé au point d'appel côté serveur (voir src/utils/logger.js).
+  // Le niveau est fixé au point d'appel côté serveur (voir src/utils/logger.ts).
   // L'ancienne détection par sous-chaînes est retirée : elle reclassait en
   // WARN tout message contenant « attention », y compris à bon escient.
   const normLevel = normalizeLevel(level);

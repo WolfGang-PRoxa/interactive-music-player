@@ -19,7 +19,7 @@
  *     (qui se reconstitue) sont supprimés.
  *
  * Les chemins retenus par les playlists sont réécrits par le bot à son
- * démarrage (src/utils/relocate.js).
+ * démarrage (src/utils/relocate.ts).
  */
 
 import {

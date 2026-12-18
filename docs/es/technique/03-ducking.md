@@ -251,7 +251,7 @@ entrada, de salida y los encadenamientos DJ, mediante llamadas directas a
 | `baseVolume` | `70` | Volumen fuera de la voz |
 
 Modificables con `/ducking …`, `/volume` o el panel de control. Las constantes
-predeterminadas viven en [`config.js`](../../../src/config.js), los valores
+predeterminadas viven en [`config.js`](../../../src/config.ts), los valores
 efectivos en `data/settings.json`.
 
 ---

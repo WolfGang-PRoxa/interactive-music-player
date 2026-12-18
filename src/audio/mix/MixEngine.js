@@ -43,10 +43,10 @@ const { GuildQueueEvent } = require('discord-player');
 const MixBus = require('./MixBus');
 const MixSource = require('./MixSource');
 const { FRAME_DURATION_MS } = require('./format');
-const database = require('../../database/Database');
+const database = require('../../database/Database').default;
 const loudness = require('../loudness');
 const loudnessAnalyzer = require('../LoudnessAnalyzer');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 
 /**
  * Avance avec laquelle le morceau suivant est décodé, en millisecondes.

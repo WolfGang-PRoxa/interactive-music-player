@@ -19,7 +19,7 @@ Einzigen, der die Schaltfläche „Buy Me a Coffee“ ausblenden kann.
 
 Das Bot-Token, der Eigentümer, Sitzungen, Gäste und Protokolle verlassen den PC
 nie. Ein Pfad im Dateiordner reist als `imp-file:uploads/<name>` und kommt im
-Ordner des anderen PCs an: siehe [`items.js`](../../../src/sync/items.js). Ein
+Ordner des anderen PCs an: siehe [`items.js`](../../../src/sync/items.ts). Ein
 Titel, dessen Datei fehlt, wird abgeblendet angezeigt, „Datei auf einem anderen
 PC“.
 
@@ -41,7 +41,7 @@ Verschlüsselung von Electron nicht.
 
 ## Die Synchronisierung
 
-[`engine.js`](../../../src/sync/engine.js) vergleicht drei Fingerabdrücke pro
+[`engine.js`](../../../src/sync/engine.ts) vergleicht drei Fingerabdrücke pro
 Element: den des PCs, den des Dienstes und die Basis in `data/sync-state.json`.
 Was sich nur auf einer Seite geändert hat, geht auf die andere. Was sich auf
 beiden geändert hat, geht durch `resolveConflict`: Bei einer Playlist gewinnt
@@ -56,7 +56,7 @@ und die nächste versucht es erneut.
 
 ## Die Spenden-Schaltfläche
 
-[`support.js`](../../../src/utils/support.js) folgt dem Mechanismus von Lantern:
+[`support.js`](../../../src/utils/support.ts) folgt dem Mechanismus von Lantern:
 Die Wahl liegt in `%APPDATA%\WolfGang-PRoxa\soutien.json`, gemeinsam für die
 Apps des Autors, und zählt nur, wenn das angemeldete Konto die Identität
 `github:194086681` trägt, vom Dienst geprüft. In IMP wird die Schaltfläche nur

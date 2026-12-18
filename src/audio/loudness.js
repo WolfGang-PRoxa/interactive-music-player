@@ -28,7 +28,7 @@
  * WebSocket et au tableau de bord.
  */
 
-const database = require('../database/Database');
+const database = require('../database/Database').default;
 
 /**
  * Bornes du curseur, en LUFS.

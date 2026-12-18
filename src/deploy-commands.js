@@ -11,7 +11,7 @@
 require('dotenv').config();
 
 const { REST, Routes } = require('discord.js');
-const log = require('./utils/logger');
+const log = require('./utils/logger').default;
 
 // --- Validate env ---
 if (!process.env.DISCORD_TOKEN || !process.env.DISCORD_CLIENT_ID) {

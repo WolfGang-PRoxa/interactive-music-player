@@ -51,9 +51,9 @@ const REPO = path.resolve(__dirname, '..', '..');
  *
  *  - Natifs ou à binaires : ils lisent un fichier voisin (`.node`, `.wasm`,
  *    exécutable) ou le désignent par son chemin.
- *  - `jsdom` : chargé seulement s'il sert (src/utils/youtubeiStartup.js), il ne
+ *  - `jsdom` : chargé seulement s'il sert (src/utils/youtubeiStartup.ts), il ne
  *    doit pas grossir le fichier lu à chaque lancement.
- *  - `file-type` : src/utils/fileTypeCompat.js lui substitue une façade dans le
+ *  - `file-type` : src/utils/fileTypeCompat.ts lui substitue une façade dans le
  *    cache de `require`, que seul un vrai `require` voit.
  *  - `unfetch` : branche morte d'isomorphic-unfetch (navigateur), introuvable.
  */
@@ -127,8 +127,11 @@ function entrySource(srcDir, name) {
 function removeTypeScript(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) removeTypeScript(full);
-    else if (/\.(c|m)?ts$/.test(entry.name)) fs.rmSync(full);
+    if (entry.isDirectory()) {
+      removeTypeScript(full);
+      // Un dossier qui ne contenait que du TypeScript (déjà regroupé) ne sert plus à rien.
+      if (fs.readdirSync(full).length === 0) fs.rmdirSync(full);
+    } else if (/\.(c|m)?ts$/.test(entry.name)) fs.rmSync(full);
   }
 }
 

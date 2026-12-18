@@ -26,7 +26,7 @@ caché en memoria que hace fe durante la ejecución.
 
 ## Escritura atómica
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.js) es el único punto de
+[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) es el único punto de
 escritura JSON autorizado.
 
 ### El problema resuelto
@@ -76,7 +76,7 @@ serialización.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.js) — singleton, ajustes por
+[`Database.js`](../../../src/database/Database.ts) — singleton, ajustes por
 servidor y listas de reproducción globales.
 
 ### Estructura del archivo
@@ -145,7 +145,7 @@ preferencia permanente, que devolvería sin fin al bot y al panel de control sob
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js) —
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
 instantánea de reproducción, para retomar allí donde uno se había detenido.
 
 ### Contenido guardado
@@ -213,7 +213,7 @@ purgan en el arranque mediante `cleanIncomingUploads()`.
 
 ### Nombre mostrado
 
-`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.js) retira el
+`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.ts) retira el
 prefijo técnico. Gestiona ambas formas: la huella actual y la marca de tiempo de
 los archivos importados antes de la deduplicación, todavía referenciados por las
 listas de reproducción existentes.

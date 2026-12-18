@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const path = require('path');
-const database = require('../../database/Database');
+const database = require('../../database/Database').default;
 const preloadManager = require('../../audio/PreloadManager');
 const loudnessAnalyzer = require('../../audio/LoudnessAnalyzer');
 const videoSource = require('../../audio/videoSource');
@@ -11,7 +11,7 @@ const { arePathsOrUrlsEqual } = require('../../utils/paths');
 const downloadDir = require('../../utils/downloadDir');
 const changelog = require('../changelog');
 const auth = require('../auth');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 const { ytdlp } = require('../../utils/youtubeNetwork');
 
 /** Taille maximale d'un fichier uploadé (Mo). */
@@ -1813,7 +1813,7 @@ function createApiRouter(webServer) {
    *
    * `local` : le compte appartient à qui est devant la machine, comme le
    * dossier des téléchargements. Un invité ne le voit ni ne le change. Voir
-   * src/sync/engine.js.
+   * src/sync/engine.ts.
    */
   const { getEngine } = require('../../sync/engine');
   const support = require('../../utils/support');
@@ -1866,7 +1866,7 @@ function createApiRouter(webServer) {
   /*
    * Bouton « Buy Me a Coffee » : caché seulement dans la vue du maître, et
    * seulement si le propriétaire des applications est reconnu sur ce PC
-   * (src/utils/support.js). Sans garde en lecture : un invité y apprend
+   * (src/utils/support.ts). Sans garde en lecture : un invité y apprend
    * seulement que le bouton reste affiché pour lui.
    */
   const isMasterView = (req) => {

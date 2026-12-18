@@ -4,7 +4,7 @@
 
 const { SlashCommandBuilder } = require('discord.js');
 const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds');
+const embeds = require('../utils/embeds').default;
 
 module.exports = {
   data: new SlashCommandBuilder().setName('nowplaying').setDescription('Afficher le morceau en cours de lecture'),

@@ -3,8 +3,8 @@
  */
 
 const { SlashCommandBuilder } = require('discord.js');
-const embeds = require('../utils/embeds');
-const database = require('../database/Database');
+const embeds = require('../utils/embeds').default;
+const database = require('../database/Database').default;
 
 module.exports = {
   data: new SlashCommandBuilder()

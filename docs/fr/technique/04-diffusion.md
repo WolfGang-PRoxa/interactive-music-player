@@ -293,10 +293,10 @@ plus tard, par la restauration.
 
 Le favori est lu à deux endroits, tous deux au démarrage :
 
-- [`Database.applyStartupChannel()`](../../../src/database/Database.js), appelé une
+- [`Database.applyStartupChannel()`](../../../src/database/Database.ts), appelé une
   fois à `ClientReady`, en fait le **salon courant** à l'allumage, et le laisse
   de côté à la reprise ;
-- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.js)
+- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.ts)
   choisit le salon à restaurer selon la même distinction — à la reprise, celui
   qui jouait à l'arrêt d'abord ; à l'allumage, celui que la ligne précédente
   vient de fixer —, et inscrit ce choix comme rattachement, y compris quand le salon est

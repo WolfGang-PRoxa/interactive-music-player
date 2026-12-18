@@ -4,17 +4,17 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
+const database = require('../../../database/Database').default;
 const broadcastManager = require('../../../broadcast/BroadcastManager');
 const presenceManager = require('../../../audio/PresenceManager');
-const playbackStateManager = require('../../../database/PlaybackStateManager');
+const playbackStateManager = require('../../../database/PlaybackStateManager').default;
 const { restoreHistory } = require('../../../utils/historyOrder');
 const { ensureEngine } = require('../../../audio/mix');
 const { applySpeed, cancelMixEffects, applyLoudness } = require('../../../audio/playbackSettings');
 const loudness = require('../../../audio/loudness');
 const downloadFormats = require('../../../utils/downloadFormats');
 const channelQueue = require('../../../audio/channelQueue');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 /**
  * Destinations du champ d'ajout, dans l'ordre du menu déroulant.

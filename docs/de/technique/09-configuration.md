@@ -9,7 +9,7 @@
 | Ebene | Datei | Im laufenden Betrieb änderbar |
 |---|---|---|
 | Umgebung | `.env` | Nein — Neustart erforderlich |
-| Konstanten der Anwendung | [`src/config.js`](../../../src/config.js) | Nein — Vorgabewerte im Code |
+| Konstanten der Anwendung | [`src/config.ts`](../../../src/config.ts) | Nein — Vorgabewerte im Code |
 | Einstellungen je Server | `data/settings.json` | Ja — Befehle oder Dashboard |
 
 `config.js` enthält nichts als **Vorgabewerte**: sobald ein Server bekannt ist,
@@ -24,7 +24,7 @@ leben seine tatsächlichen Einstellungen in `settings.json` (siehe
 
 Der Eigentümer kann sie auch im Abschnitt **Bot-Konfiguration** der
 Dashboard-Einstellungen setzen ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
-geschrieben von [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Drei Regeln:
+geschrieben von [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Drei Regeln:
 
 - Geheimnisse (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)
   gehen nie an den Browser zurück, nur die Angabe, ob sie gesetzt sind;
@@ -145,7 +145,7 @@ Sicherheitsgeländers** für die dem Client gelieferten Pfade (siehe
 ## Einstellungen je Server
 
 Vorgabewerte in `_defaults()` von
-[`Database.js`](../../../src/database/Database.js) festgelegt. Hier einen
+[`Database.js`](../../../src/database/Database.ts) festgelegt. Hier einen
 Schlüssel zu ergänzen genügt: alle bestehenden Server erben ihn, da
 `getSettings()` die Vorgaben bei jedem Lesen zusammenführt.
 
@@ -199,7 +199,7 @@ die beiseitegestellte Warteschlange vor der Ablage je Kanal.
 [`channelQueue`](../../../src/audio/channelQueue.js) liest sie einmal, um
 zurückzugießen, was eine frühere Fassung dort hinterlassen hat, und löscht sie
 dann. Alles läuft nunmehr über
-[`setAsideQueue`](../../../src/utils/setAsideQueue.js): eine schlichte
+[`setAsideQueue`](../../../src/utils/setAsideQueue.ts): eine schlichte
 Titelliste, in der nichts „laufend“ ist, da nichts daraus gespielt wird, solange
 die Wiedergabeliste den Player belegt. Die alten Formen (`{ tracks }`,
 `{ virtualCurrentTrack, virtualTracks }`) werden beim Lesen weiterhin
@@ -289,7 +289,7 @@ erfordert es nicht.
 | `/broadcast` | `mode` — `everyone` oder `personal` | **Administrator** |
 
 Die Rechteprüfungen nutzen
-[`utils/permissions.js`](../../../src/utils/permissions.js).
+[`utils/permissions.js`](../../../src/utils/permissions.ts).
 
 ---
 
@@ -297,7 +297,7 @@ Die Rechteprüfungen nutzen
 
 - **Node.js 22.12 oder höher** — das Minimum von `@discordjs/voice` 0.19 und
   die Version, ab der `require()` ein ES-Modul lädt, worauf `file-type`
-  angewiesen ist (siehe `src/utils/fileTypeCompat.js`). Das Feld `engines` in
+  angewiesen ist (siehe `src/utils/fileTypeCompat.ts`). Das Feld `engines` in
   `package.json` deklariert es, und der Windows-Starter prüft es.
 - **FFmpeg** — von `ffmpeg-static` mitgeliefert, keine systemweite Installation
   nötig.

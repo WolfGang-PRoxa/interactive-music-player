@@ -248,7 +248,7 @@ crossfades, through direct calls to `_fadeTo()`.
 | `baseVolume` | `70` | Volume outside speech |
 
 Modifiable through `/ducking …`, `/volume` or the dashboard. The default
-constants live in [`config.js`](../../../src/config.js), the effective values in
+constants live in [`config.js`](../../../src/config.ts), the effective values in
 `data/settings.json`.
 
 ---

@@ -9,7 +9,7 @@
 | Level | File | Changeable at runtime |
 |---|---|---|
 | Environment | `.env` | No — restart required |
-| Application constants | [`src/config.js`](../../../src/config.js) | No — defaults in the code |
+| Application constants | [`src/config.ts`](../../../src/config.ts) | No — defaults in the code |
 | Per-server settings | `data/settings.json` | Yes — commands or dashboard |
 
 `config.js` contains nothing but **default values**: as soon as a server is
@@ -24,7 +24,7 @@ Copy `.env.example` to `.env` and fill in at least `DISCORD_TOKEN`.
 
 The owner can also set them from the **Bot configuration** section of the
 dashboard settings ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
-written by [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Three rules:
+written by [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Three rules:
 
 - secrets (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)
   are never sent back to the browser, only whether they are set;
@@ -141,7 +141,7 @@ served to the client (see [07 — Security](07-securite.md)).
 ## Per-server settings
 
 Default values defined in `_defaults()` of
-[`Database.js`](../../../src/database/Database.js). Adding a key here is enough:
+[`Database.js`](../../../src/database/Database.ts). Adding a key here is enough:
 all existing servers inherit it, `getSettings()` merging the defaults on every
 read.
 
@@ -194,7 +194,7 @@ The last two keys are **inherited**, and stay at `null`: they carried the queue
 set aside before the per-channel filing.
 [`channelQueue`](../../../src/audio/channelQueue.js) reads them once to pour
 back what an earlier version left there, then clears them. Everything now goes
-through [`setAsideQueue`](../../../src/utils/setAsideQueue.js): a plain list of
+through [`setAsideQueue`](../../../src/utils/setAsideQueue.ts): a plain list of
 tracks, in which nothing is "current" since nothing is playing from it while the
 playlist occupies the player. The old shapes (`{ tracks }`,
 `{ virtualCurrentTrack, virtualTracks }`) are still accepted on reading.
@@ -278,7 +278,7 @@ signature of a command. Modifying only the body of a command does not require it
 | `/broadcast` | `mode` — `everyone` or `personal` | **Administrator** |
 
 Rights checks use
-[`utils/permissions.js`](../../../src/utils/permissions.js).
+[`utils/permissions.js`](../../../src/utils/permissions.ts).
 
 ---
 
@@ -286,7 +286,7 @@ Rights checks use
 
 - **Node.js 22.12 or above** — the minimum of `@discordjs/voice` 0.19, and the
   version from which `require()` loads an ES module, which `file-type` relies
-  on (see `src/utils/fileTypeCompat.js`). The `engines` field of
+  on (see `src/utils/fileTypeCompat.ts`). The `engines` field of
   `package.json` declares it, and the Windows launcher checks it.
 - **FFmpeg** — supplied by `ffmpeg-static`, no system installation required.
 - **yt-dlp** — supplied by `youtube-dl-exec`, used as a resolution fallback and

@@ -96,7 +96,7 @@ piste.
 
 Appliqué à l'arrêt (`shutdownBot`) et à l'extinction du processus, par
 `fadeOutAndSaveState()` dans
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js) : 35
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) : 35
 paliers, courbe exponentielle (`facteur^2.5`) pour une décroissance perçue comme
 linéaire.
 
@@ -227,7 +227,7 @@ renommé en `.mp3` qu'une fois complet et validé.
 Le lecteur n'a qu'une liste de pistes physique : quand une playlist l'occupe,
 c'est elle que `session.getTracks()` rend, et la file d'attente de l'utilisateur
 est mise de côté dans les réglages (voir
-[setAsideQueue](../../../src/utils/setAsideQueue.js)). Le préchargement va donc
+[setAsideQueue](../../../src/utils/setAsideQueue.ts)). Le préchargement va donc
 l'y chercher, sans quoi elle perdrait son cache dès qu'une playlist démarre.
 C'est une simple liste, la même dans les deux modes de diffusion et la même que
 celle affichée par le panneau : la fenêtre `queueCount` porte donc exactement sur
@@ -324,7 +324,7 @@ désormais conservés et complétés.
 
 Un MP3 n'est qu'une suite de trames indépendantes, chacune précédée d'un
 en-tête de 4 octets qui porte sa propre longueur.
-[`analyzePartial()`](../../../src/utils/mp3.js) les parcourt pour déterminer
+[`analyzePartial()`](../../../src/utils/mp3.ts) les parcourt pour déterminer
 jusqu'à quel octet le fichier est intègre — la dernière trame est presque
 toujours amputée, le processus ayant été tué en pleine écriture — et à quelle
 position temporelle cet octet correspond.
@@ -426,6 +426,6 @@ dossiers utilisé par la commande `/playlist` : parcours récursif, filtrage sur
 `config.supportedExtensions`, tri par nom, mélange Fisher-Yates optionnel.
 
 Les extensions reconnues sont déclarées dans
-[`config.js`](../../../src/config.js) : `supportedExtensions` pour l'audio,
+[`config.js`](../../../src/config.ts) : `supportedExtensions` pour l'audio,
 `supportedVideoExtensions` pour la vidéo. Ces listes servent aussi au garde-fou
 de sécurité des chemins ([07 — Sécurité](07-securite.md)).

@@ -27,7 +27,7 @@
  */
 
 const crypto = require('crypto');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 const DISCORD_API = 'https://discord.com/api/v10';
 const AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';

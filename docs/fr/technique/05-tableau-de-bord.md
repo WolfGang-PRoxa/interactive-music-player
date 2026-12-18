@@ -410,6 +410,6 @@ pendant frontend du découpage effectué côté serveur, qui reste à terminer.
 
 `window.MusicPlayer.formatMs` dans
 [`player.js`](../../../src/web/public/js/player.js) doit rester aligné sur
-`formatMs` de [`src/utils/duration.js`](../../../src/utils/duration.js) : c'est le
+`formatMs` de [`src/utils/duration.ts`](../../../src/utils/duration.ts) : c'est le
 client qui rend la timeline, à partir des millisecondes et non de la chaîne
 envoyée par le serveur.

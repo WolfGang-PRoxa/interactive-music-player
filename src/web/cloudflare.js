@@ -40,7 +40,7 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /** États possibles, du plus démuni au plus complet. */
 const STEP = {

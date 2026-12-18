@@ -44,8 +44,8 @@ process.chdir(SANDBOX);
 
 const channelQueue = require(path.join(ROOT, 'src', 'audio', 'channelQueue.js'));
 const transitions = require(path.join(ROOT, 'src', 'audio', 'transitions.js'));
-const setAside = require(path.join(ROOT, 'src', 'utils', 'setAsideQueue.js'));
-const database = require(path.join(ROOT, 'src', 'database', 'Database.js'));
+const setAside = require(path.join(ROOT, 'src', 'utils', 'setAsideQueue.ts'));
+const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 let failed = 0;
 let passed = 0;

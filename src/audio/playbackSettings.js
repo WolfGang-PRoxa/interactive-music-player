@@ -9,7 +9,7 @@
  */
 
 const { activeEngine } = require('./mix');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /**
  * Applique une vitesse de lecture au morceau en cours.

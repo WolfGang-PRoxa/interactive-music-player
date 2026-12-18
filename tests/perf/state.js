@@ -32,11 +32,11 @@ const realPlayer = require(playerPath);
 const fakePlayer = { queues: { get: () => null, cache: new Map() } };
 require.cache[playerPath].exports = { ...realPlayer, useMainPlayer: () => fakePlayer };
 
-const quietLog = require(path.join(SRC, 'utils', 'logger'));
+const quietLog = require(path.join(SRC, 'utils', 'logger')).default;
 for (const level of ['info', 'debug', 'warn', 'success'])
   if (typeof quietLog[level] === 'function') quietLog[level] = () => {};
 
-const database = require(path.join(SRC, 'database', 'Database'));
+const database = require(path.join(SRC, 'database', 'Database')).default;
 const webServer = require(path.join(SRC, 'web', 'WebServer'));
 
 function fillPlaylists(playlists, tracksEach) {

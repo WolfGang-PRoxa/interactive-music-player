@@ -9,7 +9,7 @@
 | Nivel | Archivo | Modificable en caliente |
 |---|---|---|
 | Entorno | `.env` | No — se requiere reinicio |
-| Constantes de la aplicación | [`src/config.js`](../../../src/config.js) | No — valores predeterminados en el código |
+| Constantes de la aplicación | [`src/config.ts`](../../../src/config.ts) | No — valores predeterminados en el código |
 | Ajustes por servidor | `data/settings.json` | Sí — comandos o panel de control |
 
 `config.js` no contiene más que **valores predeterminados**: en cuanto se conoce
@@ -24,7 +24,7 @@ Copiar `.env.example` a `.env` e indicar como mínimo `DISCORD_TOKEN`.
 
 El propietario también puede ajustarlas desde la sección **Configuración del
 bot** de los ajustes del panel ([`src/web/botConfig.js`](../../../src/web/botConfig.js),
-escritura mediante [`src/utils/envFile.js`](../../../src/utils/envFile.js)). Tres reglas:
+escritura mediante [`src/utils/envFile.ts`](../../../src/utils/envFile.ts)). Tres reglas:
 
 - los secretos (`DISCORD_TOKEN`, `DISCORD_CLIENT_SECRET`, `CLOUDFLARE_TUNNEL_TOKEN`)
   nunca vuelven al navegador, solo el hecho de que están configurados;
@@ -143,7 +143,7 @@ rutas servidas al cliente (véase [07 — Seguridad](07-securite.md)).
 ## Ajustes por servidor
 
 Valores predeterminados definidos en `_defaults()` de
-[`Database.js`](../../../src/database/Database.js). Añadir una clave aquí basta:
+[`Database.js`](../../../src/database/Database.ts). Añadir una clave aquí basta:
 todos los servidores existentes la heredan, pues `getSettings()` fusiona los
 valores predeterminados en cada lectura.
 
@@ -196,7 +196,7 @@ Las dos últimas claves son **heredadas**, y permanecen a `null`: llevaban la co
 apartada antes del ordenamiento por canal.
 [`channelQueue`](../../../src/audio/channelQueue.js) las relee una vez para
 verter lo que una versión anterior hubiera dejado allí, y luego las borra. Todo
-pasa ahora por [`setAsideQueue`](../../../src/utils/setAsideQueue.js): una simple
+pasa ahora por [`setAsideQueue`](../../../src/utils/setAsideQueue.ts): una simple
 lista de pistas, en la que nada es «actual» puesto que nada suena de ella
 mientras la lista ocupa el reproductor. Las formas antiguas (`{ tracks }`,
 `{ virtualCurrentTrack, virtualTracks }`) siguen aceptándose en lectura.
@@ -281,7 +281,7 @@ de un comando. Modificar únicamente el cuerpo de un comando no lo requiere.
 | `/broadcast` | `mode` — `everyone` o `personal` | **Administrador** |
 
 Las verificaciones de derechos utilizan
-[`utils/permissions.js`](../../../src/utils/permissions.js).
+[`utils/permissions.js`](../../../src/utils/permissions.ts).
 
 ---
 
@@ -289,7 +289,7 @@ Las verificaciones de derechos utilizan
 
 - **Node.js 22.12 o superior** — es el mínimo de `@discordjs/voice` 0.19, y la
   versión a partir de la cual `require()` carga un módulo ESM, del que depende
-  `file-type` (véase `src/utils/fileTypeCompat.js`). El campo `engines` de
+  `file-type` (véase `src/utils/fileTypeCompat.ts`). El campo `engines` de
   `package.json` lo declara, y el lanzador de Windows lo comprueba.
 - **FFmpeg** — proporcionado por `ffmpeg-static`, no se requiere instalación en
   el sistema.

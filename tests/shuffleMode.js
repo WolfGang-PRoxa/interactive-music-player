@@ -72,7 +72,7 @@ console.log('\n=== Le mode de lecture aléatoire ===\n');
 console.log("Le titre suivant se tire à l'enchaînement\n");
 
 const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.js'));
-const database = require(path.join(ROOT, 'src', 'database', 'Database.js'));
+const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 // Le réglage de la guilde, tenu en mémoire : la vraie base écrirait dans le bac
 // à sable, ce qui ne dit rien de plus et coûte un fichier par cas.
@@ -182,7 +182,7 @@ console.log("\nCe qu'un clic sur un bouton de mode change\n");
  * livrée, et non une copie qui pourrait s'en écarter sans que rien ne le dise.
  */
 const { handleSetPlayMode } = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playbackHandlers.js'));
-const playbackStateManager = require(path.join(ROOT, 'src', 'database', 'PlaybackStateManager.js'));
+const playbackStateManager = require(path.join(ROOT, 'src', 'database', 'PlaybackStateManager')).default;
 playbackStateManager.saveState = () => {};
 
 const { QueueRepeatMode } = require('discord-player');
@@ -303,7 +303,7 @@ check(
 
 check("le réglage part dans l'état diffusé", /shuffle: !!settings\.shuffle/.test(read('src', 'web', 'WebServer.js')));
 
-check('et la base le connaît, éteint', /shuffle: false/.test(read('src', 'database', 'Database.js')));
+check('et la base le connaît, éteint', /shuffle: false/.test(read('src', 'database', 'Database.ts')));
 
 check(
   'lancer une file en personnel passe par le même tirage',

@@ -4,9 +4,9 @@
 
 const { SlashCommandBuilder } = require('discord.js');
 const { useQueue } = require('discord-player');
-const embeds = require('../utils/embeds');
-const perms = require('../utils/permissions');
-const database = require('../database/Database');
+const embeds = require('../utils/embeds').default;
+const perms = require('../utils/permissions').default;
+const database = require('../database/Database').default;
 const config = require('../config');
 
 module.exports = {

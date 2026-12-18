@@ -4,10 +4,10 @@
 
 const { SlashCommandBuilder } = require('discord.js');
 const { useMainPlayer } = require('discord-player');
-const embeds = require('../utils/embeds');
-const perms = require('../utils/permissions');
+const embeds = require('../utils/embeds').default;
+const perms = require('../utils/permissions').default;
 const LocalFilePlayer = require('../audio/LocalFilePlayer');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 module.exports = {
   data: new SlashCommandBuilder()

@@ -26,7 +26,7 @@ cache mémoire faisant autorité pendant l'exécution.
 
 ## Écriture atomique
 
-[`utils/atomicJson.js`](../../../src/utils/atomicJson.js) est le seul point
+[`utils/atomicJson.js`](../../../src/utils/atomicJson.ts) est le seul point
 d'écriture JSON autorisé.
 
 ### Le problème résolu
@@ -75,7 +75,7 @@ sérialisation.
 
 ## Database
 
-[`Database.js`](../../../src/database/Database.js) — singleton, réglages par
+[`Database.js`](../../../src/database/Database.ts) — singleton, réglages par
 serveur et playlists globales.
 
 ### Structure du fichier
@@ -143,7 +143,7 @@ de bord sur lui — voir
 
 ## PlaybackStateManager
 
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js) —
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts) —
 instantané de lecture, pour reprendre là où l'on s'était arrêté.
 
 ### Contenu sauvegardé
@@ -211,7 +211,7 @@ démarrage par `cleanIncomingUploads()`.
 
 ### Nom affiché
 
-`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.js) retire le
+`getCleanFilename()` de [`utils/paths.js`](../../../src/utils/paths.ts) retire le
 préfixe technique. Il gère les deux formes : l'empreinte actuelle et
 l'horodatage des fichiers importés avant la déduplication, toujours référencés
 par les playlists existantes.

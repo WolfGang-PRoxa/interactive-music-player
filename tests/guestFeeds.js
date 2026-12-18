@@ -116,7 +116,7 @@ async function main() {
   const SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), 'guest-feeds-'));
   process.chdir(SANDBOX);
 
-  const log = require(path.join(ROOT, 'src', 'utils', 'logger'));
+  const log = require(path.join(ROOT, 'src', 'utils', 'logger')).default;
   const warnings = [];
   const originalWarn = log.warn;
   log.warn = (message) => warnings.push(String(message));

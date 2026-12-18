@@ -5,10 +5,10 @@
  * (comparaison de chemins, durées) vivent dans src/utils/.
  */
 
-const database = require('../../database/Database');
+const database = require('../../database/Database').default;
 const { getCleanFilename } = require('../../utils/paths');
 const { readSetAsideQueue, writeSetAsideQueue } = require('../../utils/setAsideQueue');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 const { ytdlp } = require('../../utils/youtubeNetwork');
 
 /**

@@ -9,8 +9,8 @@
  * 5. Après le délai (debounce) : fade-up (restaurer le volume)
  */
 
-const database = require('../database/Database');
-const log = require('../utils/logger');
+const database = require('../database/Database').default;
+const log = require('../utils/logger').default;
 
 class DuckingManager {
   /**

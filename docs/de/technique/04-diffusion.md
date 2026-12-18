@@ -302,10 +302,10 @@ später verbraucht, bei der Wiederherstellung.
 
 Der Favorit wird an zwei Stellen gelesen, beide beim Start:
 
-- [`Database.applyStartupChannel()`](../../../src/database/Database.js), einmal
+- [`Database.applyStartupChannel()`](../../../src/database/Database.ts), einmal
   bei `ClientReady` aufgerufen, macht ihn beim Einschalten zum **aktuellen
   Kanal** und lässt ihn beim Fortsetzen beiseite;
-- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.js)
+- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.ts)
   wählt den wiederherzustellenden Kanal nach derselben Unterscheidung — beim
   Fortsetzen zuerst den beim Beenden spielenden, beim Einschalten den, den die
   vorige Zeile gerade festgelegt hat — und trägt

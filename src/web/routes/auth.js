@@ -22,7 +22,7 @@ const guests = require('../guests');
 const owner = require('../owner');
 const ownerTransfer = require('../ownerTransfer');
 const auth = require('../auth');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 const crypto = require('crypto');
 
 /**

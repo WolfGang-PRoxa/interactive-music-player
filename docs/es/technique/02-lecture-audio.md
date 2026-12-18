@@ -96,7 +96,7 @@ pista.
 
 Se aplica al detenerse (`shutdownBot`) y al apagar el proceso, mediante
 `fadeOutAndSaveState()` en
-[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.js): 35
+[`PlaybackStateManager.js`](../../../src/database/PlaybackStateManager.ts): 35
 escalones, curva exponencial (`factor^2.5`) para un decrecimiento percibido como
 lineal.
 
@@ -227,7 +227,7 @@ solo se renombra a `.mp3` una vez completo y validado.
 El reproductor solo tiene una lista física de pistas: cuando una lista de
 reproducción la ocupa, es ella la que `session.getTracks()` devuelve, y la cola
 de espera del usuario queda apartada en los ajustes (véase
-[setAsideQueue](../../../src/utils/setAsideQueue.js)). La precarga va, pues, a
+[setAsideQueue](../../../src/utils/setAsideQueue.ts)). La precarga va, pues, a
 buscarla allí, sin lo cual perdería su caché en cuanto una lista de reproducción
 arrancara. Es una simple lista, la misma en ambos modos de difusión y la misma
 que muestra el panel: la ventana `queueCount` recae, por tanto, exactamente sobre
@@ -323,7 +323,7 @@ para que nunca llegaran a la caché. Ahora se conservan y se completan.
 
 Un MP3 no es más que una sucesión de tramas independientes, cada una precedida de
 una cabecera de 4 octetos que lleva su propia longitud.
-[`analyzePartial()`](../../../src/utils/mp3.js) las recorre para determinar hasta
+[`analyzePartial()`](../../../src/utils/mp3.ts) las recorre para determinar hasta
 qué octeto el archivo está íntegro — la última trama está casi siempre amputada,
 al haber sido matado el proceso en plena escritura — y a qué posición temporal
 corresponde ese octeto.
@@ -425,6 +425,6 @@ de carpetas usado por el comando `/playlist`: recorrido recursivo, filtrado sobr
 `config.supportedExtensions`, orden por nombre, mezcla Fisher-Yates opcional.
 
 Las extensiones reconocidas se declaran en
-[`config.js`](../../../src/config.js): `supportedExtensions` para el audio,
+[`config.js`](../../../src/config.ts): `supportedExtensions` para el audio,
 `supportedVideoExtensions` para el vídeo. Estas listas sirven también a la
 salvaguarda de seguridad de las rutas ([07 — Seguridad](07-securite.md)).

@@ -20,14 +20,14 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 
-const database = require('../../../database/Database');
+const database = require('../../../database/Database').default;
 const preloadManager = require('../../../audio/PreloadManager');
 const { searchLocalAwareTrack } = require('../handlerUtils');
 const downloadDir = require('../../../utils/downloadDir');
 const downloadFormats = require('../../../utils/downloadFormats');
 const videoSource = require('../../../audio/videoSource');
 const rangeStream = require('../../../audio/rangeStream');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 /** Débits acceptés, repris des réglages d'import de la boîte. */
 const VALID_BITRATES = ['96', '128', '192', '256', '320'];

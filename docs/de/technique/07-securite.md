@@ -232,7 +232,7 @@ durch die Option `verifyClient` von `ws` gefiltert.
 
 ## Pfadbeschränkung
 
-[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.js) entscheidet, welche
+[`utils/mediaPaths.js`](../../../src/utils/mediaPaths.ts) entscheidet, welche
 Dateien ausgeliefert werden dürfen.
 
 ### Das gelöste Problem
@@ -254,7 +254,7 @@ Lesen einer Datei geht nunmehr über `resolveMediaPath()`.
 Ein Pfad wird nur angenommen, wenn er **alle** Bedingungen erfüllt:
 
 1. **bekannte Medienerweiterung** — aus `supportedExtensions` und
-   `supportedVideoExtensions` in [`config.js`](../../../src/config.js);
+   `supportedVideoExtensions` in [`config.js`](../../../src/config.ts);
 2. **tatsächliches Vorhandensein**, durch `fs.realpathSync` aufgelöst — was
    symbolische Verweise unschädlich macht, die aus dem Bereich hinausführen;
 3. **Lage unter einem erlaubten Stammverzeichnis**.
@@ -285,7 +285,7 @@ liegt, ergibt ein `403`, niemals einen Lesevorgang.
 
 ### Das Schreiben dagegen ist nicht eingeschlossen
 
-[`utils/downloadDir.js`](../../../src/utils/downloadDir.js) verwahrt den Ordner,
+[`utils/downloadDir.js`](../../../src/utils/downloadDir.ts) verwahrt den Ordner,
 in den das vierte Ziel des Eingabekastens seine Dateien schreibt, und er kennt
 keine erlaubten Stammverzeichnisse. Die Asymmetrie ist gewollt und verdient es,
 ausgesprochen statt hingenommen zu werden:

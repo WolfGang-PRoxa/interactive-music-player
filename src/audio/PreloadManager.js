@@ -6,7 +6,7 @@ const ffmpeg = require('ffmpeg-static');
 const { getSession } = require('./PlaybackSession');
 const { readSetAsideQueue } = require('../utils/setAsideQueue');
 const { analyzePartial } = require('../utils/mp3');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const { ytdlp, isYoutubeUrl } = require('../utils/youtubeNetwork');
 
 /** Taille en deçà de laquelle un fichier de cache est jugé incomplet. */
@@ -25,7 +25,7 @@ const DEFAULT_AUDIO_BITRATE = '320';
  * @returns {object|null}
  */
 function importSettings(track) {
-  const database = require('../database/Database');
+  const database = require('../database/Database').default;
   const guildId = track?.queue?.guild?.id || track?.requestedBy?.guildId || null;
   return guildId
     ? database.getSettings(guildId)
@@ -48,7 +48,7 @@ function importSettings(track) {
  */
 function resolveAudioBitrate(track) {
   try {
-    const database = require('../database/Database');
+    const database = require('../database/Database').default;
 
     const perTrack = database.getTrackQuality(track?.url)?.audio;
     if (VALID_AUDIO_BITRATES.includes(String(perTrack))) return String(perTrack);
@@ -1396,7 +1396,7 @@ class PreloadManager {
 
     if (playlistLimit > 0) {
       try {
-        const database = require('../database/Database');
+        const database = require('../database/Database').default;
         const globalPlaylists = database.getGlobalPlaylists() || [];
 
         // La playlist en cours de lecture d'abord : ce sont ses titres
@@ -1450,7 +1450,7 @@ class PreloadManager {
     const queue = this.player.queues.get(guildId);
     if (!queue) return;
 
-    const database = require('../database/Database');
+    const database = require('../database/Database').default;
     const settings = database.getSettings(guildId);
 
     const activeTracks = this.getActivePreloadTracks(queue, settings);
@@ -1648,7 +1648,7 @@ class PreloadManager {
   async _resolveBridge(track, label) {
     if (!this.player || !isAudioLessSource(track)) return null;
 
-    const database = require('../database/Database');
+    const database = require('../database/Database').default;
     const name = label || track.title;
 
     const remembered = database.getBridge(track.url);

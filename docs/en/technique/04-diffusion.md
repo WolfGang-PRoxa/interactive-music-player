@@ -286,10 +286,10 @@ by the restore.
 
 The favourite is read in two places, both at startup:
 
-- [`Database.applyStartupChannel()`](../../../src/database/Database.js), called
+- [`Database.applyStartupChannel()`](../../../src/database/Database.ts), called
   once at `ClientReady`, makes it the **current channel** on switch-on, and
   leaves it aside on resume;
-- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.js)
+- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.ts)
   chooses which channel to restore along the same distinction — on resume, the
   one that was playing at shutdown first; on switch-on, the one the previous line
   has just settled — and records that

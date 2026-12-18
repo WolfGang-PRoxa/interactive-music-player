@@ -135,9 +135,11 @@ check(
 
 console.log('\nCe que le serveur accepte d’enregistrer\n');
 
+const { moduleDouble } = require('./support/moduleDouble');
+
 function stub(moduleName, exports) {
   const resolved = require.resolve(moduleName);
-  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
+  require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: moduleDouble(exports) };
 }
 
 const written = [];
@@ -264,11 +266,11 @@ stub('../src/utils/downloadDir', {
 });
 
 let chosenFormat = 'flac';
-require.cache[require.resolve('../src/database/Database')].exports = {
+require.cache[require.resolve('../src/database/Database')].exports = moduleDouble({
   getSettings: () => ({ importFormat: chosenFormat, importAudioQuality: '192' }),
   getDownloadDir: () => workDir,
   updateSettings: () => {},
-};
+});
 
 const downloadHandlers = require('../src/web/websocket/handlers/downloadHandlers');
 
@@ -363,7 +365,7 @@ async function run() {
 
   // La vraie base, en lecture seule : `getSettings` n'écrit rien sur le disque.
   delete require.cache[require.resolve('../src/database/Database')];
-  const realDatabase = require('../src/database/Database');
+  const realDatabase = require('../src/database/Database').default;
   const fresh = realDatabase.getSettings(`test-format-${Date.now()}`);
   check(
     'un serveur inconnu part sur MP3',

@@ -48,10 +48,10 @@ const check = (label, ok, detail = '') => {
   }
 };
 
-const log = require(path.join(ROOT, 'src', 'utils', 'logger'));
+const log = require(path.join(ROOT, 'src', 'utils', 'logger')).default;
 log.info = () => {};
 log.warn = () => {};
-const database = require(path.join(ROOT, 'src', 'database', 'Database'));
+const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 const permissions = require(path.join(ROOT, 'src', 'web', 'permissions'));
 const share = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers'));
 

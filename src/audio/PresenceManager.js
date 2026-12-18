@@ -40,8 +40,8 @@
 
 const { ChannelType } = require('discord.js');
 const config = require('../config');
-const database = require('../database/Database');
-const log = require('../utils/logger');
+const database = require('../database/Database').default;
+const log = require('../utils/logger').default;
 
 /** Un salon vocal compte-t-il au moins un humain ? */
 function isInhabited(channel) {
@@ -669,7 +669,7 @@ class PresenceManager {
     try {
       const webServer = require('../web/WebServer');
       webServer.broadcastState(guildId);
-      const playbackStateManager = require('../database/PlaybackStateManager');
+      const playbackStateManager = require('../database/PlaybackStateManager').default;
       playbackStateManager.saveState(this.player);
     } catch (err) {
       log.error('[Presence] Error notifying the dashboard:', err.message);

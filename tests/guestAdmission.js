@@ -49,7 +49,7 @@ const SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), 'invites-'));
 fs.mkdirSync(path.join(SANDBOX, 'data'));
 const CWD = process.cwd();
 process.chdir(SANDBOX);
-const database = require(path.join(ROOT, 'src', 'database', 'Database.js'));
+const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 console.log('\n=== Qui frappe, qui entre ===\n');
 

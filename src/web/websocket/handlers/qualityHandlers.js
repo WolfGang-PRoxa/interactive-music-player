@@ -5,13 +5,13 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
+const database = require('../../../database/Database').default;
 const preloadManager = require('../../../audio/PreloadManager');
 const loudness = require('../../../audio/loudness');
 const videoSource = require('../../../audio/videoSource');
 const loudnessAnalyzer = require('../../../audio/LoudnessAnalyzer');
 const { applyLoudness } = require('../../../audio/playbackSettings');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 /** Débits MP3 proposés dans l'interface, en kbps. */
 const VALID_AUDIO_BITRATES = ['320', '256', '192', '128', '96'];

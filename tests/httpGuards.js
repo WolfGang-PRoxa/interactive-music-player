@@ -40,7 +40,7 @@ function test(name, fn) {
  * en mémoire pour n'éprouver que la garde. `require` est détourné avant que
  * httpGuards ne soit chargé par la route, donc au chargement du module.
  */
-const database = require('../src/database/Database');
+const database = require('../src/database/Database').default;
 const realGetUserPermissions = database.getUserPermissions;
 
 /** userId → jeu de droits rendu par la base. */

@@ -15,7 +15,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const preloadManager = require('../PreloadManager');
-const log = require('../../utils/logger');
+const log = require('../../utils/logger').default;
 
 /**
  * Une chaîne désigne-t-elle une adresse réseau ?

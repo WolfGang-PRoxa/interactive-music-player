@@ -4,12 +4,12 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
-const playbackStateManager = require('../../../database/PlaybackStateManager');
+const database = require('../../../database/Database').default;
+const playbackStateManager = require('../../../database/PlaybackStateManager').default;
 const { searchLocalAwareTrack, switchToQueueSourceIfNeeded } = require('../handlerUtils');
 const { readSetAsideQueue, writeSetAsideQueue } = require('../../../utils/setAsideQueue');
 const channelQueue = require('../../../audio/channelQueue');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 const { parseDurationToMs } = require('../../../utils/duration');
 
 function handleRemoveTrack(ctx) {

@@ -31,12 +31,12 @@
  * reviendrait à ne l'avoir renvoyé qu'à moitié.
  */
 
-const database = require('../../../database/Database');
+const database = require('../../../database/Database').default;
 const permissions = require('../../permissions');
 const sessions = require('../../sessions');
 const guests = require('../../guests');
 const oauth = require('../../oauth');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 /**
  * Salon vocal auquel s'adresse le tableau de bord.

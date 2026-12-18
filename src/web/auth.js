@@ -51,7 +51,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const sessions = require('./sessions');
 const owner = require('./owner');
 
@@ -225,7 +225,7 @@ function isAuthorized(req) {
  * Discord et au retour de Discord.
  *
  * `/sync/callback` est le retour de la connexion au compte GitHub ou Google
- * (src/sync/engine.js) : il arrive dans le navigateur du système, qui n'a ni
+ * (src/sync/engine.ts) : il arrive dans le navigateur du système, qui n'a ni
  * le jeton ni la session du tableau de bord. Il n'ouvre rien non plus : il
  * n'aboutit qu'avec le nonce à usage unique que le bot vient de tirer pour
  * cette connexion.

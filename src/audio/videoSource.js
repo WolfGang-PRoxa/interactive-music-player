@@ -34,7 +34,7 @@
  * lecture de bout en bout coûterait plus cher que la duplication.
  */
 
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 const { ytdlp } = require('../utils/youtubeNetwork');
 
 /** Résolution visée par défaut, quand l'appelant n'en demande pas. */

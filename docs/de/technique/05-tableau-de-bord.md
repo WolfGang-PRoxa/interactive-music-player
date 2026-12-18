@@ -425,6 +425,6 @@ noch zu Ende zu bringen ist.
 
 `window.MusicPlayer.formatMs` in
 [`player.js`](../../../src/web/public/js/player.js) muss mit `formatMs` aus
-[`src/utils/duration.js`](../../../src/utils/duration.js) im Gleichklang bleiben:
+[`src/utils/duration.ts`](../../../src/utils/duration.ts) im Gleichklang bleiben:
 der Client zeichnet die Zeitleiste, und zwar aus den Millisekunden und nicht aus
 der vom Server gesendeten Zeichenkette.

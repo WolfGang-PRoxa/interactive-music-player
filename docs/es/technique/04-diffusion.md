@@ -290,10 +290,10 @@ más tarde, en la restauración.
 
 El favorito se lee en dos lugares, ambos en el arranque:
 
-- [`Database.applyStartupChannel()`](../../../src/database/Database.js), llamado
+- [`Database.applyStartupChannel()`](../../../src/database/Database.ts), llamado
   una vez en `ClientReady`, hace de él el **canal actual** al encender, y lo deja
   de lado al reanudar;
-- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.js)
+- [`PlaybackStateManager.restoreAll()`](../../../src/database/PlaybackStateManager.ts)
   elige el canal que restaurar según la misma distinción — al reanudar, primero
   el que sonaba al apagar; al encender, el que la línea anterior acaba de fijar —
   e inscribe esa

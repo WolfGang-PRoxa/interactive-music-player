@@ -4,14 +4,14 @@
  * Chaque handler reçoit le contexte assemblé par wsHandler :
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
-const database = require('../../../database/Database');
-const playbackStateManager = require('../../../database/PlaybackStateManager');
+const database = require('../../../database/Database').default;
+const playbackStateManager = require('../../../database/PlaybackStateManager').default;
 const { searchLocalAwareTrack } = require('../handlerUtils');
 const { readSetAsideQueue, writeSetAsideQueue } = require('../../../utils/setAsideQueue');
 const { arePathsOrUrlsEqual } = require('../../../utils/paths');
 const channelQueue = require('../../../audio/channelQueue');
 const transitions = require('../../../audio/transitions');
-const log = require('../../../utils/logger');
+const log = require('../../../utils/logger').default;
 
 function handleReorderPlaylists(ctx) {
   const { data, webServer, player, currentGuildId } = ctx;

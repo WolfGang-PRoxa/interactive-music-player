@@ -32,7 +32,7 @@
  * précisément de rappeler.
  */
 
-const log = require('../utils/logger');
+const log = require('../utils/logger').default;
 
 /** clé → { count, resetAt } */
 const buckets = new Map();

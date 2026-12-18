@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createJournal, loadBotModule, type LogCore } from '../src/main/journal';
 
-const core = loadBotModule<LogCore>(resolve(__dirname, '..', '..', 'src', 'utils', 'logCore.js'))!;
+const core = loadBotModule<LogCore>(resolve(__dirname, '..', '..', 'src', 'utils', 'logCore.ts'))!;
 
 function journal(env: NodeJS.ProcessEnv = {}, secrets: () => string[] = () => []) {
   const dir = mkdtempSync(join(tmpdir(), 'imp-journal-'));

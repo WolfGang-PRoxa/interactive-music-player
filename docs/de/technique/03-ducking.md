@@ -256,7 +256,7 @@ Ausblendungen sowie die DJ-Übergänge, über unmittelbare Aufrufe von `_fadeTo(
 | `baseVolume` | `70` | Lautstärke außerhalb des Sprechens |
 
 Änderbar über `/ducking …`, `/volume` oder das Dashboard. Die Vorgabekonstanten
-leben in [`config.js`](../../../src/config.js), die tatsächlichen Werte in
+leben in [`config.js`](../../../src/config.ts), die tatsächlichen Werte in
 `data/settings.json`.
 
 ---
