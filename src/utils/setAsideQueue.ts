@@ -25,13 +25,14 @@
  */
 
 import * as channelQueue from '../audio/channelQueue';
+import type { GuildSettings, ListEntry } from '../types/data';
 
 /**
  * File rangée du salon en jeu, dans l'ordre où elle sera reprise.
  *
  * @param settings - Réglages de la guild
  */
-function readSetAsideQueue(settings: object): object[] {
+function readSetAsideQueue(settings: GuildSettings): ListEntry[] {
   return channelQueue.read(settings);
 }
 
@@ -40,8 +41,8 @@ function readSetAsideQueue(settings: object): object[] {
  *
  * @param settings - Réglages déjà lus, s'ils sont sous la main
  */
-function writeSetAsideQueue(guildId: string, tracks: object[], settings: object | null = null) {
-  channelQueue.write(guildId, tracks, settings ?? undefined);
+function writeSetAsideQueue(guildId: string, tracks: ListEntry[], settings: GuildSettings | null = null) {
+  channelQueue.write(guildId, tracks, settings);
 }
 
 /**
@@ -53,6 +54,6 @@ function writeSetAsideQueue(guildId: string, tracks: object[], settings: object 
  * déplacer. La fonction demeure pour que `BroadcastManager` n'ait pas à savoir
  * qu'un problème a cessé d'exister.
  */
-function convertForMode() {}
+function convertForMode(_guildId?: string, _mode?: string) {}
 
 export { readSetAsideQueue, writeSetAsideQueue, convertForMode };

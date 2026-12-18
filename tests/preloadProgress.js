@@ -35,7 +35,7 @@ require.cache[playerPath].exports = {
 const log = require(path.join(SRC, 'utils', 'logger')).default;
 for (const level of ['info', 'debug', 'warn', 'success']) if (typeof log[level] === 'function') log[level] = () => {};
 
-const preloadManager = require(path.join(SRC, 'audio', 'PreloadManager'));
+const preloadManager = require(path.join(SRC, 'audio', 'PreloadManager')).default;
 const database = require(path.join(SRC, 'database', 'Database')).default;
 const webServer = require(path.join(SRC, 'web', 'WebServer'));
 

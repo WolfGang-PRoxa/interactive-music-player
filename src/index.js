@@ -78,10 +78,10 @@ require('./audio/PlaybackSession');
 // Même raison : branche le lecteur de discord-player sur le bus de mixage, qui
 // porte la diffusion commune et rend possible la superposition de deux pistes.
 require('./audio/mix/playerBridge').installBridge();
-const DuckingManager = require('./audio/DuckingManager');
-const VolumeController = require('./audio/VolumeController');
-const preloadManager = require('./audio/PreloadManager');
-const presenceManager = require('./audio/PresenceManager');
+const DuckingManager = require('./audio/DuckingManager').default;
+const VolumeController = require('./audio/VolumeController').default;
+const preloadManager = require('./audio/PreloadManager').default;
+const presenceManager = require('./audio/PresenceManager').default;
 const embeds = require('./utils/embeds').default;
 const webServer = require('./web/WebServer');
 const { versionLabel } = require('./utils/version');
@@ -423,7 +423,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 
   // Si un utilisateur quitte un salon vocal, vérifier s'il faut nettoyer un salon personnel
   if (oldState.channel && !newState.channel) {
-    const broadcastManager = require('./broadcast/BroadcastManager');
+    const broadcastManager = require('./broadcast/BroadcastManager').default;
     if (broadcastManager.hasPersonalChannel(oldState.guild.id, oldState.member.id)) {
       await broadcastManager.cleanupPersonalChannel(oldState.guild, oldState.member.id);
     }

@@ -28,13 +28,15 @@
  * démarre sur du son déjà décodé et non sur l'aléa d'un démarrage de FFmpeg.
  */
 
-const { EventEmitter } = require('events');
-const cp = require('child_process');
-const ffmpeg = require('ffmpeg-static');
+import { EventEmitter } from 'events';
+import cp from 'child_process';
+import type { ChildProcessWithoutNullStreams } from 'child_process';
+import type { Player, Track } from 'discord-player';
+import ffmpeg from 'ffmpeg-static';
 
-const { SAMPLE_RATE, CHANNELS, BYTES_PER_FRAME, BYTES_PER_MS, bytesToMs } = require('./format');
-const { resolveInput, isUrl } = require('./input');
-const log = require('../../utils/logger').default;
+import { SAMPLE_RATE, CHANNELS, BYTES_PER_FRAME, BYTES_PER_MS, bytesToMs } from './format';
+import { resolveInput, isUrl } from './input';
+import log from '../../utils/logger';
 
 /**
  * Son décodé conservé d'avance au maximum, en millisecondes.
@@ -79,11 +81,8 @@ const TRANSPARENT_CUTOFF_HZ = 16000;
  * FFmpeg n'accepte le filtre qu'entre 0,5 et 2 ; au-delà, il faut l'enchaîner.
  * C'est la même décomposition que celle des filtres déclarés au démarrage du
  * bot, pour que la vitesse sonne pareil des deux côtés.
- *
- * @param {number} vitesse
- * @returns {string|null}
  */
-function tempoChain(speed) {
+function tempoChain(speed: number): string | null {
   const v = Math.round(speed * 100) / 100;
   if (!v || v === 1) return null;
   if (v < 0.5) return `atempo=0.5,atempo=${Math.round((v / 0.5) * 100) / 100}`;
@@ -93,24 +92,69 @@ function tempoChain(speed) {
 
 /**
  * Coefficient d'un passe-bas à un pôle pour une fréquence de coupure donnée.
- * @param {number} coupureHz
- * @returns {number}
  */
-function lowPassCoefficient(cutoffHz) {
+function lowPassCoefficient(cutoffHz: number): number {
   return 1 - Math.exp((-2 * Math.PI * cutoffHz) / SAMPLE_RATE);
 }
 
+/** `puissance` : puissance totale constante au croisement ; `perceptif` : courbe carrée. */
+type FadeCurve = 'puissance' | 'perceptif';
+
+interface MixSourceOptions {
+  player: Player;
+  /** Position de départ dans le morceau, en ms. */
+  startMs?: number;
+  /** Multiplicateur de vitesse. */
+  speed?: number;
+  /** Gain initial, 0 à 1. */
+  gain?: number;
+  /** Gain de mise à niveau (LUFS). */
+  levelGain?: number;
+}
+
 class MixSource extends EventEmitter {
+  declare track: Track;
+  declare player: import('discord-player').Player;
+  declare startMs: number;
+  declare speed: number;
+  declare _buffer: Buffer[];
+  declare _available: number;
+  declare _bytesEmitted: number;
+  declare _process: ChildProcessWithoutNullStreams | null;
+  declare _inputStream: null | import('stream').Readable;
+  declare _streamEnded: boolean;
+  declare _exhausted: boolean;
+  declare _halted: boolean;
+  declare _paused: boolean;
+  declare _gain: number;
+  declare _startGain: number;
+  declare _targetGain: number;
+  declare _fadeFrames: number;
+  declare _fadeFrame: number;
+  declare _fadeCurve: FadeCurve;
+  declare _onFadeComplete: (() => void) | null;
+  declare _levelGain: number;
+  declare _levelStart: number;
+  declare _levelTarget: number;
+  declare _levelFrames: number;
+  declare _levelFrame: number;
+  declare _filterActive: boolean;
+  declare _startCutoff: number;
+  declare _targetCutoff: number;
+  declare _filterState: number[][];
+  declare _primed: Promise<void> | null;
+
   /**
-   * @param {object} piste - Piste discord-player
-   * @param {object} options
-   * @param {import('discord-player').Player} options.player
-   * @param {number} [options.departMs] - Position de départ dans le morceau
-   * @param {number} [options.vitesse] - Multiplicateur de vitesse
-   * @param {number} [options.gain] - Gain initial, 0 à 1
-   * @param {number} [options.levelGain] - Gain de mise à niveau (LUFS)
+   * @param piste - Piste discord-player
+   * @param options.departMs - Position de départ dans le morceau
+   * @param options.vitesse - Multiplicateur de vitesse
+   * @param options.gain - Gain initial, 0 à 1
+   * @param options.levelGain - Gain de mise à niveau (LUFS)
    */
-  constructor(track, { player, startMs = 0, speed = 1, gain = 1, levelGain = 1 } = {}) {
+  constructor(
+    track: Track,
+    { player, startMs = 0, speed = 1, gain = 1, levelGain = 1 }: MixSourceOptions = {} as MixSourceOptions,
+  ) {
     super();
 
     this.track = track;
@@ -178,10 +222,8 @@ class MixSource extends EventEmitter {
    * simplement ouverte : verser dans le bus un FFmpeg qui n'a encore rien
    * produit ferait patiner la trame suivante, et le silence se propagerait à
    * l'ensemble du mixage.
-   *
-   * @returns {Promise<void>}
    */
-  async start() {
+  async start(): Promise<void> {
     const { input, stream } = await resolveInput(this.track, this.player);
     if (this._halted) {
       try {
@@ -200,12 +242,8 @@ class MixSource extends EventEmitter {
    * Le tampon est vidé : ce qu'il contient appartient à l'ancienne position,
    * et le rendre après le repositionnement ferait entendre un fragment du
    * passage qu'on vient de quitter.
-   *
-   * @param {number} positionMs
-   * @param {number} [vitesse]
-   * @returns {Promise<void>}
    */
-  async seek(positionMs, speed = this.speed) {
+  async seek(positionMs: number, speed = this.speed): Promise<void> {
     this._closeProcess();
 
     this.startMs = Math.max(0, positionMs);
@@ -252,11 +290,7 @@ class MixSource extends EventEmitter {
     }
   }
 
-  /**
-   * @param {string} input
-   * @param {import('stream').Readable|null} stream
-   */
-  _spawnFfmpeg(input, stream) {
+  _spawnFfmpeg(input: string, stream: import('stream').Readable | null) {
     const args = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
 
     if (isUrl(input)) {
@@ -278,7 +312,7 @@ class MixSource extends EventEmitter {
 
     args.push('-f', 's16le', '-ar', String(SAMPLE_RATE), '-ac', String(CHANNELS), 'pipe:1');
 
-    const ffmpegProcess = cp.spawn(ffmpeg, args, {
+    const ffmpegProcess = cp.spawn(ffmpeg as string, args, {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });
@@ -288,7 +322,7 @@ class MixSource extends EventEmitter {
     // Nom distinct de celui du module de journalisation, importé plus haut :
     // `const log = []` le masquerait dans toute cette fonction, et les
     // `log.error` ci-dessous s'adresseraient à un tableau.
-    const ffmpegLog = [];
+    const ffmpegLog: string[] = [];
     ffmpegProcess.stderr?.on('data', (d) => {
       const message = d.toString().trim();
       if (message) ffmpegLog.push(message);
@@ -325,11 +359,11 @@ class MixSource extends EventEmitter {
 
   // ─── Tampon ───────────────────────────────────────────────────────────
 
-  _receive(track) {
+  _receive(chunk: Buffer) {
     if (this._halted) return;
 
-    this._buffer.push(track);
-    this._available += track.length;
+    this._buffer.push(chunk);
+    this._available += chunk.length;
 
     // Le décodage court plus vite que la lecture : sans ce frein, FFmpeg
     // décoderait un morceau entier en mémoire dès son ouverture.
@@ -360,13 +394,13 @@ class MixSource extends EventEmitter {
   }
 
   /** @returns {Promise<void>} */
-  _awaitPriming() {
+  _awaitPriming(): Promise<void> {
     if (this._primed) return this._primed;
 
-    this._primed = new Promise((resolve, reject) => {
+    this._primed = new Promise<void>((resolve, reject) => {
       const required = PRIMING_BUFFER_MS * BYTES_PER_MS;
 
-      const finish = (error) => {
+      const finish = (error?: Error) => {
         clearTimeout(deadline);
         this.removeListener('donnees', check);
         if (error) reject(error);
@@ -398,10 +432,8 @@ class MixSource extends EventEmitter {
    * Rendre `null` sans être épuisée signale une famine : le bus doit alors
    * patienter plutôt que de combler avec du silence, sinon les sources d'un
    * fondu se décaleraient l'une par rapport à l'autre.
-   *
-   * @returns {{ pcm: Buffer, gainDebut: number, gainFin: number }|null}
    */
-  readFrame() {
+  readFrame(): { pcm: Buffer; startGain: number; endGain: number } | null {
     if (this._exhausted) return null;
 
     let pcm;
@@ -438,10 +470,8 @@ class MixSource extends EventEmitter {
 
   /**
    * Retire des octets en tête de tampon.
-   * @param {number} taille
-   * @returns {Buffer}
    */
-  _take(size) {
+  _take(size: number): Buffer {
     // Cas courant : le premier morceau suffit à lui seul.
     if (this._buffer.length > 0 && this._buffer[0].length >= size) {
       const first = this._buffer[0];
@@ -475,16 +505,17 @@ class MixSource extends EventEmitter {
   /**
    * Programme un fondu vers un gain cible.
    *
-   * @param {number} cible - Gain final, 0 à 1
-   * @param {number} dureeMs
-   * @param {object} [options]
-   * @param {'puissance'|'perceptif'} [options.courbe] - `puissance` maintient
+   * @param cible - Gain final, 0 à 1
+   * @param options.courbe - `puissance` maintient
    *   la puissance totale constante lorsque deux sources se croisent, ce qui
    *   évite le creux sonore au milieu d'un fondu enchaîné. `perceptif` suit
    *   une courbe carrée, mieux adaptée à une entrée en fondu isolée.
-   * @param {Function} [options.auTerme]
    */
-  fade(target, durationMs, { curve = 'puissance', atEnd = null } = {}) {
+  fade(
+    target: number,
+    durationMs: number,
+    { curve = 'puissance', atEnd = null }: { curve?: FadeCurve; atEnd?: (() => void) | null } = {},
+  ) {
     const clamp = Math.max(0, Math.min(1, target));
     this._startGain = this._gain;
     this._targetGain = clamp;
@@ -503,7 +534,7 @@ class MixSource extends EventEmitter {
   }
 
   /** Fixe le gain sans transition. */
-  setGain(value) {
+  setGain(value: number) {
     this._gain = Math.max(0, Math.min(1, value));
     this._startGain = this._gain;
     this._targetGain = this._gain;
@@ -512,7 +543,7 @@ class MixSource extends EventEmitter {
   }
 
   /** @returns {number} Gain après avancement d'une trame. */
-  _advanceEnvelope() {
+  _advanceEnvelope(): number {
     if (this._fadeFrames === 0) return this._gain;
 
     this._fadeFrame++;
@@ -548,10 +579,10 @@ class MixSource extends EventEmitter {
    * le curseur du tableau de bord émet une valeur par cran, et chaque saut de
    * gain non lissé s'entendrait comme un craquement.
    *
-   * @param {number} value - Facteur multiplicatif, 1 pour laisser tel quel
-   * @param {boolean} [immediate] - Applique sans transition, à la création
+   * @param value - Facteur multiplicatif, 1 pour laisser tel quel
+   * @param immediate - Applique sans transition, à la création
    */
-  setLevelGain(value, immediate = false) {
+  setLevelGain(value: number, immediate: boolean = false) {
     const target = Number.isFinite(value) && value > 0 ? value : 1;
     if (target === this._levelTarget) return;
 
@@ -569,7 +600,7 @@ class MixSource extends EventEmitter {
   }
 
   /** @returns {number} Gain de niveau après avancement d'une trame. */
-  _advanceLevel() {
+  _advanceLevel(): number {
     if (this._levelFrames === 0) return this._levelGain;
 
     this._levelFrame++;
@@ -594,10 +625,8 @@ class MixSource extends EventEmitter {
    * confié à FFmpeg : changer la chaîne de filtres d'un FFmpeg en cours
    * suppose de le relancer, donc de rompre le flux — précisément ce qu'un
    * fondu enchaîné ne peut pas se permettre.
-   *
-   * @param {'ferme'|'ouvre'} sens
    */
-  sweepFilter(direction) {
+  sweepFilter(direction: 'ferme' | 'ouvre') {
     this._filterActive = true;
     if (direction === 'ferme') {
       this._startCutoff = TRANSPARENT_CUTOFF_HZ;
@@ -623,10 +652,8 @@ class MixSource extends EventEmitter {
    * La coupure suit l'avancement du fondu, sur une échelle logarithmique :
    * l'oreille entend les hauteurs en rapports, pas en écarts, et un balayage
    * linéaire semblerait s'écrouler d'un coup puis traîner.
-   *
-   * @param {Buffer} pcm
    */
-  _applyFilter(pcm) {
+  _applyFilter(pcm: Buffer) {
     const t = this._fadeFrames === 0 ? 1 : Math.min(1, this._fadeFrame / this._fadeFrames);
     const cutoff = this._startCutoff * Math.pow(this._targetCutoff / this._startCutoff, t);
 
@@ -665,10 +692,8 @@ class MixSource extends EventEmitter {
    * Le bus s'en assure pour toutes ses sources avant d'en lire aucune : c'est
    * la condition pour que deux morceaux superposés avancent du même nombre
    * d'échantillons, y compris quand l'un des deux vient à manquer de données.
-   *
-   * @returns {boolean}
    */
-  get canAdvance() {
+  get canAdvance(): boolean {
     return this._exhausted || this._streamEnded || this._available >= BYTES_PER_FRAME;
   }
 
@@ -683,10 +708,8 @@ class MixSource extends EventEmitter {
    * Une piste dont la source a disparu — vidéo retirée, fichier effacé — fait
    * sortir FFmpeg immédiatement et sans un octet. La reconnaître évite
    * d'annoncer une lecture qui ne se produira pas.
-   *
-   * @returns {boolean}
    */
-  get hasSound() {
+  get hasSound(): boolean {
     return this._available > 0 || this._bytesEmitted > 0 || !this._streamEnded;
   }
 
@@ -706,4 +729,4 @@ class MixSource extends EventEmitter {
   }
 }
 
-module.exports = MixSource;
+export default MixSource;

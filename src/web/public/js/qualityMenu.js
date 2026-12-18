@@ -129,7 +129,7 @@ const ICON_RESET =
 /*
  * Bornes du curseur de niveau sonore.
  *
- * Recopiées de `src/audio/loudness.js`, où elles font autorité : le serveur
+ * Recopiées de `src/audio/loudness.ts`, où elles font autorité : le serveur
  * ramène de toute façon dans ses bornes ce qu'on lui envoie. Les tenir
  * identiques évite seulement au curseur d'afficher une position que le réglage
  * n'atteindra jamais. Une divergence est vérifiée par tests/loudness.js.

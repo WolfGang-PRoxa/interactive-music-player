@@ -1,13 +1,60 @@
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const cp = require('child_process');
-const ffmpeg = require('ffmpeg-static');
-const { getSession } = require('./PlaybackSession');
-const { readSetAsideQueue } = require('../utils/setAsideQueue');
-const { analyzePartial } = require('../utils/mp3');
-const log = require('../utils/logger').default;
-const { ytdlp, isYoutubeUrl } = require('../utils/youtubeNetwork');
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import cp from 'child_process';
+import ffmpeg from 'ffmpeg-static';
+import { getSession } from './PlaybackSession';
+import { readSetAsideQueue } from '../utils/setAsideQueue';
+import { analyzePartial } from '../utils/mp3';
+import log from '../utils/logger';
+import { ytdlp, isYoutubeUrl } from '../utils/youtubeNetwork';
+import type { GuildSettings, TrackLike } from '../types/data';
+import type { BaseExtractor, ExtractorStreamable, SearchQueryType, Track } from 'discord-player';
+import type { YtEntry } from './videoSource';
+
+/** Ce qu'un extracteur peut rendre pour un flux : adresse, flux, ou objet qui en porte un. */
+type RawStream = ExtractorStreamable & { url?: unknown; pipe?: unknown; stream?: Readable };
+
+/** Ancienne forme de discord-player, gardée en repli : `extractors.stream(track)`. */
+type LegacyExtractors = { stream?: (track: Track) => Promise<RawStream> };
+import type { ChildProcessWithoutNullStreams } from 'child_process';
+
+/**
+ * Une piste telle que le préchargement la reçoit : du lecteur (Track) ou
+ * rangée sur le disque, avec ce que discord-player y ajoute quand il l'a.
+ */
+interface PreloadTrack extends TrackLike {
+  durationMS?: number;
+  queryType?: string | null;
+  extractor?: BaseExtractor | null;
+  queue?: { guild?: { id: string } } | null;
+  requestedBy?: unknown;
+  raw?: unknown;
+}
+
+/** Une piste en cache : taille, date, débit et nom du fichier. */
+interface CacheEntry {
+  size: number;
+  mtime: number;
+  bitrate: string | null;
+  file: string;
+}
+
+/** Un préchargement en cours. */
+interface ActiveDownload {
+  cancel: () => void;
+  url: string | null | undefined;
+  progress: number;
+  startTime: number;
+  key: string;
+  bitrate: string;
+  requalifyFrom: string | null | undefined;
+}
+
+/** Ce qui est déjà encodé dans un fichier partiel (utils/mp3). */
+type PartialInfo = ReturnType<typeof analyzePartial>;
+import type { GuildQueue } from 'discord-player';
+import type { Readable } from 'stream';
 
 /** Taille en deçà de laquelle un fichier de cache est jugé incomplet. */
 const MIN_CACHE_BYTES = 1024 * 10;
@@ -20,13 +67,10 @@ const DEFAULT_AUDIO_BITRATE = '320';
  * Réglages d'import de la guild concernée, ou du premier serveur connu si la
  * piste ne permet pas de l'identifier — le tableau de bord est mono-utilisateur,
  * la valeur y est la même.
- *
- * @param {object} track
- * @returns {object|null}
  */
-function importSettings(track) {
-  const database = require('../database/Database').default;
-  const guildId = track?.queue?.guild?.id || track?.requestedBy?.guildId || null;
+function importSettings(track: PreloadTrack): GuildSettings | null {
+  const database: typeof import('../database/Database').default = require('../database/Database').default;
+  const guildId = track?.queue?.guild?.id || (track?.requestedBy as { guildId?: string } | null)?.guildId || null;
   return guildId
     ? database.getSettings(guildId)
     : database.cache.size > 0
@@ -43,19 +87,19 @@ function importSettings(track) {
  * figées. Une valeur inconnue retombe sur le défaut plutôt que d'être transmise
  * telle quelle à FFmpeg.
  *
- * @param {object} track - Piste préchargée
- * @returns {string} Débit en kbps
+ * @param track - Piste préchargée
+ * @returns Débit en kbps
  */
-function resolveAudioBitrate(track) {
+function resolveAudioBitrate(track: PreloadTrack): string {
   try {
-    const database = require('../database/Database').default;
+    const database: typeof import('../database/Database').default = require('../database/Database').default;
 
-    const perTrack = database.getTrackQuality(track?.url)?.audio;
+    const perTrack = database.getTrackQuality(track?.url as string)?.audio;
     if (VALID_AUDIO_BITRATES.includes(String(perTrack))) return String(perTrack);
 
     const settings = importSettings(track);
     const choice = settings && String(settings.importAudioQuality || '');
-    return VALID_AUDIO_BITRATES.includes(choice) ? choice : DEFAULT_AUDIO_BITRATE;
+    return choice && VALID_AUDIO_BITRATES.includes(choice) ? choice : DEFAULT_AUDIO_BITRATE;
   } catch (e) {
     return DEFAULT_AUDIO_BITRATE;
   }
@@ -79,22 +123,20 @@ function resolveAudioBitrate(track) {
  * local, une plateforme que l'outil ne sait pas lire, un réseau coupé : le
  * comportement d'avant est alors préservé.
  *
- * @param {object} track
- * @param {string} asked - Débit souhaité, déjà validé.
- * @returns {Promise<string>}
+ * @param asked - Débit souhaité, déjà validé.
  */
-async function clampBitrateToSource(track, asked) {
+async function clampBitrateToSource(track: PreloadTrack, asked: string): Promise<string> {
   try {
     const url = track && track.url;
     if (!url || !/^https?:\/\//i.test(url)) return asked;
 
-    const found = await require('./videoSource').inventory(url);
+    const found = await (require('./videoSource') as typeof import('./videoSource')).inventory(url);
     if (!found.known || !found.audioKbps) return asked;
     if (Number(asked) <= found.audioKbps) return asked;
 
     const rung = VALID_AUDIO_BITRATES.map(Number)
       .sort((a, b) => b - a)
-      .find((r) => r <= found.audioKbps);
+      .find((r) => r <= found.audioKbps!);
 
     // Sous le plus bas barreau, on garde le plus bas : descendre plus n'est
     // pas proposé, et refuser de précharger serait pire.
@@ -116,11 +158,8 @@ async function clampBitrateToSource(track, asked) {
  * L'existence est vérifiée : un chemin qui ne mène nulle part ne doit surtout
  * pas être pris pour une recherche textuelle, qui rapporterait un morceau au
  * hasard portant à peu près ce nom.
- *
- * @param {object} track
- * @returns {string|null}
  */
-function localFilePath(track) {
+function localFilePath(track: PreloadTrack): string | null {
   if (!track || !track.url || typeof track.url !== 'string') return null;
   if (/^https?:\/\//i.test(track.url)) return null;
   try {
@@ -175,10 +214,9 @@ const MAX_PARALLEL_PRELOADS = 3;
  * inconnu. Ces derniers restent servis tels quels — les re-télécharger pour la
  * seule beauté du nommage gaspillerait de la bande passante.
  *
- * @param {string} fichier - Nom de fichier, extension comprise
- * @returns {{ key: string, bitrate: string|null }|null}
+ * @param fichier - Nom de fichier, extension comprise
  */
-function parseCacheName(fileName) {
+function parseCacheName(fileName: string): { key: string; bitrate: string | null } | null {
   if (!fileName.endsWith('.mp3')) return null;
   const base = fileName.slice(0, -4);
   const sep = base.lastIndexOf('.');
@@ -190,7 +228,7 @@ function parseCacheName(fileName) {
 }
 
 /** Nom de fichier de cache pour une clé et un débit donnés. */
-function cacheFileName(key, bitrate) {
+function cacheFileName(key: string, bitrate: string | null) {
   return bitrate ? `${key}.${bitrate}.mp3` : `${key}.mp3`;
 }
 
@@ -201,11 +239,8 @@ function cacheFileName(key, bitrate) {
  * chose qui relie les octets déjà écrits à la piste et au débit qu'ils
  * concernent. Un nom qui ne suit pas cette forme désigne un temporaire d'une
  * version antérieure, inexploitable pour une reprise.
- *
- * @param {string} fichier
- * @returns {{ key: string, bitrate: string }|null}
  */
-function parseTempName(fileName) {
+function parseTempName(fileName: string): { key: string; bitrate: string } | null {
   if (!fileName.endsWith('.tmp')) return null;
   const base = fileName.slice(0, -4);
   const sep = base.lastIndexOf('.');
@@ -218,10 +253,8 @@ function parseTempName(fileName) {
 
 /**
  * Durée d'une piste en millisecondes, 0 si elle est inconnue.
- * @param {object} track
- * @returns {number}
  */
-function trackDurationMs(track) {
+function trackDurationMs(track: PreloadTrack): number {
   if (!track) return 0;
   if (track.durationMS) return track.durationMS;
   if (track.duration && typeof track.duration === 'string') {
@@ -250,11 +283,8 @@ const BRIDGE_TOLERANCE_MS = 5000;
  * autre extracteur (`SpotifyExtractor.stream` → `context.requestBridge`).
  * L'audio doit donc être trouvé ailleurs, et c'est ce détour qui doit être
  * rendu reproductible.
- *
- * @param {object} track
- * @returns {boolean}
  */
-function isAudioLessSource(track) {
+function isAudioLessSource(track: PreloadTrack): boolean {
   if (!track || !track.url) return false;
   return track.url.includes('spotify.com') || track.queryType === 'spotifySong' || track.queryType === 'spotifyAlbum';
 }
@@ -270,14 +300,15 @@ function isAudioLessSource(track) {
  * premier résultat est rendu tout de même : c'est le comportement antérieur,
  * et une piste approximative vaut mieux qu'un préchargement qui échoue.
  *
- * @param {object[]} candidats
- * @param {number} attendueMs - Durée annoncée, 0 si inconnue
- * @returns {{ piste: object, verifie: boolean, ecartMs: number|null }}
+ * @param attendueMs - Durée annoncée, 0 si inconnue
  */
-function pickByDuration(candidates, expectedMs) {
+function pickByDuration(
+  candidates: Track[],
+  expectedMs: number,
+): { match: Track; verified: boolean; gapMs: number | null } {
   if (!expectedMs) return { match: candidates[0], verified: false, gapMs: null };
 
-  let bestCandidate = null;
+  let bestCandidate: Track | null = null;
   let bestGapMs = Infinity;
   for (const candidate of candidates) {
     const duration = trackDurationMs(candidate);
@@ -311,11 +342,7 @@ function pickByDuration(candidates, expectedMs) {
  * Une piste n'est jamais retenue deux fois : sur une playlist plus courte que
  * la fenêtre de préchargement, le repliement la ramènerait sinon en boucle.
  *
- * @param {object[]} pistes
- * @param {number} indexCourant
- * @param {number} limite - Nombre de pistes à précharger
- * @param {boolean} boucle
- * @returns {object[]}
+ * @param limite - Nombre de pistes à précharger
  */
 /**
  * Combien de pistes précharger pour une section, d'après le réglage enregistré.
@@ -329,12 +356,12 @@ function pickByDuration(candidates, expectedMs) {
  * en aval sont des `slice(0, limite)` et un `Math.min(limite, …)`, qui le
  * traitent déjà correctement. C'est ce qui permet de ne rien changer ailleurs.
  *
- * @param {any} raw Valeur enregistrée, telle quelle.
- * @param {number} [fallback=3] Réglage par défaut, si la valeur est illisible.
- * @returns {number} Un entier de 0 à 5, ou `Infinity`.
+ * @param raw Valeur enregistrée, telle quelle.
+ * @param fallback Réglage par défaut, si la valeur est illisible.
+ * @returns Un entier de 0 à 5, ou `Infinity`.
  */
-function preloadLimit(raw, fallback = 3) {
-  const value = parseInt(raw ?? fallback, 10);
+function preloadLimit(raw: unknown, fallback: number = 3): number {
+  const value = parseInt(String(raw ?? fallback), 10);
   if (!Number.isFinite(value)) return fallback;
   if (value < 0) return Infinity;
   return Math.min(5, value);
@@ -342,20 +369,18 @@ function preloadLimit(raw, fallback = 3) {
 
 /**
  * Un flux sans adresse s'annonce à ffmpeg comme son entrée standard.
- *
- * @param {{ ffmpegInput: string|null, inputStream: object|null }} input
  */
-function pipeIfStream(input) {
+function pipeIfStream(input: { ffmpegInput: string | null; inputStream: Readable | null }) {
   if (!input.ffmpegInput && input.inputStream) return { ...input, ffmpegInput: 'pipe:0' };
   return input;
 }
 
-function upcomingTracks(tracks, currentIndex, limit, loop) {
+function upcomingTracks<T>(tracks: T[], currentIndex: number, limit: number, loop: boolean): T[] {
   if (!loop) {
     return tracks.slice(currentIndex + 1, currentIndex + 1 + limit);
   }
 
-  const upcoming = [];
+  const upcoming: T[] = [];
   const maxCount = Math.min(limit, Math.max(0, tracks.length - 1));
   for (let i = 1; i <= maxCount; i++) {
     upcoming.push(tracks[(currentIndex + i) % tracks.length]);
@@ -366,12 +391,8 @@ function upcomingTracks(tracks, currentIndex, limit, loop) {
 /**
  * Sens d'une requalification, pour que l'interface anime des flèches montantes
  * ou descendantes. Un débit de départ inconnu ne permet pas de trancher.
- *
- * @param {string|null} depuis
- * @param {string} vers
- * @returns {'up'|'down'|null}
  */
-function qualityDirection(from, to) {
+function qualityDirection(from: string | null | undefined, to: string): 'up' | 'down' | null {
   const a = Number(from);
   const b = Number(to);
   if (!a || !b || a === b) return null;
@@ -379,9 +400,22 @@ function qualityDirection(from, to) {
 }
 
 class PreloadManager {
+  player: null | import('discord-player').Player;
+  cacheDir: string;
+  activeDownloads: Map<string, ActiveDownload>;
+  lastTargets: Map<string, Array<string | null | undefined>>;
+  onProgress: (() => void) | null;
+  _notifyTimeout: null | NodeJS.Timeout;
+  suspended: boolean;
+  cacheIndex: Map<string, CacheEntry>;
+  failures: Map<string, { at: number; attempts: number }>;
+  pendingGuilds: Set<string>;
+  pumpScheduled: boolean;
+  _lastVersionCheckAt: number;
+
   constructor() {
     this.player = null;
-    this.cacheDir = require('../utils/dataDirs').cacheDir();
+    this.cacheDir = (require('../utils/dataDirs') as typeof import('../utils/dataDirs')).cacheDir();
     this.activeDownloads = new Map(); // key -> { cancel: Function }
     this.lastTargets = new Map(); // guildId -> array of urls
     this.onProgress = null;
@@ -456,10 +490,10 @@ class PreloadManager {
    * Aucune erreur ne remonte : un diagnostic qui échoue ne doit pas ajouter sa
    * panne à celle qu'il cherchait à expliquer.
    *
-   * @param {object} track - Piste dont le préchargement vient d'échouer.
-   * @param {number} attempts - Nombre d'échecs essuyés par cette piste.
+   * @param track - Piste dont le préchargement vient d'échouer.
+   * @param attempts - Nombre d'échecs essuyés par cette piste.
    */
-  async _checkYtdlpFreshness(track, attempts) {
+  async _checkYtdlpFreshness(track: PreloadTrack, attempts: number) {
     if (attempts !== FAILURES_BEFORE_VERSION_CHECK) return;
     if (!track || !/^https?:\/\//i.test(track.url || '')) return;
 
@@ -494,13 +528,12 @@ class PreloadManager {
 
   /**
    * Version du binaire yt-dlp réellement installé.
-   * @returns {Promise<string|null>}
    */
-  _installedYtdlpVersion() {
+  _installedYtdlpVersion(): Promise<string | null> {
     return new Promise((resolve) => {
       let binary;
       try {
-        binary = require('youtube-dl-exec').constants.YOUTUBE_DL_PATH;
+        binary = (require('youtube-dl-exec') as { constants: { YOUTUBE_DL_PATH: string } }).constants.YOUTUBE_DL_PATH;
       } catch (e) {
         return resolve(null);
       }
@@ -513,7 +546,7 @@ class PreloadManager {
         return resolve(null);
       }
 
-      const done = (value) => {
+      const done = (value: string | null) => {
         try {
           child.kill();
         } catch (e) {}
@@ -537,9 +570,8 @@ class PreloadManager {
 
   /**
    * Dernière version publiée de yt-dlp, d'après GitHub.
-   * @returns {Promise<string|null>}
    */
-  async _latestYtdlpVersion() {
+  async _latestYtdlpVersion(): Promise<string | null> {
     try {
       const response = await fetch(YTDLP_LATEST_URL, {
         headers: {
@@ -550,7 +582,7 @@ class PreloadManager {
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) return null;
-      const data = await response.json();
+      const data = (await response.json()) as { tag_name?: unknown } | null;
       return data && typeof data.tag_name === 'string' ? data.tag_name.trim() : null;
     } catch (e) {
       return null;
@@ -559,20 +591,18 @@ class PreloadManager {
 
   /**
    * Délai à respecter avant de retenter une cible, en millisecondes.
-   * @param {number} tentatives - Échecs déjà essuyés
-   * @returns {number}
+   * @param tentatives - Échecs déjà essuyés
    */
-  _retryDelayMs(attempts) {
+  _retryDelayMs(attempts: number): number {
     return Math.min(15 * 60 * 1000, 30 * 1000 * 2 ** Math.max(0, attempts - 1));
   }
 
   /**
    * Une cible attend-elle un téléchargement qui pourrait démarrer maintenant ?
    *
-   * @param {Map<string, object>} cibles - Clé → piste
-   * @returns {boolean}
+   * @param cibles - Clé → piste
    */
-  _hasTargetToRetry(targetMap) {
+  _hasTargetToRetry(targetMap: Map<string, unknown>): boolean {
     const nowMs = Date.now();
     for (const key of targetMap.keys()) {
       if (this.cacheIndex.has(key)) continue;
@@ -617,11 +647,10 @@ class PreloadManager {
 
   /**
    * Supprime du disque le fichier de cache d'une piste.
-   * @param {string} key
-   * @param {string} [fichier] - Nom précis ; sinon celui de l'index
-   * @returns {boolean} true si un fichier a bien été retiré
+   * @param fichier - Nom précis ; sinon celui de l'index
+   * @returns true si un fichier a bien été retiré
    */
-  _deleteCacheFile(key, fileName) {
+  _deleteCacheFile(key: string, fileName: string): boolean {
     const name = fileName || this.cacheIndex.get(key)?.file;
     if (!name) return false;
     try {
@@ -633,12 +662,12 @@ class PreloadManager {
   }
 
   /** Identifiant d'un téléchargement : une piste peut en avoir deux, à des débits différents. */
-  _downloadKey(key, bitrate) {
+  _downloadKey(key: string, bitrate: string) {
     return `${key}@${bitrate}`;
   }
 
   /** Chemin du fichier partiel d'un préchargement en cours. */
-  _tempPath(key, bitrate) {
+  _tempPath(key: string, bitrate: string) {
     return path.join(this.cacheDir, `${key}.${bitrate}.tmp`);
   }
 
@@ -651,10 +680,9 @@ class PreloadManager {
    * suivant. Reprendre un partiel sans cette vérification recollerait la
    * seconde moitié d'un morceau à la première moitié d'un autre.
    *
-   * @param {string} tmpPath
-   * @param {string} source - URL résolue
+   * @param source - URL résolue
    */
-  _writeSource(tmpPath, source) {
+  _writeSource(tmpPath: string, source: string) {
     try {
       fs.writeFileSync(`${tmpPath}.src`, source, 'utf8');
     } catch (e) {
@@ -663,7 +691,7 @@ class PreloadManager {
   }
 
   /** Source mémorisée pour un fichier partiel, null si elle est inconnue. */
-  _readSource(tmpPath) {
+  _readSource(tmpPath: string) {
     try {
       return fs.readFileSync(`${tmpPath}.src`, 'utf8').trim() || null;
     } catch (e) {
@@ -672,7 +700,7 @@ class PreloadManager {
   }
 
   /** Supprime un fichier partiel et la source qui l'accompagne. */
-  _deleteTemp(tmpPath) {
+  _deleteTemp(tmpPath: string) {
     for (const entryPath of [tmpPath, `${tmpPath}.src`]) {
       try {
         fs.unlinkSync(entryPath);
@@ -683,11 +711,10 @@ class PreloadManager {
   /**
    * Mesure ce qui est déjà encodé dans un fichier partiel.
    *
-   * @param {string} tmpPath
-   * @returns {{ octets: number, secondes: number }|null} null si le partiel
+   * @returns null si le partiel
    *   est absent, illisible, ou trop court pour valoir une reprise
    */
-  _resumableFrom(tmpPath) {
+  _resumableFrom(tmpPath: string): PartialInfo | null {
     const parsed = analyzePartial(tmpPath);
     if (parsed.bytes <= MIN_CACHE_BYTES) return null;
     return parsed;
@@ -737,7 +764,7 @@ class PreloadManager {
 
       resumed++;
       log.info(
-        `[PreloadManager] Partial preload found again (${parsed.bitrate} kbps): ` +
+        `[PreloadManager] Partial preload found again (${parsed!.bitrate} kbps): ` +
           `${resumeInfo.seconds.toFixed(0)} s already encoded, the resume will pick up from there.`,
       );
     }
@@ -752,10 +779,8 @@ class PreloadManager {
 
   /**
    * Téléchargement en cours pour une piste, quel que soit son débit.
-   * @param {string} key
-   * @returns {object|null}
    */
-  _activeDownloadFor(key) {
+  _activeDownloadFor(key: string): ActiveDownload | null {
     for (const [dlKey, dl] of this.activeDownloads.entries()) {
       if (dlKey.startsWith(`${key}@`)) return dl;
     }
@@ -770,10 +795,8 @@ class PreloadManager {
    * qu'elle ne change pas, seuls les pourcentages ont bougé, et `downloads`
    * suffit — quelques dizaines d'octets par piste, au lieu d'un état qui porte
    * toutes les playlists (1,5 Mo pour 3 000 pistes, tests/perf/state.js).
-   *
-   * @returns {{ structure: string, downloads: { url: string, progress: number, requalify: boolean }[] }}
    */
-  progressSnapshot() {
+  progressSnapshot(): { structure: string; downloads: { url: string; progress: number; requalify: boolean }[] } {
     const downloads = [];
     const keys = [];
     for (const [dlKey, dl] of this.activeDownloads.entries()) {
@@ -805,10 +828,10 @@ class PreloadManager {
    * playlists volumineuses, l'ensemble des cibles peut à lui seul dépasser
    * toute limite raisonnable.
    *
-   * @param {Set<string>} protectedKeys - Clés à ne jamais évincer (pistes en cours)
-   * @returns {number} Nombre de fichiers supprimés
+   * @param protectedKeys - Clés à ne jamais évincer (pistes en cours)
+   * @returns Nombre de fichiers supprimés
    */
-  enforceCacheLimit(protectedKeys = new Set()) {
+  enforceCacheLimit(protectedKeys: Set<string> = new Set()): number {
     let total = this.getCacheSize();
     if (total <= MAX_CACHE_BYTES) return 0;
 
@@ -842,9 +865,8 @@ class PreloadManager {
 
   /**
    * Active ou lève la suspension des mises à jour de préchargement.
-   * @param {boolean} suspended
    */
-  setSuspended(suspended) {
+  setSuspended(suspended: boolean) {
     this.suspended = !!suspended;
   }
 
@@ -860,7 +882,7 @@ class PreloadManager {
     }, 150);
   }
 
-  getPreloadStatus(track) {
+  getPreloadStatus(track: PreloadTrack | null | undefined) {
     const empty = {
       isPreloaded: false,
       isPreloading: false,
@@ -918,11 +940,9 @@ class PreloadManager {
    * alors en une seule opération. Une coupure réseau laisse donc la piste
    * jouable à son débit précédent.
    *
-   * @param {object} track
-   * @param {string} nouveauDebit
-   * @returns {boolean} true si une requalification a bien été lancée
+   * @returns true si une requalification a bien été lancée
    */
-  requalify(track, newBitrate) {
+  requalify(track: PreloadTrack, newBitrate: string): boolean {
     if (!VALID_AUDIO_BITRATES.includes(String(newBitrate))) return false;
     const key = this.getTrackKey(track);
     if (!key) return false;
@@ -939,9 +959,9 @@ class PreloadManager {
 
   /**
    * Initialise le PreloadManager.
-   * @param {import('discord-player').Player} player - L'instance de discord-player
+   * @param player - L'instance de discord-player
    */
-  init(player) {
+  init(player: import('discord-player').Player) {
     this.player = player;
 
     // Assurer que le dossier cache existe
@@ -954,7 +974,7 @@ class PreloadManager {
     try {
       this._sortTempFiles();
     } catch (e) {
-      log.error('[PreloadManager] Error sorting the temporary files at startup:', e.message);
+      log.error('[PreloadManager] Error sorting the temporary files at startup:', (e as Error).message);
     }
 
     this._buildCacheIndex();
@@ -963,7 +983,7 @@ class PreloadManager {
     player.extractors.store.forEach((extractor) => {
       if (typeof extractor.stream === 'function') {
         const originalStream = extractor.stream;
-        extractor.stream = async (track, ...args) => {
+        extractor.stream = async (track: Track, ...args: unknown[]): Promise<ExtractorStreamable> => {
           // Le cache sert les navigateurs, à qui il épargne un
           // téléchargement. Le bot, lui, a le fichier d'origine sous
           // la main : lui servir la copie compressée retirerait de la
@@ -982,7 +1002,7 @@ class PreloadManager {
           const bridgedStream = await this._streamFromBridge(track);
           if (bridgedStream) return bridgedStream;
 
-          return originalStream.apply(extractor, [track, ...args]);
+          return originalStream.apply(extractor, [track, ...args] as [Track]);
         };
       }
     });
@@ -992,10 +1012,10 @@ class PreloadManager {
 
   /**
    * Calcule la clé unique pour une piste.
-   * @param {object} track - La piste discord-player
-   * @returns {string|null} - Hash SHA-256 de l'URL ou null si c'est un fichier local
+   * @param track - La piste discord-player
+   * @returns - Hash SHA-256 de l'URL ou null si c'est un fichier local
    */
-  getTrackKey(track) {
+  getTrackKey(track: PreloadTrack): string | null {
     if (!track || !track.url) return null;
 
     // Les fichiers du disque entrent dans le cache comme les autres. Ils en
@@ -1023,19 +1043,18 @@ class PreloadManager {
    * doit être renvoyée vers une source qui en a, faute de quoi la résolution
    * suivante buterait sur le DRM.
    *
-   * @param {object} track - Piste, éventuellement réduite à son URL.
-   * @returns {Promise<{ track: object, url: string }>}
+   * @param track - Piste, éventuellement réduite à son URL.
    */
-  async resolvePlayableTrack(track) {
+  async resolvePlayableTrack(track: PreloadTrack): Promise<{ track: PreloadTrack; url: string }> {
     let targetTrack = track;
     if (this.player && (!targetTrack.extractor || typeof targetTrack.extractor.stream !== 'function')) {
       try {
         // Un chemin disque doit être annoncé comme tel : livré à la
         // recherche ordinaire, il partirait pour une requête textuelle
         // sur YouTube et rapporterait un tout autre morceau.
-        const { QueryType } = require('discord-player');
+        const { QueryType }: typeof import('discord-player') = require('discord-player');
         const searchRes = await this.player.search(
-          track.url,
+          track.url as string,
           localFilePath(track) ? { searchEngine: QueryType.FILE } : {},
         );
         if (searchRes && searchRes.tracks.length > 0) {
@@ -1047,7 +1066,7 @@ class PreloadManager {
 
     // Le pont est vérifié par la durée et mémorisé, pour que le fichier mis
     // en cache soit celui que la lecture directe emploie.
-    const bridgedTrack = await this._resolveBridge(targetTrack, track.title);
+    const bridgedTrack = await this._resolveBridge(targetTrack, track.title as string);
     if (bridgedTrack) targetTrack = bridgedTrack;
 
     let targetUrl = targetTrack && targetTrack.url ? targetTrack.url : track.url || '';
@@ -1058,7 +1077,7 @@ class PreloadManager {
     if (!targetTrack.extractor && this.player) {
       for (const [_, ext] of this.player.extractors.store.entries()) {
         try {
-          if (await ext.validate(targetUrl, targetTrack.queryType)) {
+          if (await ext.validate(targetUrl, targetTrack.queryType as SearchQueryType | null | undefined)) {
             targetTrack.extractor = ext;
             log.info(
               `[PreloadManager] Extractor resolved on the fly for ${targetTrack.title}: ${ext.constructor.name}`,
@@ -1086,14 +1105,17 @@ class PreloadManager {
    * n'en pose pas, pour ne pas le refermer avant que le flux qu'elle rend ait
    * fini d'être lu.
    *
-   * @param {object} track - Piste jouable, telle que rendue par
+   * @param track - Piste jouable, telle que rendue par
    *   `resolvePlayableTrack`.
-   * @param {string} url - URL résolue de cette piste.
-   * @returns {Promise<{ ffmpegInput: string|null, inputStream: object|null }>}
+   * @param url - URL résolue de cette piste.
    *   `ffmpegInput` vaut `pipe:0` lorsque c'est `inputStream` qui alimente.
    *   Les deux sont nuls quand rien n'a pu être résolu.
    */
-  async resolveAudioInput(track, url, { background = false } = {}) {
+  async resolveAudioInput(
+    track: PreloadTrack,
+    url: string,
+    { background = false } = {},
+  ): Promise<{ ffmpegInput: string | null; inputStream: Readable | null }> {
     // Fichier du disque : ffmpeg le lit à même le chemin. Rien à extraire,
     // et il peut s'y déplacer — ce qu'un flux poussé dans son entrée
     // standard ne permet pas, et dont la reprise d'un encodage interrompu a
@@ -1119,10 +1141,10 @@ class PreloadManager {
       log.info(
         `[PreloadManager] yt-dlp found nothing usable for ${track.title}: ` + 'falling back to the extractor stream.',
       );
-      return pipeIfStream(await this._inputFromExtractor(track, url));
+      return pipeIfStream(await this._inputFromExtractor(track as Track, url));
     }
 
-    const fromExtractor = await this._inputFromExtractor(track, url);
+    const fromExtractor = await this._inputFromExtractor(track as Track, url);
 
     // Pas d'URL directe, et la piste vient du web : youtube-dl en sait plus
     // que l'extracteur sur les formats réellement servis.
@@ -1150,11 +1172,12 @@ class PreloadManager {
   /**
    * Ce que l'extracteur de la piste sait en tirer : une adresse directe, ou
    * un flux. Les quatre formes qu'il peut rendre sont ramenées à ces deux-là.
-   *
-   * @returns {Promise<{ ffmpegInput: string|null, inputStream: object|null }>}
    */
-  async _inputFromExtractor(track, url) {
-    let rawStreamObj = null;
+  async _inputFromExtractor(
+    track: Track,
+    url: string,
+  ): Promise<{ ffmpegInput: string | null; inputStream: Readable | null }> {
+    let rawStreamObj: RawStream | null = null;
     if (this.player && this.player.extractors) {
       try {
         const streamInfo = await this.player.extractors.run(async (ext) => {
@@ -1173,20 +1196,20 @@ class PreloadManager {
           );
         }
       } catch (e) {
-        log.error(`[PreloadManager Debug] player.extractors.run failed:`, e.message);
+        log.error(`[PreloadManager Debug] player.extractors.run failed:`, (e as Error).message);
       }
     }
 
     if (!rawStreamObj) {
       if (track.extractor && typeof track.extractor.stream === 'function') {
         rawStreamObj = await track.extractor.stream(track);
-      } else if (this.player && typeof this.player.extractors.stream === 'function') {
-        rawStreamObj = await this.player.extractors.stream(track);
+      } else if (this.player && typeof (this.player.extractors as unknown as LegacyExtractors).stream === 'function') {
+        rawStreamObj = await (this.player.extractors as unknown as LegacyExtractors).stream!(track);
       }
     }
 
-    let ffmpegInput = null;
-    let inputStream = null;
+    let ffmpegInput: string | null = null;
+    let inputStream: Readable | null = null;
 
     if (rawStreamObj) {
       if (
@@ -1201,7 +1224,7 @@ class PreloadManager {
       ) {
         ffmpegInput = rawStreamObj.url;
       } else if (typeof rawStreamObj.pipe === 'function') {
-        inputStream = rawStreamObj;
+        inputStream = rawStreamObj as Readable;
       } else if (rawStreamObj.stream && typeof rawStreamObj.stream.pipe === 'function') {
         inputStream = rawStreamObj.stream;
       }
@@ -1219,16 +1242,19 @@ class PreloadManager {
    * c'est-à-dire sur une autre demande à YouTube au moment précis où il ne
    * faut plus lui en faire.
    *
-   * @param {{ background?: boolean }} [how] - Voir `ytdlp()`.
-   * @returns {Promise<{ ffmpegInput: string|null, inputStream: object|null }|null>}
+   * @param how - Voir `ytdlp()`.
    */
-  async _inputFromYtdlp(track, url, { background = false } = {}) {
+  async _inputFromYtdlp(
+    track: PreloadTrack,
+    url: string,
+    { background = false } = {},
+  ): Promise<{ ffmpegInput: string | null; inputStream: Readable | null } | null> {
     try {
       log.info(
         `[PreloadManager] Resolving a direct audio URL through youtube-dl-exec for: ${track.title}` +
           (background ? ' (background, paced)' : ''),
       );
-      const info = await ytdlp(
+      const info = (await ytdlp(
         url,
         {
           dumpSingleJson: true,
@@ -1238,7 +1264,7 @@ class PreloadManager {
         },
         { windowsHide: true },
         { background },
-      );
+      )) as YtEntry;
 
       const entry = info.entries && info.entries[0] ? info.entries[0] : info;
       if (entry && entry.formats) {
@@ -1254,7 +1280,7 @@ class PreloadManager {
          * succès — et ffmpeg se prenait un 404 sur un manifeste signé
          * pour un autre client.
          */
-        const chosen = require('./videoSource').bestAudio(entry);
+        const chosen = (require('./videoSource') as typeof import('./videoSource')).bestAudio(entry);
         if (!chosen || !chosen.url) return null;
 
         /*
@@ -1267,7 +1293,7 @@ class PreloadManager {
          * minutes pour un morceau de vingt-cinq. La même adresse
          * demandée par tranches se sert à 38 Mo/s. Voir `rangeStream`.
          */
-        const inputStream = require('./rangeStream').chunkedFetch(chosen.url, {
+        const inputStream = (require('./rangeStream') as typeof import('./rangeStream')).chunkedFetch(chosen.url, {
           // Ceux que yt-dlp a employés pour obtenir l'adresse.
           headers: chosen.http_headers || {},
         });
@@ -1283,10 +1309,10 @@ class PreloadManager {
       if (entry && entry.url) return { ffmpegInput: entry.url, inputStream: null };
       return null;
     } catch (ytdlErr) {
-      if (ytdlErr && ytdlErr.code === 'YOUTUBE_PAUSED') throw ytdlErr;
+      if (ytdlErr && (ytdlErr as NodeJS.ErrnoException).code === 'YOUTUBE_PAUSED') throw ytdlErr;
       log.error(
         `[PreloadManager] youtube-dl-exec resolution warning for ${track.title}:`,
-        (ytdlErr && ytdlErr.message) || ytdlErr,
+        (ytdlErr && (ytdlErr as Error).message) || ytdlErr,
       );
       return null;
     }
@@ -1294,10 +1320,10 @@ class PreloadManager {
 
   /**
    * Renvoie le chemin d'accès au fichier cache si la piste est entièrement stockée localement.
-   * @param {object} track - La piste
-   * @returns {string|null} - Le chemin absolu du fichier MP3 ou null
+   * @param track - La piste
+   * @returns - Le chemin absolu du fichier MP3 ou null
    */
-  getCachedPath(track) {
+  getCachedPath(track: PreloadTrack): string | null {
     const key = this.getTrackKey(track);
     if (!key) return null;
 
@@ -1329,20 +1355,19 @@ class PreloadManager {
    * même que celle affichée par le panneau : la fenêtre réglée par
    * `queueCount` porte donc exactement sur les titres annoncés.
    *
-   * @param {object} settings
-   * @returns {object[]} Pistes, de la première à la dernière
+   * @returns Pistes, de la première à la dernière
    */
-  _setAsideQueue(settings) {
+  _setAsideQueue(settings: GuildSettings): object[] {
     return readSetAsideQueue(settings);
   }
 
   /**
    * Récupère la liste des pistes qui doivent être préchargées pour une guild donnée.
-   * @param {object} queue - La queue discord-player de la guild
-   * @param {object} settings - Les réglages de la guild
-   * @returns {object[]} - Tableau de pistes
+   * @param queue - La queue discord-player de la guild
+   * @param settings - Les réglages de la guild
+   * @returns - Tableau de pistes
    */
-  getActivePreloadTracks(queue, settings) {
+  getActivePreloadTracks(queue: GuildQueue, settings: GuildSettings): PreloadTrack[] {
     // La session masque la distinction entre lecteur réel et lecteur virtuel
     const session = getSession(queue);
     const current = session.getCurrentTrack();
@@ -1396,7 +1421,7 @@ class PreloadManager {
 
     if (playlistLimit > 0) {
       try {
-        const database = require('../database/Database').default;
+        const database: typeof import('../database/Database').default = require('../database/Database').default;
         const globalPlaylists = database.getGlobalPlaylists() || [];
 
         // La playlist en cours de lecture d'abord : ce sont ses titres
@@ -1421,7 +1446,7 @@ class PreloadManager {
           }
         });
       } catch (e) {
-        log.error('[PreloadManager] Error getting playlist preload targets:', e.message);
+        log.error('[PreloadManager] Error getting playlist preload targets:', (e as Error).message);
       }
     }
 
@@ -1437,20 +1462,19 @@ class PreloadManager {
      * Filtré une fois en sortie plutôt qu'à chacune des trois provenances :
      * une quatrième oublierait le filtre.
      */
-    return require('./transitions').withoutTransitions(targets);
+    return (require('./transitions') as typeof import('./transitions')).withoutTransitions(targets);
   }
 
   /**
    * Met à jour la file de préchargement pour un serveur (démarre/annule les téléchargements et nettoie le cache).
-   * @param {string} guildId
    */
-  update(guildId) {
+  update(guildId: string) {
     if (this.suspended) return;
     if (!this.player) return;
     const queue = this.player.queues.get(guildId);
     if (!queue) return;
 
-    const database = require('../database/Database').default;
+    const database: typeof import('../database/Database').default = require('../database/Database').default;
     const settings = database.getSettings(guildId);
 
     const activeTracks = this.getActivePreloadTracks(queue, settings);
@@ -1480,10 +1504,13 @@ class PreloadManager {
     }
 
     // 1. Annuler les téléchargements actifs obsolètes (qui ne sont cibles pour AUCUNE guild active)
-    const allGuildTargetKeys = new Set();
+    const allGuildTargetKeys = new Set<string>();
     for (const [_, gUrls] of this.lastTargets.entries()) {
       gUrls.forEach((url) => {
-        const key = crypto.createHash('sha256').update(url).digest('hex');
+        const key = crypto
+          .createHash('sha256')
+          .update(url as string)
+          .digest('hex');
         allGuildTargetKeys.add(key);
       });
     }
@@ -1534,19 +1561,19 @@ class PreloadManager {
           }
           log.info(`[PreloadManager] Unused cache file deleted: ${file}`);
         } catch (e) {
-          log.error(`[PreloadManager] Failed to delete cache file ${file}:`, e.message);
+          log.error(`[PreloadManager] Failed to delete cache file ${file}:`, (e as Error).message);
         }
       });
     } catch (err) {
-      log.error('[PreloadManager] Error reading the cache folder for cleanup:', err.message);
+      log.error('[PreloadManager] Error reading the cache folder for cleanup:', (err as Error).message);
     }
 
     // 3. Ramener le cache sous son plafond de taille. La purge par
     // pertinence ci-dessus ne retire que les pistes hors cible ; l'ensemble
     // des cibles peut à lui seul dépasser toute limite raisonnable.
-    const nowPlayingKeys = new Set();
+    const nowPlayingKeys = new Set<string>();
     try {
-      this.player.queues.cache.forEach((q) => {
+      this.player!.queues.cache.forEach((q) => {
         const playing = getSession(q).getCurrentTrack();
         const cacheKey = playing ? this.getTrackKey(playing) : null;
         if (cacheKey) nowPlayingKeys.add(cacheKey);
@@ -1612,16 +1639,16 @@ class PreloadManager {
         try {
           this.update(id);
         } catch (err) {
-          log.error(`[PreloadManager] Resuming the preload of guild ${id} failed:`, err.message);
+          log.error(`[PreloadManager] Resuming the preload of guild ${id} failed:`, (err as Error).message);
         }
       }
     });
   }
 
   /** Piste jouable correspondant à une URL, null si elle est irrésolvable. */
-  async _hydrate(url) {
+  async _hydrate(url: string): Promise<Track | null> {
     try {
-      const res = await this.player.search(url);
+      const res = await this.player!.search(url);
       return (res && res.tracks && res.tracks[0]) || null;
     } catch (e) {
       return null;
@@ -1639,19 +1666,19 @@ class PreloadManager {
    * distincts du même titre — d'où des durées qui ne concordaient pas d'un
    * mode de diffusion à l'autre.
    *
-   * @param {object} track - Piste à ponter
-   * @param {string} [label] - Titre à journaliser
-   * @returns {Promise<object|null>} Piste diffusable, ou null si le pont
+   * @param track - Piste à ponter
+   * @param label - Titre à journaliser
+   * @returns Piste diffusable, ou null si le pont
    *   n'est pas nécessaire ou n'a pas abouti — l'appelant garde alors la
    *   piste d'origine et son propre repli.
    */
-  async _resolveBridge(track, label) {
+  async _resolveBridge(track: PreloadTrack, label?: string): Promise<Track | null> {
     if (!this.player || !isAudioLessSource(track)) return null;
 
-    const database = require('../database/Database').default;
+    const database: typeof import('../database/Database').default = require('../database/Database').default;
     const name = label || track.title;
 
-    const remembered = database.getBridge(track.url);
+    const remembered = database.getBridge(track.url as string);
     if (remembered) {
       const match = await this._hydrate(remembered);
       if (match) return match;
@@ -1659,16 +1686,16 @@ class PreloadManager {
       // Vidéo supprimée à la source depuis : le pont est refait, sans
       // quoi la piste resterait injouable indéfiniment.
       log.warn(`[PreloadManager] Remembered bridge for ${name} no longer resolves, searching again.`);
-      database.clearBridge(track.url);
+      database.clearBridge(track.url as string);
     }
 
-    let candidates;
+    let candidates: Track[];
     try {
       const query = `${track.author || ''} ${track.title}`.trim();
-      const res = await this.player.search(query, { requestedBy: null });
+      const res = await this.player.search(query, { requestedBy: null as unknown as undefined });
       candidates = (res && res.tracks) || [];
     } catch (e) {
-      log.error(`[PreloadManager] Bridge search failed for ${name}:`, e.message);
+      log.error(`[PreloadManager] Bridge search failed for ${name}:`, (e as Error).message);
       return null;
     }
 
@@ -1680,12 +1707,12 @@ class PreloadManager {
     const { match, verified, gapMs } = pickByDuration(candidates, trackDurationMs(track));
     if (!match || !match.url) return null;
 
-    database.setBridge(track.url, match.url);
+    database.setBridge(track.url as string, match.url);
 
     if (verified) {
       log.success(
         `[PreloadManager] Bridge established for ${name}: ${match.url} ` +
-          `(duration gap ${(gapMs / 1000).toFixed(1)} s).`,
+          `(duration gap ${(gapMs! / 1000).toFixed(1)} s).`,
       );
     } else {
       // Mémorisé quand même : un enregistrement approximatif mais stable
@@ -1709,11 +1736,10 @@ class PreloadManager {
    * enregistrements différents, et le mode de diffusion décidait lequel on
    * entendait. Passer par le même pont aligne les deux.
    *
-   * @param {object} track
-   * @returns {Promise<object|null>} Flux, ou null pour laisser l'extracteur
+   * @returns Flux, ou null pour laisser l'extracteur
    *   procéder à sa manière
    */
-  async _streamFromBridge(track) {
+  async _streamFromBridge(track: PreloadTrack): Promise<ExtractorStreamable | null> {
     if (!isAudioLessSource(track)) return null;
 
     try {
@@ -1729,7 +1755,7 @@ class PreloadManager {
     } catch (e) {
       log.error(
         `[PreloadManager] Bridge unavailable for ${track.title}, ` + `falling back to the extractor:`,
-        e.message,
+        (e as Error).message,
       );
       return null;
     }
@@ -1747,12 +1773,16 @@ class PreloadManager {
    * exact à l'échantillon près, le MP3 n'étant qu'une suite de trames
    * indépendantes.
    *
-   * @param {object} track
-   * @param {string} key
-   * @param {string} [debitAudio] - Débit cible ; sinon celui résolu pour la piste
-   * @param {string|null} [requalifyFrom] - Débit du fichier déjà en cache, s'il s'agit d'une requalification
+   * @param debitAudio - Débit cible ; sinon celui résolu pour la piste
+   * @param requalifyFrom - Débit du fichier déjà en cache, s'il s'agit d'une requalification
    */
-  async startDownload(track, key, audioBitrate, requalifyFrom = null, { background = false } = {}) {
+  async startDownload(
+    track: PreloadTrack,
+    key: string,
+    audioBitrate: string | null | undefined,
+    requalifyFrom: string | null = null,
+    { background = false } = {},
+  ) {
     // Débit choisi dans la box « Ajouter un fichier » ou dans le menu de la
     // piste. Ne concerne que les sources distantes : un fichier local
     // n'est jamais transcodé.
@@ -1778,7 +1808,7 @@ class PreloadManager {
     // la progression n'a pas besoin d'estimation grossière.
     const bytesPerSecond = (Number(bitrate) * 1000) / 8;
     let estTotalBytes = Math.max(100 * 1024, ((trackDurationMs(track) || 180000) / 1000) * bytesPerSecond);
-    const percentOf = (bytes) => Math.min(98, Math.max(5, Math.round((bytes / estTotalBytes) * 100)));
+    const percentOf = (bytes: number) => Math.min(98, Math.max(5, Math.round((bytes / estTotalBytes) * 100)));
 
     // Évalué avant toute résolution réseau : la barre de progression doit
     // repartir de son niveau d'avant l'interruption, pas de zéro. La
@@ -1794,9 +1824,9 @@ class PreloadManager {
       log.info(`[PreloadManager] Starting the preload of: ${track.title} (${bitrate} kbps)`);
     }
 
-    let stream = null;
-    let ffmpegProcess = null;
-    let outStream = null;
+    let stream: Readable | null = null;
+    let ffmpegProcess: ChildProcessWithoutNullStreams | null = null;
+    let outStream: fs.WriteStream | null = null;
     let finished = false;
     let isCancelled = false;
 
@@ -1812,7 +1842,7 @@ class PreloadManager {
      *
      * Le motif est retenu ici pour être rendu au moment de l'échec.
      */
-    let networkRefusal = null;
+    let networkRefusal: string | null = null;
 
     const cleanup = () => {
       if (finished) return;
@@ -1936,7 +1966,7 @@ class PreloadManager {
       // moment du raccord.
       ffmpegArgs.push('-id3v2_version', '0', '-write_xing', '0', '-f', 'mp3', 'pipe:1');
 
-      ffmpegProcess = cp.spawn(ffmpeg, ffmpegArgs, {
+      ffmpegProcess = cp.spawn(ffmpeg as string, ffmpegArgs, {
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
       });
@@ -1944,13 +1974,13 @@ class PreloadManager {
       if (ffmpegProcess.stdin) {
         ffmpegProcess.stdin.on('error', (err) => {
           // EPIPE attendu si ffmpeg a déjà fermé son entrée après une erreur amont
-          if (err.code !== 'EPIPE') {
+          if ((err as NodeJS.ErrnoException).code !== 'EPIPE') {
             log.error(`[PreloadManager Debug] ffmpeg stdin error for ${track.title}:`, err.message);
           }
         });
       }
 
-      let ffmpegLogs = [];
+      const ffmpegLogs: string[] = [];
       if (ffmpegProcess.stderr) {
         ffmpegProcess.stderr.on('data', (d) => {
           const msg = d.toString().trim();
@@ -1994,11 +2024,11 @@ class PreloadManager {
         }
       });
 
-      ffmpegProcess.stdout.pipe(outStream);
+      ffmpegProcess.stdout.pipe(outStream!);
       if (inputStream) inputStream.pipe(ffmpegProcess.stdin);
 
-      await new Promise((resolve, reject) => {
-        ffmpegProcess.on('error', (err) => {
+      await new Promise<void>((resolve, reject) => {
+        ffmpegProcess!.on('error', (err) => {
           log.error(`[PreloadManager Debug] FFmpeg process error for ${track.title}:`, err.message);
           reject(err);
         });
@@ -2008,11 +2038,11 @@ class PreloadManager {
             reject(err);
           });
         }
-        outStream.on('error', (err) => {
+        outStream!.on('error', (err) => {
           log.error(`[PreloadManager Debug] OutStream error for ${track.title}:`, err.message);
           reject(err);
         });
-        outStream.on('finish', () => {
+        outStream!.on('finish', () => {
           log.info(
             `[PreloadManager Debug] OutStream finish fired for ${track.title}. Total bytes written: ${bytesWritten}`,
           );
@@ -2129,7 +2159,7 @@ class PreloadManager {
         const attempts = (this.failures.get(key)?.attempts || 0) + 1;
         this.failures.set(key, { at: Date.now(), attempts });
         const retryIn = Math.round(this._retryDelayMs(attempts) / 1000);
-        if (err && err.code === 'YOUTUBE_PAUSED') {
+        if (err && (err as NodeJS.ErrnoException).code === 'YOUTUBE_PAUSED') {
           // Voulu : YouTube vient de refuser, et le travail de fond
           // attend. Ni erreur à signaler, ni version à soupçonner.
           log.info(
@@ -2139,7 +2169,7 @@ class PreloadManager {
         } else {
           log.error(
             `[PreloadManager] Preload failed for ${track.title} ` + `(attempt ${attempts}, retrying in ${retryIn} s):`,
-            err.message,
+            (err as Error).message,
           );
 
           // Lancé sans être attendu : le diagnostic ne doit pas retenir
@@ -2152,4 +2182,5 @@ class PreloadManager {
   }
 }
 
-module.exports = new PreloadManager();
+const preloadManager = new PreloadManager();
+export default preloadManager;

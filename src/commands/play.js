@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const embeds = require('../utils/embeds').default;
 const perms = require('../utils/permissions').default;
-const LocalFilePlayer = require('../audio/LocalFilePlayer');
+const LocalFilePlayer = require('../audio/LocalFilePlayer').default;
 const database = require('../database/Database').default;
 const log = require('../utils/logger').default;
 
@@ -31,7 +31,7 @@ module.exports = {
     }
     const member = interaction.member;
 
-    const broadcastManager = require('../broadcast/BroadcastManager');
+    const broadcastManager = require('../broadcast/BroadcastManager').default;
     const settings = database.getSettings(interaction.guildId);
 
     // Si le mode de diffusion est "personal", ajouter le morceau à la queue virtuelle

@@ -369,7 +369,7 @@ roto el bot en silencio.
 
 ### El estado pertenece ahora al proyecto
 
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js) declara las 26
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts) declara las 26
 propiedades en un `SCHEMA` único, con su tipo y su valor inicial. El estado vive
 en ese objeto; la cola ya no es su propietaria.
 

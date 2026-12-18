@@ -82,7 +82,7 @@ transitions.
 ## Fades and crossfades
 
 Three distinct mechanisms act on the volume, all through
-[`VolumeController`](../../../src/audio/VolumeController.js) when it is
+[`VolumeController`](../../../src/audio/VolumeController.ts) when it is
 available.
 
 ### Fade in
@@ -134,12 +134,12 @@ track B ──► FFmpeg ──► PCM ──┘   (sum,       (permanent)
 
 | Module | Role |
 |---|---|
-| [`format.js`](../../../src/audio/mix/format.js) | Exchange format: PCM s16le, 48 kHz, stereo, 20 ms frames |
-| [`input.js`](../../../src/audio/mix/input.js) | Reduces a track to an FFmpeg input (cache, local file, extractor) |
-| [`MixSource.js`](../../../src/audio/mix/MixSource.js) | One decoded piece: buffer, gain envelope, filter sweep |
-| [`MixBus.js`](../../../src/audio/mix/MixBus.js) | The permanent stream: sums the sources frame by frame |
-| [`MixEngine.js`](../../../src/audio/mix/MixEngine.js) | Per-server orchestration, steering of the discord-player queue |
-| [`playerBridge.js`](../../../src/audio/mix/playerBridge.js) | Wraps the methods of `GuildQueuePlayerNode` to route them to the bus |
+| [`format.js`](../../../src/audio/mix/format.ts) | Exchange format: PCM s16le, 48 kHz, stereo, 20 ms frames |
+| [`input.js`](../../../src/audio/mix/input.ts) | Reduces a track to an FFmpeg input (cache, local file, extractor) |
+| [`MixSource.js`](../../../src/audio/mix/MixSource.ts) | One decoded piece: buffer, gain envelope, filter sweep |
+| [`MixBus.js`](../../../src/audio/mix/MixBus.ts) | The permanent stream: sums the sources frame by frame |
+| [`MixEngine.js`](../../../src/audio/mix/MixEngine.ts) | Per-server orchestration, steering of the discord-player queue |
+| [`playerBridge.js`](../../../src/audio/mix/playerBridge.ts) | Wraps the methods of `GuildQueuePlayerNode` to route them to the bus |
 
 **Clock.** The bus only produces a frame when the voice player asks for one,
 that is every 20 ms. All the sources therefore advance by the same exact number
@@ -177,7 +177,7 @@ broadcasting, where the sound comes out of the browser, never mounts a bus.
 
 ## Preloading
 
-[`PreloadManager`](../../../src/audio/PreloadManager.js) downloads and
+[`PreloadManager`](../../../src/audio/PreloadManager.ts) downloads and
 transcodes remote tracks to MP3 in `data/cache/` ahead of time, for three
 reasons: instantaneous startup, resistance to network dropouts, and feeding the
 browser's audio player in personal mode.
@@ -294,7 +294,7 @@ hundred times faster than it consumes. But here we are not listening, we are
 archiving — and FFmpeg, which opens a single request and keeps it open from
 start to finish, lands squarely in that case.
 
-[`rangeStream.js`](../../../src/audio/rangeStream.js) therefore asks for the
+[`rangeStream.js`](../../../src/audio/rangeStream.ts) therefore asks for the
 same address piece by piece, with a `Range` header, and sews the responses back
 into a single stream. No request stays open long enough to be throttled, and
 FFmpeg receives the whole thing on its standard input without knowing where it
@@ -379,14 +379,14 @@ LUFS (EBU R128) measures *perceived* loudness, not amplitude: two files at the
 same LUFS are heard at the same level, whatever their dynamics. Three modules
 share the subject, and the separation matters.
 
-[`loudness.js`](../../../src/audio/loudness.js) only does the conversion: it
+[`loudness.js`](../../../src/audio/loudness.ts) only does the conversion: it
 knows neither FFmpeg nor the audio path. A track carries a **measurement**
 (`measured`, `peak`) and, possibly, a **target** (`target`); the gain in
 decibels is their difference, bounded. Without a measurement the gain is zero —
 a target alone means nothing, and correcting by guesswork would be worse than
 doing nothing.
 
-[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.js) produces the
+[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.ts) produces the
 measurement by running `ffmpeg -af loudnorm=print_format=json` on the file — the
 preload cache if it exists, the disk file otherwise. One analysis at a time:
 decoding for playback comes first. The result is written to the database and
@@ -396,7 +396,7 @@ would cost the price of a preload nobody asked for.
 
 Applying it differs by audio path:
 
-- **Mixing bus** — [`MixSource`](../../../src/audio/mix/MixSource.js) carries a
+- **Mixing bus** — [`MixSource`](../../../src/audio/mix/MixSource.ts) carries a
   `levelGain` separate from the fade envelope. Separate, because it can exceed 1
   where the envelope cannot, and because it describes something else: the
   envelope says where a fade stands, the level gain says how loud the track is
@@ -418,7 +418,7 @@ the option to be unticked and every track to be given back the setting it had.
 
 ## Local files
 
-[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.js) provides the folder
+[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.ts) provides the folder
 scan used by the `/playlist` command: recursive traversal, filtering on
 `config.supportedExtensions`, sorting by name, optional Fisher-Yates shuffle.
 

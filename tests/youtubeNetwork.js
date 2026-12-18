@@ -392,7 +392,7 @@ const refuseIpv6 = (flags) => {
 
   /* ── Le préchargement ───────────────────────────────────────────── */
 
-  const preloadManager = require('../src/audio/PreloadManager');
+  const preloadManager = require('../src/audio/PreloadManager').default;
   const { Readable } = require('stream');
   const YT = 'https://youtube.com/watch?v=pre00000001';
   const audioFormat = () => ({
@@ -486,7 +486,7 @@ const refuseIpv6 = (flags) => {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) return entry.name === 'public' ? [] : serverSources(full);
-      return entry.name.endsWith('.js') ? [full] : [];
+      return /\.(js|ts)$/.test(entry.name) && !entry.name.endsWith('.d.ts') ? [full] : [];
     });
   }
 

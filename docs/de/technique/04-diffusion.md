@@ -167,7 +167,7 @@ transitionTargetProgress = Position in ms
 Die Lautstärke wird während des gesamten Manövers auf 0 gehalten: sonst hörte der
 Benutzer den Anfang des Titels vor dem Sprung an die richtige Stelle. Die
 Kennzeichen `restorePaused` und `transitioningToEveryone` werden von
-[`VolumeController`](../../../src/audio/VolumeController.js) bei seiner Erzeugung
+[`VolumeController`](../../../src/audio/VolumeController.ts) bei seiner Erzeugung
 und bei jedem Knotenwechsel abgefragt, um die Lautstärke nicht zu früh wieder
 anzuheben.
 
@@ -255,7 +255,7 @@ weiter unten).
 
 Der Bot setzt sich nur dann in einen Sprachkanal, wenn jemand da ist, der ihn
 hören kann. Die Regel hält
-[`PresenceManager`](../../../src/audio/PresenceManager.js), und sie gilt für
+[`PresenceManager`](../../../src/audio/PresenceManager.ts), und sie gilt für
 beide Übertragungsmodi — im persönlichen Modus dient die Verbindung nur dazu, die
 Sprache für das Ducking aufzufangen, doch in einem leeren Raum hat sie ebenso
 wenig einen Grund zu bestehen.

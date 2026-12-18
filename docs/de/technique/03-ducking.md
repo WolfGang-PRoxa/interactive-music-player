@@ -30,8 +30,8 @@ der Kennung des Benutzers.
 
 Zwei Klassen teilen sich die Arbeit:
 
-- [`DuckingManager`](../../../src/audio/DuckingManager.js) — *wann* abgesenkt wird;
-- [`VolumeController`](../../../src/audio/VolumeController.js) — *wie* die Lautstärke verändert wird.
+- [`DuckingManager`](../../../src/audio/DuckingManager.ts) — *wann* abgesenkt wird;
+- [`VolumeController`](../../../src/audio/VolumeController.ts) — *wie* die Lautstärke verändert wird.
 
 Von jeder gibt es eine Instanz **je Server**, abgelegt in
 `client.duckingManagers` (eine nach `guildId` indizierte `Map`).

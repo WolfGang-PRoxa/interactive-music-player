@@ -114,6 +114,38 @@ function originalPaths(outDir) {
   };
 }
 
+/**
+ * Les `import` du bot vers des paquets se résolvent comme des `require`.
+ *
+ * Le bot reste un programme CommonJS : en développement, tsx change ses
+ * `import` en `require`, et un paquet livré en deux versions (ESM et CJS) y
+ * donne sa version CJS. esbuild, lui, prendrait la version ESM pour un
+ * `import` : deux copies du même paquet cohabiteraient alors — celle que
+ * requièrent les dépendances et la nôtre —, et la version ESM de
+ * @discordjs/voice ne démarre même pas une fois regroupée.
+ */
+function importsAsRequire(srcDir) {
+  return {
+    name: 'imports-as-require',
+    setup(build) {
+      build.onResolve({ filter: /^[^./]/ }, async (args) => {
+        if (args.kind !== 'import-statement' || args.pluginData === 'as-require') return undefined;
+        if (
+          !args.importer.startsWith(srcDir + path.sep) ||
+          args.importer.includes(`${path.sep}node_modules${path.sep}`)
+        )
+          return undefined;
+        return build.resolve(args.path, {
+          kind: 'require-call',
+          resolveDir: args.resolveDir,
+          importer: args.importer,
+          pluginData: 'as-require',
+        });
+      });
+    },
+  };
+}
+
 /** Points d'entrée lancés par l'application, sans extension, depuis `src/`. */
 const ENTRIES = ['index', 'deploy-commands'];
 
@@ -160,7 +192,7 @@ async function bundleBot(botDir) {
       minifyWhitespace: true,
       legalComments: 'none',
       banner: { js: `var ${ROOT_SYMBOL} = __dirname;` },
-      plugins: [originalPaths(srcDir)],
+      plugins: [importsAsRequire(srcDir), originalPaths(srcDir)],
       metafile: true,
       logLevel: 'error',
     });

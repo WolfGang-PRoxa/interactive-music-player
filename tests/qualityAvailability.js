@@ -163,7 +163,7 @@ console.log('\nLe débit : atteignable, mais pas toujours utile\n');
 console.log('\nCe que la demande va réellement chercher\n');
 
 {
-  const source = require(path.join(ROOT, 'src', 'audio', 'videoSource.js'));
+  const source = require(path.join(ROOT, 'src', 'audio', 'videoSource.ts'));
   const { stepDown, VIDEO_LADDER, AUDIO_LADDER } = source;
 
   // Le défaut signalé : la qualité demandée n'était pas celle chargée.
@@ -201,7 +201,7 @@ console.log('\nCe que la demande va réellement chercher\n');
 
   check('une source sans rien ne rend rien', stepDown(VIDEO_LADDER, 1080, []) === null);
 
-  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.js'), 'utf8');
+  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.ts'), 'utf8');
 
   // Les deux demandes sont satisfaites séparément : une définition absente ne
   // doit pas dégrader le son, ni l'inverse.
@@ -245,7 +245,7 @@ console.log('\nCe que la demande va réellement chercher\n');
 console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
 
 {
-  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.js'), 'utf8');
+  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.ts'), 'utf8');
 
   /*
    * Le défaut signalé, et sa cause.
@@ -278,7 +278,7 @@ console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
     [1080, 1920],
   ];
   const definitions = reels.map(([w, h]) => Math.min(w, h));
-  const source = require(path.join(ROOT, 'src', 'audio', 'videoSource.js'));
+  const source = require(path.join(ROOT, 'src', 'audio', 'videoSource.ts'));
 
   check(
     '2160p demandé sur cette vidéo donne 1080p',
@@ -302,7 +302,7 @@ console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
 console.log('\nLe débit inscrit dans le cache\n');
 
 {
-  const PRE = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+  const PRE = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
   /*
    * L'autre moitié du défaut signalé.
@@ -419,7 +419,7 @@ console.log('\nCe qui tient les deux bouts\n');
     'lancer un processus pour un fichier du disque ne rendrait rien',
   );
 
-  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.js'), 'utf8');
+  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.ts'), 'utf8');
   check(
     "l'inventaire est retenu quelques minutes",
     /INVENTORY_TTL_MS/.test(SRC) && /inventoryCache/.test(SRC),

@@ -5,7 +5,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const embeds = require('../utils/embeds').default;
 const perms = require('../utils/permissions').default;
-const broadcastManager = require('../broadcast/BroadcastManager');
+const broadcastManager = require('../broadcast/BroadcastManager').default;
 
 module.exports = {
   data: new SlashCommandBuilder()

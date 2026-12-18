@@ -21,7 +21,7 @@ const budgets = require('./budgets');
 const { performance } = require('perf_hooks');
 
 const requireFromRoot = createRequire(path.join(ROOT, 'package.json'));
-const MixBus = require(path.join(ROOT, 'src', 'audio', 'mix', 'MixBus'));
+const MixBus = require(path.join(ROOT, 'src', 'audio', 'mix', 'MixBus')).default;
 const { BYTES_PER_FRAME, VALUES_PER_FRAME, SAMPLES_PER_FRAME, FRAME_DURATION_MS } = require(
   path.join(ROOT, 'src', 'audio', 'mix', 'format'),
 );

@@ -3,15 +3,23 @@
  * Wraps le node de la queue de discord-player (queue.node) pour fournir des fades smooth.
  */
 
-const config = require('../config');
-const log = require('../utils/logger').default;
+import * as config from '../config';
+import log from '../utils/logger';
+import type { GuildQueuePlayerNode } from 'discord-player';
 
 class VolumeController {
+  queueNode: GuildQueuePlayerNode | null;
+  baseVolume: number;
+  targetVolume: number;
+  _fadeInterval: null | NodeJS.Timeout;
+  isDucked: boolean;
+  currentVolume: number;
+  _exclusiveFade: boolean;
+
   /**
-   * @param {object} queueNode - Le node de la queue discord-player (queue.node)
+   * @param queueNode - Le node de la queue discord-player (queue.node)
    */
-  constructor(queueNode) {
-    /** @type {object} */
+  constructor(queueNode: GuildQueuePlayerNode) {
     this.queueNode = queueNode;
 
     /** Volume de base (0-100) */
@@ -54,9 +62,9 @@ class VolumeController {
 
   /**
    * Définit le volume de base (celui utilisé quand personne ne parle).
-   * @param {number} percent - Volume 0-100
+   * @param percent - Volume 0-100
    */
-  setBaseVolume(percent) {
+  setBaseVolume(percent: number) {
     this.baseVolume = Math.max(0, Math.min(100, percent));
 
     // Si on n'est pas ducké et qu'aucun fade n'est en cours, appliquer immédiatement
@@ -67,10 +75,10 @@ class VolumeController {
 
   /**
    * Lance un fade vers le volume ducké.
-   * @param {number} duckLevel - Pourcentage du volume de base (ex: 20 = 20% du base)
-   * @param {number} fadeDuration - Durée du fade en ms
+   * @param duckLevel - Pourcentage du volume de base (ex: 20 = 20% du base)
+   * @param fadeDuration - Durée du fade en ms
    */
-  duckDown(duckLevel, fadeDuration) {
+  duckDown(duckLevel: number, fadeDuration: number) {
     this.isDucked = true;
     const targetVol = Math.round(this.baseVolume * (duckLevel / 100));
     this._fadeTo(targetVol, fadeDuration);
@@ -87,10 +95,10 @@ class VolumeController {
    * régulière s'entend comme un saut immédiat, puisque les premiers pourcents
    * couvrent déjà l'essentiel de la dynamique perçue.
    *
-   * @param {number} target Volume final (0-100).
-   * @param {number} duration Durée en ms.
+   * @param target Volume final (0-100).
+   * @param duration Durée en ms.
    */
-  fadeInFromSilence(target, duration) {
+  fadeInFromSilence(target: number, duration: number) {
     this._fadeTo(target, duration, {
       start: 0,
       exponent: 2,
@@ -120,9 +128,9 @@ class VolumeController {
 
   /**
    * Lance un fade pour restaurer le volume de base.
-   * @param {number} fadeDuration - Durée du fade en ms
+   * @param fadeDuration - Durée du fade en ms
    */
-  duckUp(fadeDuration) {
+  duckUp(fadeDuration: number) {
     this.isDucked = false;
     this._fadeTo(this.baseVolume, fadeDuration);
   }
@@ -130,19 +138,22 @@ class VolumeController {
   /**
    * Transition progressive vers un volume cible.
    *
-   * @param {number} target Volume cible (0-100).
-   * @param {number} duration Durée en ms.
-   * @param {object} [options]
-   * @param {number} [options.depart] Volume de départ imposé. Sans lui, on
+   * @param target Volume cible (0-100).
+   * @param duration Durée en ms.
+   * @param options.start Volume de départ imposé. Sans lui, on
    *   repart du dernier volume appliqué.
-   * @param {number} [options.exposant] Exposant de la courbe de progression.
+   * @param options.exponent Exposant de la courbe de progression.
    *   1 (défaut) donne une rampe linéaire, adaptée au ducking sur de courtes
    *   durées ; au-delà, la rampe colle davantage à la perception.
-   * @param {boolean} [options.exclusif] Interdit au ducking d'écraser la rampe
+   * @param options.exclusive Interdit au ducking d'écraser la rampe
    *   jusqu'à son terme.
-   * @param {Function} [options.auTerme] Appelé une fois la cible atteinte.
+   * @param options.onComplete Appelé une fois la cible atteinte.
    */
-  _fadeTo(target, duration, options = {}) {
+  _fadeTo(
+    target: number,
+    duration: number,
+    options: { start?: number; exponent?: number; exclusive?: boolean; onComplete?: (() => void) | null } = {},
+  ) {
     const { start, exponent = 1, exclusive = false, onComplete = null } = options;
 
     // Un fade prioritaire en cours ne se laisse pas interrompre par le ducking.
@@ -195,15 +206,15 @@ class VolumeController {
    * réappliquée par `updateQueueNode` dès qu'un flux existe, et sert entretemps
    * de référence aux fades.
    *
-   * @param {number} vol - Volume 0-100
+   * @param vol - Volume 0-100
    */
-  _setVolumeImmediate(vol) {
+  _setVolumeImmediate(vol: number) {
     this.currentVolume = Math.max(0, Math.min(100, vol));
     if (this.queueNode) {
       try {
         this.queueNode.setVolume(this.currentVolume);
       } catch (err) {
-        log.error('[VolumeController] setVolume error:', err.message);
+        log.error('[VolumeController] setVolume error:', (err as Error).message);
       }
     }
   }
@@ -220,9 +231,9 @@ class VolumeController {
 
   /**
    * Met à jour le node de la queue lors d'un enchaînement de piste.
-   * @param {object} queueNode - Nouveau node de la queue
+   * @param queueNode - Nouveau node de la queue
    */
-  updateQueueNode(queueNode) {
+  updateQueueNode(queueNode: GuildQueuePlayerNode) {
     // Un fade de démarrage ou d'extinction survit au changement de node : il
     // est déclenché précisément au moment où les pistes s'enchaînent, et
     // l'interrompre ici le faisait sauter à plein volume.
@@ -254,4 +265,4 @@ class VolumeController {
   }
 }
 
-module.exports = VolumeController;
+export default VolumeController;

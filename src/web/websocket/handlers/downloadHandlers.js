@@ -21,7 +21,7 @@ const path = require('path');
 const cp = require('child_process');
 
 const database = require('../../../database/Database').default;
-const preloadManager = require('../../../audio/PreloadManager');
+const preloadManager = require('../../../audio/PreloadManager').default;
 const { searchLocalAwareTrack } = require('../handlerUtils');
 const downloadDir = require('../../../utils/downloadDir');
 const downloadFormats = require('../../../utils/downloadFormats');

@@ -24,14 +24,15 @@
  * mais impose de lire son résumé en texte, quand `loudnorm` sait écrire du JSON.
  */
 
-const { EventEmitter } = require('events');
-const fs = require('fs');
-const cp = require('child_process');
-const ffmpeg = require('ffmpeg-static');
+import { EventEmitter } from 'events';
+import fs from 'fs';
+import cp from 'child_process';
+import ffmpeg from 'ffmpeg-static';
 
-const database = require('../database/Database').default;
-const preloadManager = require('./PreloadManager');
-const log = require('../utils/logger').default;
+import database from '../database/Database';
+import preloadManager from './PreloadManager';
+import log from '../utils/logger';
+import type { TrackLike } from '../types/data';
 
 /**
  * Délai au-delà duquel une analyse est abandonnée.
@@ -51,7 +52,18 @@ const ANALYSIS_TIMEOUT_MS = 120000;
  */
 const MIN_MEANINGFUL_LUFS = -69;
 
+/** Sonie intégrée (LUFS) et pic réel (dBTP) d'une piste. */
+export interface LoudnessMeasure {
+  measured: number;
+  peak: number;
+}
+
 class LoudnessAnalyzer extends EventEmitter {
+  declare _running: Map<string, Promise<LoudnessMeasure | null>>;
+  declare _waiting: Array<{ url: string; filePath: string; resolve: (result: LoudnessMeasure | null) => void }>;
+  declare _busy: boolean;
+  declare _failed: Set<string>;
+
   constructor() {
     super();
 
@@ -74,11 +86,8 @@ class LoudnessAnalyzer extends EventEmitter {
 
   /**
    * Fichier local sur lequel porter l'analyse, s'il y en a un.
-   *
-   * @param {object} track
-   * @returns {string|null}
    */
-  _fileFor(track) {
+  _fileFor(track: TrackLike): string | null {
     if (!track || !track.url) return null;
 
     const cached = preloadManager.getCachedPath(track);
@@ -96,14 +105,12 @@ class LoudnessAnalyzer extends EventEmitter {
   /**
    * État de la mesure d'une piste, tel que le tableau de bord l'affiche.
    *
-   * @param {object} track
-   * @param {boolean} [measurable] - Le fichier est-il sur le disque ? À
+   * @param measurable - Le fichier est-il sur le disque ? À
    *   fournir dès que l'appelant le sait déjà : ce chemin est emprunté pour
    *   chaque piste à chaque diffusion d'état, et le déduire ici coûterait un
    *   accès disque par piste et par seconde.
-   * @returns {'measured'|'analyzing'|'pending'|'failed'|'unavailable'}
    */
-  statusFor(track, measurable) {
+  statusFor(track: TrackLike, measurable: boolean): 'measured' | 'analyzing' | 'pending' | 'failed' | 'unavailable' {
     const url = track && track.url;
     if (!url) return 'unavailable';
 
@@ -125,10 +132,9 @@ class LoudnessAnalyzer extends EventEmitter {
    * réglage est ainsi prêt quand l'utilisateur y arrive, et le gain s'applique
    * de lui-même dès que la mesure tombe.
    *
-   * @param {object} track
-   * @returns {boolean} true si une mesure est en cours à la sortie
+   * @returns true si une mesure est en cours à la sortie
    */
-  ensure(track) {
+  ensure(track: TrackLike): boolean {
     const url = track && track.url;
     if (!url) return false;
 
@@ -140,7 +146,7 @@ class LoudnessAnalyzer extends EventEmitter {
     const filePath = this._fileFor(track);
     if (!filePath) return false;
 
-    const promise = new Promise((resolve) => {
+    const promise = new Promise<LoudnessMeasure | null>((resolve) => {
       this._waiting.push({ url, filePath, resolve });
       this._pump();
     });
@@ -149,7 +155,7 @@ class LoudnessAnalyzer extends EventEmitter {
   }
 
   /** Efface la marque d'échec d'une piste, pour qu'une prochaine mesure reparte. */
-  forget(url) {
+  forget(url: string) {
     this._failed.delete(url);
   }
 
@@ -158,7 +164,7 @@ class LoudnessAnalyzer extends EventEmitter {
     if (this._busy || this._waiting.length === 0) return;
     this._busy = true;
 
-    const job = this._waiting.shift();
+    const job = this._waiting.shift()!;
     this._measure(job.filePath)
       .then((result) => {
         if (result) {
@@ -187,11 +193,8 @@ class LoudnessAnalyzer extends EventEmitter {
 
   /**
    * Fait tourner FFmpeg sur un fichier et en tire sonie et pic réel.
-   *
-   * @param {string} filePath
-   * @returns {Promise<{measured: number, peak: number}|null>}
    */
-  _measure(filePath) {
+  _measure(filePath: string): Promise<{ measured: number; peak: number } | null> {
     return new Promise((resolve, reject) => {
       const args = [
         '-hide_banner',
@@ -208,7 +211,7 @@ class LoudnessAnalyzer extends EventEmitter {
         '-',
       ];
 
-      const analysis = cp.spawn(ffmpeg, args, {
+      const analysis = cp.spawn(ffmpeg as string, args, {
         stdio: ['ignore', 'ignore', 'pipe'],
         windowsHide: true,
       });
@@ -245,11 +248,8 @@ class LoudnessAnalyzer extends EventEmitter {
  * Le filtre écrit son JSON sur la sortie d'erreur, après les lignes de
  * diagnostic de FFmpeg : c'est le dernier bloc accolé qu'il faut lire, jamais
  * le premier — un avertissement de décodage peut en précéder d'autres.
- *
- * @param {string} stderr
- * @returns {{measured: number, peak: number}|null}
  */
-function parseLoudnorm(stderr) {
+function parseLoudnorm(stderr: string): { measured: number; peak: number } | null {
   const start = String(stderr || '').lastIndexOf('{');
   const end = String(stderr || '').lastIndexOf('}');
   if (start === -1 || end <= start) return null;
@@ -273,5 +273,6 @@ function parseLoudnorm(stderr) {
   };
 }
 
-module.exports = new LoudnessAnalyzer();
-module.exports.parseLoudnorm = parseLoudnorm;
+const loudnessAnalyzer = new LoudnessAnalyzer();
+export default loudnessAnalyzer;
+export { parseLoudnorm };

@@ -210,7 +210,7 @@ console.log('\nCe que la restauration de lecture choisit\n');
 
 console.log('\nassignedChannel — the attachment, never the favorite\n');
 
-const presenceManager = require('../src/audio/PresenceManager');
+const presenceManager = require('../src/audio/PresenceManager').default;
 
 /** Salon vocal minimal : ce que `salonAssigne` en consulte. */
 const channel = (id, humans = 0) => ({

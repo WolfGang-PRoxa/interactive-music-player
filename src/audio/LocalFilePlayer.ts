@@ -2,28 +2,26 @@
  * LocalFilePlayer — Gestion des fichiers audio locaux et des dossiers-playlists.
  */
 
-const fs = require('fs');
-const path = require('path');
-const config = require('../config');
+import fs from 'fs';
+import path from 'path';
+import * as config from '../config';
 
 class LocalFilePlayer {
   /**
    * Vérifie si un chemin est un fichier audio supporté.
-   * @param {string} filePath
-   * @returns {boolean}
    */
-  static isAudioFile(filePath) {
+  static isAudioFile(filePath: string): boolean {
     const ext = path.extname(filePath).toLowerCase();
     return config.supportedExtensions.includes(ext);
   }
 
   /**
    * Scanne un dossier pour trouver tous les fichiers audio.
-   * @param {string} dirPath - Chemin du dossier
-   * @param {boolean} recursive - Scanner les sous-dossiers
-   * @returns {string[]} Liste des chemins absolus des fichiers audio
+   * @param dirPath - Chemin du dossier
+   * @param recursive - Scanner les sous-dossiers
+   * @returns Liste des chemins absolus des fichiers audio
    */
-  static scanDirectory(dirPath, recursive = true) {
+  static scanDirectory(dirPath: string, recursive: boolean = true): string[] {
     const resolvedPath = path.resolve(dirPath);
 
     if (!fs.existsSync(resolvedPath)) {
@@ -60,10 +58,9 @@ class LocalFilePlayer {
 
   /**
    * Mélange un tableau (Fisher-Yates shuffle).
-   * @param {any[]} array
-   * @returns {any[]} Le tableau mélangé (in-place)
+   * @returns Le tableau mélangé (in-place)
    */
-  static shuffle(array) {
+  static shuffle<T>(array: T[]): T[] {
     for (let i = array.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [array[i], array[j]] = [array[j], array[i]];
@@ -73,19 +70,16 @@ class LocalFilePlayer {
 
   /**
    * Extrait un nom lisible depuis un chemin de fichier.
-   * @param {string} filePath
-   * @returns {string} Nom du fichier sans extension
+   * @returns Nom du fichier sans extension
    */
-  static getTrackName(filePath) {
+  static getTrackName(filePath: string): string {
     return path.basename(filePath, path.extname(filePath));
   }
 
   /**
    * Récupère les métadonnées basiques d'un fichier audio.
-   * @param {string} filePath
-   * @returns {{ title: string, path: string, duration: null }}
    */
-  static getTrackInfo(filePath) {
+  static getTrackInfo(filePath: string): { title: string; path: string; duration: null; source: 'local' } {
     return {
       title: LocalFilePlayer.getTrackName(filePath),
       path: filePath,
@@ -95,4 +89,4 @@ class LocalFilePlayer {
   }
 }
 
-module.exports = LocalFilePlayer;
+export default LocalFilePlayer;

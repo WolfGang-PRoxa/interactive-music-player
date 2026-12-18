@@ -24,7 +24,7 @@ const os = require('os');
 const path = require('path');
 const { Readable } = require('stream');
 
-const preloadManager = require('../src/audio/PreloadManager');
+const preloadManager = require('../src/audio/PreloadManager').default;
 
 let failed = 0;
 let passed = 0;
@@ -240,7 +240,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
   // ne sait la ranger que dans une étiquette ID3v2, désactivée ici : ffmpeg
   // s'arrête alors sur « nothing was written into output file ».
   {
-    const preloadSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'audio', 'PreloadManager.js'), 'utf8');
+    const preloadSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'audio', 'PreloadManager.ts'), 'utf8');
     check(
       'the preload transcode drops the video stream',
       /ffmpegArgs\.push\('-vn'\)/.test(preloadSource),
@@ -354,7 +354,7 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
     const source = fs
       .readFileSync(path.join(__dirname, '..', 'src', 'web', 'routes', 'api.js'), 'utf8')
       .replace(/\r\n/g, '\n');
-    const videoSource = require(path.join(__dirname, '..', 'src', 'audio', 'videoSource.js'));
+    const videoSource = require(path.join(__dirname, '..', 'src', 'audio', 'videoSource.ts'));
 
     // Le choix est extrait du fichier livré : le recopier ici laisserait le
     // test passer pendant que la route, elle, aurait changé d'avis.

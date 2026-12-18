@@ -122,7 +122,7 @@ class PlaybackStateManager {
   /**
    * Récupère le contrôleur de volume d'une file, s'il en existe un.
    */
-  _volumeControllerFor(queue: GuildQueue): import('../audio/VolumeController') | null {
+  _volumeControllerFor(queue: GuildQueue): import('../audio/VolumeController').default | null {
     const guildId = queue?.guild?.id;
     const managers = queue?.player?.client?.duckingManagers;
     if (!guildId || !managers) return null;
@@ -455,7 +455,8 @@ class PlaybackStateManager {
         // Un salon désert ne mérite pas qu'on s'y connecte : la file est
         // restaurée telle quelle, mais figée, et le bot n'arrivera qu'à
         // l'entrée du premier auditeur.
-        const presenceManager: typeof import('../audio/PresenceManager') = require('../audio/PresenceManager');
+        const presenceManager: typeof import('../audio/PresenceManager').default =
+          require('../audio/PresenceManager').default;
         const channelReachable = voiceChannel && presenceManager.connectionAllowed(voiceChannel);
 
         if (channelReachable && voiceChannel) {

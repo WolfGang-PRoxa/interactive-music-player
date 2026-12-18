@@ -80,7 +80,7 @@ require.cache[discordPlayerPath].exports = new Proxy(realDiscordPlayer, {
 });
 
 const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.js'));
-const preloadManager = require(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'));
+const preloadManager = require(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts')).default;
 
 /**
  * Fait apparaître ou disparaître le fichier de cache d'une piste.

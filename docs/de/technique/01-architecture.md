@@ -379,7 +379,7 @@ hätte den Bot stillschweigend zerstört.
 
 ### Der Zustand gehört nunmehr dem Projekt
 
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js) deklariert die 26
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts) deklariert die 26
 Eigenschaften in einem einzigen `SCHEMA`, mit Typ und Anfangswert. Der Zustand
 lebt in diesem Objekt; die Warteschlange besitzt ihn nicht mehr.
 

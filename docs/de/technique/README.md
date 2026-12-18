@@ -69,7 +69,7 @@ was der Meister ihnen Geste für Geste gewährt. Siehe
 **Der Wiedergabezustand gehört dem Projekt.**
 Die 26 Zustandseigenschaften (`virtualCurrentTrack`, `channelStates`,
 `transitioningToEveryone`…) werden in
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js) deklariert und nicht
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts) deklariert und nicht
 mehr schemalos auf das `GuildQueue`-Objekt von discord-player aufgepfropft.
 Siehe [01 — Architektur](01-architecture.md#playbacksession).
 

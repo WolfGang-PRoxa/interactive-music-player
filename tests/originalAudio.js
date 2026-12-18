@@ -110,7 +110,7 @@ const SIMPLE = {
 
 /* ═══════════════════════ Le module ═══════════════════════ */
 
-const videoSource = require(path.join(ROOT, 'src', 'audio', 'videoSource.js'));
+const videoSource = require(path.join(ROOT, 'src', 'audio', 'videoSource.ts'));
 
 console.log('\n=== La piste sonore retenue ===\n');
 
@@ -261,10 +261,13 @@ console.log('\nLes trois chemins qui choisissent un son\n');
    * annoncé, ce qui écartait les manifestes par accident, tandis que le
    * préchargement, lui, tombait dedans.
    */
-  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.js'), 'utf8');
-  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'videoSource.ts'), 'utf8');
+  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
-  check('le préchargement délègue le choix', /require\('\.\/videoSource'\)\.bestAudio\(entry\)/.test(PRELOAD));
+  check(
+    'le préchargement délègue le choix',
+    /require\('\.\/videoSource'\)(?: as typeof import\('\.\/videoSource'\)\))?\.bestAudio\(entry\)/.test(PRELOAD),
+  );
   check(
     '  … et ne prend plus le premier venu',
     !/audioFormats\.find\(f => f\.vcodec === 'none'\)/.test(PRELOAD),
@@ -295,7 +298,7 @@ console.log('\nLes trois chemins qui choisissent un son\n');
    * `inputStream = null` sans avoir rien trouvé de mieux, on repartait les
    * mains vides d'une piste qui s'entendait très bien.
    */
-  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
   const bloc = PRELOAD.slice(PRELOAD.indexOf('bestAudio(entry)'), PRELOAD.indexOf('} catch (ytdlErr)'));
 
   // yt-dlp ne rend rien quand il ne trouve rien ; le flux de l'extracteur

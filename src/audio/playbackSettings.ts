@@ -8,8 +8,8 @@
  * savoir quel chemin audio est en vigueur.
  */
 
-const { activeEngine } = require('./mix');
-const log = require('../utils/logger').default;
+import { activeEngine } from './mix';
+import log from '../utils/logger';
 
 /**
  * Applique une vitesse de lecture au morceau en cours.
@@ -17,16 +17,13 @@ const log = require('../utils/logger').default;
  * Sur le bus, la vitesse est celle du décodeur : le changer relance FFmpeg à la
  * position atteinte. Sur la chaîne de discord-player, elle passe par les
  * filtres `speed_*` déclarés au démarrage du bot.
- *
- * @param {import('discord-player').GuildQueue} queue
- * @param {number|string} vitesse
  */
-function applySpeed(queue, speed) {
+function applySpeed(queue: import('discord-player').GuildQueue, speed: number | string) {
   if (!queue) return;
 
   const engine = activeEngine(queue);
   if (engine) {
-    const value = parseFloat(speed) || 1;
+    const value = parseFloat(String(speed)) || 1;
     engine.applySpeed(value).catch((err) => {
       log.error('[PlaybackSettings] Speed change impossible:', err.message);
     });
@@ -37,14 +34,14 @@ function applySpeed(queue, speed) {
     const enabledFilters = queue.filters.ffmpeg.getFiltersEnabled();
     const withoutSpeed = enabledFilters.filter((f) => !f.startsWith('speed_'));
 
-    const rounded = Math.round((parseFloat(speed) || 1) * 100) / 100;
-    const filter = `speed_${String(rounded).replace('.', '_')}`;
+    const rounded = Math.round((parseFloat(String(speed)) || 1) * 100) / 100;
+    const filter = `speed_${String(rounded).replace('.', '_')}` as const;
     if (filter !== 'speed_1' && filter !== 'speed_1_0' && filter !== 'speed_1_00') {
       withoutSpeed.push(filter);
     }
     queue.filters.ffmpeg.setFilters(withoutSpeed);
   } catch (err) {
-    log.error('[PlaybackSettings] Error applying the speed filter:', err.message);
+    log.error('[PlaybackSettings] Error applying the speed filter:', (err as Error).message);
   }
 }
 
@@ -54,10 +51,8 @@ function applySpeed(queue, speed) {
  * Appelé quand l'enchaînement mix est désactivé alors qu'il était peut-être en
  * train d'agir : sans cela, un morceau resterait étouffé ou à mi-volume pour le
  * reste de sa durée.
- *
- * @param {import('discord-player').GuildQueue} queue
  */
-function cancelMixEffects(queue) {
+function cancelMixEffects(queue: import('discord-player').GuildQueue) {
   if (!queue) return;
 
   const engine = activeEngine(queue);
@@ -82,10 +77,8 @@ function cancelMixEffects(queue) {
  * où ce réglage doit s'entendre pendant qu'on déplace le curseur. En diffusion
  * personnelle, c'est le navigateur qui applique le gain, sur les mêmes valeurs
  * reçues dans l'état.
- *
- * @param {import('discord-player').GuildQueue} queue
  */
-function applyLoudness(queue) {
+function applyLoudness(queue: import('discord-player').GuildQueue) {
   if (!queue) return;
 
   const engine = activeEngine(queue);
@@ -94,8 +87,8 @@ function applyLoudness(queue) {
   try {
     engine.applyLoudness();
   } catch (err) {
-    log.error('[PlaybackSettings] Loudness change impossible:', err.message);
+    log.error('[PlaybackSettings] Loudness change impossible:', (err as Error).message);
   }
 }
 
-module.exports = { applySpeed, cancelMixEffects, applyLoudness };
+export { applySpeed, cancelMixEffects, applyLoudness };

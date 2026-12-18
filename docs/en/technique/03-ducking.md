@@ -30,8 +30,8 @@ identifier.
 
 Two classes share the work:
 
-- [`DuckingManager`](../../../src/audio/DuckingManager.js) — *when* to attenuate;
-- [`VolumeController`](../../../src/audio/VolumeController.js) — *how* to vary the volume.
+- [`DuckingManager`](../../../src/audio/DuckingManager.ts) — *when* to attenuate;
+- [`VolumeController`](../../../src/audio/VolumeController.ts) — *how* to vary the volume.
 
 One instance of each exists **per server**, stored in `client.duckingManagers`
 (a `Map` indexed by `guildId`).

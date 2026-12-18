@@ -69,7 +69,7 @@ tienen lo que el maestro les concede, gesto a gesto. Véase
 **El estado de reproducción pertenece al proyecto.**
 Las 26 propiedades de estado (`virtualCurrentTrack`, `channelStates`,
 `transitioningToEveryone`…) se declaran en
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js), y ya no se injertan
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts), y ya no se injertan
 sin esquema sobre el objeto `GuildQueue` de discord-player. Véase
 [01 — Arquitectura](01-architecture.md#playbacksession).
 

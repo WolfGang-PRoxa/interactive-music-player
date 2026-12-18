@@ -84,7 +84,7 @@ DJ-Stil.
 ## Blenden und Übergänge
 
 Drei verschiedene Mechanismen wirken auf die Lautstärke, alle über
-[`VolumeController`](../../../src/audio/VolumeController.js), sofern dieser
+[`VolumeController`](../../../src/audio/VolumeController.ts), sofern dieser
 verfügbar ist.
 
 ### Einblenden
@@ -137,12 +137,12 @@ Titel B ──► FFmpeg ──► PCM ──┘   (Summe,     (dauerhaft)
 
 | Modul | Rolle |
 |---|---|
-| [`format.js`](../../../src/audio/mix/format.js) | Austauschformat: PCM s16le, 48 kHz, Stereo, Frames von 20 ms |
-| [`input.js`](../../../src/audio/mix/input.js) | Führt einen Titel auf einen FFmpeg-Eingang zurück (Cache, lokale Datei, Extraktor) |
-| [`MixSource.js`](../../../src/audio/mix/MixSource.js) | Ein dekodiertes Stück: Puffer, Verstärkungshüllkurve, Filter-Sweep |
-| [`MixBus.js`](../../../src/audio/mix/MixBus.js) | Der dauerhafte Strom: summiert die Quellen Frame für Frame |
-| [`MixEngine.js`](../../../src/audio/mix/MixEngine.js) | Orchestrierung je Server, Steuerung der discord-player-Warteschlange |
-| [`playerBridge.js`](../../../src/audio/mix/playerBridge.js) | Umhüllt die Methoden von `GuildQueuePlayerNode`, um sie an den Bus zu leiten |
+| [`format.js`](../../../src/audio/mix/format.ts) | Austauschformat: PCM s16le, 48 kHz, Stereo, Frames von 20 ms |
+| [`input.js`](../../../src/audio/mix/input.ts) | Führt einen Titel auf einen FFmpeg-Eingang zurück (Cache, lokale Datei, Extraktor) |
+| [`MixSource.js`](../../../src/audio/mix/MixSource.ts) | Ein dekodiertes Stück: Puffer, Verstärkungshüllkurve, Filter-Sweep |
+| [`MixBus.js`](../../../src/audio/mix/MixBus.ts) | Der dauerhafte Strom: summiert die Quellen Frame für Frame |
+| [`MixEngine.js`](../../../src/audio/mix/MixEngine.ts) | Orchestrierung je Server, Steuerung der discord-player-Warteschlange |
+| [`playerBridge.js`](../../../src/audio/mix/playerBridge.ts) | Umhüllt die Methoden von `GuildQueuePlayerNode`, um sie an den Bus zu leiten |
 
 **Taktgeber.** Der Bus erzeugt nur dann einen Frame, wenn der Sprachplayer einen
 verlangt, also alle 20 ms. Alle Quellen rücken daher in jeder Runde um genau
@@ -183,7 +183,7 @@ Bus auf.
 
 ## Vorladen
 
-[`PreloadManager`](../../../src/audio/PreloadManager.js) lädt entfernte Titel im
+[`PreloadManager`](../../../src/audio/PreloadManager.ts) lädt entfernte Titel im
 Voraus herunter und wandelt sie in `data/cache/` nach MP3 um, aus drei Gründen:
 augenblicklicher Start, Widerstandsfähigkeit gegen Netzunterbrechungen und
 Versorgung des Audioplayers im Browser im persönlichen Modus.
@@ -303,7 +303,7 @@ Video abspielt, nicht hundertmal schneller zieht, als er verbraucht. Doch hier
 hören wir nicht, wir archivieren — und FFmpeg, das eine einzige Anfrage öffnet
 und sie von Anfang bis Ende offen hält, fällt genau in diesen Fall.
 
-[`rangeStream.js`](../../../src/audio/rangeStream.js) fordert dieselbe Adresse
+[`rangeStream.js`](../../../src/audio/rangeStream.ts) fordert dieselbe Adresse
 daher Stück für Stück an, mit einer `Range`-Kopfzeile, und näht die Antworten zu
 einem einzigen Strom zusammen. Keine Anfrage bleibt lange genug offen, um
 gedrosselt zu werden, und FFmpeg empfängt das Ganze auf seiner
@@ -391,14 +391,14 @@ LUFS (EBU R128) misst die *wahrgenommene* Lautheit, nicht die Amplitude: zwei
 Dateien mit gleichem LUFS werden gleich laut gehört, unabhängig von ihrer
 Dynamik. Drei Module teilen sich das Thema, und die Trennung ist wesentlich.
 
-[`loudness.js`](../../../src/audio/loudness.js) macht nur die Umrechnung: es
+[`loudness.js`](../../../src/audio/loudness.ts) macht nur die Umrechnung: es
 kennt weder FFmpeg noch den Audioweg. Ein Titel trägt eine **Messung**
 (`measured`, `peak`) und gegebenenfalls ein **Ziel** (`target`); die Verstärkung
 in Dezibel ist ihre Differenz, begrenzt. Ohne Messung ist die Verstärkung null —
 ein Ziel allein sagt nichts, und nach Gefühl zu korrigieren wäre schlimmer, als
 nichts zu tun.
 
-[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.js) erzeugt die Messung,
+[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.ts) erzeugt die Messung,
 indem es `ffmpeg -af loudnorm=print_format=json` auf die Datei anwendet — den
 Vorlade-Cache, wenn es ihn gibt, sonst die Datei auf der Platte. Eine Analyse
 zur Zeit: das Dekodieren der Wiedergabe geht vor. Das Ergebnis wird in die
@@ -409,7 +409,7 @@ hat.
 
 Die Anwendung unterscheidet sich je nach Audioweg:
 
-- **Mischbus** — [`MixSource`](../../../src/audio/mix/MixSource.js) trägt einen
+- **Mischbus** — [`MixSource`](../../../src/audio/mix/MixSource.ts) trägt einen
   `levelGain`, getrennt von der Blendenhüllkurve. Getrennt, weil er 1
   überschreiten kann, wo die Hüllkurve es nicht kann, und weil er etwas anderes
   beschreibt: die Hüllkurve sagt, wo eine Blende steht, die Pegelverstärkung
@@ -434,7 +434,7 @@ Einstellung zurückzugeben, die er hatte.
 
 ## Lokale Dateien
 
-[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.js) liefert das
+[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.ts) liefert das
 Durchsuchen von Ordnern, das der Befehl `/playlist` nutzt: rekursiver Durchlauf,
 Filterung nach `config.supportedExtensions`, Sortierung nach Namen, optionales
 Mischen nach Fisher-Yates.

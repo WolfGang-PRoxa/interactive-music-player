@@ -22,18 +22,17 @@
  * toutes les files, y compris celles que discord-player instancie lui-même.
  */
 
-const { GuildQueue, GuildQueuePlayerNode, GuildQueueEvent, TrackSkipReason } = require('discord-player');
+import { GuildQueue, GuildQueuePlayerNode, GuildQueueEvent, TrackSkipReason } from 'discord-player';
+import type { Track } from 'discord-player';
 
-const { ensureEngine, activeEngine } = require('./index');
-const { formatMs } = require('../../utils/duration');
-const log = require('../../utils/logger').default;
+import { ensureEngine, activeEngine } from './index';
+import { formatMs } from '../../utils/duration';
+import log from '../../utils/logger';
 
 /**
  * Durée annoncée d'une piste, en millisecondes.
- * @param {object} piste
- * @returns {number}
  */
-function announcedDurationMs(track) {
+function announcedDurationMs(track: Track | null | undefined): number {
   if (!track) return 0;
   if (track.durationMS) return track.durationMS;
   if (typeof track.duration === 'string') {
@@ -45,15 +44,18 @@ function announcedDurationMs(track) {
   return 0;
 }
 
+/** Une méthode de `P`, avec `this` explicite : ce que le pont remplace et rappelle. */
+type Method<P, K extends keyof P> = P[K] extends (...args: infer A) => infer R ? (this: P, ...args: A) => R : never;
+
 /**
  * Remplace une méthode du prototype par une version qui interroge d'abord le bus.
- *
- * @param {object} prototype
- * @param {string} name
- * @param {(original: Function) => Function} factory
  */
-function wrap(prototype, name, factory) {
-  const original = prototype[name];
+function wrap<P extends object, K extends keyof P & string>(
+  prototype: P,
+  name: K,
+  factory: (original: Method<P, K>) => Method<P, K>,
+) {
+  const original = prototype[name] as Method<P, K>;
   if (typeof original !== 'function') {
     log.warn(`[MixBridge] Method « ${name} » missing: the bridge cannot graft onto it.`);
     return;
@@ -70,7 +72,7 @@ function wrap(prototype, name, factory) {
  * Installe le pont. Sans effet s'il est déjà en place.
  */
 function installBridge() {
-  if (GuildQueuePlayerNode.prototype.__mixBridgeInstalled) return;
+  if ((GuildQueuePlayerNode.prototype as unknown as Record<string, unknown>).__mixBridgeInstalled) return;
 
   const proto = GuildQueuePlayerNode.prototype;
 
@@ -368,4 +370,4 @@ function installBridge() {
   log.info('[MixBridge] The player is wired to the mix bus.');
 }
 
-module.exports = { installBridge };
+export { installBridge };

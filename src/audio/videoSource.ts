@@ -34,8 +34,44 @@
  * lecture de bout en bout coûterait plus cher que la duplication.
  */
 
-const log = require('../utils/logger').default;
-const { ytdlp } = require('../utils/youtubeNetwork');
+import log from '../utils/logger';
+import { ytdlp } from '../utils/youtubeNetwork';
+
+/** Un format décrit par yt-dlp (`--dump-single-json`), pour ce qu'on en lit. */
+export interface YtFormat {
+  url?: string;
+  format_id?: string;
+  protocol?: string;
+  acodec?: string;
+  vcodec?: string;
+  abr?: number | null;
+  tbr?: number | null;
+  width?: number | null;
+  height?: number | null;
+  language?: string | null;
+  language_preference?: number | null;
+  http_headers?: Record<string, string>;
+}
+
+/** Une vidéo décrite par yt-dlp (ou une liste, dont on garde la première). */
+export interface YtEntry {
+  /** Adresse directe, quand yt-dlp n'en rend qu'une. */
+  url?: string;
+  formats?: YtFormat[];
+  language?: string | null;
+  entries?: YtEntry[];
+}
+
+/** Ce que `resolve` rend : les adresses à donner à FFmpeg. */
+export interface ResolvedVideo {
+  videoUrl: string | null;
+  audioUrl: string | null;
+  audioOnly: boolean;
+  height: number | null;
+  audioKbps: number | null;
+  videoHeaders: Record<string, string>;
+  audioHeaders: Record<string, string>;
+}
 
 /** Résolution visée par défaut, quand l'appelant n'en demande pas. */
 const DEFAULT_HEIGHT = 1080;
@@ -59,9 +95,9 @@ const inventoryCache = new Map();
  * Le résultat n'est pas retenu ici : `resolve` et `inventory` n'ont pas la même
  * durée de vie utile, et c'est à chacune de décider ce qu'elle garde.
  */
-async function dump(url) {
+async function dump(url: string): Promise<YtEntry | null> {
   try {
-    const info = await ytdlp(
+    const info = (await ytdlp(
       url,
       {
         dumpSingleJson: true,
@@ -70,11 +106,11 @@ async function dump(url) {
         preferFreeFormats: true,
       },
       { windowsHide: true },
-    );
+    )) as YtEntry | null;
     return info && info.entries && info.entries[0] ? info.entries[0] : info;
   } catch (err) {
     // Source inconnue de l'outil, réseau coupé, page privée.
-    log.debug(`[VideoSource] No format list for ${url}: ${err.message}`);
+    log.debug(`[VideoSource] No format list for ${url}: ${(err as Error).message}`);
     return null;
   }
 }
@@ -93,12 +129,11 @@ async function dump(url) {
  * seulement du poids. Le meilleur débit de la source dit donc jusqu'où le choix
  * a du sens.
  *
- * @param {string} url - Adresse **déjà pontée** : une piste Spotify ou Deezer
+ * @param url - Adresse **déjà pontée** : une piste Spotify ou Deezer
  *   doit être résolue par `resolvePlayableTrack` avant d'arriver ici, sans quoi
  *   l'on interrogerait une page qui ne porte aucun flux.
- * @returns {Promise<{ heights: number[], audioKbps: number|null, known: boolean }>}
  */
-async function inventory(url) {
+async function inventory(url: string): Promise<{ heights: number[]; audioKbps: number | null; known: boolean }> {
   const inconnu = { heights: [], audioKbps: null, known: false };
   if (!url || !/^https?:\/\//i.test(url)) return inconnu;
 
@@ -153,10 +188,9 @@ const AUDIO_LADDER = [320, 256, 192, 128, 96];
  * qu'on croyait descendre d'un cran alors qu'on prenait la meilleure définition
  * existante — et le nombre affiché ne correspondait à aucun barreau du menu.
  *
- * @param {object} format
- * @returns {number} 0 quand le format n'a pas d'image.
+ * @returns 0 quand le format n'a pas d'image.
  */
-function definitionOf(format) {
+function definitionOf(format: YtFormat): number {
   const w = Number(format && format.width) || 0;
   const h = Number(format && format.height) || 0;
   if (!h) return 0;
@@ -188,11 +222,9 @@ const DIRECT_PROTOCOLS = new Set(['https', 'http']);
  * cas de l'immense majorité, qui n'a qu'une piste —, tout est rendu tel quel :
  * filtrer sur une marque absente ne laisserait rien.
  *
- * @param {object[]} formats
- * @param {object|null} entry - L'entrée complète, qui porte la langue d'origine.
- * @returns {object[]}
+ * @param entry - L'entrée complète, qui porte la langue d'origine.
  */
-function originalLanguage(formats, entry) {
+function originalLanguage(formats: YtFormat[], entry: YtEntry | null): YtFormat[] {
   const marques = formats.filter((f) => Number(f.language_preference) === 10);
   if (marques.length) return marques;
 
@@ -210,10 +242,9 @@ function originalLanguage(formats, entry) {
 /**
  * Les flux sonores utilisables d'une entrée, dans la langue d'origine.
  *
- * @param {object|null} entry
- * @returns {object[]} Du meilleur débit au moindre.
+ * @returns Du meilleur débit au moindre.
  */
-function audioTracks(entry) {
+function audioTracks(entry: YtEntry | null): YtFormat[] {
   const formats = entry && Array.isArray(entry.formats) ? entry.formats : [];
   const utilisables = formats.filter(
     (f) => f && f.url && f.acodec && f.acodec !== 'none' && DIRECT_PROTOCOLS.has(String(f.protocol)),
@@ -231,11 +262,8 @@ function audioTracks(entry) {
 
 /**
  * Le meilleur flux sonore d'une entrée : direct, et dans la langue d'origine.
- *
- * @param {object|null} entry
- * @returns {object|null}
  */
-function bestAudio(entry) {
+function bestAudio(entry: YtEntry | null): YtFormat | null {
   return audioTracks(entry)[0] || null;
 }
 
@@ -247,11 +275,8 @@ function bestAudio(entry) {
  * au mieux-disant les choisit systématiquement. Leur adresse est signée pour
  * le client qui l'a demandée : ffmpeg s'y voyait refuser l'entrée par un 404,
  * et le téléchargement échouait à toute définition où la source en propose un.
- *
- * @param {object|null} entry
- * @returns {object[]}
  */
-function videoTracks(entry) {
+function videoTracks(entry: YtEntry | null): YtFormat[] {
   const formats = entry && Array.isArray(entry.formats) ? entry.formats : [];
   return formats.filter(
     (f) => f && f.url && f.vcodec && f.vcodec !== 'none' && f.height && DIRECT_PROTOCOLS.has(String(f.protocol)),
@@ -271,10 +296,9 @@ function videoTracks(entry) {
  * ne sont les étiquettes de rien. Les ramener de force à un barreau du menu
  * annoncerait une qualité que la source ne porte pas.
  *
- * @param {object} format
- * @returns {number} 0 quand la source n'annonce aucun débit.
+ * @returns 0 quand la source n'annonce aucun débit.
  */
-function nominalKbps(format) {
+function nominalKbps(format: YtFormat): number {
   const mesure = Number(format && format.abr) || 0;
   if (!(mesure > 0)) return 0;
 
@@ -303,12 +327,10 @@ function nominalKbps(format) {
  * elle dit d'où vient la demande, et un appelant qui l'oublierait signalerait
  * qu'il a confondu les deux notions.
  *
- * @param {number[]} ladder - Les barreaux du menu, pour mémoire.
- * @param {number} requested
- * @param {number[]} available - Ce que la source porte réellement.
- * @returns {number|null}
+ * @param ladder - Les barreaux du menu, pour mémoire.
+ * @param available - Ce que la source porte réellement.
  */
-function stepDown(ladder, requested, available) {
+function stepDown(ladder: number[], requested: number, available: number[]): number | null {
   const has = [...new Set(available.map(Number))].filter((v) => Number.isFinite(v) && v > 0);
   const target = Number(requested);
   if (!has.length) return null;
@@ -332,12 +354,14 @@ function stepDown(ladder, requested, available) {
  * Rend `null` plutôt qu'un pis-aller quand la source ne se laisse pas
  * inventorier : l'appelant retombe alors sur le chemin d'avant, qui fonctionne.
  *
- * @param {string} url - Adresse déjà pontée.
- * @param {number} kbps - Débit demandé.
- * @returns {Promise<{ url: string, kbps: number|null, headers: object }|null>}
+ * @param url - Adresse déjà pontée.
+ * @param kbps - Débit demandé.
  *   `headers` : ceux que yt-dlp a employés, à rejouer en allant chercher `url`.
  */
-async function resolveAudio(url, kbps) {
+async function resolveAudio(
+  url: string,
+  kbps: number,
+): Promise<{ url: string; kbps: number | null; headers: Record<string, string> } | null> {
   if (!url || !/^https?:\/\//i.test(url)) return null;
 
   const entry = await dump(url);
@@ -349,7 +373,7 @@ async function resolveAudio(url, kbps) {
 
   const retenu = stepDown(AUDIO_LADDER, kbps, debits);
   const exact = sons.find((f) => nominalKbps(f) === retenu);
-  return exact ? { url: exact.url, kbps: retenu, headers: exact.http_headers || {} } : null;
+  return exact ? { url: exact.url as string, kbps: retenu, headers: exact.http_headers || {} } : null;
 }
 
 /**
@@ -364,23 +388,26 @@ async function resolveAudio(url, kbps) {
  * chercher un autre débit obligerait à réencoder l'image, ce qu'on refuse par
  * ailleurs.
  *
- * @param {string} url - L'adresse de la piste, telle que l'extracteur la connaît.
- * @param {number|{height?: number, audioKbps?: number}} [wanted] - Hauteur visée,
+ * @param url - L'adresse de la piste, telle que l'extracteur la connaît.
+ * @param wanted - Hauteur visée,
  *   ou les deux demandes. Un nombre seul reste accepté pour les appels d'avant.
  * @returns {Promise<{ videoUrl: string|null, audioUrl: string|null, audioOnly: boolean,
  *   height: number|null, audioKbps: number|null, videoHeaders: object, audioHeaders: object }>}
  *   Les en-têtes sont ceux que yt-dlp a employés pour chaque flux, à rejouer en
  *   allant le chercher.
  */
-async function resolve(url, wanted = DEFAULT_HEIGHT) {
+async function resolve(
+  url: string,
+  wanted: number | { height?: number; audioKbps?: number } = DEFAULT_HEIGHT,
+): Promise<ResolvedVideo> {
   const ask = typeof wanted === 'object' && wanted !== null ? wanted : { height: wanted };
   const height = Number.isFinite(Number(ask.height)) ? Number(ask.height) : DEFAULT_HEIGHT;
   const audioKbps = Number.isFinite(Number(ask.audioKbps)) ? Number(ask.audioKbps) : null;
   return resolveWith(url, height, audioKbps);
 }
 
-async function resolveWith(url, height, audioKbps) {
-  const vide = {
+async function resolveWith(url: string, height: number, audioKbps: number | null): Promise<ResolvedVideo> {
+  const vide: ResolvedVideo = {
     videoUrl: null,
     audioUrl: null,
     audioOnly: true,
@@ -409,9 +436,9 @@ async function resolveWith(url, height, audioKbps) {
   if (!choisi || !choisi.url) return vide;
 
   // ── Le son, pour le sien ──
-  let audioUrl = null;
-  let audioHeaders = {};
-  let sonRetenu = null;
+  let audioUrl: string | null | undefined = null;
+  let audioHeaders: Record<string, string> = {};
+  let sonRetenu: number | null = null;
 
   if (!choisi.acodec || choisi.acodec === 'none') {
     // Déjà réduits à la langue d'origine, et déjà triés du meilleur débit
@@ -443,7 +470,7 @@ async function resolveWith(url, height, audioKbps) {
 
   return {
     videoUrl: choisi.url,
-    audioUrl,
+    audioUrl: audioUrl as string | null,
     audioOnly: false,
     height: definitionOf(choisi) || null,
     audioKbps: sonRetenu,
@@ -452,7 +479,7 @@ async function resolveWith(url, height, audioKbps) {
   };
 }
 
-module.exports = {
+export {
   resolve,
   resolveAudio,
   inventory,

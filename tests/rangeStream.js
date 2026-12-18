@@ -41,7 +41,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
-const rangeStream = require(path.join(ROOT, 'src', 'audio', 'rangeStream.js'));
+const rangeStream = require(path.join(ROOT, 'src', 'audio', 'rangeStream.ts'));
 const { chunkedFetch } = rangeStream;
 
 let failed = 0;
@@ -377,15 +377,17 @@ function recueillir(flux) {
   console.log('\nCe qui tient les deux bouts\n');
 
   {
-    const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+    const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
     check(
       'le préchargement passe par les tranches',
-      /require\('\.\/rangeStream'\)\.chunkedFetch\(chosen\.url/.test(PRELOAD),
+      /require\('\.\/rangeStream'\)(?: as typeof import\('\.\/rangeStream'\)\))?\.chunkedFetch\(chosen\.url/.test(
+        PRELOAD,
+      ),
     );
     check(
       "  … et ne tend plus l'adresse à ffmpeg",
-      /ffmpegInput = null;/.test(PRELOAD) && !/ffmpegInput = chosen\.url/.test(PRELOAD),
+      /ffmpegInput(?:: string \| null)? = null;/.test(PRELOAD) && !/ffmpegInput = chosen\.url/.test(PRELOAD),
       'une requête continue est bridée au débit de lecture',
     );
 

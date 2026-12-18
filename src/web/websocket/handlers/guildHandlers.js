@@ -5,8 +5,8 @@
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
 const database = require('../../../database/Database').default;
-const broadcastManager = require('../../../broadcast/BroadcastManager');
-const presenceManager = require('../../../audio/PresenceManager');
+const broadcastManager = require('../../../broadcast/BroadcastManager').default;
+const presenceManager = require('../../../audio/PresenceManager').default;
 const playbackStateManager = require('../../../database/PlaybackStateManager').default;
 const { restoreHistory } = require('../../../utils/historyOrder');
 const { ensureEngine } = require('../../../audio/mix');

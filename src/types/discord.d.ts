@@ -6,61 +6,29 @@
  * absences ; le client porte les gestionnaires de ducking et les commandes.
  */
 
-import type { Readable } from 'stream';
-import type { AudioPlayer } from '@discordjs/voice';
 import type { Collection } from 'discord.js';
-import type { Track } from 'discord-player';
-import type { ChannelState, SavedTrack } from './data';
+import type { SessionState } from '../audio/PlaybackSession';
 
 declare module 'discord-player' {
+  /** Filtres FFmpeg ajoutés au démarrage du bot (src/index). */
+  interface QueueFilters {
+    /** Étouffement du morceau sortant pendant un enchaînement. */
+    muffled?: boolean;
+    /** Vitesses de lecture (`speed_1_25`…). */
+    [speed: `speed_${string}`]: boolean | undefined;
+  }
+
   // Mêmes paramètres que la déclaration de discord-player, sinon l'augmentation est refusée.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
-  interface GuildQueue<Meta = any> {
-    /** Session de lecture du serveur (src/audio/PlaybackSession), posée sur le prototype. */
+  interface GuildQueue<Meta = any> extends SessionState {
+    /**
+     * Session de lecture du serveur (src/audio/PlaybackSession), posée sur le
+     * prototype ; ses champs (SessionState) se lisent aussi sur la file.
+     */
     readonly session: import('../audio/PlaybackSession').PlaybackSession;
 
-    /** Salon vocal dont la file est en jeu (mode personnel : un par auditeur). */
-    activeChannelId?: string | null;
-    /** L'état laissé dans chaque salon, retrouvé au retour. */
-    channelStates?: Record<string, ChannelState>;
-
-    // Mode personnel : la file n'existe que sur le papier.
-    virtualCurrentTrack?: SavedTrack | null;
-    virtualTracks?: SavedTrack[];
-    virtualHistory?: SavedTrack[];
-    virtualProgressMs?: number;
-    virtualIsPaused?: boolean;
-    virtualIsPlaying?: boolean;
-    virtualLastUpdated?: number;
-
-    // Bascule vers la diffusion à tous.
-    transitioningToEveryone?: boolean;
-    transitionTrack?: Track | null;
-    transitionTargetProgress?: number;
-    transitionTimeout?: NodeJS.Timeout | null;
-    isPendingTransition?: boolean;
-
-    // Absence : le bot a quitté un salon vide.
-    absentEmptyChannel?: boolean;
-    frozenPositionMs?: number;
-    frozenIsPlaying?: boolean;
-
-    // Reprise après un redémarrage.
-    restorePaused?: boolean;
-    restoreProgress?: number;
-    restoreShouldBePaused?: boolean;
+    /** Reprise après un redémarrage : fondu d'entrée à jouer au premier morceau. */
     pendingStartupFadein?: { durationMs: number } | null;
-
-    // Fondu enchaîné.
-    isMixFadingOut?: boolean;
-    mixAppliedTrackId?: string | null;
-
-    trackStartedAt?: number;
-    pauseOnNextTrack?: boolean;
-
-    /** Lecteur muet qui garde la connexion vocale ouverte. */
-    silencePlayer?: AudioPlayer | null;
-    silenceStream?: Readable | null;
   }
 }
 
@@ -70,8 +38,8 @@ declare module 'discord.js' {
     duckingManagers: Map<string, import('../audio/DuckingManager').default>;
     setupDucking(guildId: string): void;
     cleanupDucking(guildId: string): void;
-    startSilencePlayer(guildId: string): void;
-    stopSilencePlayer(guildId: string): void;
+    startSilencePlayer(queue: import('discord-player').GuildQueue): void;
+    stopSilencePlayer(queue: import('discord-player').GuildQueue): void;
     selectedGuildId?: string | null;
     selectedVoiceChannelId?: string | null;
     _lastStateSignature?: string;

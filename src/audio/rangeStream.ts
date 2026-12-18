@@ -50,10 +50,10 @@
  * n'a donc à savoir si la source gère les plages.
  */
 
-const http = require('http');
-const https = require('https');
-const { PassThrough } = require('stream');
-const { familyFor } = require('../utils/youtubeNetwork');
+import http from 'http';
+import https from 'https';
+import { PassThrough } from 'stream';
+import { familyFor } from '../utils/youtubeNetwork';
 
 /**
  * Taille d'une tranche.
@@ -73,24 +73,20 @@ const RETRIES = 2;
 /** Au-delà, la source ne répond plus : mieux vaut le dire que rester pendu. */
 const TIMEOUT_MS = 30 * 1000;
 
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Une requête GET, redirections suivies.
- *
- * @param {string} url
- * @param {object} headers
- * @returns {Promise<import('http').IncomingMessage>}
  */
-function request(url, headers) {
+function request(url: string, headers: Record<string, string>): Promise<import('http').IncomingMessage> {
   return new Promise((resolve, reject) => {
     let restantes = MAX_REDIRECTS;
 
-    const aller = (cible) => {
+    const aller = (cible: string) => {
       const module = cible.startsWith('http:') ? http : https;
       // Par l'IPv4 si YouTube refuse l'IPv6 : voir utils/youtubeNetwork.
       const req = module.get(cible, { headers, family: familyFor(cible) }, (res) => {
-        const code = res.statusCode;
+        const code = res.statusCode ?? 0;
 
         if (code >= 300 && code < 400 && res.headers.location && restantes > 0) {
           restantes -= 1;
@@ -125,11 +121,9 @@ function request(url, headers) {
  * Une course entre deux `events.once` laisse le perdant accroché : sur un
  * fichier de vingt-cinq mégas, une dizaine de tranches suffisent à faire crier
  * Node au fuite de mémoire — et il a raison.
- *
- * @param {import('stream').Writable} out
  */
-function placeLibre(out) {
-  return new Promise((resolve) => {
+function placeLibre(out: import('stream').Writable) {
+  return new Promise<void>((resolve) => {
     const fini = () => {
       out.off('drain', fini);
       out.off('close', fini);
@@ -156,13 +150,13 @@ function placeLibre(out) {
  * et envoie le fichier entier, à charge pour nous d'en extraire ce qui avait été
  * demandé. Elle est donc sans effet sur le compteur, dont la reprise ne concerne
  * que l'autre cas — celui où chaque tranche est bien celle qu'on a réclamée.
- *
- * @param {import('stream').Readable} res
- * @param {import('stream').Writable} out
- * @param {{ recus: number }} compteur
- * @param {{ ignorer: number, restant: number|null }} [fenetre]
  */
-async function verser(res, out, compteur, fenetre = null) {
+async function verser(
+  res: import('stream').Readable,
+  out: import('stream').Writable,
+  compteur: { recus: number },
+  fenetre: { ignorer: number; restant: number | null } | null = null,
+) {
   let ignorer = fenetre ? fenetre.ignorer : 0;
   let restant = fenetre ? fenetre.restant : null;
 
@@ -203,15 +197,20 @@ async function verser(res, out, compteur, fenetre = null) {
  * exactement la plage que le navigateur lui a demandée — Safari commence par
  * réclamer `bytes=0-1` et refuse de lire si on lui sert autre chose.
  *
- * @param {string} url
- * @param {object} [options]
- * @param {object} [options.headers] - En-têtes ajoutés à chaque tranche.
- * @param {number} [options.chunkBytes] - Taille d'une tranche.
- * @param {number} [options.start] - Premier octet voulu.
- * @param {number|null} [options.end] - Dernier octet voulu, lui compris.
- * @returns {import('stream').Readable}
+ * @param options.headers - En-têtes ajoutés à chaque tranche.
+ * @param options.chunkBytes - Taille d'une tranche.
+ * @param options.start - Premier octet voulu.
+ * @param options.end - Dernier octet voulu, lui compris.
  */
-function chunkedFetch(url, { headers = {}, chunkBytes = CHUNK_BYTES, start = 0, end = null } = {}) {
+function chunkedFetch(
+  url: string,
+  {
+    headers = {},
+    chunkBytes = CHUNK_BYTES,
+    start = 0,
+    end = null,
+  }: { headers?: object; chunkBytes?: number; start?: number; end?: number | null } = {},
+): import('stream').Readable {
   const out = new PassThrough();
 
   (async () => {
@@ -295,14 +294,13 @@ function chunkedFetch(url, { headers = {}, chunkBytes = CHUNK_BYTES, start = 0, 
  * déplacer. Recopier une piste vidéo sans la réencoder demande de lire l'index
  * du conteneur, qui vit parfois à la fin.
  *
- * @param {string} url
- * @param {string} dest - Chemin à écrire.
- * @param {object} [options] - Comme `chunkedFetch`.
- * @returns {Promise<string>} `dest`.
+ * @param dest - Chemin à écrire.
+ * @param options - Comme `chunkedFetch`.
+ * @returns `dest`.
  */
-async function fetchToFile(url, dest, options) {
-  const fs = require('fs');
-  const { pipeline } = require('stream/promises');
+async function fetchToFile(url: string, dest: string, options: object): Promise<string> {
+  const fs: typeof import('fs') = require('fs');
+  const { pipeline }: typeof import('stream/promises') = require('stream/promises');
 
   await pipeline(chunkedFetch(url, options), fs.createWriteStream(dest));
   return dest;
@@ -314,4 +312,4 @@ async function fetchToFile(url, dest, options) {
  * redirections suivies et le délai de garde sont exactement ceux qu'il lui faut,
  * et les réécrire ailleurs les ferait diverger.
  */
-module.exports = { chunkedFetch, fetchToFile, openRequest: request, CHUNK_BYTES };
+export { chunkedFetch, fetchToFile, request as openRequest, CHUNK_BYTES };

@@ -117,7 +117,7 @@ colors: { … },   // colours of the Discord embeds
 
 `fadeStepInterval` is the only constant not exposed to the user: it determines
 the granularity of the fades of
-[`VolumeController`](../../../src/audio/VolumeController.js).
+[`VolumeController`](../../../src/audio/VolumeController.ts).
 
 `presence.enabled` set to `false` gives the bot back its old behaviour: it stays
 connected permanently, empty channel or not. See
@@ -188,11 +188,11 @@ and a "quiet" channel each have their own queue and find it again on return,
 where a single per-server queue used to follow the bot everywhere. It is also
 the only place where a switch can wait its turn: it needs an ordered list in
 order to designate a position, which the player did not offer it. See
-[`channelQueue`](../../../src/audio/channelQueue.js).
+[`channelQueue`](../../../src/audio/channelQueue.ts).
 
 The last two keys are **inherited**, and stay at `null`: they carried the queue
 set aside before the per-channel filing.
-[`channelQueue`](../../../src/audio/channelQueue.js) reads them once to pour
+[`channelQueue`](../../../src/audio/channelQueue.ts) reads them once to pour
 back what an earlier version left there, then clears them. Everything now goes
 through [`setAsideQueue`](../../../src/utils/setAsideQueue.ts): a plain list of
 tracks, in which nothing is "current" since nothing is playing from it while the
@@ -230,7 +230,7 @@ playback stop, as before.
 
 The `preloading` sub-object (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) is set from the dashboard but **consumed on the server side**
-by [`PreloadManager.js`](../../../src/audio/PreloadManager.js): the value must
+by [`PreloadManager.js`](../../../src/audio/PreloadManager.ts): the value must
 therefore live here, and not in the browser's `localStorage` alone.
 
 The three counters run from 0 to 5, plus a final notch that no longer counts and

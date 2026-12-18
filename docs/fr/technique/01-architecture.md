@@ -372,7 +372,7 @@ identique aurait cassé le bot silencieusement.
 
 ### L'état appartient désormais au projet
 
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js) déclare les 26
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts) déclare les 26
 propriétés dans un `SCHEMA` unique, avec leur type et leur valeur initiale.
 L'état vit dans cet objet ; la queue n'en est plus propriétaire.
 

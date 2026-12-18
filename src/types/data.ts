@@ -13,6 +13,9 @@ export interface StoredTrack {
   url: string | null;
   queryType?: string | null;
   isTransition?: undefined;
+  /** Données de l'extracteur, et son nom, quand la piste vient du lecteur. */
+  raw?: object;
+  extractorName?: string | null;
 }
 
 /**
@@ -32,6 +35,28 @@ export interface TransitionMarker {
 }
 
 export type ListEntry = StoredTrack | TransitionMarker;
+
+/** Sauvegarde de file d'avant src/audio/channelQueue (lue une fois, puis effacée). */
+export interface LegacyQueueBackup {
+  tracks?: ListEntry[];
+  /** Du temps où le module portait des noms français. */
+  pistes?: ListEntry[];
+  virtualCurrentTrack?: ListEntry | null;
+  virtualTracks?: ListEntry[];
+}
+
+/**
+ * Ce que la plupart des fonctions lisent d'une piste, qu'elle vienne de
+ * discord-player (Track), du disque (StoredTrack) ou d'un aiguillage.
+ */
+export interface TrackLike {
+  url?: string | null;
+  title?: string;
+  author?: string;
+  duration?: string;
+  thumbnail?: string | null;
+  isTransition?: boolean;
+}
 
 export interface Playlist {
   id: string;
@@ -75,7 +100,7 @@ export interface GuildSettings {
   duckingDelay: number;
   duckingFade: number;
   baseVolume: number;
-  broadcastMode: string;
+  broadcastMode: 'everyone' | 'personal';
   playbackSpeed: string;
   defaultVoiceChannelId: string | null;
   lastVoiceChannelId: string | null;
@@ -111,8 +136,8 @@ export interface GuildSettings {
   /** La file d'attente de chaque salon vocal. */
   channelQueues: Record<string, ListEntry[]>;
   /** Sauvegardes d'avant le rangement par salon, relues une fois puis effacées. */
-  queueBackupPersonal: unknown;
-  queueBackupEveryone: unknown;
+  queueBackupPersonal: LegacyQueueBackup | null;
+  queueBackupEveryone: LegacyQueueBackup | null;
   /** Invités admis par le maître. */
   admittedGuests?: string[];
   /** Droits demandés par les invités : action → date de la demande. */

@@ -5,14 +5,16 @@
  * - 'personal'  : Crée un salon vocal temporaire privé pour l'utilisateur
  */
 
-const { ChannelType, PermissionFlagsBits } = require('discord.js');
-const config = require('../config');
-const database = require('../database/Database').default;
-const { removeEngine } = require('../audio/mix');
-const { convertForMode } = require('../utils/setAsideQueue');
-const log = require('../utils/logger').default;
+import { ChannelType, PermissionFlagsBits } from 'discord.js';
+import * as config from '../config';
+import database from '../database/Database';
+import { removeEngine } from '../audio/mix';
+import { convertForMode } from '../utils/setAsideQueue';
+import log from '../utils/logger';
 
 class BroadcastManager {
+  personalChannels: Map<string, Map<string, string>>;
+
   constructor() {
     /** Map<guildId, Map<userId, channelId>> : salons temporaires actifs */
     this.personalChannels = new Map();
@@ -20,20 +22,16 @@ class BroadcastManager {
 
   /**
    * Récupère le mode de diffusion pour une guild.
-   * @param {string} guildId
-   * @returns {'everyone'|'personal'}
    */
-  getMode(guildId) {
+  getMode(guildId: string): 'everyone' | 'personal' {
     const settings = database.getSettings(guildId);
     return settings.broadcastMode;
   }
 
   /**
    * Change le mode de diffusion (admin uniquement — vérifié dans la commande).
-   * @param {string} guildId
-   * @param {'everyone'|'personal'} mode
    */
-  setMode(guildId, mode) {
+  setMode(guildId: string, mode: 'everyone' | 'personal') {
     const oldSettings = database.getSettings(guildId);
     database.updateSettings(guildId, { broadcastMode: mode });
 
@@ -44,7 +42,7 @@ class BroadcastManager {
       // celui-ci n'a jamais écrite, et l'afficherait vide.
       convertForMode(guildId, mode);
 
-      const { useMainPlayer } = require('discord-player');
+      const { useMainPlayer }: typeof import('discord-player') = require('discord-player');
       const player = useMainPlayer();
       const queue = player?.queues?.get(guildId);
 
@@ -111,14 +109,14 @@ class BroadcastManager {
             try {
               queue.dispatcher.end();
             } catch (err) {
-              log.error('[BroadcastManager] Error stopping the dispatcher:', err.message);
+              log.error('[BroadcastManager] Error stopping the dispatcher:', (err as Error).message);
             }
           }
 
           // Le lecteur n'a plus de piste courante : sans le bus, c'est
           // `__current` que `queue.currentTrack` rend, et la piste
           // reprise vit désormais dans le lecteur virtuel.
-          queue.__current = null;
+          queue['__current'] = null;
 
           // Démarrer la diffusion de silence pour maintenir la connexion active
           if (queue.connection) {
@@ -131,11 +129,11 @@ class BroadcastManager {
 
   /**
    * Crée un salon vocal temporaire privé pour un utilisateur.
-   * @param {import('discord.js').Guild} guild
-   * @param {import('discord.js').GuildMember} member
-   * @returns {Promise<import('discord.js').VoiceChannel>}
    */
-  async createPersonalChannel(guild, member) {
+  async createPersonalChannel(
+    guild: import('discord.js').Guild,
+    member: import('discord.js').GuildMember,
+  ): Promise<import('discord.js').VoiceChannel> {
     const channelName = `${config.broadcast.personalChannelPrefix} ${member.displayName}`;
 
     const channel = await guild.channels.create({
@@ -154,7 +152,7 @@ class BroadcastManager {
         },
         {
           // Allow the bot
-          id: guild.members.me.id,
+          id: guild.members.me!.id,
           allow: [PermissionFlagsBits.Connect, PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Speak],
         },
       ],
@@ -164,17 +162,15 @@ class BroadcastManager {
     if (!this.personalChannels.has(guild.id)) {
       this.personalChannels.set(guild.id, new Map());
     }
-    this.personalChannels.get(guild.id).set(member.id, channel.id);
+    this.personalChannels.get(guild.id)!.set(member.id, channel.id);
 
     return channel;
   }
 
   /**
    * Déplace un membre dans son salon personnel.
-   * @param {import('discord.js').GuildMember} member
-   * @param {import('discord.js').VoiceChannel} channel
    */
-  async moveMemberToPersonal(member, channel) {
+  async moveMemberToPersonal(member: import('discord.js').GuildMember, channel: import('discord.js').VoiceChannel) {
     if (member.voice.channel) {
       await member.voice.setChannel(channel);
     }
@@ -182,10 +178,8 @@ class BroadcastManager {
 
   /**
    * Supprime le salon temporaire d'un utilisateur.
-   * @param {import('discord.js').Guild} guild
-   * @param {string} userId
    */
-  async cleanupPersonalChannel(guild, userId) {
+  async cleanupPersonalChannel(guild: import('discord.js').Guild, userId: string) {
     const guildChannels = this.personalChannels.get(guild.id);
     if (!guildChannels) return;
 
@@ -209,20 +203,16 @@ class BroadcastManager {
 
   /**
    * Vérifie si un utilisateur a un salon personnel actif.
-   * @param {string} guildId
-   * @param {string} userId
-   * @returns {boolean}
    */
-  hasPersonalChannel(guildId, userId) {
+  hasPersonalChannel(guildId: string, userId: string): boolean {
     const guildChannels = this.personalChannels.get(guildId);
     return guildChannels?.has(userId) || false;
   }
 
   /**
    * Nettoie tous les salons personnels d'une guild.
-   * @param {import('discord.js').Guild} guild
    */
-  async cleanupAllForGuild(guild) {
+  async cleanupAllForGuild(guild: import('discord.js').Guild) {
     const guildChannels = this.personalChannels.get(guild.id);
     if (!guildChannels) return;
 
@@ -233,4 +223,5 @@ class BroadcastManager {
 }
 
 // Singleton
-module.exports = new BroadcastManager();
+const broadcastManager = new BroadcastManager();
+export default broadcastManager;

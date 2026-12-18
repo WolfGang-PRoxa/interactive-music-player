@@ -30,23 +30,41 @@
  * qu'en millisecondes estimées.
  */
 
-const {
+import {
   createAudioPlayer,
   createAudioResource,
   StreamType,
   NoSubscriberBehavior,
   AudioPlayerStatus,
   VoiceConnectionStatus,
-} = require('@discordjs/voice');
-const { GuildQueueEvent } = require('discord-player');
+} from '@discordjs/voice';
+import { GuildQueueEvent } from 'discord-player';
 
-const MixBus = require('./MixBus');
-const MixSource = require('./MixSource');
-const { FRAME_DURATION_MS } = require('./format');
-const database = require('../../database/Database').default;
-const loudness = require('../loudness');
-const loudnessAnalyzer = require('../LoudnessAnalyzer');
-const log = require('../../utils/logger').default;
+import MixBus from './MixBus';
+import MixSource from './MixSource';
+import { FRAME_DURATION_MS } from './format';
+import database from '../../database/Database';
+import * as loudness from '../loudness';
+import loudnessAnalyzer from '../LoudnessAnalyzer';
+import log from '../../utils/logger';
+import type { AudioResource, PlayerSubscription } from '@discordjs/voice';
+import type { GuildQueue, Track } from 'discord-player';
+import type { GuildSettings } from '../../types/data';
+
+/** La connexion vocale telle que discord-player la tient (discord-voip). */
+type Connection = NonNullable<GuildQueue['dispatcher']>['voiceConnection'];
+
+/** Ce que discord-player attend de la ressource : la nôtre ne porte pas de piste. */
+type DispatcherResource = AudioResource<Track>;
+
+/** Position d'un des deux morceaux d'un fondu enchaîné. */
+interface FadeSide {
+  track: Track | undefined;
+  url: string | null;
+  positionMs: number;
+  durationMs: number;
+  ratio: number;
+}
 
 /**
  * Avance avec laquelle le morceau suivant est décodé, en millisecondes.
@@ -63,10 +81,8 @@ const ISOLATED_FADE_IN_CURVE = 'perceptif';
 
 /**
  * Durée d'une piste en millisecondes, 0 si elle est inconnue.
- * @param {object} piste
- * @returns {number}
  */
-function trackDurationMs(track) {
+function trackDurationMs(track: Track | null | undefined): number {
   if (!track) return 0;
   if (track.durationMS) return track.durationMS;
   if (typeof track.duration === 'string') {
@@ -84,12 +100,8 @@ function trackDurationMs(track) {
  * L'identifiant est régénéré à chaque reconstruction de piste — depuis un état
  * sauvegardé, ou depuis une playlist enregistrée —, si bien qu'il ne suffit pas
  * à reconnaître le morceau qu'on vient de préparer.
- *
- * @param {object} a
- * @param {object} b
- * @returns {boolean}
  */
-function sameTrack(a, b) {
+function sameTrack(a: Track | null, b: Track | null): boolean {
   if (!a || !b) return false;
   if (a === b) return true;
   if (a.id && a.id === b.id) return true;
@@ -97,10 +109,26 @@ function sameTrack(a, b) {
 }
 
 class MixEngine {
-  /**
-   * @param {import('discord-player').GuildQueue} queue
-   */
-  constructor(queue) {
+  queue: GuildQueue;
+  guildId: string;
+  bus: null | MixBus;
+  resource: AudioResource<Track | null> | null;
+  player: null | import('discord-player').AudioPlayer;
+  subscription: PlayerSubscription | null | undefined;
+  connection: Connection | null;
+  _source: MixSource | null;
+  _incoming: null | MixSource;
+  _incomingTrack: Track | null;
+  _preparation: null | Promise<void>;
+  _fadeStarted: boolean;
+  _generation: number;
+  _volume: number;
+  _pendingEnd: null | MixSource;
+  _settingsCache: null | import('../../types/data').GuildSettings;
+  _settingsRead: number;
+  _stopped: boolean;
+
+  constructor(queue: import('discord-player').GuildQueue) {
     this.queue = queue;
     this.guildId = queue.guild.id;
 
@@ -161,9 +189,9 @@ class MixEngine {
    * abonnement, et le laisser en place ferait dialoguer deux émetteurs sur le
    * même flux UDP.
    *
-   * @returns {boolean} true si le moteur est en place
+   * @returns true si le moteur est en place
    */
-  start() {
+  start(): boolean {
     if (this.bus) return true;
 
     const dispatcher = this.queue.dispatcher;
@@ -217,7 +245,7 @@ class MixEngine {
     // La ressource tient lieu de celle qu'aurait créée discord-player :
     // `queue.currentTrack` la consulte, et le répartiteur la transmet à ses
     // propres écouteurs quand on lui signale une fin de morceau.
-    dispatcher.audioResource = this.resource;
+    dispatcher.audioResource = this.resource as unknown as DispatcherResource;
 
     dispatcher.once('destroyed', () => this.stop());
 
@@ -227,13 +255,12 @@ class MixEngine {
 
   /**
    * Détache le lecteur de discord-player et met le nôtre à sa place.
-   * @param {import('@discordjs/voice').VoiceConnection} connexion
    */
-  _takeSubscription(connection) {
+  _takeSubscription(connection: Connection) {
     try {
-      connection.state?.subscription?.unsubscribe();
+      (connection.state as { subscription?: PlayerSubscription | null })?.subscription?.unsubscribe();
     } catch (e) {}
-    this.subscription = connection.subscribe(this.player);
+    this.subscription = connection.subscribe(this.player!);
 
     if (this.connection !== connection) {
       this.connection = connection;
@@ -261,7 +288,7 @@ class MixEngine {
   checkSubscription() {
     const connection = this.queue.dispatcher?.voiceConnection;
     if (!connection || this._stopped) return;
-    if (connection.state?.subscription === this.subscription) return;
+    if ((connection.state as { subscription?: PlayerSubscription | null })?.subscription === this.subscription) return;
     log.info('[MixEngine] Voice subscription taken over by the mix bus.');
     this._takeSubscription(connection);
   }
@@ -322,7 +349,7 @@ class MixEngine {
   }
 
   /** @returns {boolean} */
-  get active() {
+  get active(): boolean {
     return !this._stopped && !!this.bus;
   }
 
@@ -337,12 +364,9 @@ class MixEngine {
    * est promu sur place plutôt que redémarré, ce qui est exactement ce qui
    * rend la superposition possible.
    *
-   * @param {object} piste
-   * @param {object} [options]
-   * @param {number} [options.seek] - Position de départ, en millisecondes
-   * @returns {Promise<void>}
+   * @param options.seek - Position de départ, en millisecondes
    */
-  async play(track, { seek = 0 } = {}) {
+  async play(track: Track, { seek = 0 }: { seek?: number } = {}): Promise<void> {
     if (!this.active || !track) return;
 
     const generation = ++this._generation;
@@ -359,7 +383,7 @@ class MixEngine {
 
     this._abandonIncoming();
     if (this._source) {
-      this.bus.remove(this._source);
+      this.bus!.remove(this._source);
       this._source.stop();
       this._source = null;
     }
@@ -376,9 +400,9 @@ class MixEngine {
     try {
       await source.start();
     } catch (err) {
-      log.error(`[MixEngine] Cannot decode « ${track?.title} »:`, err.message);
+      log.error(`[MixEngine] Cannot decode « ${track?.title} »:`, (err as Error).message);
       source.stop();
-      if (generation === this._generation) this._failTrack(track, err);
+      if (generation === this._generation) this._failTrack(track, err as Error);
       return;
     }
 
@@ -417,7 +441,7 @@ class MixEngine {
       if (settings.mixType === 'effects') source.sweepFilter('ouvre');
     }
 
-    this.bus.add(source);
+    this.bus!.add(source);
     this._signalStart();
   }
 
@@ -439,7 +463,7 @@ class MixEngine {
     this._pendingEnd = null;
     if (this._fadeStarted) this._abandonIncoming();
     if (this._source) {
-      this.bus.remove(this._source);
+      this.bus!.remove(this._source);
       this._source.stop();
       this._source = null;
     }
@@ -461,7 +485,7 @@ class MixEngine {
     this._pendingEnd = null;
     this._abandonIncoming();
     if (this._source) {
-      this.bus.remove(this._source);
+      this.bus!.remove(this._source);
       this._source.stop();
       this._source = null;
     }
@@ -471,10 +495,8 @@ class MixEngine {
 
   /**
    * Repositionne la lecture dans le morceau courant.
-   * @param {number} positionMs
-   * @returns {Promise<boolean>}
    */
-  async seek(positionMs) {
+  async seek(positionMs: number): Promise<boolean> {
     if (!this.active || !this._source) return false;
 
     // Un fondu amorcé n'a plus de sens une fois qu'on a changé d'endroit
@@ -491,7 +513,7 @@ class MixEngine {
     try {
       await source.seek(Math.max(0, positionMs));
     } catch (err) {
-      log.error('[MixEngine] Repositionnement impossible :', err.message);
+      log.error('[MixEngine] Repositionnement impossible :', (err as Error).message);
       return false;
     }
 
@@ -503,11 +525,8 @@ class MixEngine {
    *
    * Le rééchantillonnage est fait par FFmpeg, qu'il faut donc relancer — à la
    * position atteinte, pour que le morceau ne reparte pas de son début.
-   *
-   * @param {number} vitesse
-   * @returns {Promise<void>}
    */
-  async applySpeed(speed) {
+  async applySpeed(speed: number): Promise<void> {
     if (!this.active || !this._source) return;
     if (Math.abs(this._source.speed - speed) < 0.001) return;
 
@@ -518,7 +537,7 @@ class MixEngine {
     try {
       await this._source.seek(position, speed);
     } catch (err) {
-      log.error('[MixEngine] Speed change impossible:', err.message);
+      log.error('[MixEngine] Speed change impossible:', (err as Error).message);
     }
   }
 
@@ -587,10 +606,9 @@ class MixEngine {
    * est parfois fausse — un titre ponté vers une autre source ne dure pas
    * forcément ce que sa fiche prétend.
    *
-   * @param {MixSource} source
-   * @returns {number|null} null si la durée reste inconnue
+   * @returns null si la durée reste inconnue
    */
-  _remainingMs(source) {
+  _remainingMs(source: MixSource): number | null {
     if (source.streamEnded) return source.leadMs;
 
     const duration = trackDurationMs(source.track);
@@ -605,10 +623,8 @@ class MixEngine {
    * fois par seconde depuis le chemin audio ne servirait qu'à faire travailler
    * le ramasse-miettes. Deux dixièmes de seconde de retard sur un changement de
    * réglage ne s'entendent pas.
-   *
-   * @returns {object}
    */
-  _settings() {
+  _settings(): GuildSettings {
     const now = Date.now();
     if (!this._settingsCache || now - this._settingsRead > 200) {
       this._settingsCache = database.getSettings(this.guildId);
@@ -618,12 +634,12 @@ class MixEngine {
   }
 
   /** @param {object} reglages */
-  _fadeDuration(settings) {
-    return Math.max(500, (parseFloat(settings.mixDuration) || 5) * 1000);
+  _fadeDuration(settings: GuildSettings) {
+    return Math.max(500, (parseFloat(String(settings.mixDuration)) || 5) * 1000);
   }
 
   /** @param {object} reglages */
-  _speed(settings) {
+  _speed(settings: GuildSettings) {
     const value = parseFloat(settings.playbackSpeed || '1.0');
     return value > 0 ? value : 1;
   }
@@ -634,10 +650,8 @@ class MixEngine {
    * En lecture aléatoire, elle ne l'est pas : le tirage n'a lieu qu'au moment
    * de l'enchaînement. Préparer un morceau au hasard reviendrait à en imposer
    * un, et la répétition d'un titre unique ne s'enchaîne pas avec elle-même.
-   *
-   * @returns {object|null}
    */
-  _predictableNextTrack() {
+  _predictableNextTrack(): Track | null {
     const queue = this.queue;
     if (queue.repeatMode === 1) return null; // répétition du morceau
     if (queue.isShuffling) return null;
@@ -649,7 +663,7 @@ class MixEngine {
   }
 
   /** Ouvre le décodeur du morceau suivant, sans encore le verser dans le bus. */
-  _prepareNext(settings) {
+  _prepareNext(settings: GuildSettings) {
     const next = this._predictableNextTrack();
     if (!next) return;
 
@@ -691,7 +705,7 @@ class MixEngine {
   }
 
   /** Verse le morceau suivant dans le bus et croise les deux gains. */
-  _startFade(settings, fadeDuration) {
+  _startFade(settings: GuildSettings, fadeDuration: number) {
     const outgoing = this._source;
     const incoming = this._incoming;
     if (!outgoing || !incoming) return;
@@ -710,7 +724,7 @@ class MixEngine {
       incoming.sweepFilter('ouvre');
     }
 
-    this.bus.add(incoming);
+    this.bus!.add(incoming);
     log.info(
       `[MixEngine] Crossfade of ${Math.round(fadeDuration / 1000)}s: ` +
         `« ${outgoing.track?.title} » → « ${incoming.track?.title} ».`,
@@ -719,9 +733,8 @@ class MixEngine {
 
   /**
    * Une source vient d'être épuisée par le bus.
-   * @param {MixSource} source
    */
-  _onSourceExhausted(source) {
+  _onSourceExhausted(source: MixSource) {
     if (source !== this._source || this._stopped) return;
 
     // Aucun fondu n'a eu lieu — effet mix désactivé, ou durée inconnue —
@@ -729,7 +742,7 @@ class MixEngine {
     // suivante, donc sans blanc.
     if (this._incoming && !this._fadeStarted) {
       this._incoming.setGain(1);
-      this.bus.add(this._incoming);
+      this.bus!.add(this._incoming);
     }
 
     const track = this.queue.currentTrack;
@@ -753,9 +766,9 @@ class MixEngine {
    * produit : historique, événement `playerFinish`, modes de répétition et
    * appel du titre suivant suivent leur cours habituel.
    *
-   * @param {object} piste - Morceau qui s'achève
+   * @param piste - Morceau qui s'achève
    */
-  _finishTrack(track) {
+  _finishTrack(track: Track | null) {
     const dispatcher = this.queue.dispatcher;
     if (!dispatcher) return;
 
@@ -763,9 +776,9 @@ class MixEngine {
     const generation = this._generation;
 
     try {
-      dispatcher.emit('finish', this.resource);
+      dispatcher.emit('finish', this.resource as unknown as DispatcherResource);
     } catch (err) {
-      log.error('[MixEngine] Error during the crossfade:', err.message);
+      log.error('[MixEngine] Error during the crossfade:', (err as Error).message);
     }
 
     // Personne n'a réclamé de nouveau morceau : la file est allée au bout.
@@ -776,10 +789,8 @@ class MixEngine {
 
   /**
    * Signale l'échec d'un morceau, pour que la file ne reste pas bloquée.
-   * @param {object} piste
-   * @param {Error} erreur
    */
-  _failTrack(track, error) {
+  _failTrack(track: Track, error: Error) {
     try {
       this.queue.emit(GuildQueueEvent.PlayerError, this.queue, error, track);
     } catch (e) {}
@@ -798,7 +809,7 @@ class MixEngine {
   /** Fait du morceau superposé le morceau courant. */
   _promoteIncoming() {
     if (this._source) {
-      this.bus.remove(this._source);
+      this.bus!.remove(this._source);
       this._source.stop();
     }
 
@@ -814,8 +825,8 @@ class MixEngine {
         this._source.setGain(1);
         this._source.cutFilter();
       }
-      if (!this.bus.contains(this._source)) {
-        this.bus.add(this._source);
+      if (!this.bus!.contains(this._source)) {
+        this.bus!.add(this._source);
       }
     }
   }
@@ -853,24 +864,22 @@ class MixEngine {
    * `queue.currentTrack` lit cette métadonnée : c'est par elle que tout le
    * reste du bot — tableau de bord, commandes, sauvegarde d'état — sait ce
    * qui joue.
-   *
-   * @param {object|null} piste
    */
-  _setCurrentTrack(track) {
+  _setCurrentTrack(track: Track | null) {
     if (this.resource) this.resource.metadata = track || null;
 
     // `queue.currentTrack` retombe sur `__current` dès que la ressource
     // disparaît — au départ d'un salon vide, par exemple. Le tenir à jour
     // ici évite que la piste figée s'évapore avec le bus.
-    this.queue.__current = track || null;
+    this.queue['__current'] = track || null;
   }
 
   /** Émet le signal de démarrage attendu par discord-player. */
   _signalStart() {
     try {
-      this.queue.dispatcher?.emit('start', this.resource);
+      this.queue.dispatcher?.emit('start', this.resource as unknown as DispatcherResource);
     } catch (err) {
-      log.error('[MixEngine] Error announcing the start:', err.message);
+      log.error('[MixEngine] Error announcing the start:', (err as Error).message);
     }
   }
 
@@ -878,19 +887,18 @@ class MixEngine {
 
   /**
    * Volume de diffusion.
-   * @param {number} pourcent - 0 à 100
-   * @returns {boolean}
+   * @param pourcent - 0 à 100
    */
-  setVolume(percent) {
+  setVolume(percent: number): boolean {
     if (!this.active) return false;
     const clamp = Math.max(0, Math.min(100, Number(percent) || 0));
     this._volume = clamp;
-    this.bus.setMasterGain(clamp / 100);
+    this.bus!.setMasterGain(clamp / 100);
     return true;
   }
 
   /** @returns {number} Volume courant, 0 à 100 */
-  get volume() {
+  get volume(): number {
     return this._volume;
   }
 
@@ -899,13 +907,10 @@ class MixEngine {
    *
    * Le bus n'est pas touché : c'est le lecteur qui cesse de venir y puiser.
    * Rien n'est donc perdu, et la reprise repart sur l'échantillon suivant.
-   *
-   * @param {boolean} enPause
-   * @returns {boolean}
    */
-  setPaused(paused) {
+  setPaused(paused: boolean): boolean {
     if (!this.active) return false;
-    return paused ? this.player.pause(true) : this.player.unpause();
+    return paused ? this.player!.pause(true) : this.player!.unpause();
   }
 
   /**
@@ -914,16 +919,14 @@ class MixEngine {
    * L'auto-pause du lecteur — une connexion momentanément indisponible — n'en
    * est pas une : la lecture reprendra d'elle-même, et l'afficher comme une
    * pause ferait clignoter le tableau de bord à chaque reconnexion.
-   *
-   * @returns {boolean}
    */
-  paused() {
+  paused(): boolean {
     if (!this.active) return false;
-    return this.player.state.status === AudioPlayerStatus.Paused;
+    return this.player!.state.status === AudioPlayerStatus.Paused;
   }
 
   /** @returns {boolean} */
-  playing() {
+  playing(): boolean {
     if (!this.active) return false;
     return !!this._source && !this.paused();
   }
@@ -940,10 +943,8 @@ class MixEngine {
    * seulement eux, les trames muettes d'un creux d'alimentation n'y entrant
    * pas. L'écart avec le nombre de trames fabriquées donne exactement ce qui
    * attend encore dans la chaîne.
-   *
-   * @returns {number}
    */
-  _chainLeadMs() {
+  _chainLeadMs(): number {
     if (!this.bus || !this.resource) return 0;
     const emitted = Math.round((this.resource.playbackDuration || 0) / FRAME_DURATION_MS);
     return Math.max(0, this.bus.framesProduced - emitted) * FRAME_DURATION_MS;
@@ -960,10 +961,8 @@ class MixEngine {
    * Elle reste comptée en échantillons, donc sans dérive — à la différence
    * d'une estimation fondée sur l'horloge murale, qui ignore les pauses et le
    * temps de démarrage du décodeur.
-   *
-   * @returns {number}
    */
-  positionMs() {
+  positionMs(): number {
     const source = this._source;
     if (!source) return 0;
 
@@ -987,14 +986,12 @@ class MixEngine {
    * la durée du fondu. La diffusion personnelle a l'information sous la main,
    * ses deux éléments audio étant dans le navigateur ; en diffusion commune,
    * elle ne peut venir que d'ici.
-   *
-   * @returns {{sortante: object, entrante: object}|null}
    */
-  fadeState() {
+  fadeState(): { outgoing: FadeSide; incoming: FadeSide } | null {
     if (!this.isCrossfading || !this._source) return null;
 
     const lead = this._chainLeadMs();
-    const describe = (source) => {
+    const describe = (source: MixSource): FadeSide => {
       const position = Math.max(source.startMs, source.positionMs - lead * source.speed);
       const duration = trackDurationMs(source.track);
       return {
@@ -1006,7 +1003,7 @@ class MixEngine {
       };
     };
 
-    return { outgoing: describe(this._source), incoming: describe(this._incoming) };
+    return { outgoing: describe(this._source), incoming: describe(this._incoming!) };
   }
 
   /**
@@ -1015,10 +1012,8 @@ class MixEngine {
    * Sert de multiplicateur de durée au tableau de bord : le décodeur ayant
    * déjà étiré le son, une seconde diffusée ne vaut plus une seconde du
    * morceau d'origine.
-   *
-   * @returns {number}
    */
-  get speed() {
+  get speed(): number {
     if (this._source) return this._source.speed;
     try {
       return this._speed(database.getSettings(this.guildId));
@@ -1028,4 +1023,4 @@ class MixEngine {
   }
 }
 
-module.exports = MixEngine;
+export default MixEngine;

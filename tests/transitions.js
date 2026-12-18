@@ -46,7 +46,7 @@ fs.mkdirSync(path.join(SANDBOX, 'data'), { recursive: true });
 const CWD = process.cwd();
 process.chdir(SANDBOX);
 
-const transitions = require(path.join(ROOT, 'src', 'audio', 'transitions.js'));
+const transitions = require(path.join(ROOT, 'src', 'audio', 'transitions.ts'));
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 
 let failed = 0;
@@ -281,7 +281,7 @@ console.log("\nCe que l'épuisement essaie, et dans quel ordre\n");
 
 {
   const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
-  const EVENTS = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PlayerEvents.js'), 'utf8');
+  const EVENTS = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PlayerEvents.ts'), 'utf8');
 
   /*
    * Les deux moteurs de lecture n'ont rien en commun : la file virtuelle du
@@ -343,7 +343,7 @@ console.log("\nCe qui ne descend pas jusqu'au lecteur\n");
 
 {
   const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.js'), 'utf8');
-  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+  const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
   check(
     "la playlist est coupée à l'aiguillage avant d'être servie",
@@ -381,7 +381,7 @@ console.log("\nCe que l'interface en montre, et interdit\n");
   check(
     'client et serveur emploient le même préfixe',
     /const PREFIX = 'transition:';/.test(CLIENT) &&
-      /const PREFIX = 'transition:';/.test(fs.readFileSync(path.join(ROOT, 'src', 'audio', 'transitions.js'), 'utf8')),
+      /const PREFIX = 'transition:';/.test(fs.readFileSync(path.join(ROOT, 'src', 'audio', 'transitions.ts'), 'utf8')),
   );
 
   check(
@@ -897,7 +897,7 @@ console.log('\nCe que le fondu a déjà entamé de la destination\n');
 {
   // De bout en bout : un aiguillage au milieu d'une file, et ce qui le suit
   // doit survivre à la bascule qu'il déclenche.
-  const channelQueue = require(path.join(ROOT, 'src', 'audio', 'channelQueue.js'));
+  const channelQueue = require(path.join(ROOT, 'src', 'audio', 'channelQueue.ts'));
   const G = 'guilde_fondu';
 
   database.setLastVoiceChannel(G, 'salon');

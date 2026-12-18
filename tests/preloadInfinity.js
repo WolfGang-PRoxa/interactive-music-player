@@ -32,12 +32,13 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { stripTypes } = require('./support/stripTypes');
 
 const ROOT = path.join(__dirname, '..');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 const SETTINGS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'settingsModal.js'), 'utf8');
-const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.js'), 'utf8');
+const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
 let failed = 0;
 let passed = 0;
@@ -235,7 +236,7 @@ vm.createContext(limitSandbox);
 {
   const start = PRELOAD.indexOf('function preloadLimit(');
   const end = PRELOAD.indexOf('\n}', start) + 2;
-  vm.runInContext(PRELOAD.slice(start, end), limitSandbox);
+  vm.runInContext(stripTypes(PRELOAD.slice(start, end)), limitSandbox);
 }
 const limit = limitSandbox.preloadLimit;
 
@@ -264,9 +265,9 @@ const upcomingSandbox = { console, Math };
 upcomingSandbox.globalThis = upcomingSandbox;
 vm.createContext(upcomingSandbox);
 {
-  const start = PRELOAD.indexOf('function upcomingTracks(');
+  const start = PRELOAD.indexOf('function upcomingTracks');
   const end = PRELOAD.indexOf('\n}', start) + 2;
-  vm.runInContext(PRELOAD.slice(start, end), upcomingSandbox);
+  vm.runInContext(stripTypes(PRELOAD.slice(start, end)), upcomingSandbox);
 }
 const upcoming = upcomingSandbox.upcomingTracks;
 

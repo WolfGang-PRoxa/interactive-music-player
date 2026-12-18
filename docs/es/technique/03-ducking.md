@@ -30,8 +30,8 @@ con el identificador del usuario.
 
 Dos clases se reparten el trabajo:
 
-- [`DuckingManager`](../../../src/audio/DuckingManager.js) — *cuándo* atenuar;
-- [`VolumeController`](../../../src/audio/VolumeController.js) — *cómo* hacer variar el volumen.
+- [`DuckingManager`](../../../src/audio/DuckingManager.ts) — *cuándo* atenuar;
+- [`VolumeController`](../../../src/audio/VolumeController.ts) — *cómo* hacer variar el volumen.
 
 Existe una instancia de cada una **por servidor**, almacenada en
 `client.duckingManagers` (un `Map` indexado por `guildId`).

@@ -12,17 +12,21 @@
  * suivant disponible instantanément au moment d'amorcer un fondu enchaîné.
  */
 
-const fs = require('fs');
-const crypto = require('crypto');
-const preloadManager = require('../PreloadManager');
-const log = require('../../utils/logger').default;
+import fs from 'fs';
+import crypto from 'crypto';
+import preloadManager from '../PreloadManager';
+import log from '../../utils/logger';
+import type { Track } from 'discord-player';
+import type { Readable } from 'stream';
+
+/** Ce que rend un extracteur : URL nue, objet portant une `url`, flux, ou objet enveloppant un flux. */
+type ExtractorOutput =
+  string | Readable | { url?: unknown; pipe?: unknown; stream?: Readable } | false | null | undefined;
 
 /**
  * Une chaîne désigne-t-elle une adresse réseau ?
- * @param {string} valeur
- * @returns {boolean}
  */
-function isUrl(value) {
+function isUrl(value: unknown): value is string {
   return typeof value === 'string' && /^https?:\/\//i.test(value);
 }
 
@@ -31,18 +35,18 @@ function isUrl(value) {
  *
  * Les extracteurs ne s'accordent pas sur un type de retour : URL nue, objet
  * portant une `url`, flux lisible, ou objet enveloppant un flux.
- *
- * @param {*} raw
- * @returns {{ input: string, stream: import('stream').Readable|null }|null}
  */
-function normalizeExtractorOutput(raw) {
+function normalizeExtractorOutput(
+  raw: ExtractorOutput,
+): { input: string; stream: import('stream').Readable | null } | null {
   if (!raw) return null;
 
   if (isUrl(raw)) return { input: raw, stream: null };
-  if (isUrl(raw?.url)) return { input: raw.url, stream: null };
+  const wrapped = raw as { url?: unknown; pipe?: unknown; stream?: Readable };
+  if (isUrl(wrapped?.url)) return { input: wrapped.url, stream: null };
 
-  if (typeof raw?.pipe === 'function') return { input: 'pipe:0', stream: raw };
-  if (typeof raw?.stream?.pipe === 'function') return { input: 'pipe:0', stream: raw.stream };
+  if (typeof wrapped?.pipe === 'function') return { input: 'pipe:0', stream: raw as Readable };
+  if (typeof wrapped?.stream?.pipe === 'function') return { input: 'pipe:0', stream: wrapped.stream! };
 
   return null;
 }
@@ -54,11 +58,8 @@ function normalizeExtractorOutput(raw) {
  * fichier dans son `url` ; une piste distante peut avoir été mise en cache par
  * le préchargement. Dans les deux cas, FFmpeg lira le disque, ce qui rend le
  * démarrage immédiat et le repositionnement exact.
- *
- * @param {object} piste
- * @returns {string|null}
  */
-function localPath(track) {
+function localPath(track: Track): string | null {
   try {
     const cache = preloadManager.getCachedPath(track);
     if (cache) return cache;
@@ -79,12 +80,11 @@ function localPath(track) {
  * Le contexte d'extraction est fourni explicitement : plusieurs extracteurs le
  * lisent pour éviter de se rappeler eux-mêmes en boucle, et son absence les
  * fait échouer. C'est le même échafaudage que celui du préchargement.
- *
- * @param {object} piste
- * @param {import('discord-player').Player} player
- * @returns {Promise<{ input: string, stream: import('stream').Readable|null }|null>}
  */
-async function viaExtractors(track, player) {
+async function viaExtractors(
+  track: Track,
+  player: import('discord-player').Player,
+): Promise<{ input: string; stream: import('stream').Readable | null } | null> {
   if (!player?.extractors) return null;
 
   const attempt = async () => {
@@ -98,7 +98,7 @@ async function viaExtractors(track, player) {
       });
       return normalizeExtractorOutput(result?.result);
     } catch (err) {
-      log.error(`[MixInput] Extraction failed for ${track?.title}:`, err.message);
+      log.error(`[MixInput] Extraction failed for ${track?.title}:`, (err as Error).message);
       return null;
     }
   };
@@ -124,12 +124,12 @@ async function viaExtractors(track, player) {
 /**
  * Ramène une piste à une entrée que FFmpeg saura décoder.
  *
- * @param {object} piste
- * @param {import('discord-player').Player} player
- * @returns {Promise<{ input: string, stream: import('stream').Readable|null, local: boolean }>}
- * @throws {Error} Si aucune entrée n'a pu être obtenue.
+ * @throws Si aucune entrée n'a pu être obtenue.
  */
-async function resolveInput(track, player) {
+async function resolveInput(
+  track: Track,
+  player: import('discord-player').Player,
+): Promise<{ input: string; stream: import('stream').Readable | null; local: boolean }> {
   const local = localPath(track);
   if (local) return { input: local, stream: null, local: true };
 
@@ -143,4 +143,4 @@ async function resolveInput(track, player) {
   throw new Error(`No usable audio input for « ${track?.title || '?'} »`);
 }
 
-module.exports = { resolveInput, isUrl };
+export { resolveInput, isUrl };

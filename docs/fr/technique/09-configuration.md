@@ -117,7 +117,7 @@ colors: { … },   // couleurs des encadrés Discord
 
 `fadeStepInterval` est la seule constante non exposée à l'utilisateur : elle
 détermine la granularité des fondus de
-[`VolumeController`](../../../src/audio/VolumeController.js).
+[`VolumeController`](../../../src/audio/VolumeController.ts).
 
 `presence.enabled` à `false` rend au bot son ancien comportement : il reste
 connecté en permanence, salon vide ou non. Voir
@@ -188,11 +188,11 @@ chaque lecture.
 retour, là où une file unique par serveur suivait le bot partout. C'est aussi
 le seul endroit où un aiguillage peut attendre son tour : il a besoin d'une
 liste rangée pour désigner une position, ce que le lecteur ne lui offrait pas.
-Voir [`channelQueue`](../../../src/audio/channelQueue.js).
+Voir [`channelQueue`](../../../src/audio/channelQueue.ts).
 
 Les deux dernières clés sont **héritées**, et restent à `null` : elles
 portaient la file mise de côté avant le rangement par salon.
-[`channelQueue`](../../../src/audio/channelQueue.js) les relit une fois pour
+[`channelQueue`](../../../src/audio/channelQueue.ts) les relit une fois pour
 reverser ce qu'une version antérieure y avait laissé, puis les efface. Tout
 passe désormais par [`setAsideQueue`](../../../src/utils/setAsideQueue.ts) :
 une simple liste de pistes, dans laquelle rien n'est « courant » puisque rien
@@ -232,7 +232,7 @@ côté vide laisse la lecture s'arrêter, comme auparavant.
 
 Le sous-objet `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) est réglé depuis le tableau de bord mais **consommé côté
-serveur** par [`PreloadManager.js`](../../../src/audio/PreloadManager.js) : la
+serveur** par [`PreloadManager.js`](../../../src/audio/PreloadManager.ts) : la
 valeur doit donc vivre ici, et non dans le seul `localStorage` du navigateur.
 
 Les trois compteurs vont de 0 à 5, plus un dernier cran qui ne compte plus et

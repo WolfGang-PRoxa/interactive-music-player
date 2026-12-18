@@ -42,8 +42,9 @@
  * la « file mise de côté », désormais obtenu sans second stockage.
  */
 
-const database = require('../database/Database').default;
-const transitions = require('./transitions');
+import database from '../database/Database';
+import * as transitions from './transitions';
+import type { GuildSettings, ListEntry, TrackLike } from '../types/data';
 
 /**
  * Clé de rangement quand aucun salon n'a jamais été fréquenté.
@@ -60,16 +61,13 @@ const NO_CHANNEL = '__no_channel__';
  * Le dernier fréquenté à défaut du courant : c'est ce qui permet au tableau de
  * bord de continuer à montrer une file quand le bot a quitté son salon, plutôt
  * que de la faire disparaître sous les yeux de l'utilisateur.
- *
- * @param {object} settings
- * @returns {string}
  */
-function keyOf(settings) {
+function keyOf(settings: GuildSettings): string {
   return (settings && settings.lastVoiceChannelId) || NO_CHANNEL;
 }
 
 /** Toutes les files rangées d'un serveur, sous une forme sûre à lire. */
-function allOf(settings) {
+function allOf(settings: GuildSettings | null | undefined): Record<string, ListEntry[]> {
   const stored = settings && settings.channelQueues;
   return stored && typeof stored === 'object' ? stored : {};
 }
@@ -81,18 +79,15 @@ function allOf(settings) {
  * deux clés selon le mode de diffusion — et l'écriture effaçait l'autre, si
  * bien qu'il n'y en avait jamais qu'une de vivante. Les deux sont donc lues
  * indifféremment, et la première non vide fait foi.
- *
- * @param {object} settings
- * @returns {object[]}
  */
-function legacy(settings) {
+function legacy(settings: GuildSettings): ListEntry[] {
   const forms = [settings.queueBackupEveryone, settings.queueBackupPersonal];
   for (const backup of forms) {
     if (!backup) continue;
     if (Array.isArray(backup.tracks) && backup.tracks.length) return backup.tracks.filter(Boolean);
     // `pistes` : du temps où ce module portait des noms français.
     if (Array.isArray(backup.pistes) && backup.pistes.length) return backup.pistes.filter(Boolean);
-    const flat = [backup.virtualCurrentTrack, ...(backup.virtualTracks || [])].filter(Boolean);
+    const flat = [backup.virtualCurrentTrack, ...(backup.virtualTracks || [])].filter((t): t is ListEntry => !!t);
     if (flat.length) return flat;
   }
   return [];
@@ -101,11 +96,9 @@ function legacy(settings) {
 /**
  * La file rangée d'un salon, aiguillages compris.
  *
- * @param {object} settings
- * @param {string} [channelId] - Par défaut, le salon en jeu.
- * @returns {object[]}
+ * @param channelId - Par défaut, le salon en jeu.
  */
-function read(settings, channelId) {
+function read(settings: GuildSettings | null | undefined, channelId?: string): ListEntry[] {
   if (!settings) return [];
   const key = channelId || keyOf(settings);
 
@@ -124,12 +117,9 @@ function read(settings, channelId) {
 /**
  * Écrit la file rangée d'un salon.
  *
- * @param {string} guildId
- * @param {object[]} tracks
- * @param {object} [settings] - Réglages déjà lus, s'ils sont sous la main.
- * @param {string} [channelId]
+ * @param settings - Réglages déjà lus, s'ils sont sous la main.
  */
-function write(guildId, tracks, settings = null, channelId) {
+function write(guildId: string, tracks: ListEntry[], settings: GuildSettings | null = null, channelId?: string) {
   const effective = settings || database.getSettings(guildId);
   const key = channelId || keyOf(effective);
   const cleaned = (tracks || []).filter(Boolean);
@@ -155,11 +145,9 @@ function write(guildId, tracks, settings = null, channelId) {
  * son premier aiguillage. Photographier le lecteur seul effacerait aiguillages
  * et titres suivants, qui ne lui ont jamais été confiés.
  *
- * @param {string} guildId
- * @param {object[]} live - La file telle que le lecteur la porte.
- * @param {object} settings
+ * @param live - La file telle que le lecteur la porte.
  */
-function mirror(guildId, live, settings) {
+function mirror(guildId: string, live: ListEntry[], settings: GuildSettings) {
   // Une playlist occupe le lecteur : ce qu'il porte n'est pas la file, et la
   // recopier l'écraserait par des titres qui ne sont pas les siens.
   const source = settings.activePlaybackSource || 'queue';
@@ -179,7 +167,7 @@ function mirror(guildId, live, settings) {
 }
 
 /** Deux listes portent-elles les mêmes éléments, dans le même ordre ? */
-function sameList(a, b) {
+function sameList(a: TrackLike[], b: TrackLike[]) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
     if ((a[i] && a[i].url) !== (b[i] && b[i].url)) return false;
@@ -189,19 +177,9 @@ function sameList(a, b) {
 
 /**
  * Ce que le lecteur doit recevoir de la file : jusqu'au premier aiguillage.
- *
- * @param {object} settings
- * @returns {object[]}
  */
-function playable(settings) {
+function playable(settings: GuildSettings): ListEntry[] {
   return transitions.upTo(read(settings), 0).tracks;
 }
 
-module.exports = {
-  NO_CHANNEL,
-  keyOf,
-  read,
-  write,
-  mirror,
-  playable,
-};
+export { NO_CHANNEL, keyOf, read, write, mirror, playable };

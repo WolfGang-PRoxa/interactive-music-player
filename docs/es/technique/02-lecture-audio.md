@@ -82,7 +82,7 @@ tipo DJ.
 ## Fundidos y encadenamientos
 
 Tres mecanismos distintos actúan sobre el volumen, todos mediante
-[`VolumeController`](../../../src/audio/VolumeController.js) cuando está
+[`VolumeController`](../../../src/audio/VolumeController.ts) cuando está
 disponible.
 
 ### Fundido de entrada
@@ -135,12 +135,12 @@ pista B ──► FFmpeg ──► PCM ──┘   (suma,      (permanente)
 
 | Módulo | Función |
 |---|---|
-| [`format.js`](../../../src/audio/mix/format.js) | Formato de intercambio: PCM s16le, 48 kHz, estéreo, tramas de 20 ms |
-| [`input.js`](../../../src/audio/mix/input.js) | Reduce una pista a una entrada FFmpeg (caché, archivo local, extractor) |
-| [`MixSource.js`](../../../src/audio/mix/MixSource.js) | Una canción decodificada: búfer, envolvente de ganancia, barrido de filtro |
-| [`MixBus.js`](../../../src/audio/mix/MixBus.js) | El flujo permanente: suma las fuentes trama a trama |
-| [`MixEngine.js`](../../../src/audio/mix/MixEngine.js) | Orquestación por servidor, gobierno de la cola de discord-player |
-| [`playerBridge.js`](../../../src/audio/mix/playerBridge.js) | Envuelve los métodos de `GuildQueuePlayerNode` para encaminarlos hacia el bus |
+| [`format.js`](../../../src/audio/mix/format.ts) | Formato de intercambio: PCM s16le, 48 kHz, estéreo, tramas de 20 ms |
+| [`input.js`](../../../src/audio/mix/input.ts) | Reduce una pista a una entrada FFmpeg (caché, archivo local, extractor) |
+| [`MixSource.js`](../../../src/audio/mix/MixSource.ts) | Una canción decodificada: búfer, envolvente de ganancia, barrido de filtro |
+| [`MixBus.js`](../../../src/audio/mix/MixBus.ts) | El flujo permanente: suma las fuentes trama a trama |
+| [`MixEngine.js`](../../../src/audio/mix/MixEngine.ts) | Orquestación por servidor, gobierno de la cola de discord-player |
+| [`playerBridge.js`](../../../src/audio/mix/playerBridge.ts) | Envuelve los métodos de `GuildQueuePlayerNode` para encaminarlos hacia el bus |
 
 **Reloj.** El bus solo produce una trama cuando el reproductor de voz se la
 reclama, es decir cada 20 ms. Todas las fuentes avanzan, pues, el mismo número
@@ -178,7 +178,7 @@ difusión personal, donde el sonido sale del navegador, nunca monta un bus.
 
 ## Precarga
 
-[`PreloadManager`](../../../src/audio/PreloadManager.js) descarga y transcodifica
+[`PreloadManager`](../../../src/audio/PreloadManager.ts) descarga y transcodifica
 por adelantado las pistas remotas a MP3 en `data/cache/`, por tres razones:
 arranque instantáneo, resistencia a los cortes de red, y alimentación del
 reproductor de audio del navegador en modo personal.
@@ -294,7 +294,7 @@ no tire cien veces más rápido de lo que consume. Pero aquí no escuchamos,
 archivamos — y FFmpeg, que abre una única petición y la mantiene abierta de
 principio a fin, cae justo en ese caso.
 
-[`rangeStream.js`](../../../src/audio/rangeStream.js) vuelve a pedir la misma
+[`rangeStream.js`](../../../src/audio/rangeStream.ts) vuelve a pedir la misma
 dirección trozo a trozo, con una cabecera `Range`, y recose las respuestas en un
 flujo único. Ninguna petición permanece abierta el tiempo suficiente para ser
 limitada, y FFmpeg recibe el conjunto por su entrada estándar sin saber de dónde
@@ -379,14 +379,14 @@ El LUFS (EBU R128) mide la sonoridad *percibida*, no la amplitud: dos archivos
 con el mismo LUFS se oyen al mismo nivel, sea cual sea su dinámica. Tres módulos
 se reparten el asunto, y la separación importa.
 
-[`loudness.js`](../../../src/audio/loudness.js) solo hace la conversión: no
+[`loudness.js`](../../../src/audio/loudness.ts) solo hace la conversión: no
 conoce ni FFmpeg ni la cadena de audio. Una pista lleva una **medida**
 (`measured`, `peak`) y, eventualmente, un **objetivo** (`target`); la ganancia
 en decibelios es su diferencia, acotada. Sin medida la ganancia es nula — un
 objetivo por sí solo no significa nada, y corregir a ojo sería peor que no hacer
 nada.
 
-[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.js) produce la medida
+[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.ts) produce la medida
 lanzando `ffmpeg -af loudnorm=print_format=json` sobre el archivo — la caché de
 precarga si existe, el archivo del disco si no. Un análisis a la vez: la
 decodificación de la reproducción pasa antes. El resultado se escribe en la base
@@ -396,7 +396,7 @@ de una precarga que nadie ha pedido.
 
 La aplicación difiere según la cadena de audio:
 
-- **Bus de mezcla** — [`MixSource`](../../../src/audio/mix/MixSource.js) lleva
+- **Bus de mezcla** — [`MixSource`](../../../src/audio/mix/MixSource.ts) lleva
   un `levelGain` separado de la envolvente de fundido. Separado, porque puede
   superar 1 cuando la envolvente no puede, y porque describe otra cosa: la
   envolvente dice dónde está un fundido, la ganancia de nivel dice a qué nivel
@@ -420,7 +420,7 @@ tenía.
 
 ## Archivos locales
 
-[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.js) proporciona el escaneo
+[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.ts) proporciona el escaneo
 de carpetas usado por el comando `/playlist`: recorrido recursivo, filtrado sobre
 `config.supportedExtensions`, orden por nombre, mezcla Fisher-Yates opcional.
 

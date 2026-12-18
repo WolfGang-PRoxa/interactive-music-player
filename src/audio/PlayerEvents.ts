@@ -1,11 +1,14 @@
-const { Track } = require('discord-player');
-const database = require('../database/Database').default;
-const playbackStateManager = require('../database/PlaybackStateManager').default;
-const embeds = require('../utils/embeds').default;
-const webServer = require('../web/WebServer');
-const { activeEngine } = require('./mix');
-const { applySpeed } = require('./playbackSettings');
-const log = require('../utils/logger').default;
+import { Track } from 'discord-player';
+import type { GuildQueue, Player } from 'discord-player';
+import type { Client } from 'discord.js';
+import type { StoredTrack } from '../types/data';
+import database from '../database/Database';
+import playbackStateManager from '../database/PlaybackStateManager';
+import embeds from '../utils/embeds';
+import webServer from '../web/WebServer';
+import { activeEngine } from './mix';
+import { applySpeed } from './playbackSettings';
+import log from '../utils/logger';
 
 /** Délai au-delà duquel on cesse d'attendre le rattrapage du seeker PCM. */
 const MAX_SEEK_CATCH_UP_MS = 8000;
@@ -23,7 +26,7 @@ const MAX_SEEK_CATCH_UP_MS = 8000;
 const DSP_SETUP_DELAY_MS = 100;
 
 /** Petite pause utilitaire. */
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Attend que le repositionnement demandé soit réellement atteint.
@@ -37,18 +40,15 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Le transformateur remet sa cible à `null` une fois celle-ci atteinte : c'est
  * le signal qu'on guette. En l'absence de transformateur, `seek()` a reconstruit
  * le flux de façon synchrone et il n'y a rien à attendre.
- *
- * @param {import('discord-player').GuildQueue} queue
- * @returns {Promise<void>}
  */
-function awaitSeekCatchUp(queue) {
+function awaitSeekCatchUp(queue: import('discord-player').GuildQueue): Promise<void> {
   const seeker = queue?.filters?.seeker;
-  if (!seeker || seeker.seekTarget === null) return Promise.resolve();
+  if (!seeker || seeker['seekTarget'] === null) return Promise.resolve();
 
   return new Promise((resolve) => {
     const deadline = Date.now() + MAX_SEEK_CATCH_UP_MS;
     const pollTimer = setInterval(() => {
-      const stillSeeking = queue?.filters?.seeker === seeker && seeker.seekTarget !== null;
+      const stillSeeking = queue?.filters?.seeker === seeker && seeker['seekTarget'] !== null;
       if (!stillSeeking) {
         clearInterval(pollTimer);
         resolve();
@@ -65,7 +65,7 @@ function awaitSeekCatchUp(queue) {
   });
 }
 
-function clearTransition(queue) {
+function clearTransition(queue: GuildQueue | null | undefined) {
   if (!queue) return;
   if (queue.transitionTimeout) {
     clearTimeout(queue.transitionTimeout);
@@ -74,7 +74,7 @@ function clearTransition(queue) {
   queue.isPendingTransition = false;
 }
 
-function registerPlayerEvents(player, client) {
+function registerPlayerEvents(player: Player, client: Client) {
   // --- Player Events ---
 
   player.events.on('playerStart', (queue, track) => {
@@ -102,17 +102,18 @@ function registerPlayerEvents(player, client) {
           queue.tracks.clear();
           if (subsequentTracks.length > 0) {
             const resolvedTracks = subsequentTracks.map((t) => {
+              const stored = t as StoredTrack;
               const trk = new Track(player, {
-                title: t.title,
-                author: t.author || 'Inconnu',
-                duration: t.duration || '0:00',
-                thumbnail: t.thumbnail || null,
-                url: t.url,
-                queryType: t.queryType || 'youtube',
-                raw: t.raw || {},
-              });
-              if (t.extractorName) {
-                trk.extractor = player.extractors.store.get(t.extractorName) || null;
+                title: stored.title,
+                author: stored.author || 'Inconnu',
+                duration: stored.duration || '0:00',
+                thumbnail: stored.thumbnail || null,
+                url: stored.url,
+                queryType: stored.queryType || 'youtube',
+                raw: stored.raw || {},
+              } as ConstructorParameters<typeof Track>[1]);
+              if (stored.extractorName) {
+                trk.extractor = player.extractors.store.get(stored.extractorName) || null;
               }
               return trk;
             });
@@ -130,7 +131,7 @@ function registerPlayerEvents(player, client) {
       try {
         queue.node.setPaused(true);
       } catch (err) {
-        log.error('[Player] Automatic pause error:', err.message);
+        log.error('[Player] Automatic pause error:', (err as Error).message);
       }
     }
 
@@ -181,7 +182,7 @@ function registerPlayerEvents(player, client) {
           // Retirer de la file d'attente la piste actuelle si elle y est présente par erreur (doublon de transition)
           if (queue.currentTrack) {
             try {
-              const duplicate = queue.tracks.toArray().find((t) => t.url === queue.currentTrack.url);
+              const duplicate = queue.tracks.toArray().find((t) => t.url === queue.currentTrack!.url);
               if (duplicate) {
                 queue.node.remove(duplicate);
                 log.info('[Player] Current track cleaned out of the pending queue after the seek.');
@@ -210,7 +211,7 @@ function registerPlayerEvents(player, client) {
             log.info(`[Player] Volume restored to ${settings.baseVolume}% after the transition.`);
           }
         } catch (seekErr) {
-          log.error('[Player] Transition restore error in playerStart:', seekErr.message);
+          log.error('[Player] Transition restore error in playerStart:', (seekErr as Error).message);
           queue.transitioningToEveryone = false;
           queue.transitionTargetProgress = 0;
           queue.restorePaused = false;
@@ -230,7 +231,7 @@ function registerPlayerEvents(player, client) {
         applySpeed(queue, settings.playbackSpeed);
       }
     } catch (speedErr) {
-      log.error('[Player] Error applying the speed at startup:', speedErr.message);
+      log.error('[Player] Error applying the speed at startup:', (speedErr as Error).message);
     }
 
     // Fondu d'entrée de l'effet Mix DJ, à chaque piste.
@@ -248,7 +249,7 @@ function registerPlayerEvents(player, client) {
     try {
       const settings = database.getSettings(guildId);
       const fadeinEnabled = !!settings.mixEnabled;
-      const fadeinDurationMs = (parseFloat(settings.mixDuration) || 5) * 1000;
+      const fadeinDurationMs = (parseFloat(String(settings.mixDuration)) || 5) * 1000;
 
       if (fadeinEnabled && !activeEngine(queue) && !queue.restorePaused && !queue.transitioningToEveryone) {
         if (queue.mixAppliedTrackId !== track.id) {
@@ -292,7 +293,7 @@ function registerPlayerEvents(player, client) {
         }
       }
     } catch (mixErr) {
-      log.error('[Player] Fade-in error in playerStart:', mixErr.message);
+      log.error('[Player] Fade-in error in playerStart:', (mixErr as Error).message);
     }
 
     // Notify Web UI
@@ -394,4 +395,4 @@ function registerPlayerEvents(player, client) {
   });
 }
 
-module.exports = { registerPlayerEvents };
+export { registerPlayerEvents };

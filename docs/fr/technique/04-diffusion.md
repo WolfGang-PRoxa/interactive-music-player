@@ -165,7 +165,7 @@ transitionTargetProgress = position en ms
 Le volume est maintenu à 0 pendant toute la manœuvre : sans cela, l'utilisateur
 entendrait le début de la piste avant le saut à la bonne position. Les drapeaux
 `restorePaused` et `transitioningToEveryone` sont consultés par
-[`VolumeController`](../../../src/audio/VolumeController.js) à sa construction et à
+[`VolumeController`](../../../src/audio/VolumeController.ts) à sa construction et à
 chaque changement de nœud, pour ne pas remonter le volume prématurément.
 
 ---
@@ -248,7 +248,7 @@ lecture reste figé, et le tableau de bord l'explique (voir plus bas).
 
 Le bot ne s'installe dans un salon vocal que s'il y a quelqu'un pour l'entendre.
 La règle est tenue par
-[`PresenceManager`](../../../src/audio/PresenceManager.js), et vaut pour les deux
+[`PresenceManager`](../../../src/audio/PresenceManager.ts), et vaut pour les deux
 modes de diffusion — en mode personnel, la connexion ne sert qu'à capter la
 parole pour le ducking, mais elle n'a pas davantage de raison d'être dans une
 pièce vide.

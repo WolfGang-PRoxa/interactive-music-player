@@ -316,7 +316,7 @@ async function processUploadedFile(
           webServer.broadcastState(currentGuildId);
           return;
         }
-        const presenceManager = require('../audio/PresenceManager');
+        const presenceManager = require('../audio/PresenceManager').default;
         if (!(await presenceManager.connectIfInhabited(queue, voiceChannel))) {
           // Salon désert : la piste attend dans la file, que le bot
           // lancera en arrivant.

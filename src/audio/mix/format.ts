@@ -48,10 +48,8 @@ const MAX_16 = 32767;
 
 /**
  * Durée d'un volume d'octets de PCM, en millisecondes.
- * @param {number} octets
- * @returns {number}
  */
-function bytesToMs(bytes) {
+function bytesToMs(bytes: number): number {
   return bytes / BYTES_PER_MS;
 }
 
@@ -61,16 +59,13 @@ function bytesToMs(bytes) {
  * L'alignement importe : un décalage d'un seul octet inverserait les octets de
  * poids fort et faible de tous les échantillons suivants, et le son se
  * changerait en bruit blanc.
- *
- * @param {number} ms
- * @returns {number}
  */
-function msToBytes(ms) {
+function msToBytes(ms: number): number {
   const raw = Math.round(ms * BYTES_PER_MS);
   return raw - (raw % (CHANNELS * BYTES_PER_SAMPLE));
 }
 
-module.exports = {
+export {
   SAMPLE_RATE,
   CHANNELS,
   BYTES_PER_SAMPLE,

@@ -364,7 +364,7 @@ would have broken the bot silently.
 
 ### The state now belongs to the project
 
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js) declares the 26
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts) declares the 26
 properties in a single `SCHEMA`, with their type and their initial value. The
 state lives in that object; the queue no longer owns it.
 

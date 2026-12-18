@@ -28,7 +28,8 @@
  * WebSocket et au tableau de bord.
  */
 
-const database = require('../database/Database').default;
+import database from '../database/Database';
+import type { GuildSettings } from '../types/data';
 
 /**
  * Bornes du curseur, en LUFS.
@@ -80,7 +81,7 @@ const GAIN_MAX_DB = 18;
 const CLIP_SPAN_DB = 12;
 
 /** Ramène une cible dans les bornes du curseur, arrondie au pas. */
-function clampTarget(value) {
+function clampTarget(value: unknown) {
   const number = Number(value);
   if (!Number.isFinite(number)) return DEFAULT_SYNC_TARGET;
   const stepped = Math.round(number / TARGET_STEP) * TARGET_STEP;
@@ -89,15 +90,13 @@ function clampTarget(value) {
 
 /**
  * Mesure enregistrée pour une piste, ou null si elle n'a jamais été analysée.
- * @param {string} url
- * @returns {{ measured: number, peak: number }|null}
  */
-function measurement(url) {
+function measurement(url: string): { measured: number; peak: number } | null {
   const entry = url ? database.getTrackLoudness(url) : null;
   if (!entry || !Number.isFinite(entry.measured)) return null;
   return {
-    measured: entry.measured,
-    peak: Number.isFinite(entry.peak) ? entry.peak : 0,
+    measured: entry.measured as number,
+    peak: Number.isFinite(entry.peak) ? (entry.peak as number) : 0,
   };
 }
 
@@ -109,11 +108,9 @@ function measurement(url) {
  * permet de la décocher pour retrouver, piste par piste, les réglages faits à
  * la main.
  *
- * @param {string} url
- * @param {object} settings - Réglages du serveur
- * @returns {number|null}
+ * @param settings - Réglages du serveur
  */
-function effectiveTarget(url, settings) {
+function effectiveTarget(url: string, settings: GuildSettings): number | null {
   if (settings && settings.lufsSyncEnabled) {
     return clampTarget(settings.lufsSyncTarget !== undefined ? settings.lufsSyncTarget : DEFAULT_SYNC_TARGET);
   }
@@ -128,12 +125,8 @@ function effectiveTarget(url, settings) {
  *
  * Vaut zéro tant que la piste n'a pas été mesurée : sans point de départ, une
  * cible ne veut rien dire, et corriger au jugé serait pire que ne rien faire.
- *
- * @param {string} url
- * @param {object} settings
- * @returns {number}
  */
-function gainDb(url, settings) {
+function gainDb(url: string, settings: GuildSettings): number {
   const measure = measurement(url);
   if (!measure) return 0;
 
@@ -144,17 +137,14 @@ function gainDb(url, settings) {
 }
 
 /** Décibels → facteur multiplicatif. */
-function linear(db) {
+function linear(db: unknown) {
   return Math.pow(10, (Number(db) || 0) / 20);
 }
 
 /**
  * Gain multiplicatif d'une piste, prêt à être appliqué à un flux.
- * @param {string} url
- * @param {object} settings
- * @returns {number}
  */
-function linearGain(url, settings) {
+function linearGain(url: string, settings: GuildSettings): number {
   return linear(gainDb(url, settings));
 }
 
@@ -172,18 +162,17 @@ function linearGain(url, settings) {
  * dégradation-là est dans le fichier, pas dans le réglage — l'imputer au curseur
  * afficherait du rouge sur un morceau auquel on n'a rien fait.
  *
- * @param {number} db - Gain appliqué, en dB
- * @param {number} peakDb - Pic réel du fichier, en dBTP
- * @returns {number}
+ * @param db - Gain appliqué, en dB
+ * @param peakDb - Pic réel du fichier, en dBTP
  */
-function degradation(db, peakDb) {
+function degradation(db: number, peakDb: number): number {
   const headroom = Math.max(0, -(Number.isFinite(peakDb) ? peakDb : 0));
   const overshoot = (Number(db) || 0) - headroom;
   if (overshoot <= 0) return 0;
   return Math.min(1, overshoot / CLIP_SPAN_DB);
 }
 
-module.exports = {
+export {
   TARGET_MIN,
   TARGET_MAX,
   TARGET_STEP,

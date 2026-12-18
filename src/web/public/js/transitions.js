@@ -33,7 +33,7 @@ window.MusicPlayer = window.MusicPlayer || {};
 (function () {
   'use strict';
 
-  /** Même préfixe que côté serveur — voir `src/audio/transitions.js`. */
+  /** Même préfixe que côté serveur — voir `src/audio/transitions.ts`. */
   const PREFIX = 'transition:';
 
   const t = (key, fallback) => (window.MusicPlayer.t ? window.MusicPlayer.t(key) || fallback : fallback);

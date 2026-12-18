@@ -118,7 +118,7 @@ colors: { … },   // colores de los recuadros de Discord
 
 `fadeStepInterval` es la única constante no expuesta al usuario: determina la
 granularidad de los fundidos de
-[`VolumeController`](../../../src/audio/VolumeController.js).
+[`VolumeController`](../../../src/audio/VolumeController.ts).
 
 `presence.enabled` a `false` devuelve al bot su comportamiento antiguo:
 permanece conectado de continuo, con el canal vacío o no. Véase
@@ -190,11 +190,11 @@ un canal «tranquilo» tienen cada uno la suya y la recuperan al volver, allí d
 una cola única por servidor seguía al bot a todas partes. Es además el único
 lugar donde un desvío puede esperar su turno: necesita una lista ordenada para
 designar una posición, cosa que el reproductor no le ofrecía. Véase
-[`channelQueue`](../../../src/audio/channelQueue.js).
+[`channelQueue`](../../../src/audio/channelQueue.ts).
 
 Las dos últimas claves son **heredadas**, y permanecen a `null`: llevaban la cola
 apartada antes del ordenamiento por canal.
-[`channelQueue`](../../../src/audio/channelQueue.js) las relee una vez para
+[`channelQueue`](../../../src/audio/channelQueue.ts) las relee una vez para
 verter lo que una versión anterior hubiera dejado allí, y luego las borra. Todo
 pasa ahora por [`setAsideQueue`](../../../src/utils/setAsideQueue.ts): una simple
 lista de pistas, en la que nada es «actual» puesto que nada suena de ella
@@ -233,7 +233,7 @@ vacía deja que la reproducción se detenga, como antes.
 
 El subobjeto `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) se ajusta desde el panel de control pero se **consume en el
-lado del servidor** por [`PreloadManager.js`](../../../src/audio/PreloadManager.js):
+lado del servidor** por [`PreloadManager.js`](../../../src/audio/PreloadManager.ts):
 el valor debe por tanto vivir aquí, y no solo en el `localStorage` del navegador.
 
 Los tres contadores van de 0 a 5, más una última muesca que ya no cuenta y toma

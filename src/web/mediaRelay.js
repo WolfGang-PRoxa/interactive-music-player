@@ -12,7 +12,7 @@
  * Cela marche tant que le navigateur est sur la même machine que le bot, et
  * cesse de marcher dès qu'il ne l'est plus. Ces adresses sont signées pour le
  * client qui les a demandées — c'est déjà ce qui faisait refuser les manifestes
- * à ffmpeg, voir `videoTracks` dans src/audio/videoSource.js. Résolue depuis la
+ * à ffmpeg, voir `videoTracks` dans src/audio/videoSource.ts. Résolue depuis la
  * connexion du bot, l'adresse vaut pour le bot ; l'invité qui la suit depuis son
  * réseau à lui se fait brider, ou refuser. D'où ce qu'on observait : une vidéo
  * qui met longtemps à venir, ne vient pas, puis vient au troisième rechargement

@@ -9,17 +9,33 @@
  * 5. Après le délai (debounce) : fade-up (restaurer le volume)
  */
 
-const database = require('../database/Database').default;
-const log = require('../utils/logger').default;
+import database from '../database/Database';
+import log from '../utils/logger';
+import type VolumeController from './VolumeController';
 
 class DuckingManager {
+  guildId: string;
+  channelId: string;
+  connection: import('@discordjs/voice').VoiceConnection | null;
+  volumeController: VolumeController | null;
+  activeSpeakers: Set<string>;
+  _restoreTimer: null | NodeJS.Timeout;
+  _onSpeakingStart: ((userId: string) => void) | null;
+  _onSpeakingEnd: ((userId: string) => void) | null;
+  _active: boolean;
+
   /**
-   * @param {string} guildId - ID de la guild
-   * @param {string} channelId - ID du salon vocal actif
-   * @param {import('@discordjs/voice').VoiceConnection} connection - Connexion vocale
-   * @param {import('./VolumeController')} volumeController - Contrôleur de volume
+   * @param guildId - ID de la guild
+   * @param channelId - ID du salon vocal actif
+   * @param connection - Connexion vocale
+   * @param volumeController - Contrôleur de volume
    */
-  constructor(guildId, channelId, connection, volumeController) {
+  constructor(
+    guildId: string,
+    channelId: string,
+    connection: import('@discordjs/voice').VoiceConnection,
+    volumeController: import('./VolumeController').default,
+  ) {
     this.guildId = guildId;
     this.channelId = channelId;
     this.connection = connection;
@@ -94,9 +110,8 @@ class DuckingManager {
 
   /**
    * Appelé quand un utilisateur commence à parler.
-   * @param {string} userId
    */
-  _handleSpeakingStart(userId) {
+  _handleSpeakingStart(userId: string) {
     log.debug(`[Ducking Debug] Speech detected — start for user: ${userId}`);
     this.activeSpeakers.add(userId);
 
@@ -114,7 +129,7 @@ class DuckingManager {
       // Si c'est le premier speaker non-ignoré, déclencher le duck down
       if (activeNonIgnored === 1) {
         log.debug(`[Ducking Debug] Lowering volume (duckDown) to ${settings.duckingLevel}%`);
-        this.volumeController.duckDown(settings.duckingLevel, settings.duckingFade);
+        this.volumeController!.duckDown(settings.duckingLevel, settings.duckingFade);
       }
     }
 
@@ -124,9 +139,8 @@ class DuckingManager {
 
   /**
    * Appelé quand un utilisateur arrête de parler.
-   * @param {string} userId
    */
-  _handleSpeakingEnd(userId) {
+  _handleSpeakingEnd(userId: string) {
     log.debug(`[Ducking Debug] Speech detected — end for user: ${userId}`);
     this.activeSpeakers.delete(userId);
 
@@ -148,16 +162,16 @@ class DuckingManager {
 
   /**
    * Programme la restauration du volume avec un délai (debounce).
-   * @param {number} delay - Délai en ms
-   * @param {number} fadeDuration - Durée du fade en ms
+   * @param delay - Délai en ms
+   * @param fadeDuration - Durée du fade en ms
    */
-  _scheduleRestore(delay, fadeDuration) {
+  _scheduleRestore(delay: number, fadeDuration: number) {
     this._cancelRestoreTimer();
 
     this._restoreTimer = setTimeout(() => {
       // Double-check : personne ne parle encore ?
       if (this.activeSpeakers.size === 0) {
-        this.volumeController.duckUp(fadeDuration);
+        this.volumeController!.duckUp(fadeDuration);
       }
       this._restoreTimer = null;
     }, delay);
@@ -192,7 +206,7 @@ class DuckingManager {
     this.activeSpeakers.clear();
 
     // Restaurer le volume immédiatement
-    this.volumeController.duckUp(0);
+    this.volumeController!.duckUp(0);
   }
 
   /**
@@ -204,16 +218,16 @@ class DuckingManager {
     if (!settings.duckingEnabled) {
       this._cancelRestoreTimer();
       // Restaurer le volume immédiatement
-      this.volumeController.duckUp(0);
+      this.volumeController!.duckUp(0);
     } else {
       // Si quelqu'un parle déjà (non-ignoré), on applique immédiatement la réduction
       const activeNonIgnored = this._countActiveNonIgnored();
       if (activeNonIgnored > 0) {
         this._cancelRestoreTimer();
-        this.volumeController.duckDown(settings.duckingLevel, 0);
+        this.volumeController!.duckDown(settings.duckingLevel, 0);
       } else {
         // Plus aucun speaker non-ignoré, restaurer
-        this.volumeController.duckUp(0);
+        this.volumeController!.duckUp(0);
       }
     }
 
@@ -224,7 +238,7 @@ class DuckingManager {
 
     // Informer le serveur web en temps réel
     try {
-      const webServer = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
       webServer.broadcastState(this.guildId);
     } catch (err) {
       // Ignorer
@@ -233,9 +247,8 @@ class DuckingManager {
 
   /**
    * Compte le nombre de speakers actifs dont la détection n'est pas désactivée.
-   * @returns {number}
    */
-  _countActiveNonIgnored() {
+  _countActiveNonIgnored(): number {
     let count = 0;
     for (const userId of this.activeSpeakers) {
       if (!database.isVoiceDetectionDisabled(this.guildId, this.channelId, userId)) {
@@ -247,17 +260,15 @@ class DuckingManager {
 
   /**
    * Met à jour le channelId (ex: si le bot change de salon).
-   * @param {string} channelId
    */
-  setChannelId(channelId) {
+  setChannelId(channelId: string) {
     this.channelId = channelId;
   }
 
   /**
    * Met à jour la connexion vocale et réenregistre les écouteurs d'événements.
-   * @param {import('@discordjs/voice').VoiceConnection} connection
    */
-  updateConnection(connection) {
+  updateConnection(connection: import('@discordjs/voice').VoiceConnection) {
     if (this.connection === connection) return;
     log.info(`[Ducking] Updating the voice connection for guild ${this.guildId}`);
     this._removeListeners();
@@ -295,10 +306,9 @@ class DuckingManager {
    * Retire un utilisateur des locuteurs, et relève le volume si c'était le
    * dernier. Appelé quand quelqu'un quitte le salon — micro ouvert compris.
    *
-   * @param {string} userId
-   * @returns {boolean} true si l'utilisateur y figurait
+   * @returns true si l'utilisateur y figurait
    */
-  forgetSpeaker(userId) {
+  forgetSpeaker(userId: string): boolean {
     if (!this.activeSpeakers.delete(userId)) return false;
     log.debug(`[Ducking Debug] Speaker ${userId} dropped: they left the channel while speaking.`);
 
@@ -324,7 +334,7 @@ class DuckingManager {
    */
   _notifyDashboard() {
     try {
-      const webServer = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
       webServer.broadcastSpeakers(this.guildId);
     } catch (err) {
       // Serveur web non démarré : rien à notifier.
@@ -360,4 +370,4 @@ class DuckingManager {
   }
 }
 
-module.exports = DuckingManager;
+export default DuckingManager;

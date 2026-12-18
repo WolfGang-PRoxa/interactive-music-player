@@ -82,7 +82,7 @@ type DJ.
 ## Fondus et enchaînements
 
 Trois mécanismes distincts agissent sur le volume, tous via
-[`VolumeController`](../../../src/audio/VolumeController.js) lorsqu'il est
+[`VolumeController`](../../../src/audio/VolumeController.ts) lorsqu'il est
 disponible.
 
 ### Fondu d'entrée
@@ -135,12 +135,12 @@ piste B ──► FFmpeg ──► PCM ──┘   (somme,     (permanente)
 
 | Module | Rôle |
 |---|---|
-| [`format.js`](../../../src/audio/mix/format.js) | Format d'échange : PCM s16le, 48 kHz, stéréo, trames de 20 ms |
-| [`input.js`](../../../src/audio/mix/input.js) | Ramène une piste à une entrée FFmpeg (cache, fichier local, extracteur) |
-| [`MixSource.js`](../../../src/audio/mix/MixSource.js) | Un morceau décodé : tampon, enveloppe de gain, balayage de filtre |
-| [`MixBus.js`](../../../src/audio/mix/MixBus.js) | Le flux permanent : somme les sources trame par trame |
-| [`MixEngine.js`](../../../src/audio/mix/MixEngine.js) | Orchestration par serveur, pilotage de la file discord-player |
-| [`playerBridge.js`](../../../src/audio/mix/playerBridge.js) | Enveloppe les méthodes de `GuildQueuePlayerNode` pour les router vers le bus |
+| [`format.js`](../../../src/audio/mix/format.ts) | Format d'échange : PCM s16le, 48 kHz, stéréo, trames de 20 ms |
+| [`input.js`](../../../src/audio/mix/input.ts) | Ramène une piste à une entrée FFmpeg (cache, fichier local, extracteur) |
+| [`MixSource.js`](../../../src/audio/mix/MixSource.ts) | Un morceau décodé : tampon, enveloppe de gain, balayage de filtre |
+| [`MixBus.js`](../../../src/audio/mix/MixBus.ts) | Le flux permanent : somme les sources trame par trame |
+| [`MixEngine.js`](../../../src/audio/mix/MixEngine.ts) | Orchestration par serveur, pilotage de la file discord-player |
+| [`playerBridge.js`](../../../src/audio/mix/playerBridge.ts) | Enveloppe les méthodes de `GuildQueuePlayerNode` pour les router vers le bus |
 
 **Horloge.** Le bus ne produit une trame que lorsque le lecteur vocal en réclame
 une, soit toutes les 20 ms. Toutes les sources avancent donc du même nombre exact
@@ -178,7 +178,7 @@ personnelle, où le son sort du navigateur, ne monte jamais de bus.
 
 ## Préchargement
 
-[`PreloadManager`](../../../src/audio/PreloadManager.js) télécharge et transcode à
+[`PreloadManager`](../../../src/audio/PreloadManager.ts) télécharge et transcode à
 l'avance les pistes distantes en MP3 dans `data/cache/`, pour trois raisons :
 démarrage instantané, résistance aux coupures réseau, et alimentation du
 lecteur audio du navigateur en mode personnel.
@@ -295,7 +295,7 @@ vidéo ne tire pas cent fois plus vite qu'il ne consomme. Mais ici on n'écoute
 pas, on archive — et FFmpeg, qui ouvre une seule requête et la garde ouverte du
 début à la fin, tombe pile dans ce cas.
 
-[`rangeStream.js`](../../../src/audio/rangeStream.js) redemande donc la même
+[`rangeStream.js`](../../../src/audio/rangeStream.ts) redemande donc la même
 adresse morceau par morceau, avec un en-tête `Range`, et recoud les réponses en
 un flux unique. Aucune requête ne reste ouverte assez longtemps pour être
 bridée, et FFmpeg reçoit le tout sur son entrée standard sans savoir d'où cela
@@ -380,13 +380,13 @@ Le LUFS (EBU R128) mesure la sonie *perçue*, non l'amplitude : deux fichiers de
 même LUFS s'entendent au même niveau, quelle que soit leur dynamique. Trois
 modules se partagent le sujet, et la séparation compte.
 
-[`loudness.js`](../../../src/audio/loudness.js) ne fait que la conversion : il
+[`loudness.js`](../../../src/audio/loudness.ts) ne fait que la conversion : il
 ne connaît ni FFmpeg ni le chemin audio. Une piste porte une **mesure**
 (`measured`, `peak`) et, éventuellement, une **cible** (`target`) ; le gain en
 décibels est leur écart, borné. Sans mesure, le gain est nul — une cible seule
 ne veut rien dire, et corriger au jugé serait pire que ne rien faire.
 
-[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.js) produit la mesure
+[`LoudnessAnalyzer`](../../../src/audio/LoudnessAnalyzer.ts) produit la mesure
 en lançant `ffmpeg -af loudnorm=print_format=json` sur le fichier — le cache de
 préchargement s'il existe, le fichier disque sinon. Une analyse à la fois : le
 décodage de la lecture passe avant. Le résultat est écrit en base et n'est
@@ -396,7 +396,7 @@ d'un préchargement que personne n'a demandé.
 
 L'application diffère selon le chemin audio :
 
-- **Bus de mixage** — [`MixSource`](../../../src/audio/mix/MixSource.js) porte
+- **Bus de mixage** — [`MixSource`](../../../src/audio/mix/MixSource.ts) porte
   un `levelGain` séparé de l'enveloppe de fondu. Séparé, parce qu'il peut
   dépasser 1 quand l'enveloppe ne le peut pas, et parce qu'il décrit autre
   chose : l'enveloppe dit où en est un fondu, le gain de niveau dit à quel
@@ -421,7 +421,7 @@ réglage qu'elle avait.
 
 ## Fichiers locaux
 
-[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.js) fournit le scan de
+[`LocalFilePlayer`](../../../src/audio/LocalFilePlayer.ts) fournit le scan de
 dossiers utilisé par la commande `/playlist` : parcours récursif, filtrage sur
 `config.supportedExtensions`, tri par nom, mélange Fisher-Yates optionnel.
 

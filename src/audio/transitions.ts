@@ -37,6 +37,7 @@
  * avec une autre ; deux transitions vers la même playlist aussi.
  */
 
+import type { Playlist, TrackLike, TransitionMarker } from '../types/data';
 /** Préfixe d'adresse, qui distingue une transition de toute vraie piste. */
 const PREFIX = 'transition:';
 
@@ -46,10 +47,9 @@ const QUEUE = 'queue';
 /**
  * Fabrique une transition vers la source indiquée.
  *
- * @param {string} target - `queue`, ou l'identifiant d'une playlist.
- * @returns {object}
+ * @param target - `queue`, ou l'identifiant d'une playlist.
  */
-function create(target) {
+function create(target: string): object {
   const id = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
   return {
     isTransition: true,
@@ -73,18 +73,15 @@ function create(target) {
  * plusieurs recopies champ par champ — `toData`, `_syncPlaylistToPlayer`, la
  * file mise de côté — et le drapeau n'y survit pas toujours, alors que
  * l'adresse, elle, est recopiée partout.
- *
- * @param {object} item
- * @returns {boolean}
  */
-function isTransition(item) {
+function isTransition(item: TrackLike | null | undefined): item is TransitionMarker {
   if (!item) return false;
   if (item.isTransition === true) return true;
   return typeof item.url === 'string' && item.url.startsWith(PREFIX);
 }
 
 /** Une liste débarrassée de ses aiguillages. */
-function withoutTransitions(list) {
+function withoutTransitions<T extends TrackLike>(list: T[] | null | undefined): T[] {
   return (Array.isArray(list) ? list : []).filter((t) => !isTransition(t));
 }
 
@@ -95,19 +92,21 @@ function withoutTransitions(list) {
  * lecteur ne connaît donc jamais que des morceaux, et s'épuise exactement là où
  * l'aiguillage attend.
  *
- * @param {object[]} tracks - La liste rangée, transitions comprises.
- * @param {number} startIndex
- * @returns {{ tracks: object[], transition: object|null, at: number }}
+ * @param tracks - La liste rangée, transitions comprises.
  *   `at` est l'indice de la transition dans la liste d'origine, ou -1.
  */
-function upTo(tracks, startIndex) {
+function upTo<T extends TrackLike>(
+  tracks: T[],
+  startIndex: number,
+): { tracks: T[]; transition: TransitionMarker | null; at: number } {
   const list = Array.isArray(tracks) ? tracks : [];
   const debut = Number.isInteger(startIndex) && startIndex > 0 ? startIndex : 0;
-  const sortie = [];
+  const sortie: T[] = [];
 
   for (let i = debut; i < list.length; i += 1) {
-    if (isTransition(list[i])) return { tracks: sortie, transition: list[i], at: i };
-    sortie.push(list[i]);
+    const entry = list[i];
+    if (isTransition(entry)) return { tracks: sortie, transition: entry, at: i };
+    sortie.push(entry);
   }
   return { tracks: sortie, transition: null, at: -1 };
 }
@@ -121,17 +120,16 @@ function upTo(tracks, startIndex) {
  * signifierait que la position a dérivé, et l'on ne devinera pas laquelle
  * l'utilisateur voulait : mieux vaut laisser la playlist finir comme avant.
  *
- * @param {object[]} tracks
- * @param {number} currentIndex - Indice du dernier titre joué.
- * @returns {{ transition: object, at: number }|null}
+ * @param currentIndex - Indice du dernier titre joué.
  */
-function nextAfter(tracks, currentIndex) {
+function nextAfter(tracks: TrackLike[], currentIndex: number): { transition: TransitionMarker; at: number } | null {
   const list = Array.isArray(tracks) ? tracks : [];
   const at = (Number.isInteger(currentIndex) ? currentIndex : 0) + 1;
 
   if (at < 0 || at >= list.length) return null;
-  if (!isTransition(list[at])) return null;
-  return { transition: list[at], at };
+  const entry = list[at];
+  if (!isTransition(entry)) return null;
+  return { transition: entry, at };
 }
 
 /**
@@ -142,13 +140,12 @@ function nextAfter(tracks, currentIndex) {
  * figurent pas non plus — on ne bascule pas la lecture vers ce qui est déjà
  * joué.
  *
- * @param {object[]} playlists - Les playlists existantes.
- * @param {string} containerId - `queue`, ou l'identifiant de la playlist
+ * @param playlists - Les playlists existantes.
+ * @param containerId - `queue`, ou l'identifiant de la playlist
  *   dans laquelle la transition est créée.
- * @returns {{ id: string, name: string }[]}
  */
-function destinations(playlists, containerId) {
-  const sorties = [];
+function destinations(playlists: Playlist[], containerId: string): { id: string; name: string | null }[] {
+  const sorties: { id: string; name: string | null }[] = [];
 
   if (containerId !== QUEUE) sorties.push({ id: QUEUE, name: null });
 
@@ -164,25 +161,11 @@ function destinations(playlists, containerId) {
  *
  * `null` pour la file d'attente : son nom est traduit, et le choisir ici
  * imposerait une langue au stockage comme aux journaux.
- *
- * @param {object} transition
- * @param {object[]} playlists
- * @returns {string|null}
  */
-function targetName(transition, playlists) {
+function targetName(transition: TransitionMarker, playlists: Playlist[]): string | null {
   if (!transition || transition.target === QUEUE) return null;
   const found = (Array.isArray(playlists) ? playlists : []).find((p) => p && p.id === transition.target);
   return found ? found.name || '' : null;
 }
 
-module.exports = {
-  PREFIX,
-  QUEUE,
-  create,
-  isTransition,
-  withoutTransitions,
-  upTo,
-  nextAfter,
-  destinations,
-  targetName,
-};
+export { PREFIX, QUEUE, create, isTransition, withoutTransitions, upTo, nextAfter, destinations, targetName };

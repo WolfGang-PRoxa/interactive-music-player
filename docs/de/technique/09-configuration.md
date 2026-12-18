@@ -119,7 +119,7 @@ colors: { … },   // Farben der Discord-Einbettungen
 
 `fadeStepInterval` ist die einzige Konstante, die dem Benutzer nicht offensteht:
 sie bestimmt die Feinheit der Blenden von
-[`VolumeController`](../../../src/audio/VolumeController.js).
+[`VolumeController`](../../../src/audio/VolumeController.ts).
 
 `presence.enabled` auf `false` gibt dem Bot sein altes Verhalten zurück: er
 bleibt dauerhaft verbunden, ob der Kanal leer ist oder nicht. Siehe
@@ -192,11 +192,11 @@ und ein Kanal „ruhig“ haben je ihre eigene und finden sie bei der Rückkehr
 wieder, wo eine einzige Warteschlange je Server dem Bot überallhin folgte. Es ist
 zudem der einzige Ort, an dem eine Weiche warten kann: sie braucht eine geordnete
 Liste, um eine Position zu bezeichnen, was der Player ihr nicht bot. Siehe
-[`channelQueue`](../../../src/audio/channelQueue.js).
+[`channelQueue`](../../../src/audio/channelQueue.ts).
 
 Die beiden letzten Schlüssel sind **ererbt** und bleiben auf `null`: sie trugen
 die beiseitegestellte Warteschlange vor der Ablage je Kanal.
-[`channelQueue`](../../../src/audio/channelQueue.js) liest sie einmal, um
+[`channelQueue`](../../../src/audio/channelQueue.ts) liest sie einmal, um
 zurückzugießen, was eine frühere Fassung dort hinterlassen hat, und löscht sie
 dann. Alles läuft nunmehr über
 [`setAsideQueue`](../../../src/utils/setAsideQueue.ts): eine schlichte
@@ -240,7 +240,7 @@ Warteschlange lässt die Wiedergabe enden, wie zuvor.
 
 Das Unterobjekt `preloading` (`enabled`, `queueCount`, `historyCount`,
 `playlistCount`) wird vom Dashboard eingestellt, aber **serverseitig verbraucht**
-von [`PreloadManager.js`](../../../src/audio/PreloadManager.js): der Wert muss
+von [`PreloadManager.js`](../../../src/audio/PreloadManager.ts): der Wert muss
 daher hier leben und nicht allein im `localStorage` des Browsers.
 
 Die drei Zähler reichen von 0 bis 5, dazu eine letzte Raste, die nicht mehr zählt

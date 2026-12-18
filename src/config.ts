@@ -52,7 +52,7 @@ export const presence = {
 // --- Broadcast ---
 export const broadcast = {
   /** Mode de diffusion par défaut : 'everyone' ou 'personal' */
-  defaultMode: 'everyone',
+  defaultMode: 'everyone' as 'everyone' | 'personal',
   /** Nom du salon temporaire pour le mode personnel */
   personalChannelPrefix: '🎵',
 };

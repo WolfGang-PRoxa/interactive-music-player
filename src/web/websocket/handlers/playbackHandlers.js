@@ -6,7 +6,7 @@
  */
 const database = require('../../../database/Database').default;
 const playbackStateManager = require('../../../database/PlaybackStateManager').default;
-const presenceManager = require('../../../audio/PresenceManager');
+const presenceManager = require('../../../audio/PresenceManager').default;
 const { foldVirtualElapsed } = require('../../../audio/PlaybackSession');
 const { searchLocalAwareTrack, playlistIsSource, addToSetAsideQueue } = require('../handlerUtils');
 const { getCleanFilename } = require('../../../utils/paths');
@@ -68,7 +68,7 @@ async function handlePlay(ctx) {
 
     const fs = require('fs');
     const path = require('path');
-    const LocalFilePlayer = require('../../../audio/LocalFilePlayer');
+    const LocalFilePlayer = require('../../../audio/LocalFilePlayer').default;
     const { QueryType } = require('discord-player');
 
     let resolvedPath = null;

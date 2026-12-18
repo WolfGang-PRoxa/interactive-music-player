@@ -12,23 +12,21 @@
  * alors sur le chemin d'origine de discord-player.
  */
 
-const MixEngine = require('./MixEngine');
-const database = require('../../database/Database').default;
-const log = require('../../utils/logger').default;
+import MixEngine from './MixEngine';
+import database from '../../database/Database';
+import log from '../../utils/logger';
+import type { GuildQueue } from 'discord-player';
 
 /** @type {WeakMap<object, MixEngine>} file → moteur */
-const engines = new WeakMap();
+const engines: WeakMap<object, MixEngine> = new WeakMap();
 
 /**
  * La diffusion de ce serveur passe-t-elle par le bus ?
  *
  * En diffusion personnelle, le son sort du navigateur : le bot ne joue rien
  * dans le salon, et monter un bus n'aurait pas d'objet.
- *
- * @param {object} queue
- * @returns {boolean}
  */
-function expectedBus(queue) {
+function expectedBus(queue: GuildQueue): boolean {
   const guildId = queue?.guild?.id;
   if (!guildId) return false;
   try {
@@ -46,11 +44,8 @@ function expectedBus(queue) {
  * l'état de lecture ne soit relevé, et consulter le réglage ici ferait répondre
  * l'ancien chemin — avec une position de lecture qui n'a plus de sens. C'est
  * `removeEngine()` qui met fin au bus, explicitement.
- *
- * @param {object} queue
- * @returns {MixEngine|null}
  */
-function activeEngine(queue) {
+function activeEngine(queue: GuildQueue): MixEngine | null {
   if (!queue) return null;
   const engine = engines.get(queue);
   return engine && engine.active ? engine : null;
@@ -59,11 +54,10 @@ function activeEngine(queue) {
 /**
  * Monte le bus si les conditions sont réunies, et le rend.
  *
- * @param {object} queue
- * @returns {MixEngine|null} null si la diffusion ne doit pas passer par le bus
+ * @returns null si la diffusion ne doit pas passer par le bus
  *   — l'appelant reprend alors le chemin d'origine.
  */
-function ensureEngine(queue) {
+function ensureEngine(queue: GuildQueue): MixEngine | null {
   if (!queue || !expectedBus(queue)) return null;
   if (!queue.dispatcher?.voiceConnection) return null;
 
@@ -77,7 +71,7 @@ function ensureEngine(queue) {
   try {
     if (!engine.start()) return null;
   } catch (err) {
-    log.error('[MixEngine] The mix bus could not be mounted:', err.message);
+    log.error('[MixEngine] The mix bus could not be mounted:', (err as Error).message);
     return null;
   }
 
@@ -87,13 +81,12 @@ function ensureEngine(queue) {
 
 /**
  * Referme le bus d'une file, s'il y en a un.
- * @param {object} queue
  */
-function removeEngine(queue) {
+function removeEngine(queue: GuildQueue) {
   const engine = queue && engines.get(queue);
   if (!engine) return;
   engine.stop();
   engines.delete(queue);
 }
 
-module.exports = { ensureEngine, activeEngine, removeEngine, expectedBus };
+export { ensureEngine, activeEngine, removeEngine, expectedBus };

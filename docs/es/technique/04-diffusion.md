@@ -163,7 +163,7 @@ transitionTargetProgress = posición en ms
 El volumen se mantiene a 0 durante toda la maniobra: sin ello, el usuario oiría
 el comienzo de la pista antes del salto a la posición correcta. Las banderas
 `restorePaused` y `transitioningToEveryone` las consulta
-[`VolumeController`](../../../src/audio/VolumeController.js) en su construcción y
+[`VolumeController`](../../../src/audio/VolumeController.ts) en su construcción y
 en cada cambio de nodo, para no subir el volumen prematuramente.
 
 ---
@@ -246,7 +246,7 @@ abajo).
 ## Presencia en los canales de voz
 
 El bot solo se instala en un canal de voz si hay alguien para oírlo. La regla la
-sostiene [`PresenceManager`](../../../src/audio/PresenceManager.js), y vale para
+sostiene [`PresenceManager`](../../../src/audio/PresenceManager.ts), y vale para
 ambos modos de difusión — en modo personal, la conexión solo sirve para captar la
 voz para el ducking, pero no tiene mayor razón de ser en una sala vacía.
 

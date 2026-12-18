@@ -182,7 +182,7 @@ check('une cible retirée disparaît de la base', database.getTrackLoudness(LOUD
 
 console.log('\nCe que le bus fait du gain\n');
 
-const MixSource = require(path.join(ROOT, 'src/audio/mix/MixSource'));
+const MixSource = require(path.join(ROOT, 'src/audio/mix/MixSource')).default;
 const { BYTES_PER_FRAME } = require(path.join(ROOT, 'src/audio/mix/format'));
 
 /** Source amorcée à la main : le décodeur ne sert à rien pour vérifier un gain. */

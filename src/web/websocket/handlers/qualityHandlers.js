@@ -6,10 +6,10 @@
  * { ws, data, webServer, player, queue, currentGuildId, dispatch }.
  */
 const database = require('../../../database/Database').default;
-const preloadManager = require('../../../audio/PreloadManager');
+const preloadManager = require('../../../audio/PreloadManager').default;
 const loudness = require('../../../audio/loudness');
 const videoSource = require('../../../audio/videoSource');
-const loudnessAnalyzer = require('../../../audio/LoudnessAnalyzer');
+const loudnessAnalyzer = require('../../../audio/LoudnessAnalyzer').default;
 const { applyLoudness } = require('../../../audio/playbackSettings');
 const log = require('../../../utils/logger').default;
 

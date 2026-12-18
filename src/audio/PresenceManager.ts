@@ -38,18 +38,26 @@
  * bot par un modérateur — sont repris ici.
  */
 
-const { ChannelType } = require('discord.js');
-const config = require('../config');
-const database = require('../database/Database').default;
-const log = require('../utils/logger').default;
+import { ChannelType } from 'discord.js';
+import type { VoiceBasedChannel, VoiceState } from 'discord.js';
+import type { GuildQueue, QueueRepeatMode, Track } from 'discord-player';
+import type { SavedTrack } from '../types/data';
+import * as config from '../config';
+import database from '../database/Database';
+import log from '../utils/logger';
 
 /** Un salon vocal compte-t-il au moins un humain ? */
-function isInhabited(channel) {
+function isInhabited(channel: VoiceBasedChannel | null | undefined) {
   if (!channel || !channel.members) return false;
   return channel.members.filter((m) => !m.user.bot).size > 0;
 }
 
 class PresenceManager {
+  client: null | import('discord.js').Client<boolean>;
+  player: null | import('discord-player').Player;
+  scheduledDepartures: Map<string, NodeJS.Timeout>;
+  switchesInProgress: Set<string>;
+
   constructor() {
     this.client = null;
     this.player = null;
@@ -64,11 +72,7 @@ class PresenceManager {
     return config.presence.enabled !== false;
   }
 
-  /**
-   * @param {import('discord.js').Client} client
-   * @param {import('discord-player').Player} player
-   */
-  init(client, player) {
+  init(client: import('discord.js').Client, player: import('discord-player').Player) {
     this.client = client;
     this.player = player;
 
@@ -80,7 +84,7 @@ class PresenceManager {
       try {
         this._trackBotVoiceState(queue, oldState, newState);
       } catch (err) {
-        log.error('[Presence] Voice state tracking error:', err.message);
+        log.error('[Presence] Voice state tracking error:', (err as Error).message);
       }
     });
 
@@ -100,12 +104,12 @@ class PresenceManager {
       try {
         this.client?.setupDucking?.(queue.guild.id);
       } catch (err) {
-        log.error('[Presence] Error starting speech detection:', err.message);
+        log.error('[Presence] Error starting speech detection:', (err as Error).message);
       }
     });
   }
 
-  isInhabited(channel) {
+  isInhabited(channel: VoiceBasedChannel | null | undefined) {
     return isInhabited(channel);
   }
 
@@ -115,11 +119,8 @@ class PresenceManager {
    * Consulté par les points de connexion du projet — restauration au
    * démarrage, sélection de salon, lancement d'une lecture — pour ne pas
    * entrer dans un salon désert.
-   *
-   * @param {import('discord.js').VoiceBasedChannel|null|undefined} channel
-   * @returns {boolean}
    */
-  connectionAllowed(channel) {
+  connectionAllowed(channel: import('discord.js').VoiceBasedChannel | null | undefined): boolean {
     if (!channel) return false;
     if (!this.active) return true;
     return isInhabited(channel);
@@ -143,11 +144,8 @@ class PresenceManager {
    * `Database.applyStartupChannel()` en fait le salon courant une fois pour
    * toutes ; la restauration d'état l'inscrit ensuite comme rattachement, et
    * c'est à ce titre — et non comme favori — qu'il est retrouvé ici.
-   *
-   * @param {string} guildId
-   * @returns {import('discord.js').VoiceBasedChannel|null}
    */
-  assignedChannel(guildId) {
+  assignedChannel(guildId: string): import('discord.js').VoiceBasedChannel | null {
     const guild = this.client?.guilds?.cache?.get(guildId);
     if (!guild) return null;
 
@@ -169,10 +167,8 @@ class PresenceManager {
    *
    * Appelée à chaque mouvement vocal, y compris quand le bot n'est connecté
    * nulle part — c'est justement le cas où il doit décider d'arriver.
-   *
-   * @param {string} guildId
    */
-  evaluate(guildId) {
+  evaluate(guildId: string) {
     if (!this.active || !guildId) return;
     if (this.switchesInProgress.has(guildId)) return;
 
@@ -204,10 +200,10 @@ class PresenceManager {
     const spontaneous = guild?.channels?.cache
       ?.filter((c) => c.type === ChannelType.GuildVoice && isInhabited(c))
       ?.first();
-    if (spontaneous) this._joinInBackground(guildId, spontaneous);
+    if (spontaneous) this._joinInBackground(guildId, spontaneous as VoiceBasedChannel);
   }
 
-  _joinInBackground(guildId, channel) {
+  _joinInBackground(guildId: string, channel: VoiceBasedChannel) {
     this.join(guildId, channel).catch((err) => {
       log.error('[Presence] Error on arrival in the channel:', err.message);
     });
@@ -219,10 +215,9 @@ class PresenceManager {
    * Appelée par les points de connexion qui renoncent à se connecter : c'est
    * ce drapeau qui fera reprendre la lecture au retour du bot.
    *
-   * @param {import('discord-player').GuildQueue} queue
-   * @param {object} [state] Position et état de lecture à mémoriser.
+   * @param state Position et état de lecture à mémoriser.
    */
-  markAbsent(queue, state = {}) {
+  markAbsent(queue: import('discord-player').GuildQueue, state: { positionMs?: number; playing?: boolean } = {}) {
     if (!queue) return;
     queue.absentEmptyChannel = true;
     if (state.positionMs !== undefined) queue.frozenPositionMs = state.positionMs;
@@ -231,9 +226,8 @@ class PresenceManager {
 
   /**
    * Lève l'absence : le bot est dans le salon, c'est son lecteur qui fait foi.
-   * @param {import('discord-player').GuildQueue} queue
    */
-  _markPresent(queue) {
+  _markPresent(queue: import('discord-player').GuildQueue) {
     if (!queue || !queue.absentEmptyChannel) return;
     queue.absentEmptyChannel = false;
     queue.frozenPositionMs = 0;
@@ -244,11 +238,8 @@ class PresenceManager {
 
   /**
    * Installe le bot dans un salon et y reprend la lecture figée.
-   *
-   * @param {string} guildId
-   * @param {import('discord.js').VoiceBasedChannel} channel
    */
-  async join(guildId, channel) {
+  async join(guildId: string, channel: import('discord.js').VoiceBasedChannel) {
     const queue = this.player?.queues?.get(guildId);
     if (!queue || !channel) return;
     if (queue.connection && queue.channel?.id === channel.id) {
@@ -295,10 +286,8 @@ class PresenceManager {
    *
    * La file et l'historique n'ont pas bougé : seule la piste courante doit
    * être relancée, à la position où le départ l'avait laissée.
-   *
-   * @param {import('discord-player').GuildQueue} queue
    */
-  async _resumePlayback(queue) {
+  async _resumePlayback(queue: import('discord-player').GuildQueue) {
     const frozenTrack = queue.currentTrack;
 
     if (!frozenTrack) {
@@ -306,7 +295,7 @@ class PresenceManager {
         try {
           await queue.node.play();
         } catch (err) {
-          log.error('[Presence] Error starting the queue:', err.message);
+          log.error('[Presence] Error starting the queue:', (err as Error).message);
         }
       }
       return;
@@ -330,7 +319,7 @@ class PresenceManager {
       // titres suivants au lieu de démarrer.
       await queue.node.play(frozenTrack, { queue: false });
     } catch (err) {
-      log.error('[Presence] Error resuming playback:', err.message);
+      log.error('[Presence] Error resuming playback:', (err as Error).message);
       queue.transitioningToEveryone = false;
       queue.transitionTrack = null;
       queue.transitionTargetProgress = 0;
@@ -347,17 +336,14 @@ class PresenceManager {
    * `config.presence.departureDelay` sert de repli quand rien n'a été choisi.
    * Zéro est une valeur recevable — un départ sans délai —, ce qui interdit
    * le `||` habituel : il ferait retomber sur le repli de 30 s.
-   *
-   * @param {string} guildId
-   * @returns {number}
    */
-  _departureDelayMs(guildId) {
+  _departureDelayMs(guildId: string): number {
     const seconds = Number(database.getSettings(guildId)?.presenceDepartureDelay);
     if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000);
     return config.presence.departureDelay;
   }
 
-  _scheduleDeparture(guildId) {
+  _scheduleDeparture(guildId: string) {
     if (this.scheduledDepartures.has(guildId)) return;
 
     const delay = this._departureDelayMs(guildId);
@@ -385,10 +371,8 @@ class PresenceManager {
    * compris pour un compte à rebours en cours : sans cela, le nouveau réglage
    * n'aurait d'effet qu'au prochain salon vidé. Sans départ en attente, il n'y
    * a rien à réarmer.
-   *
-   * @param {string} guildId
    */
-  rescheduleDeparture(guildId) {
+  rescheduleDeparture(guildId: string) {
     const timer = this.scheduledDepartures.get(guildId);
     if (!timer) return;
     clearTimeout(timer);
@@ -396,7 +380,7 @@ class PresenceManager {
     this.evaluate(guildId);
   }
 
-  _cancelDeparture(guildId) {
+  _cancelDeparture(guildId: string) {
     const timer = this.scheduledDepartures.get(guildId);
     if (!timer) return;
     clearTimeout(timer);
@@ -406,9 +390,8 @@ class PresenceManager {
 
   /**
    * Retire le bot d'un salon devenu vide, en préservant la lecture.
-   * @param {string} guildId
    */
-  async leave(guildId) {
+  async leave(guildId: string) {
     const queue = this.player?.queues?.get(guildId);
     if (!queue?.dispatcher) return;
 
@@ -425,10 +408,8 @@ class PresenceManager {
    * Distinct de `quitter()` : celui-ci vérifie d'abord que le salon est bien
    * vide, alors qu'un changement de salon depuis le tableau de bord veut le
    * retrait quoi qu'il arrive.
-   *
-   * @param {string} guildId
    */
-  withdraw(guildId) {
+  withdraw(guildId: string) {
     const queue = this.player?.queues?.get(guildId);
     if (!queue?.dispatcher) return;
 
@@ -451,10 +432,8 @@ class PresenceManager {
    * L'appelant qui s'apprête à charger un autre salon veut ce découplage :
    * geler la lecture en cours et la sauvegarder ici écraserait l'état du
    * salon qu'il vient de désigner.
-   *
-   * @param {string} guildId
    */
-  detach(guildId) {
+  detach(guildId: string) {
     const queue = this.player?.queues?.get(guildId);
     if (!queue?.dispatcher) return;
 
@@ -492,12 +471,11 @@ class PresenceManager {
    * Point de passage unique des endroits qui lançaient jusqu'ici un
    * `queue.connect()` direct : lancement d'une lecture, sélection de salon,
    * import de fichier. Le retour dit si le bot est en mesure de jouer.
-   *
-   * @param {import('discord-player').GuildQueue} queue
-   * @param {import('discord.js').VoiceBasedChannel} voiceChannel
-   * @returns {Promise<boolean>}
    */
-  async connectIfInhabited(queue, voiceChannel) {
+  async connectIfInhabited(
+    queue: import('discord-player').GuildQueue,
+    voiceChannel: import('discord.js').VoiceBasedChannel,
+  ): Promise<boolean> {
     if (!queue || !voiceChannel) return false;
     const guildId = queue.guild.id;
 
@@ -522,12 +500,14 @@ class PresenceManager {
    * demande façonne l'état que la reprise jouera. Sans cela, ces commandes
    * s'adresseraient à un lecteur démonté et se perdraient en silence.
    *
-   * @param {import('discord-player').GuildQueue} queue
-   * @param {'pause'|'resume'|'stop'|'skip'|'previous'|'seek'} action
-   * @param {number} [valeur] Position visée, pour `seek`.
-   * @returns {boolean} true si la commande a été absorbée par l'état figé
+   * @param valeur Position visée, pour `seek`.
+   * @returns true si la commande a été absorbée par l'état figé
    */
-  applyFrozenCommand(queue, action, value = 0) {
+  applyFrozenCommand(
+    queue: import('discord-player').GuildQueue,
+    action: 'pause' | 'resume' | 'stop' | 'skip' | 'previous' | 'seek',
+    value = 0,
+  ): boolean {
     if (!queue?.session?.isFrozen()) return false;
 
     switch (action) {
@@ -546,7 +526,7 @@ class PresenceManager {
         break;
       case 'skip': {
         if (queue.currentTrack) queue.history.push(queue.currentTrack);
-        queue.__current = queue.tracks.dispatch() || null;
+        queue['__current'] = queue.tracks.dispatch() || null;
         queue.frozenPositionMs = 0;
         break;
       }
@@ -554,7 +534,7 @@ class PresenceManager {
         const previous = queue.history.tracks.dispatch();
         if (!previous) return true;
         if (queue.currentTrack) queue.insertTrack(queue.currentTrack, 0);
-        queue.__current = previous;
+        queue['__current'] = previous;
         queue.frozenPositionMs = 0;
         break;
       }
@@ -570,25 +550,22 @@ class PresenceManager {
    * Le pendant figé de la bascule de salon : le tableau de bord a désigné un
    * salon désert, la file doit donc en montrer le contenu — et l'avoir prêt
    * à jouer — sans que le bot s'y installe.
-   *
-   * @param {import('discord-player').GuildQueue} queue
-   * @param {string} channelId
    */
-  loadFrozenState(queue, channelId) {
-    const { Track } = require('discord-player');
-    const { restoreHistory } = require('../utils/historyOrder');
+  loadFrozenState(queue: import('discord-player').GuildQueue, channelId: string) {
+    const { Track: TrackClass }: typeof import('discord-player') = require('discord-player');
+    const { restoreHistory }: typeof import('../utils/historyOrder') = require('../utils/historyOrder');
 
-    const player = this.player;
-    const toTrack = (data) => {
-      const track = new Track(player, data);
-      track.queryType = data.queryType || null;
+    const player = this.player!;
+    const toTrack = (data: SavedTrack): Track => {
+      const track = new TrackClass(player, data as unknown as ConstructorParameters<typeof TrackClass>[1]);
+      track.queryType = (data.queryType || null) as Track['queryType'];
       track.raw = data.raw || {};
       if (data.extractorName) {
         track.extractor = player.extractors.store.get(data.extractorName) || null;
       }
       return track;
     };
-    const usable = (t) => !!(t && t.title && t.url);
+    const usable = (t: SavedTrack | null | undefined): t is SavedTrack => !!(t && t.title && t.url);
 
     const snapshot = queue.channelStates?.[channelId];
 
@@ -596,15 +573,15 @@ class PresenceManager {
     queue.history.clear();
     // `currentTrack` retombe sur `__current` faute de flux : c'est là qu'il
     // faut poser la piste tant qu'aucun lecteur n'existe pour la porter.
-    queue.__current = usable(snapshot?.currentTrack) ? toTrack(snapshot.currentTrack) : null;
+    queue['__current'] = snapshot && usable(snapshot.currentTrack) ? toTrack(snapshot.currentTrack) : null;
 
     const upcoming = (snapshot?.queue || []).filter(usable);
     if (upcoming.length > 0) queue.addTrack(upcoming.map(toTrack));
 
-    restoreHistory(queue, (snapshot?.history || []).filter(usable), toTrack, queue.__current?.url || null);
+    restoreHistory(queue, (snapshot?.history || []).filter(usable), toTrack, queue['__current']?.url || null);
 
     try {
-      queue.setRepeatMode(snapshot?.repeatMode || 0);
+      queue.setRepeatMode((snapshot?.repeatMode || 0) as QueueRepeatMode);
     } catch (e) {}
 
     this.markAbsent(queue, {
@@ -623,7 +600,7 @@ class PresenceManager {
    * la file doit survivre, et quand c'est un modérateur, `evaluer()` décidera
    * s'il y a lieu de revenir.
    */
-  _trackBotVoiceState(queue, oldState, newState) {
+  _trackBotVoiceState(queue: GuildQueue, oldState: VoiceState, newState: VoiceState) {
     const botId = newState.guild?.members?.me?.id;
     if (!botId || newState.member?.id !== botId) return;
 
@@ -665,17 +642,19 @@ class PresenceManager {
     }
   }
 
-  _notify(guildId) {
+  _notify(guildId: string) {
     try {
-      const webServer = require('../web/WebServer');
+      const webServer: typeof import('../web/WebServer') = require('../web/WebServer');
       webServer.broadcastState(guildId);
-      const playbackStateManager = require('../database/PlaybackStateManager').default;
+      const playbackStateManager: typeof import('../database/PlaybackStateManager').default =
+        require('../database/PlaybackStateManager').default;
       playbackStateManager.saveState(this.player);
     } catch (err) {
-      log.error('[Presence] Error notifying the dashboard:', err.message);
+      log.error('[Presence] Error notifying the dashboard:', (err as Error).message);
     }
   }
 }
 
 // Singleton
-module.exports = new PresenceManager();
+const presenceManager = new PresenceManager();
+export default presenceManager;

@@ -34,9 +34,10 @@
  * blanc, jamais un décalage entre les morceaux superposés.
  */
 
-const { Readable } = require('stream');
+import { Readable } from 'stream';
+import type MixSource from './MixSource';
 
-const { BYTES_PER_FRAME, VALUES_PER_FRAME, SAMPLES_PER_FRAME, MIN_16, MAX_16 } = require('./format');
+import { BYTES_PER_FRAME, VALUES_PER_FRAME, SAMPLES_PER_FRAME, MIN_16, MAX_16 } from './format';
 
 /**
  * Avance conservée en sortie du bus, en trames.
@@ -48,10 +49,20 @@ const { BYTES_PER_FRAME, VALUES_PER_FRAME, SAMPLES_PER_FRAME, MIN_16, MAX_16 } =
 const LEAD_FRAMES = 4;
 
 class MixBus extends Readable {
+  declare sources: MixSource[];
+  declare _masterGain: number;
+  declare _previousMasterGain: number;
+  declare _onFrame: (() => void) | null;
+  declare framesProduced: number;
+  declare _slot: boolean;
+  declare _closed: boolean;
+  declare _restartRequested: boolean;
+  declare _producing: boolean;
+
   constructor() {
     super({ highWaterMark: BYTES_PER_FRAME * LEAD_FRAMES });
 
-    /** @type {import('./MixSource')[]} Sources actuellement mixées */
+    /** @type {MixSource[]} Sources actuellement mixées */
     this.sources = [];
 
     /** Gain appliqué à la somme, 0 à 1. */
@@ -97,10 +108,8 @@ class MixBus extends Readable {
    *
    * Elle prend effet à la trame suivante : la trame en cours de fabrication
    * est déjà figée, et l'y insérer à mi-parcours produirait un craquement.
-   *
-   * @param {import('./MixSource')} source
    */
-  add(source) {
+  add(source: MixSource) {
     if (this._closed || this.sources.includes(source)) return;
     this.sources.push(source);
     source.on('donnees', this._restart);
@@ -108,15 +117,14 @@ class MixBus extends Readable {
   }
 
   /** Le bus mixe-t-il déjà cette source ? */
-  contains(source) {
+  contains(source: MixSource) {
     return this.sources.includes(source);
   }
 
   /**
    * Retire une source du mixage, sans la fermer.
-   * @param {import('./MixSource')} source
    */
-  remove(source) {
+  remove(source: MixSource) {
     const index = this.sources.indexOf(source);
     if (index === -1) return;
     this.sources.splice(index, 1);
@@ -132,22 +140,21 @@ class MixBus extends Readable {
 
   /**
    * Gain appliqué à la somme des sources.
-   * @param {number} valeur - 0 à 1
+   * @param valeur - 0 à 1
    */
-  setMasterGain(value) {
+  setMasterGain(value: number) {
     this._masterGain = Math.max(0, Math.min(1, value));
   }
 
   /** @returns {number} */
-  get masterGain() {
+  get masterGain(): number {
     return this._masterGain;
   }
 
   /**
    * Enregistre l'horloge du moteur : appelée après chaque trame produite.
-   * @param {Function|null} callback
    */
-  onFrame(callback) {
+  onFrame(callback: (() => void) | null) {
     this._onFrame = callback;
   }
 
@@ -211,10 +218,10 @@ class MixBus extends Readable {
   /**
    * Assemble une trame à partir des sources actives.
    *
-   * @returns {Buffer|null} `null` si une source n'est pas prête — il faut
+   * @returns `null` si une source n'est pas prête — il faut
    *   alors attendre plutôt que de produire une trame incomplète.
    */
-  _mix() {
+  _mix(): Buffer | null {
     if (this.sources.length === 0) return null;
 
     // Toutes les sources sont interrogées avant qu'aucune ne soit lue : une
@@ -266,13 +273,12 @@ class MixBus extends Readable {
    * L'interpolation est ce qui rend le fondu continu : appliquer un gain
    * constant par trame reviendrait à monter le volume par marches de 20 ms,
    * et chaque marche s'entendrait comme un clic.
-   *
-   * @param {{pcm: Buffer, gainDebut: number, gainFin: number}[]} trames
-   * @param {number} maitreDebut
-   * @param {number} maitreFin
-   * @returns {Buffer}
    */
-  _sum(frames, masterStart, masterEnd) {
+  _sum(
+    frames: Array<{ pcm: Buffer; startGain: number; endGain: number }>,
+    masterStart: number,
+    masterEnd: number,
+  ): Buffer {
     const output = Buffer.allocUnsafe(BYTES_PER_FRAME);
     const count = frames.length;
 
@@ -316,4 +322,4 @@ class MixBus extends Readable {
   }
 }
 
-module.exports = MixBus;
+export default MixBus;

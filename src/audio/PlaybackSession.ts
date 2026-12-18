@@ -26,8 +26,44 @@
  * repart d'un état neuf — comme avant — et l'état est libéré avec elle.
  */
 
-const { GuildQueue } = require('discord-player');
-const database = require('../database/Database').default;
+import { GuildQueue } from 'discord-player';
+import type { Track } from 'discord-player';
+import type { AudioPlayer } from '@discordjs/voice';
+import type { Readable } from 'stream';
+import database from '../database/Database';
+import type { ChannelState, SavedTrack } from '../types/data';
+
+/** L'état de lecture d'un serveur, tel que la session le porte (voir SCHEMA). */
+export interface SessionState {
+  virtualCurrentTrack: SavedTrack | null;
+  virtualTracks: SavedTrack[];
+  virtualHistory: SavedTrack[];
+  virtualIsPlaying: boolean;
+  virtualIsPaused: boolean;
+  virtualProgressMs: number;
+  virtualLastUpdated: number;
+  channelStates: Record<string, ChannelState>;
+  activeChannelId: string | null;
+  silencePlayer: AudioPlayer | null;
+  silenceStream: Readable | null;
+  transitioningToEveryone: boolean;
+  transitionTrack: Track | null;
+  transitionTargetProgress: number;
+  transitionTimeout: NodeJS.Timeout | null;
+  isPendingTransition: boolean;
+  restorePaused: boolean;
+  restoreProgress: number;
+  restoreShouldBePaused: boolean;
+  isMixFadingOut: boolean;
+  mixAppliedTrackId: string | null;
+  trackStartedAt: number;
+  absentEmptyChannel: boolean;
+  frozenPositionMs: number;
+  frozenIsPlaying: boolean;
+  pauseOnNextTrack: boolean;
+}
+
+type Fields = Record<string, unknown>;
 
 /**
  * Schéma de l'état de lecture : nom → fabrique de valeur initiale.
@@ -37,7 +73,7 @@ const database = require('../database/Database').default;
  * `queue.virtualProgressMs || 0`, `!!queue.isPendingTransition`. Elles
  * dispensent désormais des initialisations défensives.
  */
-const SCHEMA = {
+const SCHEMA: { [K in keyof SessionState]: () => SessionState[K] } = {
   // --- Lecteur virtuel (mode personnel) ---
   /** @type {object|null} Piste jouée par le navigateur */
   virtualCurrentTrack: () => null,
@@ -104,24 +140,28 @@ const SCHEMA = {
   pauseOnNextTrack: () => false,
 };
 
-const FIELDS = Object.keys(SCHEMA);
+const FIELDS = Object.keys(SCHEMA) as Array<keyof SessionState>;
 
 /** queue → session. Une queue libérée emporte sa session. */
-const sessions = new WeakMap();
+const sessions = new WeakMap<GuildQueue, PlaybackSession>();
 
+// La classe reçoit les champs de SessionState, posés par le constructeur.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging, @typescript-eslint/no-empty-object-type
+interface PlaybackSession extends SessionState {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class PlaybackSession {
-  /**
-   * @param {import('discord-player').GuildQueue} queue
-   */
-  constructor(queue) {
+  queue: GuildQueue;
+
+  constructor(queue: import('discord-player').GuildQueue) {
     this.queue = queue;
     for (const name of FIELDS) {
-      this[name] = SCHEMA[name]();
+      (this as unknown as Fields)[name] = SCHEMA[name]();
     }
   }
 
   /** @returns {string|undefined} */
-  get guildId() {
+  get guildId(): string | undefined {
     return this.queue?.guild?.id;
   }
 
@@ -138,17 +178,15 @@ class PlaybackSession {
 
   /**
    * Piste en cours, quel que soit le mode.
-   * @returns {object|null}
    */
-  getCurrentTrack() {
+  getCurrentTrack(): Track | SavedTrack | null {
     return this.isPersonal ? this.virtualCurrentTrack : this.queue?.currentTrack || null;
   }
 
   /**
    * Pistes à venir, quel que soit le mode.
-   * @returns {object[]}
    */
-  getTracks() {
+  getTracks(): Array<Track | SavedTrack> {
     if (this.isPersonal) return this.virtualTracks || [];
     return this.queue?.tracks ? this.queue.tracks.toArray() : [];
   }
@@ -158,10 +196,8 @@ class PlaybackSession {
    * le mode — l'ordre d'une file LIFO, que `history.tracks` et
    * `virtualHistory` suivent tous deux, et celui du panneau du tableau de
    * bord.
-   *
-   * @returns {object[]}
    */
-  getHistory() {
+  getHistory(): Array<Track | SavedTrack> {
     if (this.isPersonal) return this.virtualHistory || [];
     return this.queue?.history?.tracks ? this.queue.history.tracks.toArray() : [];
   }
@@ -182,16 +218,14 @@ class PlaybackSession {
    * répondre « gelée » figerait le tableau de bord sur une position d'avant
    * son retour, pendant que le son avance. Un lecteur démonté, lui, n'a plus
    * de connexion : les deux vont de pair.
-   *
-   * @returns {boolean}
    */
-  isFrozen() {
+  isFrozen(): boolean {
     if (this.isPersonal || !this.absentEmptyChannel) return false;
     return !this.queue?.connection;
   }
 
   /** @returns {boolean} */
-  getIsPlaying() {
+  getIsPlaying(): boolean {
     if (this.isFrozen()) return !!this.frozenIsPlaying;
     if (this.isPersonal) return !!this.virtualIsPlaying;
     if (this.transitioningToEveryone) return !this.restorePaused;
@@ -203,7 +237,7 @@ class PlaybackSession {
   }
 
   /** @returns {boolean} */
-  getIsPaused() {
+  getIsPaused(): boolean {
     if (this.isPersonal) return !!this.virtualIsPaused;
     if (this.isFrozen()) return !this.frozenIsPlaying && !!this.queue?.currentTrack;
     if (this.transitioningToEveryone) return !!this.restorePaused;
@@ -228,9 +262,9 @@ class PlaybackSession {
    * message : « la lecture reprendra à l'arrivée de quelqu'un » quand elle est
    * en cours, « le bot rejoindra le salon » quand elle est en pause.
    *
-   * @returns {{playing: boolean}|null} `null` si rien n'est à expliquer.
+   * @returns `null` si rien n'est à expliquer.
    */
-  listenerWait() {
+  listenerWait(): { playing: boolean } | null {
     if (!this.isFrozen() || !this.getCurrentTrack()) return null;
     return { playing: !!this.frozenIsPlaying };
   }
@@ -238,10 +272,8 @@ class PlaybackSession {
 
 /**
  * Session associée à une queue, créée à la première demande.
- * @param {import('discord-player').GuildQueue} queue
- * @returns {PlaybackSession}
  */
-function getSession(queue) {
+function getSession(queue: import('discord-player').GuildQueue): PlaybackSession {
   let session = sessions.get(queue);
   if (!session) {
     session = new PlaybackSession(queue);
@@ -269,12 +301,11 @@ function getSession(queue) {
  * alors simplement repoussé, faute de quoi une seconde pause sur une lecture
  * déjà en pause avancerait le morceau de tout le temps passé à l'arrêt.
  *
- * @param {import('discord-player').GuildQueue} queue
- * @param {number} [speed] Vitesse de lecture : une seconde d'horloge ne vaut
+ * @param speed Vitesse de lecture : une seconde d'horloge ne vaut
  *   plus une seconde de morceau dès qu'elle s'écarte de 1.
- * @returns {number} Millisecondes ajoutées.
+ * @returns Millisecondes ajoutées.
  */
-function foldVirtualElapsed(queue, speed = 1) {
+function foldVirtualElapsed(queue: import('discord-player').GuildQueue, speed: number = 1): number {
   if (!queue) return 0;
 
   const now = Date.now();
@@ -301,15 +332,15 @@ function foldVirtualElapsed(queue, speed = 1) {
  * sérialisation accidentelle de la queue, ce qui est plus sûr qu'auparavant.
  */
 function installAccessors() {
-  if (GuildQueue.prototype.__playbackSessionInstalled) return;
+  if ((GuildQueue.prototype as unknown as Fields).__playbackSessionInstalled) return;
 
   for (const name of FIELDS) {
     Object.defineProperty(GuildQueue.prototype, name, {
-      get() {
+      get(this: GuildQueue) {
         return getSession(this)[name];
       },
-      set(value) {
-        getSession(this)[name] = value;
+      set(this: GuildQueue, value: unknown) {
+        (getSession(this) as unknown as Fields)[name] = value;
       },
       configurable: true,
       enumerable: false,
@@ -317,7 +348,7 @@ function installAccessors() {
   }
 
   Object.defineProperty(GuildQueue.prototype, 'session', {
-    get() {
+    get(this: GuildQueue) {
       return getSession(this);
     },
     configurable: true,
@@ -332,10 +363,4 @@ function installAccessors() {
 
 installAccessors();
 
-module.exports = {
-  PlaybackSession,
-  getSession,
-  foldVirtualElapsed,
-  SCHEMA,
-  FIELDS,
-};
+export { PlaybackSession, getSession, foldVirtualElapsed, SCHEMA, FIELDS };

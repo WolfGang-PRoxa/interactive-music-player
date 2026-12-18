@@ -146,7 +146,7 @@ portent qu'une information : _tel identifiant de membre a commencé ou cessé
 d'émettre_. Le Logiciel ne s'abonne à aucun flux audio entrant. Il n'existe dans
 le code aucun chemin par lequel une voix pourrait être capturée, écrite sur
 disque ou envoyée ailleurs — cela se vérifie dans
-[`src/audio/DuckingManager.js`](src/audio/DuckingManager.js).
+[`src/audio/DuckingManager.ts`](src/audio/DuckingManager.ts).
 
 **Il ne lit le contenu d'aucun message.** L'intention privilégiée
 _Message Content_ n'est ni requise, ni activée. Le bot ne fonctionne qu'avec

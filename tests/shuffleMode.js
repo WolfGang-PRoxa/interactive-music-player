@@ -297,7 +297,7 @@ check(
 
 check(
   'un démarrage de piste le refait',
-  /webServer\.applyShuffle\(queue, guildId\)/.test(read('src', 'audio', 'PlayerEvents.js')),
+  /webServer\.applyShuffle\(queue, guildId\)/.test(read('src', 'audio', 'PlayerEvents.ts')),
   'une file recréée naîtrait sinon sans le mode que le serveur croit actif',
 );
 

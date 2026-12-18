@@ -161,7 +161,7 @@ transitionTargetProgress = position in ms
 The volume is held at 0 throughout the manoeuvre: without this, the user would
 hear the beginning of the track before the jump to the right position. The
 `restorePaused` and `transitioningToEveryone` flags are consulted by
-[`VolumeController`](../../../src/audio/VolumeController.js) at construction and
+[`VolumeController`](../../../src/audio/VolumeController.ts) at construction and
 on every change of node, so as not to bring the volume back up prematurely.
 
 ---
@@ -243,7 +243,7 @@ playback stays frozen, and the dashboard explains it (see below).
 
 The bot only settles into a voice channel if there is someone there to hear it.
 The rule is held by
-[`PresenceManager`](../../../src/audio/PresenceManager.js), and holds for both
+[`PresenceManager`](../../../src/audio/PresenceManager.ts), and holds for both
 broadcast modes — in personal mode the connection only serves to pick up speech
 for the ducking, but it has no more reason to exist in an empty room.
 

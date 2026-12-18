@@ -30,7 +30,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const formats = require(path.join(ROOT, 'src', 'utils', 'downloadFormats.ts'));
-const videoSource = require(path.join(ROOT, 'src', 'audio', 'videoSource.js'));
+const videoSource = require(path.join(ROOT, 'src', 'audio', 'videoSource.ts'));
 
 let failed = 0;
 let passed = 0;

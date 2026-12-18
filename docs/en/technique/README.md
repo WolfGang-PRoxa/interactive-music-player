@@ -66,7 +66,7 @@ gesture. See [07 — Security](07-securite.md).
 **Playback state belongs to the project.**
 The 26 state properties (`virtualCurrentTrack`, `channelStates`,
 `transitioningToEveryone`…) are declared in
-[`PlaybackSession`](../../../src/audio/PlaybackSession.js), rather than being
+[`PlaybackSession`](../../../src/audio/PlaybackSession.ts), rather than being
 grafted schema-less onto discord-player's `GuildQueue` object. See
 [01 — Architecture](01-architecture.md#playbacksession).
 

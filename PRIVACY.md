@@ -136,7 +136,7 @@ the Discord voice connection. Those events carry exactly one piece of
 information: _this member ID started or stopped transmitting_. The Software
 subscribes to no incoming audio stream. There is no path in the code by which a
 voice could be captured, written to disk, or sent anywhere — this is verifiable
-in [`src/audio/DuckingManager.js`](src/audio/DuckingManager.js).
+in [`src/audio/DuckingManager.ts`](src/audio/DuckingManager.ts).
 
 **It reads the content of no message.** The _Message Content_ privileged intent
 is neither required nor enabled. The bot works with three non-privileged intents
