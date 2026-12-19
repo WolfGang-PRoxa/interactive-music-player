@@ -70,22 +70,22 @@ const guests = require(path.join(ROOT, 'src', 'web', 'guests.ts'));
   const marie = { id: '111', username: 'marie', global_name: 'Marie', avatar: 'abc' };
 
   guests.remember(marie);
-  const fiche = guests.get('111');
-  check('un compte revenu de Discord entre au carnet', Boolean(fiche));
-  check("  … sous son nom d'affichage", fiche.displayName === 'Marie');
+  const record = guests.get('111');
+  check('un compte revenu de Discord entre au carnet', Boolean(record));
+  check("  … sous son nom d'affichage", record.displayName === 'Marie');
   check(
     "  … avec l'adresse complète de son avatar",
-    fiche.avatar === 'https://cdn.discordapp.com/avatars/111/abc.png?size=64',
+    record.avatar === 'https://cdn.discordapp.com/avatars/111/abc.png?size=64',
   );
 
-  const premiere = fiche.firstSeenAt;
+  const firstSeen = record.firstSeenAt;
   guests.remember({ ...marie, global_name: 'Marie B.' });
   check(
     'un second passage rafraîchit le nom',
     guests.get('111').displayName === 'Marie B.',
     "quelqu'un qui se renomme doit rester trouvable",
   );
-  check('  … sans toucher à la date de première venue', guests.get('111').firstSeenAt === premiere);
+  check('  … sans toucher à la date de première venue', guests.get('111').firstSeenAt === firstSeen);
 
   check(
     "le carnet survit à l'écriture sur disque",
@@ -106,17 +106,17 @@ const guests = require(path.join(ROOT, 'src', 'web', 'guests.ts'));
   // Le rattrapage d'une installation mise à jour : les invités existent déjà,
   // mais seulement dans les sessions. Sans reprise, ils n'entreraient au
   // carnet qu'à leur prochaine authentification.
-  const repris = guests.adopt([
+  const adopted = guests.adopt([
     { userId: '222', displayName: 'Paul', avatar: null, lastSeenAt: 1000 },
     { userId: '333', displayName: 'Zoé', avatar: null, lastSeenAt: 5000 },
   ]);
-  check('les invités des sessions ouvertes sont repris', repris === 2);
+  check('les invités des sessions ouvertes sont repris', adopted === 2);
 
   guests.adopt([{ userId: '222', displayName: 'Autre nom', avatar: null, lastSeenAt: 9000 }]);
   check('  … et une fiche déjà là fait foi', guests.get('222').displayName === 'Paul', "la reprise n'écrase jamais");
 
-  const noms = guests.list().map((g) => g.userId);
-  check('le carnet se lit du plus récent au plus ancien', noms[0] === '333' && noms[1] === '222', noms.join(' → '));
+  const ids = guests.list().map((g) => g.userId);
+  check('le carnet se lit du plus récent au plus ancien', ids[0] === '333' && ids[1] === '222', ids.join(' → '));
 }
 
 process.chdir(CWD);
@@ -413,13 +413,13 @@ console.log("\nL'interrupteur reste où on le pousse\n");
    * Le cœur du bogue. L'ancienne version envoyait `{}` — un jeu vide, que le
    * serveur lit comme « retire-lui tout » —, d'où l'interrupteur qui revenait.
    */
-  const accorde = permissions.granted(permissions.sanitize(message.data.permissions));
+  const grantedPerms = permissions.granted(permissions.sanitize(message.data.permissions));
   check(
     "  … et le droit coché s'y trouve",
-    accorde.includes('queue.add'),
-    accorde.length ? accorde.join(', ') : 'JEU VIDE : le serveur retirerait tout',
+    grantedPerms.includes('queue.add'),
+    grantedPerms.length ? grantedPerms.join(', ') : 'JEU VIDE : le serveur retirerait tout',
   );
-  check('  … et lui seul', accorde.length === 1);
+  check('  … et lui seul', grantedPerms.length === 1);
   check('  … pour la bonne personne', message.data.userId === '111');
 }
 
@@ -435,11 +435,11 @@ console.log("\nL'interrupteur reste où on le pousse\n");
   box.checked = true;
   box.fire('change');
 
-  const accorde = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
+  const grantedPerms = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
   check(
     "un second droit s'ajoute au premier",
-    accorde.includes('queue.add') && accorde.includes('playback.seek'),
-    accorde.join(', '),
+    grantedPerms.includes('queue.add') && grantedPerms.includes('playback.seek'),
+    grantedPerms.join(', '),
   );
 }
 
@@ -457,11 +457,11 @@ console.log("\nL'interrupteur reste où on le pousse\n");
   box.checked = false;
   box.fire('change');
 
-  const accorde = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
+  const grantedPerms = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
   check(
     "décocher n'enlève que ce qu'on décoche",
-    !accorde.includes('queue.add') && accorde.includes('playback.seek'),
-    accorde.join(', ') || 'vide',
+    !grantedPerms.includes('queue.add') && grantedPerms.includes('playback.seek'),
+    grantedPerms.join(', ') || 'vide',
   );
 }
 
@@ -478,11 +478,11 @@ console.log("\nLes rôles posent une poignée de cases d'un coup\n");
   check('le rôle « DJ » est proposé', Boolean(dj));
   dj.fire('click');
 
-  const accorde = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
+  const grantedPerms = permissions.granted(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions));
   check(
     "  … et l'envoi correspond exactement au rôle",
     permissions.matchPreset(permissions.sanitize(share.sent[share.sent.length - 1].data.permissions)) === 'dj',
-    `${accorde.length} droits`,
+    `${grantedPerms.length} droits`,
   );
 }
 

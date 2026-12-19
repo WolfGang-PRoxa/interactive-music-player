@@ -121,12 +121,12 @@ function listenersOf(state, sharing) {
 }
 
 {
-  const moi = '999';
+  const selfId = '999';
   const state = {
     role: 'master',
-    identity: { userId: moi },
+    identity: { userId: selfId },
     members: [
-      { id: moi, displayName: "L'hôte" },
+      { id: selfId, displayName: "L'hôte" },
       { id: '111', displayName: 'Marie' },
     ],
   };
@@ -136,7 +136,7 @@ function listenersOf(state, sharing) {
 
   check(
     'le maître ne figure pas dans sa propre liste',
-    !ids.includes(moi),
+    !ids.includes(selfId),
     "s'accorder à soi-même ce qu'on détient déjà n'a pas de sens",
   );
   check('  … mais les autres du salon vocal, oui', ids.includes('111'));
@@ -146,10 +146,10 @@ function listenersOf(state, sharing) {
   // Le cas qui a mis la puce à l'oreille : l'hôte rejoint son tableau de bord
   // depuis un second poste, par le lien de partage. Même compte, même
   // propriété — il ne doit pas se découvrir invité chez lui.
-  const moi = '999';
+  const selfId = '999';
   const rows = listenersOf(
-    { role: 'master', identity: { userId: moi }, members: [] },
-    { knownUsers: [{ userId: moi, displayName: "L'hôte" }], grants: {}, admitted: [moi] },
+    { role: 'master', identity: { userId: selfId }, members: [] },
+    { knownUsers: [{ userId: selfId, displayName: "L'hôte" }], grants: {}, admitted: [selfId] },
   );
 
   check(
@@ -161,26 +161,26 @@ function listenersOf(state, sharing) {
 
 {
   const state = { role: 'master', identity: { userId: '999' }, members: [] };
-  const connus = [{ userId: '111', displayName: 'Marie' }];
+  const known = [{ userId: '111', displayName: 'Marie' }];
 
-  const sans = listenersOf(state, { knownUsers: connus, grants: {}, admitted: [] });
+  const bareListeners = listenersOf(state, { knownUsers: known, grants: {}, admitted: [] });
   check(
     'un compte connu, ni admis ni pourvu, reste hors de la liste',
-    sans.length === 0,
+    bareListeners.length === 0,
     "sinon elle s'allongerait de tous les passages",
   );
 
-  const admis = listenersOf(state, { knownUsers: connus, grants: {}, admitted: ['111'] });
+  const admittedListeners = listenersOf(state, { knownUsers: known, grants: {}, admitted: ['111'] });
   check(
     '  … mais un admis sans droits y figure',
-    admis.length === 1 && admis[0].userId === '111',
+    admittedListeners.length === 1 && admittedListeners[0].userId === '111',
     "c'est là, et nulle part ailleurs, qu'on lui en accordera",
   );
 
-  const pourvu = listenersOf(state, { knownUsers: connus, grants: { 111: { playback: true } }, admitted: [] });
+  const grantedListeners = listenersOf(state, { knownUsers: known, grants: { 111: { playback: true } }, admitted: [] });
   check(
     '  … et un pourvu aussi, même sans admission explicite',
-    pourvu.length === 1 && pourvu[0].rights.playback === true,
+    grantedListeners.length === 1 && grantedListeners[0].rights.playback === true,
   );
 }
 

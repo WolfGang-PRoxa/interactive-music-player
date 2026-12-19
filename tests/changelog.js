@@ -268,11 +268,11 @@ server.listen(0, '127.0.0.1', async () => {
         .on('error', reject);
     });
 
-  const journal = (lang) => get(`/api/changelog?lang=${encodeURIComponent(lang)}`);
+  const fetchChangelog = (lang) => get(`/api/changelog?lang=${encodeURIComponent(lang)}`);
 
   console.log('\n=== Service et parité des langues ===\n');
 
-  const reference = await journal('fr');
+  const reference = await fetchChangelog('fr');
   check(
     'le journal de référence répond',
     reference.status === 200 && reference.json && reference.json.releases.length > 0,
@@ -291,7 +291,7 @@ server.listen(0, '127.0.0.1', async () => {
   const referenceSkeleton = skeleton(reference.json);
 
   for (const lang of WRITTEN) {
-    const res = await journal(lang);
+    const res = await fetchChangelog(lang);
     const payload = res.json;
 
     check(
@@ -362,7 +362,7 @@ server.listen(0, '127.0.0.1', async () => {
    * rien d'autre ne peut être ouvert par ce paramètre.
    */
   for (const bad of ['es', 'de', 'zz', '', '..', '../..', 'fr/../..', '../../package']) {
-    const res = await journal(bad);
+    const res = await fetchChangelog(bad);
     check(
       `langue « ${bad} » → repli sur ${changelog.REFERENCE_LANG}`,
       res.status === 200 && res.json.lang === changelog.REFERENCE_LANG && res.json.releases.length > 0,
@@ -372,7 +372,7 @@ server.listen(0, '127.0.0.1', async () => {
 
   // Vu du tableau de bord : une langue non écrite doit pouvoir être signalée,
   // donc se distinguer de celle qui a été demandée.
-  const spanish = await journal('es');
+  const spanish = await fetchChangelog('es');
   check(
     'une langue non écrite se reconnaît à la réponse',
     spanish.json.lang !== 'es' && spanish.json.langs.includes(spanish.json.lang),

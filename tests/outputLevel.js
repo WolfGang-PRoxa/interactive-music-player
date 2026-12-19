@@ -273,7 +273,7 @@ console.log("\nCe que le mode de diffusion n'y change pas\n");
   const loudness = { status: 'measured', measured: -18.3, gainDb: 2 };
 
   m.play(loudness);
-  const commune = dbOf(m);
+  const sharedDb = dbOf(m);
 
   m.api.state = {
     settings: { broadcastMode: 'personal' },
@@ -283,7 +283,7 @@ console.log("\nCe que le mode de diffusion n'y change pas\n");
 
   check(
     'la sonie est la même en diffusion personnelle',
-    dbOf(m) === commune,
+    dbOf(m) === sharedDb,
     'elle est une propriété du fichier, pas de sa destination',
   );
 }
@@ -350,12 +350,12 @@ console.log('\nCe que les infobulles ajoutent aux deux nombres\n');
   const loudness = { status: 'measured', measured: -14, gainDb: 0 };
 
   m.play(loudness, { title: 'Premier morceau' });
-  const apresPremier = m.refreshed.length;
+  const afterFirst = m.refreshed.length;
 
   m.play(loudness, { title: 'Deuxième morceau' });
   check(
     'un changement de morceau reprend les deux infobulles',
-    m.refreshed.length === apresPremier + 2 &&
+    m.refreshed.length === afterFirst + 2 &&
       m.refreshed.includes(m.els['output-level-db']) &&
       m.refreshed.includes(m.els['output-level-gain']),
     'ouvertes, elles suivent ; fermées, la reprise ne coûte rien',
@@ -363,19 +363,19 @@ console.log('\nCe que les infobulles ajoutent aux deux nombres\n');
 
   // Sans garde, on repasserait ici une fois par seconde : une infobulle
   // ouverte serait redessinée et replacée sous le curseur sans raison.
-  const avant = m.refreshed.length;
+  const before = m.refreshed.length;
   m.play(loudness, { title: 'Deuxième morceau' });
   m.play(loudness, { title: 'Deuxième morceau' });
   check(
     '  … mais un état identique ne la fait pas sauter',
-    m.refreshed.length === avant,
-    `${m.refreshed.length - avant} reprises de trop`,
+    m.refreshed.length === before,
+    `${m.refreshed.length - before} reprises de trop`,
   );
 
   // La pochette compte autant que le nom : deux morceaux homonymes n'ont pas
   // la même image, et c'est elle qu'on regarde en premier.
   m.play(loudness, { title: 'Deuxième morceau', thumbnail: 'https://exemple/autre.jpg' });
-  check('  … et une pochette qui change compte comme un changement', m.refreshed.length === avant + 2);
+  check('  … et une pochette qui change compte comme un changement', m.refreshed.length === before + 2);
 }
 
 {
@@ -447,9 +447,9 @@ console.log('\nCe que le clic ouvre\n');
 
 {
   const m = mount();
-  const piste = { url: 'https://exemple/a', title: 'Around the World' };
+  const sampleTrack = { url: 'https://exemple/a', title: 'Around the World' };
 
-  m.play({ status: 'measured', measured: -14.2, gainDb: 3.2 }, piste);
+  m.play({ status: 'measured', measured: -14.2, gainDb: 3.2 }, sampleTrack);
 
   m.els['output-level-db'].click();
   check('cliquer la mesure ouvre le panneau de sonie', m.opened.length === 1);
@@ -519,7 +519,7 @@ console.log('\nCe que le clic ouvre\n');
 
 {
   const m = mount();
-  const piste = { url: 'https://exemple/a', title: 'Around the World' };
+  const sampleTrack = { url: 'https://exemple/a', title: 'Around the World' };
 
   /*
    * Le panneau ouvert suit l'état.
@@ -528,19 +528,19 @@ console.log('\nCe que le clic ouvre\n');
    * l'attend : l'analyse se termine, l'état suivant la porte, et le panneau
    * la reprend sans qu'il faille le refermer et le rouvrir.
    */
-  m.play({ status: 'analyzing', measured: null, gainDb: 0 }, piste);
+  m.play({ status: 'analyzing', measured: null, gainDb: 0 }, sampleTrack);
   check('chaque état recale le panneau ouvert', m.recalled.length === 1);
   check("  … avec la piste que l'état porte", m.recalled[0] && m.recalled[0].url === 'https://exemple/a');
 
-  m.play({ status: 'measured', measured: -14.2, gainDb: 3.2 }, piste);
+  m.play({ status: 'measured', measured: -14.2, gainDb: 3.2 }, sampleTrack);
   check(
     '  … y compris quand la mesure arrive enfin',
     m.recalled.length === 2 && m.recalled[1].loudness.measured === -14.2,
   );
 
-  const avant = m.recalled.length;
+  const before = m.recalled.length;
   m.play(null);
-  check('rien en lecture ne recale rien', m.recalled.length === avant, "il n'y a plus de piste dont parler");
+  check('rien en lecture ne recale rien', m.recalled.length === before, "il n'y a plus de piste dont parler");
 }
 
 {

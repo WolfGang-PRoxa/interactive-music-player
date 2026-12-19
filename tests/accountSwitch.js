@@ -75,23 +75,23 @@ console.log('\n=== Entrer une fois, puis changer de compte ===\n');
 console.log('Ce qui est demandé à Discord\n');
 
 {
-  const ordinaire = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: true }));
+  const plainUrl = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: true }));
   check(
     'un trajet ordinaire rouvre en silence',
-    ordinaire.searchParams.get('prompt') === 'none',
+    plainUrl.searchParams.get('prompt') === 'none',
     "l'invité a déjà dit oui, et le bot ne demande que son nom",
   );
 
-  const changement = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: true, claim: true }));
+  const switchUrl = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: true, claim: true }));
   check(
     'un changement de compte fait apparaître le sélecteur',
-    changement.searchParams.get('prompt') === 'consent',
+    switchUrl.searchParams.get('prompt') === 'consent',
     'sinon le bouton rouvrirait le même compte, sans rien dire',
   );
 
   // Le rappel arrive sur PUBLIC_URL, où aucun de nos cookies n'existe :
   // l'intention ne peut voyager que dans le `state`, que ce serveur a émis.
-  const route = oauth.consumeState(changement.searchParams.get('state'));
+  const route = oauth.consumeState(switchUrl.searchParams.get('state'));
   check(
     "l'intention voyage dans le state",
     route && route.claim === true && route.holdsToken === true,
@@ -100,14 +100,14 @@ console.log('Ce qui est demandé à Discord\n');
 
   check(
     "  … et ne sert qu'une fois",
-    oauth.consumeState(changement.searchParams.get('state')) === null,
+    oauth.consumeState(switchUrl.searchParams.get('state')) === null,
     'un rappel rejoué ouvrirait une seconde session',
   );
 
-  const sans = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: false }));
+  const tokenlessUrl = new URL(oauth.buildAuthorizeUrl('/', { holdsToken: false }));
   check(
     "un trajet sans intention n'en invente pas",
-    oauth.consumeState(sans.searchParams.get('state')).claim === false,
+    oauth.consumeState(tokenlessUrl.searchParams.get('state')).claim === false,
   );
 }
 
@@ -148,8 +148,8 @@ console.log('\nCe que ferme une déconnexion\n');
   const paul = { id: '111', username: 'paul' };
   const marie = { id: '222', username: 'marie' };
 
-  const surUnPoste = sessions.create(paul);
-  const surUnAutre = sessions.create(paul);
+  const onOnePc = sessions.create(paul);
+  const onAnotherPc = sessions.create(paul);
 
   /*
    * Un compte tient plusieurs sessions, et il le faut.
@@ -161,7 +161,7 @@ console.log('\nCe que ferme une déconnexion\n');
    */
   check(
     'deux postes, un même compte, deux sessions valables',
-    sessions.get(surUnPoste.id) !== null && sessions.get(surUnAutre.id) !== null,
+    sessions.get(onOnePc.id) !== null && sessions.get(onAnotherPc.id) !== null,
     "sinon les deux machines se déconnectent l'une l'autre",
   );
 
@@ -176,29 +176,32 @@ console.log('\nCe que ferme une déconnexion\n');
   for (let i = 0; i < 12; i += 1) sessions.create(paul);
   check(
     '  … et la traînée des connexions est plafonnée',
-    sessions.listUsers().filter((u) => u.userId === '111').length === 1 && sessions.get(surUnPoste.id) === null,
+    sessions.listUsers().filter((u) => u.userId === '111').length === 1 && sessions.get(onOnePc.id) === null,
     "les plus anciennes s'effacent, jamais la plus récente",
   );
 
-  const nouvelle = sessions.create(paul);
+  const freshSession = sessions.create(paul);
 
   // Celle d'un autre compte n'a rien à voir là-dedans.
-  const celleDeMarie = sessions.create(marie);
+  const mariesSession = sessions.create(marie);
 
-  check('la session en cours se ferme', sessions.destroy(nouvelle.id) === true && sessions.get(nouvelle.id) === null);
+  check(
+    'la session en cours se ferme',
+    sessions.destroy(freshSession.id) === true && sessions.get(freshSession.id) === null,
+  );
 
   check(
     "  … sans toucher à celle d'un autre compte",
-    sessions.get(celleDeMarie.id) !== null,
+    sessions.get(mariesSession.id) !== null,
     'on ne quitte que la sienne',
   );
 
-  check('fermer deux fois ne casse rien', sessions.destroy(nouvelle.id) === false);
+  check('fermer deux fois ne casse rien', sessions.destroy(freshSession.id) === false);
   check('fermer un cookie inventé non plus', sessions.destroy('jamais-vu') === false && sessions.destroy('') === false);
 
   // La révocation, elle, vise un compte plutôt qu'un navigateur.
   sessions.revokeUser('222');
-  check('une révocation vise le compte, pas le navigateur', sessions.get(celleDeMarie.id) === null);
+  check('une révocation vise le compte, pas le navigateur', sessions.get(mariesSession.id) === null);
 }
 
 // ───────────────────── La propriété ─────────────────────
@@ -294,8 +297,8 @@ function mount() {
   }
 
   const fetched = [];
-  let horloge = null;
-  let maintenant = 1000;
+  let clock = null;
+  let currentTime = 1000;
   const navigation = { href: '/tableau' };
 
   const sandbox = {
@@ -306,13 +309,13 @@ function mount() {
       return Promise.resolve({ ok: true });
     },
     setInterval: (fn) => {
-      horloge = fn;
+      clock = fn;
       return 1;
     },
     clearInterval: () => {
-      horloge = null;
+      clock = null;
     },
-    Date: { now: () => maintenant },
+    Date: { now: () => currentTime },
     encodeURIComponent,
     console,
   };
@@ -328,8 +331,8 @@ function mount() {
     /** Presse le bouton, laisse filer le temps, puis relâche. */
     hold: (ms) => {
       els['btn-switch-account'].fire('mousedown', { button: 0, preventDefault() {} });
-      maintenant += ms;
-      if (horloge) horloge();
+      currentTime += ms;
+      if (clock) clock();
       els['btn-switch-account'].fire('mouseup');
     },
     settled: () => new Promise((r) => setImmediate(r)),

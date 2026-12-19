@@ -132,11 +132,11 @@ check('  … et le salon courant ne bouge pas', base.getLastVoiceChannel().chann
  * force de faire primer le dernier salon, le favori ne servirait plus jamais
  * passé la toute première ouverture. Éteindre puis rallumer doit le rendre.
  */
-const relit = base.applyStartupChannel(COLD);
+const reread = base.applyStartupChannel(COLD);
 check(
   "à l'allumage, le favori reprend la main",
-  relit && relit.channelId === FAVORITE && relit.source === 'favorite',
-  relit ? `${relit.channelId} (${relit.source})` : 'aucun',
+  reread && reread.channelId === FAVORITE && reread.source === 'favorite',
+  reread ? `${reread.channelId} (${reread.source})` : 'aucun',
 );
 check('  … et redevient le salon courant', base.getLastVoiceChannel().channelId === FAVORITE);
 check('  … sans jamais être effacé', base.getSettings(GUILD).defaultVoiceChannelId === FAVORITE);

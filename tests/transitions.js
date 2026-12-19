@@ -61,7 +61,7 @@ const check = (label, ok, detail = '') => {
   }
 };
 
-const piste = (nom) => ({ title: nom, url: `https://exemple/${nom}` });
+const track = (trackName) => ({ title: trackName, url: `https://exemple/${trackName}` });
 
 console.log('\n=== Les aiguillages de lecture ===\n');
 
@@ -83,10 +83,10 @@ console.log("Distinguer un aiguillage d'un morceau\n");
   // Deux aiguillages vers la même playlist doivent rester distincts : le
   // code compare les pistes par leur adresse un peu partout — la file mise
   // de côté, l'index de lecture, le cache.
-  const autre = transitions.create('playlist_b');
-  check("  … différente de celle d'un autre vers la même cible", t.url !== autre.url);
+  const other = transitions.create('playlist_b');
+  check("  … différente de celle d'un autre vers la même cible", t.url !== other.url);
 
-  check("un morceau n'en est pas un", !transitions.isTransition(piste('A')));
+  check("un morceau n'en est pas un", !transitions.isTransition(track('A')));
   check('rien du tout non plus', !transitions.isTransition(null) && !transitions.isTransition(undefined));
 
   /*
@@ -110,47 +110,47 @@ console.log("\nLa liste s'arrête à l'aiguillage\n");
 
 {
   const T = transitions.create('playlist_b');
-  const liste = [piste('A'), T, piste('B'), piste('C')];
+  const list = [track('A'), T, track('B'), track('C')];
 
-  const depuis0 = transitions.upTo(liste, 0);
+  const from0 = transitions.upTo(list, 0);
   check(
     "le lecteur ne reçoit rien au-delà de l'aiguillage",
-    depuis0.tracks.map((t) => t.title).join(',') === 'A',
-    depuis0.tracks.map((t) => t.title).join(',') || '(rien)',
+    from0.tracks.map((t) => t.title).join(',') === 'A',
+    from0.tracks.map((t) => t.title).join(',') || '(rien)',
   );
   check(
     "  … et l'aiguillage lui-même n'y est pas",
-    depuis0.tracks.every((t) => !transitions.isTransition(t)),
+    from0.tracks.every((t) => !transitions.isTransition(t)),
     "il n'a pas de flux à extraire",
   );
-  check('  … mais il est rendu à part, avec sa place', depuis0.transition === T && depuis0.at === 1);
+  check('  … mais il est rendu à part, avec sa place', from0.transition === T && from0.at === 1);
 
   // Partir d'après l'aiguillage : il ne concerne plus rien, et la fin de la
   // playlist se joue normalement.
-  const depuis2 = transitions.upTo(liste, 2);
+  const from2 = transitions.upTo(list, 2);
   check(
     'démarrer après lui donne le reste de la playlist',
-    depuis2.tracks.map((t) => t.title).join(',') === 'B,C' && depuis2.transition === null,
+    from2.tracks.map((t) => t.title).join(',') === 'B,C' && from2.transition === null,
   );
 
   // Démarrer sur l'aiguillage lui-même : rien à jouer, et il attend là.
-  const depuis1 = transitions.upTo(liste, 1);
+  const from1 = transitions.upTo(list, 1);
   check(
     'démarrer dessus ne donne aucun titre',
-    depuis1.tracks.length === 0 && depuis1.transition === T,
+    from1.tracks.length === 0 && from1.transition === T,
     "la bascule se fera au premier épuisement, c'est-à-dire tout de suite",
   );
 
   check(
     'une playlist sans aiguillage passe entière',
-    transitions.upTo([piste('A'), piste('B')], 0).tracks.length === 2,
+    transitions.upTo([track('A'), track('B')], 0).tracks.length === 2,
   );
 
   // Un indice hors liste ne doit rien casser : la position de lecture peut
   // avoir dérivé pendant qu'on supprimait des titres depuis le tableau de bord.
   check(
     'un indice hors liste ne rend rien plutôt que de jeter',
-    transitions.upTo(liste, 99).tracks.length === 0 && transitions.upTo(null, 0).tracks.length === 0,
+    transitions.upTo(list, 99).tracks.length === 0 && transitions.upTo(null, 0).tracks.length === 0,
   );
 }
 
@@ -160,9 +160,9 @@ console.log("\nCe que l'épuisement trouve juste après\n");
 
 {
   const T = transitions.create('queue');
-  const liste = [piste('A'), piste('B'), T, piste('C')];
+  const list = [track('A'), track('B'), T, track('C')];
 
-  check("l'aiguillage qui suit le dernier titre joué est trouvé", transitions.nextAfter(liste, 1).transition === T);
+  check("l'aiguillage qui suit le dernier titre joué est trouvé", transitions.nextAfter(list, 1).transition === T);
 
   /*
    * Immédiatement après, et pas plus loin.
@@ -174,12 +174,12 @@ console.log("\nCe que l'épuisement trouve juste après\n");
    */
   check(
     '  … mais pas un qui se trouve deux rangs plus loin',
-    transitions.nextAfter(liste, 0) === null,
+    transitions.nextAfter(list, 0) === null,
     'une position qui a dérivé ne doit pas déclencher au hasard',
   );
 
-  check('rien après le dernier titre', transitions.nextAfter(liste, 3) === null);
-  check('rien dans une playlist sans aiguillage', transitions.nextAfter([piste('A'), piste('B')], 0) === null);
+  check('rien après le dernier titre', transitions.nextAfter(list, 3) === null);
+  check('rien dans une playlist sans aiguillage', transitions.nextAfter([track('A'), track('B')], 0) === null);
 }
 
 // ───────────────────── Les destinations ─────────────────────
@@ -192,25 +192,25 @@ console.log("\nOù l'on peut aller\n");
     { id: 'playlist_b', name: 'Calme' },
   ];
 
-  const depuisA = transitions.destinations(pls, 'playlist_a');
+  const fromA = transitions.destinations(pls, 'playlist_a');
   check(
     "sa propre playlist n'est pas proposée",
-    depuisA.every((d) => d.id !== 'playlist_a'),
+    fromA.every((d) => d.id !== 'playlist_a'),
     "un aiguillage vers l'endroit où l'on est ne mène nulle part",
   );
   check(
     "  … la file d'attente l'est",
-    depuisA.some((d) => d.id === 'queue'),
+    fromA.some((d) => d.id === 'queue'),
   );
   check(
     '  … et les autres playlists aussi',
-    depuisA.some((d) => d.id === 'playlist_b' && d.name === 'Calme'),
+    fromA.some((d) => d.id === 'playlist_b' && d.name === 'Calme'),
   );
 
-  const depuisFile = transitions.destinations(pls, 'queue');
+  const fromQueue = transitions.destinations(pls, 'queue');
   check(
     "depuis la file, la file n'est pas proposée",
-    depuisFile.every((d) => d.id !== 'queue') && depuisFile.length === 2,
+    fromQueue.every((d) => d.id !== 'queue') && fromQueue.length === 2,
   );
 
   check('le nom de la destination se retrouve', transitions.targetName({ target: 'playlist_b' }, pls) === 'Calme');
@@ -228,33 +228,33 @@ console.log('\nCe que la base en fait\n');
 
 {
   const pl = database.createPlaylist('g1', 'Soirée');
-  database.addTrackToPlaylist('g1', pl.id, piste('A'));
-  database.addTrackToPlaylist('g1', pl.id, piste('B'));
+  database.addTrackToPlaylist('g1', pl.id, track('A'));
+  database.addTrackToPlaylist('g1', pl.id, track('B'));
 
   const marker = database.insertPlaylistTransition(pl.id, 1, 'queue');
-  const relu = database.getGlobalPlaylists().find((p) => p.id === pl.id);
+  const reread = database.getGlobalPlaylists().find((p) => p.id === pl.id);
 
   check(
     "l'aiguillage se range à la position demandée",
-    transitions.isTransition(relu.tracks[1]) && relu.tracks.length === 3,
+    transitions.isTransition(reread.tracks[1]) && reread.tracks.length === 3,
   );
   check(
     '  … avec sa destination intacte',
-    relu.tracks[1].target === 'queue',
+    reread.tracks[1].target === 'queue',
     "passé par addTrackToPlaylist, il l'aurait perdue en chemin",
   );
 
   // Retiré par son identifiant : il est consommé depuis le moteur de lecture,
   // à un moment où la liste a pu bouger sous lui.
-  database.addTrackToPlaylist('g1', pl.id, piste('C'), 0);
+  database.addTrackToPlaylist('g1', pl.id, track('C'), 0);
   check(
     "il se retire par son identifiant, quoi qu'ait bougé la liste",
     database.removePlaylistTransition(pl.id, marker.id),
   );
-  const apres = database.getGlobalPlaylists().find((p) => p.id === pl.id);
+  const after = database.getGlobalPlaylists().find((p) => p.id === pl.id);
   check(
     '  … et seuls les titres restent',
-    apres.tracks.length === 3 && apres.tracks.every((t) => !transitions.isTransition(t)),
+    after.tracks.length === 3 && after.tracks.every((t) => !transitions.isTransition(t)),
   );
 
   check('retirer deux fois ne casse rien', database.removePlaylistTransition(pl.id, marker.id) === false);
@@ -270,7 +270,7 @@ console.log('\nCe que la base en fait\n');
   const T = transitions.create('queue');
   check(
     'une liste se débarrasse de ses aiguillages',
-    transitions.withoutTransitions([piste('A'), T, piste('B')]).length === 2,
+    transitions.withoutTransitions([track('A'), T, track('B')]).length === 2,
   );
   check('  … et rien du tout reste rien', transitions.withoutTransitions(null).length === 0);
 }
@@ -289,43 +289,43 @@ console.log("\nCe que l'épuisement essaie, et dans quel ordre\n");
    * branché d'un seul côté ne se déclencherait que dans un mode sur deux,
    * sans que rien ne le dise.
    */
-  for (const [nom, source] of [
+  for (const [trackName, source] of [
     ['le mode personnel', SERVER],
     ['le mode commun', EVENTS],
   ]) {
-    const aiguillage = source.indexOf('consumeTransition(');
-    const bouclage = source.indexOf('restartLoopedPlaylist(');
+    const consumeAt = source.indexOf('consumeTransition(');
+    const loopAt = source.indexOf('restartLoopedPlaylist(');
     const file = source.indexOf('advanceToQueue(');
 
-    check(`${nom} consulte l'aiguillage`, aiguillage !== -1);
+    check(`${trackName} consulte l'aiguillage`, consumeAt !== -1);
     check(
       `  … avant le bouclage`,
-      aiguillage !== -1 && aiguillage < bouclage,
+      consumeAt !== -1 && consumeAt < loopAt,
       "une playlist qui s'aiguille n'est pas une playlist qui reboucle",
     );
-    check(`  … et avant la reprise de la file`, aiguillage !== -1 && aiguillage < file, 'ni une playlist terminée');
+    check(`  … et avant la reprise de la file`, consumeAt !== -1 && consumeAt < file, 'ni une playlist terminée');
   }
 
   // Le corps entier de la consommation : de sa signature au début de la
   // méthode suivante.
-  const bloc = SERVER.slice(
+  const block = SERVER.slice(
     SERVER.indexOf('consumeTransition(guildId'),
     SERVER.indexOf('_transitionHasSomethingToPlay(guildId, transition, settings) {'),
   );
 
   // Retirée avant la bascule : celle-ci relit la playlist pour la nourrir au
   // lecteur, et l'y retrouverait.
-  const retrait = bloc.indexOf('removePlaylistTransition');
+  const removeAt = block.indexOf('removePlaylistTransition');
   check(
     'la transition est consommée avant la bascule',
-    retrait !== -1 && retrait < bloc.indexOf('applyPlaybackSource'),
+    removeAt !== -1 && removeAt < block.indexOf('applyPlaybackSource'),
     "laissée en place, une transition vers là où l'on est se rejouerait sans fin",
   );
 
   // Une destination vide : consommée quand même.
   check(
     "une destination vide consomme tout de même l'aiguillage",
-    retrait !== -1 && retrait < bloc.indexOf('_transitionHasSomethingToPlay'),
+    removeAt !== -1 && removeAt < block.indexOf('_transitionHasSomethingToPlay'),
     'sinon il se redéclencherait indéfiniment',
   );
 
@@ -370,7 +370,7 @@ console.log("\nCe que l'interface en montre, et interdit\n");
 {
   const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
   const MENU = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
-  const LISTES = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
+  const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
   const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
   const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 
@@ -413,7 +413,7 @@ console.log("\nCe que l'interface en montre, et interdit\n");
     '  … et le contexte est relu au clic droit',
     /typeof resolveContext === 'function' \? resolveContext\(\) : null/.test(MENU),
   );
-  check('  … les playlists le fournissent', /\(\) => \(\{ container: playlist\.id, index \}\)/.test(LISTES));
+  check('  … les playlists le fournissent', /\(\) => \(\{ container: playlist\.id, index \}\)/.test(PLAYLISTS_JS));
 
   check(
     'les deux boutons posent avant ou après la ligne cliquée',
@@ -423,16 +423,16 @@ console.log("\nCe que l'interface en montre, et interdit\n");
   // Le refus au dépôt, et non au départ.
   check(
     'un aiguillage ne quitte pas sa playlist',
-    /transitionLeavingHome/.test(LISTES) && /transitionLeavingHome/.test(FILE),
+    /transitionLeavingHome/.test(PLAYLISTS_JS) && /transitionLeavingHome/.test(FILE),
   );
   // Le module qui dessine la ligne ne fait que *définir* la règle : il ne
   // l'applique nulle part. L'appliquer au `dragstart` interdirait aussi le
   // déplacement légitime, à l'intérieur de la playlist qui porte la ligne.
-  const emplois = (CLIENT.match(/transitionLeavingHome/g) || []).length;
+  const uses = (CLIENT.match(/transitionLeavingHome/g) || []).length;
   check(
     '  … refusé au dépôt, pas au glissement',
-    emplois === 1 && /window\.MusicPlayer\.transitionLeavingHome = function/.test(CLIENT),
-    `${emplois} occurrence(s) — la définition, et rien d'autre`,
+    uses === 1 && /window\.MusicPlayer\.transitionLeavingHome = function/.test(CLIENT),
+    `${uses} occurrence(s) — la définition, et rien d'autre`,
   );
   check(
     '  … et les trois zones de la file le refusent',
@@ -511,21 +511,21 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
 
 {
   const pl = database.createPlaylist('g1', 'Soirée');
-  database.addTrackToPlaylist('g1', pl.id, piste('A'));
+  database.addTrackToPlaylist('g1', pl.id, track('A'));
   const marker = database.insertPlaylistTransition(pl.id, 1, 'queue');
 
   check('la destination se change', database.setPlaylistTransitionTarget(pl.id, marker.id, 'playlist_autre'));
-  const relu = database.getGlobalPlaylists().find((p) => p.id === pl.id);
-  check("  … et c'est bien la nouvelle qui est rangée", relu.tracks[1].target === 'playlist_autre');
+  const reread = database.getGlobalPlaylists().find((p) => p.id === pl.id);
+  check("  … et c'est bien la nouvelle qui est rangée", reread.tracks[1].target === 'playlist_autre');
   check(
     "  … l'aiguillage restant le même",
-    relu.tracks[1].id === marker.id,
+    reread.tracks[1].id === marker.id,
     'changer de destination ne le déplace ni ne le remplace',
   );
 
   // Par l'identifiant, comme le retrait : la ligne a pu bouger depuis
   // l'ouverture du menu.
-  database.addTrackToPlaylist('g1', pl.id, piste('Z'), 0);
+  database.addTrackToPlaylist('g1', pl.id, track('Z'), 0);
   check(
     "  … désigné par son identifiant, quoi qu'ait bougé la liste",
     database.setPlaylistTransitionTarget(pl.id, marker.id, 'queue') &&
@@ -625,15 +625,15 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
    * ce nom-là vit dans un tableau, et le grep échouait alors que le droit
    * était bel et bien exigé. Poser la question au module ne peut pas mentir.
    */
-  const droits = require(path.join(ROOT, 'src', 'web', 'permissions.ts'));
+  const permissions = require(path.join(ROOT, 'src', 'web', 'permissions.ts'));
   check(
     'la modification est soumise à un droit',
-    droits.MESSAGE_RIGHTS.setTransitionTarget === 'playlists.transitions',
-    String(droits.MESSAGE_RIGHTS.setTransitionTarget),
+    permissions.MESSAGE_RIGHTS.setTransitionTarget === 'playlists.transitions',
+    String(permissions.MESSAGE_RIGHTS.setTransitionTarget),
   );
   check(
     '  … le même que celui de la pose',
-    droits.MESSAGE_RIGHTS.insertTransition === droits.MESSAGE_RIGHTS.setTransitionTarget,
+    permissions.MESSAGE_RIGHTS.insertTransition === permissions.MESSAGE_RIGHTS.setTransitionTarget,
     'poser un aiguillage et le modifier sont une seule fonctionnalité',
   );
 }
@@ -652,11 +652,11 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   const vm = require('vm');
   const SRC = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
 
-  const bac = { window: {}, console, Number };
-  bac.globalThis = bac;
-  vm.createContext(bac);
-  vm.runInContext(SRC, bac);
-  const MP = bac.window.MusicPlayer;
+  const vmContext = { window: {}, console, Number };
+  vmContext.globalThis = vmContext;
+  vm.createContext(vmContext);
+  vm.runInContext(SRC, vmContext);
+  const MP = vmContext.window.MusicPlayer;
 
   MP.state = {
     playlists: [
@@ -665,14 +665,14 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
     ],
   };
   const T = { isTransition: true, id: 'x', target: 'p_b', url: 'transition:x' };
-  const avec = [piste('A'), T];
+  const withTransition = [track('A'), T];
 
-  const depart = MP.transitionSignature(avec);
+  const initial = MP.transitionSignature(withTransition);
 
   T.target = 'queue';
   check(
     'changer de destination réveille la liste',
-    MP.transitionSignature(avec) !== depart,
+    MP.transitionSignature(withTransition) !== initial,
     "sans quoi la ligne garderait son ancien nom jusqu'au rechargement",
   );
 
@@ -680,7 +680,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   // change la ligne sans que l'aiguillage, lui, ait bougé.
   T.target = 'p_b';
   MP.state.playlists[1].name = 'Calme du soir';
-  check('  … et renommer la playlist visée aussi', MP.transitionSignature(avec) !== depart);
+  check('  … et renommer la playlist visée aussi', MP.transitionSignature(withTransition) !== initial);
 
   /*
    * Mais seulement quand un aiguillage est en vue.
@@ -691,16 +691,16 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
    */
   check(
     "une liste sans aiguillage n'y gagne aucune signature",
-    MP.transitionSignature([piste('A'), piste('B')]) === '',
+    MP.transitionSignature([track('A'), track('B')]) === '',
     'le renommage envoie à chaque frappe : tout reconstruire serait pire',
   );
 
-  const LISTES = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
+  const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
   const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
 
   check(
     'les deux listes consultent la même signature',
-    /transitionSignature\(playlist\.tracks \|\| \[\]\)/.test(LISTES) &&
+    /transitionSignature\(playlist\.tracks \|\| \[\]\)/.test(PLAYLISTS_JS) &&
       /transitionSignature\(state\.queue \|\| \[\]\)/.test(FILE),
     'deux calculs séparés finiraient par ne pas réveiller les mêmes lignes',
   );
@@ -737,7 +737,7 @@ console.log('\nVers quoi le mix croise quand un aiguillage suit\n');
    * s'exécute que lorsqu'un suivant a bel et bien été trouvé.
    */
   const vm = require('vm');
-  const bac = {
+  const vmContext = {
     window: {},
     console,
     Number,
@@ -756,89 +756,89 @@ console.log('\nVers quoi le mix croise quand un aiguillage suit\n');
     },
     localStorage: { getItem: () => null, setItem() {} },
   };
-  bac.globalThis = bac;
-  vm.createContext(bac);
+  vmContext.globalThis = vmContext;
+  vm.createContext(vmContext);
   for (const f of ['transitions', 'state']) {
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', `${f}.js`), 'utf8'), bac);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', `${f}.js`), 'utf8'), vmContext);
   }
-  const MP = bac.window.MusicPlayer;
+  const MP = vmContext.window.MusicPlayer;
 
-  const T = (cible) => ({ isTransition: true, id: 't', target: cible, url: 'transition:t' });
-  const etat = () => ({
+  const T = (targetId) => ({ isTransition: true, id: 't', target: targetId, url: 'transition:t' });
+  const stateOf = () => ({
     activePlaybackSource: 'playlist_a',
     playlistCurrentIndex: 0,
     loopPlaylist: false,
     playlists: [
-      { id: 'playlist_a', tracks: [piste('A1'), T('queue'), piste('A2')] },
-      { id: 'playlist_b', tracks: [piste('B1'), piste('B2')] },
-      { id: 'playlist_c', tracks: [T('queue'), piste('C1')] },
+      { id: 'playlist_a', tracks: [track('A1'), T('queue'), track('A2')] },
+      { id: 'playlist_b', tracks: [track('B1'), track('B2')] },
+      { id: 'playlist_c', tracks: [T('queue'), track('C1')] },
     ],
-    queue: [piste('Q1'), piste('Q2')],
+    queue: [track('Q1'), track('Q2')],
   });
 
-  const suivant = (e) => MP.nextTrackOf(e);
+  const next = (e) => MP.nextTrackOf(e);
 
   check(
     "un aiguillage n'est jamais préparé comme un morceau",
-    !transitions.isTransition(suivant(etat())),
+    !transitions.isTransition(next(stateOf())),
     'son adresse « transition: » ne charge rien, et le fondu se ferait vers du silence',
   );
 
   check(
     "  … c'est la destination qui est croisée",
-    suivant(etat()).title === 'Q1',
+    next(stateOf()).title === 'Q1',
     'le serveur y basculera : les deux prédisent le même morceau',
   );
 
   {
-    const e = etat();
+    const e = stateOf();
     e.playlists[0].tracks[1] = T('playlist_b');
-    check('  … playlist visée comprise', suivant(e).title === 'B1');
+    check('  … playlist visée comprise', next(e).title === 'B1');
   }
 
   {
     // Une destination qui commence elle-même par un aiguillage : le serveur
     // le consommerait aussitôt et partirait ailleurs encore. Parier serait
     // croiser un morceau qu'on n'entendra pas.
-    const e = etat();
+    const e = stateOf();
     e.playlists[0].tracks[1] = T('playlist_c');
     check(
       "une destination qui s'aiguille à son tour n'est pas devinée",
-      suivant(e) === null,
+      next(e) === null,
       'mieux vaut ne rien préparer, comme en lecture aléatoire',
     );
   }
 
   {
-    const e = etat();
+    const e = stateOf();
     e.activePlaybackSource = 'queue';
-    e.queue = [T('playlist_b'), piste('Q2')];
-    check('la file dont la tête est un aiguillage croise sa destination', suivant(e).title === 'B1');
+    e.queue = [T('playlist_b'), track('Q2')];
+    check('la file dont la tête est un aiguillage croise sa destination', next(e).title === 'B1');
   }
 
   // Ce qui marchait avant doit continuer de marcher.
   {
-    const e = etat();
-    e.playlists[0].tracks[1] = piste('A1bis');
-    check('sans aiguillage, le titre suivant reste le titre suivant', suivant(e).title === 'A1bis');
+    const e = stateOf();
+    e.playlists[0].tracks[1] = track('A1bis');
+    check('sans aiguillage, le titre suivant reste le titre suivant', next(e).title === 'A1bis');
   }
   {
-    const e = etat();
+    const e = stateOf();
     e.activePlaybackSource = 'playlist_b';
     e.playlistCurrentIndex = 1;
-    check('  … et une playlist finie passe toujours le relais à la file', suivant(e).title === 'Q1');
+    check('  … et une playlist finie passe toujours le relais à la file', next(e).title === 'Q1');
   }
   {
-    const e = etat();
+    const e = stateOf();
     e.activePlaybackSource = 'playlist_b';
     e.playlistCurrentIndex = 1;
     e.loopPlaylist = true;
-    check('  … une playlist en boucle repartant de son premier titre', suivant(e).title === 'B1');
+    check('  … une playlist en boucle repartant de son premier titre', next(e).title === 'B1');
   }
   {
-    const e = etat();
+    const e = stateOf();
     e.playlists[0].tracks = [];
-    check('  … et une playlist vide ne prépare rien', suivant(e) === null);
+    check('  … et une playlist vide ne prépare rien', next(e) === null);
   }
 }
 
@@ -903,10 +903,10 @@ console.log('\nCe que le fondu a déjà entamé de la destination\n');
   database.setLastVoiceChannel(G, 'salon');
   database.updateSettings(G, { activePlaybackSource: 'queue', broadcastMode: 'personal' });
 
-  const cible = database.createPlaylist(G, 'Destination');
-  database.addTrackToPlaylist(G, cible.id, piste('D1'));
+  const targetId = database.createPlaylist(G, 'Destination');
+  database.addTrackToPlaylist(G, targetId.id, track('D1'));
 
-  channelQueue.write(G, [piste('A'), transitions.create(cible.id), piste('B')], database.getSettings(G));
+  channelQueue.write(G, [track('A'), transitions.create(targetId.id), track('B')], database.getSettings(G));
 
   check(
     "le lecteur ne reçoit que ce qui précède l'aiguillage",
@@ -918,13 +918,13 @@ console.log('\nCe que le fondu a déjà entamé de la destination\n');
 
   // A s'achève : le miroir enregistre un lecteur vide, la queue est gardée.
   channelQueue.mirror(G, [], database.getSettings(G));
-  const [tete] = channelQueue.read(database.getSettings(G));
-  check("l'aiguillage se retrouve en tête une fois A joué", transitions.isTransition(tete));
+  const [head] = channelQueue.read(database.getSettings(G));
+  check("l'aiguillage se retrouve en tête une fois A joué", transitions.isTransition(head));
 
   // Consommé, puis la bascule — qui n'écrit plus rien.
   channelQueue.write(
     G,
-    channelQueue.read(database.getSettings(G)).filter((t) => t.id !== tete.id),
+    channelQueue.read(database.getSettings(G)).filter((t) => t.id !== head.id),
     database.getSettings(G),
   );
 
@@ -943,7 +943,7 @@ console.log('\nCe que le fondu a déjà entamé de la destination\n');
 console.log('\nCe que les quatre langues doivent dire\n');
 
 {
-  const CLES = [
+  const KEYS = [
     'transition_menu_label',
     'transition_target_label',
     'transition_target_queue',
@@ -961,8 +961,8 @@ console.log('\nCe que les quatre langues doivent dire\n');
     const dict = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'locales', `${lang}.json`), 'utf8'),
     );
-    const manquantes = CLES.filter((k) => !dict[k] || !String(dict[k]).trim());
-    check(`${lang} : les ${CLES.length} libellés sont traduits`, manquantes.length === 0, manquantes.join(', '));
+    const missing = KEYS.filter((k) => !dict[k] || !String(dict[k]).trim());
+    check(`${lang} : les ${KEYS.length} libellés sont traduits`, missing.length === 0, missing.join(', '));
   }
 }
 

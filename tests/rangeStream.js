@@ -57,8 +57,8 @@ const check = (label, ok, detail = '') => {
 };
 
 /** Un corps reconnaissable : toute permutation ou répétition se voit. */
-const CORPS = crypto.randomBytes(300 * 1024);
-const EMPREINTE = crypto.createHash('sha256').update(CORPS).digest('hex');
+const BODY = crypto.randomBytes(300 * 1024);
+const DIGEST = crypto.createHash('sha256').update(BODY).digest('hex');
 
 const digest = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
@@ -66,19 +66,19 @@ const digest = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
  * Ouvre un serveur local et rend son adresse.
  *
  * @param {function} handler
- * @returns {Promise<{ url: string, close: function, demandes: string[] }>}
+ * @returns {Promise<{ url: string, close: function, requests: string[] }>}
  */
-function servir(handler) {
-  const demandes = [];
+function serve(handler) {
+  const requests = [];
   const server = http.createServer((req, res) => {
-    demandes.push(req.headers.range || '(aucune plage)');
-    handler(req, res, demandes.length);
+    requests.push(req.headers.range || '(aucune plage)');
+    handler(req, res, requests.length);
   });
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       resolve({
         url: `http://127.0.0.1:${server.address().port}/f.bin`,
-        demandes,
+        requests,
         close: () => new Promise((ok) => server.close(ok)),
       });
     });
@@ -86,35 +86,35 @@ function servir(handler) {
 }
 
 /** Le comportement normal : plages honorées. */
-function parPlages(req, res) {
-  const plage = /bytes=(\d+)-(\d+)?/.exec(req.headers.range || '');
-  if (!plage) {
-    res.writeHead(200, { 'content-length': CORPS.length });
-    res.end(CORPS);
+function byRanges(req, res) {
+  const rangeMatch = /bytes=(\d+)-(\d+)?/.exec(req.headers.range || '');
+  if (!rangeMatch) {
+    res.writeHead(200, { 'content-length': BODY.length });
+    res.end(BODY);
     return;
   }
-  const debut = Number(plage[1]);
-  const fin = Math.min(plage[2] ? Number(plage[2]) : CORPS.length - 1, CORPS.length - 1);
+  const start = Number(rangeMatch[1]);
+  const endByte = Math.min(rangeMatch[2] ? Number(rangeMatch[2]) : BODY.length - 1, BODY.length - 1);
 
-  if (debut >= CORPS.length) {
-    res.writeHead(416, { 'content-range': `bytes */${CORPS.length}` });
+  if (start >= BODY.length) {
+    res.writeHead(416, { 'content-range': `bytes */${BODY.length}` });
     res.end();
     return;
   }
   res.writeHead(206, {
-    'content-range': `bytes ${debut}-${fin}/${CORPS.length}`,
-    'content-length': fin - debut + 1,
+    'content-range': `bytes ${start}-${endByte}/${BODY.length}`,
+    'content-length': endByte - start + 1,
   });
-  res.end(CORPS.slice(debut, fin + 1));
+  res.end(BODY.slice(start, endByte + 1));
 }
 
 /** Vide un flux en mémoire. */
-function recueillir(flux) {
+function collect(input) {
   return new Promise((resolve, reject) => {
-    const bouts = [];
-    flux.on('data', (c) => bouts.push(c));
-    flux.on('end', () => resolve(Buffer.concat(bouts)));
-    flux.on('error', reject);
+    const chunks = [];
+    input.on('data', (c) => chunks.push(c));
+    input.on('end', () => resolve(Buffer.concat(chunks)));
+    input.on('error', reject);
   });
 }
 
@@ -126,43 +126,43 @@ function recueillir(flux) {
   console.log('Ce qui sort doit être ce qui est entré\n');
 
   {
-    const s = await servir(parPlages);
-    const recu = await recueillir(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
+    const s = await serve(byRanges);
+    const received = await collect(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
     await s.close();
 
-    check('le fichier arrive entier', recu.length === CORPS.length, `${recu.length} octets sur ${CORPS.length}`);
+    check('le fichier arrive entier', received.length === BODY.length, `${received.length} octets sur ${BODY.length}`);
     check(
       '  … et octet pour octet',
-      digest(recu) === EMPREINTE,
+      digest(received) === DIGEST,
       'un octet perdu entre deux tranches ne se verrait pas à la taille',
     );
-    check('il a bien été demandé par morceaux', s.demandes.length >= 4, `${s.demandes.length} requêtes`);
+    check('il a bien été demandé par morceaux', s.requests.length >= 4, `${s.requests.length} requêtes`);
     check(
       '  … chacune avec sa plage',
-      s.demandes.every((d) => d.startsWith('bytes=')),
+      s.requests.every((d) => d.startsWith('bytes=')),
       "c'est la plage, et elle seule, qui échappe au bridage",
     );
 
     // Les plages doivent s'enchaîner sans trou ni recouvrement.
-    const debuts = s.demandes.map((d) => Number(/bytes=(\d+)/.exec(d)[1]));
+    const starts = s.requests.map((d) => Number(/bytes=(\d+)/.exec(d)[1]));
     check(
       "  … et les plages s'enchaînent sans se recouvrir",
-      debuts.every((v, i) => (i === 0 ? v === 0 : v === debuts[i - 1] + 64 * 1024)),
-      debuts.join(', '),
+      starts.every((v, i) => (i === 0 ? v === 0 : v === starts[i - 1] + 64 * 1024)),
+      starts.join(', '),
     );
   }
 
   {
     // Une tranche plus grande que le fichier : une seule requête, et la fin
     // doit être reconnue sans en demander une de plus dans le vide.
-    const s = await servir(parPlages);
-    const recu = await recueillir(chunkedFetch(s.url, { chunkBytes: 4 * 1024 * 1024 }));
+    const s = await serve(byRanges);
+    const received = await collect(chunkedFetch(s.url, { chunkBytes: 4 * 1024 * 1024 }));
     await s.close();
 
     check(
       'une tranche plus large que le fichier suffit',
-      digest(recu) === EMPREINTE && s.demandes.length === 1,
-      `${s.demandes.length} requête(s)`,
+      digest(received) === DIGEST && s.requests.length === 1,
+      `${s.requests.length} requête(s)`,
     );
   }
 
@@ -171,15 +171,15 @@ function recueillir(flux) {
   console.log('\nUne source qui ne sait pas découper\n');
 
   {
-    const s = await servir((req, res) => {
-      res.writeHead(200, { 'content-length': CORPS.length });
-      res.end(CORPS);
+    const s = await serve((req, res) => {
+      res.writeHead(200, { 'content-length': BODY.length });
+      res.end(BODY);
     });
-    const recu = await recueillir(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
+    const received = await collect(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
     await s.close();
 
-    check('un 200 est servi tel quel', digest(recu) === EMPREINTE);
-    check("  … et rien n'est redemandé après lui", s.demandes.length === 1, 'la réponse contenait déjà tout');
+    check('un 200 est servi tel quel', digest(received) === DIGEST);
+    check("  … et rien n'est redemandé après lui", s.requests.length === 1, 'la réponse contenait déjà tout');
   }
 
   // ───────────────────── La coupure ─────────────────────
@@ -187,62 +187,62 @@ function recueillir(flux) {
   console.log('\nQuand la connexion casse au milieu\n');
 
   {
-    let coupee = false;
-    const s = await servir((req, res) => {
-      const debut = Number(/bytes=(\d+)/.exec(req.headers.range)[1]);
+    let cut = false;
+    const s = await serve((req, res) => {
+      const start = Number(/bytes=(\d+)/.exec(req.headers.range)[1]);
 
       // La deuxième tranche est tranchée en deux : en-têtes annoncés, la
       // moitié envoyée, puis la prise arrachée.
-      if (debut === 64 * 1024 && !coupee) {
-        coupee = true;
+      if (start === 64 * 1024 && !cut) {
+        cut = true;
         res.writeHead(206, {
-          'content-range': `bytes ${debut}-${debut + 65535}/${CORPS.length}`,
+          'content-range': `bytes ${start}-${start + 65535}/${BODY.length}`,
           'content-length': 65536,
         });
         // La prise n'est arrachée qu'une fois ces octets réellement
         // partis. Les détruire avant les laisserait dans le tampon du
         // serveur : le client n'en verrait aucun, redemanderait la
         // tranche entière, et le test ne prouverait rien.
-        res.write(CORPS.slice(debut, debut + 30000), () => {
+        res.write(BODY.slice(start, start + 30000), () => {
           setTimeout(() => res.socket.destroy(), 30);
         });
         return;
       }
-      parPlages(req, res);
+      byRanges(req, res);
     });
 
-    const recu = await recueillir(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
+    const received = await collect(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
     await s.close();
 
-    check("la coupure ne perd pas d'octets", recu.length === CORPS.length, `${recu.length} sur ${CORPS.length}`);
+    check("la coupure ne perd pas d'octets", received.length === BODY.length, `${received.length} sur ${BODY.length}`);
     check(
       "  … et n'en redouble aucun",
-      digest(recu) === EMPREINTE,
+      digest(received) === DIGEST,
       'reprendre au début de la tranche doublerait ce qui était déjà versé',
     );
 
-    const reprise = s.demandes.find((d, i) => i > 1 && d === `bytes=${64 * 1024 + 30000}-${64 * 1024 + 30000 + 65535}`);
-    check("  … la reprise repart de l'octet suivant", !!reprise, reprise || s.demandes.join(' | '));
+    const resumed = s.requests.find((d, i) => i > 1 && d === `bytes=${64 * 1024 + 30000}-${64 * 1024 + 30000 + 65535}`);
+    check("  … la reprise repart de l'octet suivant", !!resumed, resumed || s.requests.join(' | '));
   }
 
   {
     // Une source qui ne répond jamais correctement : l'échec doit remonter,
     // et non laisser un flux ouvert que personne ne terminera.
-    const s = await servir((req, res) => {
+    const s = await serve((req, res) => {
       res.writeHead(500);
       res.end();
     });
 
-    let erreur = null;
+    let caught = null;
     try {
-      await recueillir(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
+      await collect(chunkedFetch(s.url, { chunkBytes: 64 * 1024 }));
     } catch (e) {
-      erreur = e;
+      caught = e;
     }
     await s.close();
 
-    check('une source en panne fait échouer le flux', !!erreur, erreur ? erreur.message : 'aucune erreur');
-    check('  … après avoir réessayé', s.demandes.length === 3, `${s.demandes.length} tentatives`);
+    check('une source en panne fait échouer le flux', !!caught, caught ? caught.message : 'aucune erreur');
+    check('  … après avoir réessayé', s.requests.length === 3, `${s.requests.length} tentatives`);
   }
 
   // ───────────────────── La contre-pression ─────────────────────
@@ -250,12 +250,12 @@ function recueillir(flux) {
   console.log('\nCe qui empêche la mémoire de gonfler\n');
 
   {
-    const avertissements = [];
-    const surAvertissement = (w) => avertissements.push(w.name);
-    process.on('warning', surAvertissement);
+    const warnings = [];
+    const onWarning = (w) => warnings.push(w.name);
+    process.on('warning', onWarning);
 
-    const s = await servir(parPlages);
-    const flux = chunkedFetch(s.url, { chunkBytes: 8 * 1024 });
+    const s = await serve(byRanges);
+    const input = chunkedFetch(s.url, { chunkBytes: 8 * 1024 });
 
     /*
      * Un consommateur lent, qui force une attente à presque chaque tranche.
@@ -264,25 +264,25 @@ function recueillir(flux) {
      * C'est aussi celui qui révélait la fuite — une course entre deux
      * `once` laissait un écouteur accroché par tranche.
      */
-    const bouts = [];
-    const compter = () => flux.listenerCount('drain') + flux.listenerCount('close');
-    const depart = compter();
-    let maxEcouteurs = 0;
-    let tranches = 0;
-    for await (const morceau of flux) {
-      bouts.push(morceau);
-      tranches += 1;
-      maxEcouteurs = Math.max(maxEcouteurs, compter());
+    const chunks = [];
+    const countListeners = () => input.listenerCount('drain') + input.listenerCount('close');
+    const initial = countListeners();
+    let maxListeners = 0;
+    let slices = 0;
+    for await (const chunk of input) {
+      chunks.push(chunk);
+      slices += 1;
+      maxListeners = Math.max(maxListeners, countListeners());
       await new Promise((r) => setTimeout(r, 1));
     }
-    const arrivee = compter();
+    const arrival = countListeners();
     await s.close();
 
     // Le temps que Node émette ce qu'il a à émettre.
     await new Promise((r) => setImmediate(r));
-    process.off('warning', surAvertissement);
+    process.off('warning', onWarning);
 
-    check('le fichier passe entier malgré un lecteur lent', digest(Buffer.concat(bouts)) === EMPREINTE);
+    check('le fichier passe entier malgré un lecteur lent', digest(Buffer.concat(chunks)) === DIGEST);
     /*
      * Ce qui compte n'est pas le nombre, c'est qu'il ne suive pas les
      * tranches. Une fuite d'un écouteur par tranche donnerait ici la
@@ -290,18 +290,18 @@ function recueillir(flux) {
      */
     check(
       'les écouteurs ne suivent pas le nombre de tranches',
-      maxEcouteurs < tranches / 4,
-      `${maxEcouteurs} au plus, sur ${tranches} tranches`,
+      maxListeners < slices / 4,
+      `${maxListeners} au plus, sur ${slices} tranches`,
     );
     check(
       '  … et rien ne reste accroché à la fin',
-      arrivee <= depart + 1,
-      `${depart} au départ, ${arrivee} à l'arrivée`,
+      arrival <= initial + 1,
+      `${initial} au départ, ${arrival} à l'arrivée`,
     );
     check(
       '  … et Node ne crie pas à la fuite',
-      !avertissements.includes('MaxListenersExceededWarning'),
-      avertissements.join(', ') || 'aucun avertissement',
+      !warnings.includes('MaxListenersExceededWarning'),
+      warnings.join(', ') || 'aucun avertissement',
     );
   }
 
@@ -309,19 +309,19 @@ function recueillir(flux) {
     // L'aval détruit — ffmpeg qui s'arrête, préchargement annulé : la boucle
     // doit s'arrêter, et non continuer d'appeler un serveur pour un tampon
     // que plus personne ne vide.
-    const s = await servir(parPlages);
-    const flux = chunkedFetch(s.url, { chunkBytes: 8 * 1024 });
+    const s = await serve(byRanges);
+    const input = chunkedFetch(s.url, { chunkBytes: 8 * 1024 });
 
-    flux.once('data', () => flux.destroy());
+    input.once('data', () => input.destroy());
     await new Promise((r) => setTimeout(r, 250));
-    const apresDestruction = s.demandes.length;
+    const afterDestroy = s.requests.length;
     await new Promise((r) => setTimeout(r, 250));
     await s.close();
 
     check(
       'un flux détruit cesse de demander',
-      s.demandes.length === apresDestruction,
-      `${s.demandes.length} requêtes, stables`,
+      s.requests.length === afterDestroy,
+      `${s.requests.length} requêtes, stables`,
     );
   }
 
@@ -337,39 +337,39 @@ function recueillir(flux) {
      * ffmpeg peut s'y déplacer, ce qu'exige la recopie d'une piste vidéo
      * dont l'index vit à la fin du conteneur.
      */
-    const s = await servir(parPlages);
+    const s = await serve(byRanges);
     const dest = path.join(__dirname, '..', `range-test-${process.pid}.bin`);
 
     await rangeStream.fetchToFile(s.url, dest, { chunkBytes: 64 * 1024 });
-    const ecrit = fs.readFileSync(dest);
+    const written = fs.readFileSync(dest);
     fs.unlinkSync(dest);
     await s.close();
 
-    check('le fichier écrit est celui qui a été servi', digest(ecrit) === EMPREINTE, `${ecrit.length} octets`);
-    check('  … et il a bien été demandé par tranches', s.demandes.length >= 4, `${s.demandes.length} requêtes`);
+    check('le fichier écrit est celui qui a été servi', digest(written) === DIGEST, `${written.length} octets`);
+    check('  … et il a bien été demandé par tranches', s.requests.length >= 4, `${s.requests.length} requêtes`);
   }
 
   {
     // Une source en panne ne doit pas laisser croire au succès : l'échec
     // remonte, et l'appelant sait qu'il n'a rien à transcoder.
-    const s = await servir((req, res) => {
+    const s = await serve((req, res) => {
       res.writeHead(500);
       res.end();
     });
     const dest = path.join(__dirname, '..', `range-fail-${process.pid}.bin`);
 
-    let erreur = null;
+    let caught = null;
     try {
       await rangeStream.fetchToFile(s.url, dest, { chunkBytes: 64 * 1024 });
     } catch (e) {
-      erreur = e;
+      caught = e;
     }
     try {
       fs.unlinkSync(dest);
     } catch (e) {}
     await s.close();
 
-    check("une source en panne fait échouer l'écriture", !!erreur, erreur ? erreur.message : 'aucune erreur');
+    check("une source en panne fait échouer l'écriture", !!caught, caught ? caught.message : 'aucune erreur');
   }
 
   // ───────────────────── Le raccordement ─────────────────────

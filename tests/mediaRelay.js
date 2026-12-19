@@ -56,58 +56,58 @@ const check = (label, ok, detail = '') => {
 };
 
 /** Un corps reconnaissable : tout décalage d'un octet se voit. */
-const CORPS = crypto.randomBytes(300 * 1024);
+const BODY = crypto.randomBytes(300 * 1024);
 const digest = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 /**
  * La source distante : elle honore les plages, comme googlevideo.
  *
  * @param {object} [options]
- * @param {string} [options.exige] - En-tête sans lequel elle refuse de servir.
- * @param {number} [options.lenteur] - Millisecondes avant de répondre.
- * @param {boolean} [options.ignorePlages] - Répond 200 et envoie tout.
+ * @param {string} [options.requiredHeader] - En-tête sans lequel elle refuse de servir.
+ * @param {number} [options.delayMs] - Millisecondes avant de répondre.
+ * @param {boolean} [options.ignoreRanges] - Répond 200 et envoie tout.
  */
-function source({ exige = null, lenteur = 0, ignorePlages = false } = {}) {
-  const demandes = [];
+function source({ requiredHeader = null, delayMs = 0, ignoreRanges = false } = {}) {
+  const requests = [];
   const server = http.createServer(async (req, res) => {
-    demandes.push({ range: req.headers.range || null, headers: req.headers });
+    requests.push({ range: req.headers.range || null, headers: req.headers });
 
-    if (exige && !req.headers[exige.toLowerCase()]) {
+    if (requiredHeader && !req.headers[requiredHeader.toLowerCase()]) {
       res.writeHead(403);
       return res.end();
     }
-    if (lenteur) await new Promise((r) => setTimeout(r, lenteur));
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
 
-    if (ignorePlages) {
-      res.writeHead(200, { 'content-length': CORPS.length, 'content-type': 'video/mp4' });
-      return res.end(CORPS);
+    if (ignoreRanges) {
+      res.writeHead(200, { 'content-length': BODY.length, 'content-type': 'video/mp4' });
+      return res.end(BODY);
     }
 
-    const plage = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
-    if (!plage) {
-      res.writeHead(200, { 'content-length': CORPS.length, 'content-type': 'video/mp4' });
-      return res.end(CORPS);
+    const rangeMatch = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+    if (!rangeMatch) {
+      res.writeHead(200, { 'content-length': BODY.length, 'content-type': 'video/mp4' });
+      return res.end(BODY);
     }
 
-    const debut = Number(plage[1]);
-    const fin = Math.min(plage[2] ? Number(plage[2]) : CORPS.length - 1, CORPS.length - 1);
-    if (debut >= CORPS.length) {
-      res.writeHead(416, { 'content-range': `bytes */${CORPS.length}` });
+    const startByte = Number(rangeMatch[1]);
+    const endByte = Math.min(rangeMatch[2] ? Number(rangeMatch[2]) : BODY.length - 1, BODY.length - 1);
+    if (startByte >= BODY.length) {
+      res.writeHead(416, { 'content-range': `bytes */${BODY.length}` });
       return res.end();
     }
     res.writeHead(206, {
-      'content-range': `bytes ${debut}-${fin}/${CORPS.length}`,
-      'content-length': fin - debut + 1,
+      'content-range': `bytes ${startByte}-${endByte}/${BODY.length}`,
+      'content-length': endByte - startByte + 1,
       'content-type': 'video/mp4',
     });
-    res.end(CORPS.subarray(debut, fin + 1));
+    res.end(BODY.subarray(startByte, endByte + 1));
   });
 
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () =>
       resolve({
         url: `http://127.0.0.1:${server.address().port}/v.mp4`,
-        demandes,
+        requests,
         close: () => new Promise((ok) => server.close(ok)),
       }),
     );
@@ -115,15 +115,15 @@ function source({ exige = null, lenteur = 0, ignorePlages = false } = {}) {
 }
 
 /** Le bot : il ne fait que relayer ce que la source lui donne. */
-function relais(amont, options = {}) {
+function startRelay(upstream, options = {}) {
   const server = http.createServer((req, res) => {
     relayRemote(
       req,
       res,
       Object.assign(
         {
-          url: amont.url,
-          size: CORPS.length,
+          url: upstream.url,
+          size: BODY.length,
           contentType: 'video/mp4',
           chunkBytes: 64 * 1024,
         },
@@ -145,9 +145,9 @@ function relais(amont, options = {}) {
 /**
  * Une requête au relais, corps compris.
  *
- * @returns {Promise<{ status: number, headers: object, corps: Buffer }>}
+ * @returns {Promise<{ status: number, headers: object, body: Buffer }>}
  */
-function demander(port, { range = null, method = 'GET' } = {}) {
+function fetchRelay(port, { range = null, method = 'GET' } = {}) {
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
@@ -158,13 +158,13 @@ function demander(port, { range = null, method = 'GET' } = {}) {
         headers: range ? { Range: range } : {},
       },
       (res) => {
-        const bouts = [];
-        res.on('data', (c) => bouts.push(c));
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
         res.on('end', () =>
           resolve({
             status: res.statusCode,
             headers: res.headers,
-            corps: Buffer.concat(bouts),
+            body: Buffer.concat(chunks),
           }),
         );
       },
@@ -182,20 +182,20 @@ function demander(port, { range = null, method = 'GET' } = {}) {
   console.log('Les deux octets par lesquels Safari commence\n');
 
   {
-    const amont = await source();
-    const bot = await relais(amont);
-    const r = await demander(bot.port, { range: 'bytes=0-1' });
+    const upstream = await source();
+    const bot = await startRelay(upstream);
+    const r = await fetchRelay(bot.port, { range: 'bytes=0-1' });
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
     check('la sonde de Safari reçoit un 206', r.status === 206, `HTTP ${r.status}`);
     check(
       '  … qui dit la taille totale',
-      r.headers['content-range'] === `bytes 0-1/${CORPS.length}`,
+      r.headers['content-range'] === `bytes 0-1/${BODY.length}`,
       r.headers['content-range'] || '(aucun)',
     );
-    check('  … et exactement deux octets', r.corps.length === 2, `${r.corps.length} octet(s)`);
-    check('  … qui sont les bons', r.corps.equals(CORPS.subarray(0, 2)));
+    check('  … et exactement deux octets', r.body.length === 2, `${r.body.length} octet(s)`);
+    check('  … qui sont les bons', r.body.equals(BODY.subarray(0, 2)));
     check(
       'le relais annonce savoir découper',
       r.headers['accept-ranges'] === 'bytes',
@@ -208,74 +208,71 @@ function demander(port, { range = null, method = 'GET' } = {}) {
   console.log('\nLes plages, dans toutes leurs formes\n');
 
   {
-    const amont = await source();
-    const bot = await relais(amont);
+    const upstream = await source();
+    const bot = await startRelay(upstream);
 
-    const entier = await demander(bot.port);
-    check('sans plage, le fichier entier en 200', entier.status === 200, `HTTP ${entier.status}`);
-    check('  … octet pour octet', digest(entier.corps) === digest(CORPS), `${entier.corps.length} sur ${CORPS.length}`);
-    check('  … et la longueur annoncée est la sienne', Number(entier.headers['content-length']) === CORPS.length);
-    check("  … sans Content-Range, qui n'aurait pas de sens ici", !entier.headers['content-range']);
+    const whole = await fetchRelay(bot.port);
+    check('sans plage, le fichier entier en 200', whole.status === 200, `HTTP ${whole.status}`);
+    check('  … octet pour octet', digest(whole.body) === digest(BODY), `${whole.body.length} sur ${BODY.length}`);
+    check('  … et la longueur annoncée est la sienne', Number(whole.headers['content-length']) === BODY.length);
+    check("  … sans Content-Range, qui n'aurait pas de sens ici", !whole.headers['content-range']);
 
-    const ouverte = await demander(bot.port, { range: 'bytes=200000-' });
+    const openEnded = await fetchRelay(bot.port, { range: 'bytes=200000-' });
     check(
       "une plage ouverte va jusqu'au bout",
-      ouverte.status === 206 && ouverte.corps.equals(CORPS.subarray(200000)),
-      `${ouverte.corps.length} octets depuis 200000`,
+      openEnded.status === 206 && openEnded.body.equals(BODY.subarray(200000)),
+      `${openEnded.body.length} octets depuis 200000`,
     );
     check(
       '  … et le dit',
-      ouverte.headers['content-range'] === `bytes 200000-${CORPS.length - 1}/${CORPS.length}`,
-      ouverte.headers['content-range'] || '(aucun)',
+      openEnded.headers['content-range'] === `bytes 200000-${BODY.length - 1}/${BODY.length}`,
+      openEnded.headers['content-range'] || '(aucun)',
     );
 
-    const bornee = await demander(bot.port, { range: 'bytes=1000-1999' });
+    const bounded = await fetchRelay(bot.port, { range: 'bytes=1000-1999' });
     check(
       'une plage bornée rend exactement ses octets',
-      bornee.corps.equals(CORPS.subarray(1000, 2000)),
-      `${bornee.corps.length} octets`,
+      bounded.body.equals(BODY.subarray(1000, 2000)),
+      `${bounded.body.length} octets`,
     );
 
-    const suffixe = await demander(bot.port, { range: 'bytes=-500' });
+    const suffix = await fetchRelay(bot.port, { range: 'bytes=-500' });
     check(
       'la forme suffixe rend les derniers octets',
-      suffixe.corps.equals(CORPS.subarray(CORPS.length - 500)),
-      `${suffixe.corps.length} octets`,
+      suffix.body.equals(BODY.subarray(BODY.length - 500)),
+      `${suffix.body.length} octets`,
     );
 
-    const dehors = await demander(bot.port, { range: `bytes=${CORPS.length + 10}-` });
-    check('une plage hors du fichier est refusée', dehors.status === 416, `HTTP ${dehors.status}`);
+    const outOfRange = await fetchRelay(bot.port, { range: `bytes=${BODY.length + 10}-` });
+    check('une plage hors du fichier est refusée', outOfRange.status === 416, `HTTP ${outOfRange.status}`);
     check(
       '  … en disant où sont les bornes',
-      dehors.headers['content-range'] === `bytes */${CORPS.length}`,
-      dehors.headers['content-range'] || '(aucun)',
+      outOfRange.headers['content-range'] === `bytes */${BODY.length}`,
+      outOfRange.headers['content-range'] || '(aucun)',
     );
 
-    const illisible = await demander(bot.port, { range: 'bytes=abc-def' });
+    const unreadable = await fetchRelay(bot.port, { range: 'bytes=abc-def' });
     check(
       'une plage illisible est ignorée, pas refusée',
-      illisible.status === 200,
+      unreadable.status === 200,
       "le navigateur reçoit le tout, ce qu'il sait toujours lire",
     );
 
     await bot.close();
-    await amont.close();
+    await upstream.close();
   }
 
   {
-    const amont = await source();
-    const bot = await relais(amont);
-    const r = await demander(bot.port, { range: 'bytes=0-1', method: 'HEAD' });
-    const requetesAmont = amont.demandes.length;
+    const upstream = await source();
+    const bot = await startRelay(upstream);
+    const r = await fetchRelay(bot.port, { range: 'bytes=0-1', method: 'HEAD' });
+    const upstreamRequests = upstream.requests.length;
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
-    check(
-      'un HEAD reçoit les en-têtes',
-      r.status === 206 && r.headers['content-range'] === `bytes 0-1/${CORPS.length}`,
-    );
-    check('  … sans corps', r.corps.length === 0);
-    check('  … et sans déranger la source', requetesAmont === 0, `${requetesAmont} requête(s) en amont`);
+    check('un HEAD reçoit les en-têtes', r.status === 206 && r.headers['content-range'] === `bytes 0-1/${BODY.length}`);
+    check('  … sans corps', r.body.length === 0);
+    check('  … et sans déranger la source', upstreamRequests === 0, `${upstreamRequests} requête(s) en amont`);
   }
 
   // ───────────────── Ce qui déjoue le bridage ─────────────────
@@ -283,53 +280,53 @@ function demander(port, { range = null, method = 'GET' } = {}) {
   console.log("\nL'amont est repris par tranches\n");
 
   {
-    const amont = await source();
-    const bot = await relais(amont);
-    const r = await demander(bot.port, { range: 'bytes=0-' });
+    const upstream = await source();
+    const bot = await startRelay(upstream);
+    const r = await fetchRelay(bot.port, { range: 'bytes=0-' });
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
     check(
       "l'aval ne voit qu'une réponse continue",
-      r.status === 206 && digest(r.corps) === digest(CORPS),
-      `${r.corps.length} octets sur ${CORPS.length}`,
+      r.status === 206 && digest(r.body) === digest(BODY),
+      `${r.body.length} octets sur ${BODY.length}`,
     );
     check(
       "  … mais l'amont a été demandé par morceaux",
-      amont.demandes.length >= 4,
-      `${amont.demandes.length} requêtes de 64 Ko`,
+      upstream.requests.length >= 4,
+      `${upstream.requests.length} requêtes de 64 Ko`,
     );
     check(
       '  … chacune bornée des deux côtés',
-      amont.demandes.every((d) => /^bytes=\d+-\d+$/.test(d.range || '')),
+      upstream.requests.every((d) => /^bytes=\d+-\d+$/.test(d.range || '')),
       'une plage ouverte en amont retomberait dans le bridage',
     );
 
-    const debuts = amont.demandes.map((d) => Number(/bytes=(\d+)/.exec(d.range)[1]));
+    const starts = upstream.requests.map((d) => Number(/bytes=(\d+)/.exec(d.range)[1]));
     check(
       "  … et elles s'enchaînent sans trou ni recouvrement",
-      debuts.every((d, i) => (i === 0 ? d === 0 : d === debuts[i - 1] + 64 * 1024)),
-      debuts.slice(0, 4).join(', ') + '…',
+      starts.every((d, i) => (i === 0 ? d === 0 : d === starts[i - 1] + 64 * 1024)),
+      starts.slice(0, 4).join(', ') + '…',
     );
   }
 
   {
-    const amont = await source({ exige: 'user-agent' });
+    const upstream = await source({ requiredHeader: 'user-agent' });
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/148.0.0.0';
-    const bot = await relais(amont, { headers: { 'User-Agent': UA } });
-    const r = await demander(bot.port, { range: 'bytes=0-99' });
+    const bot = await startRelay(upstream, { headers: { 'User-Agent': UA } });
+    const r = await fetchRelay(bot.port, { range: 'bytes=0-99' });
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
     check(
       'les en-têtes que la source exige sont rejoués',
-      r.status === 206 && r.corps.equals(CORPS.subarray(0, 100)),
+      r.status === 206 && r.body.equals(BODY.subarray(0, 100)),
       'la source peut exiger ceux que yt-dlp a présentés en résolvant',
     );
     check(
       '  … tels que le relais les porte',
-      amont.demandes[0].headers['user-agent'] === UA,
-      amont.demandes[0].headers['user-agent'] || '(aucun)',
+      upstream.requests[0].headers['user-agent'] === UA,
+      upstream.requests[0].headers['user-agent'] || '(aucun)',
     );
   }
 
@@ -338,8 +335,8 @@ function demander(port, { range = null, method = 'GET' } = {}) {
   console.log("\nLe client qui part coupe l'amont\n");
 
   {
-    const amont = await source({ lenteur: 60 });
-    const bot = await relais(amont);
+    const upstream = await source({ delayMs: 60 });
+    const bot = await startRelay(upstream);
 
     const req = http.request({
       host: '127.0.0.1',
@@ -351,19 +348,19 @@ function demander(port, { range = null, method = 'GET' } = {}) {
     req.end();
 
     await new Promise((r) => setTimeout(r, 200));
-    const avant = amont.demandes.length;
+    const before = upstream.requests.length;
     req.destroy();
     await new Promise((r) => setTimeout(r, 400));
-    const apres = amont.demandes.length;
+    const after = upstream.requests.length;
 
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
-    check('la source était bien sollicitée', avant >= 1, `${avant} requête(s)`);
+    check('la source était bien sollicitée', before >= 1, `${before} requête(s)`);
     check(
       '  … et plus rien ne part après le départ du client',
-      apres <= avant + 1,
-      `${avant} avant, ${apres} après — sinon des mégaoctets tirés dans le vide`,
+      after <= before + 1,
+      `${before} avant, ${after} après — sinon des mégaoctets tirés dans le vide`,
     );
   }
 
@@ -372,33 +369,33 @@ function demander(port, { range = null, method = 'GET' } = {}) {
   console.log("\nCe qu'un seul octet apprend de la source\n");
 
   {
-    const amont = await source();
-    const sonde = await probeRemote(amont.url);
-    const demande = amont.demandes[0];
-    await amont.close();
+    const upstream = await source();
+    const probe = await probeRemote(upstream.url);
+    const firstRequest = upstream.requests[0];
+    await upstream.close();
 
-    check('le sondage rend la taille totale', sonde.size === CORPS.length, `${sonde.size} octets`);
-    check('  … et le type, que la balise <video> réclame', sonde.contentType === 'video/mp4', sonde.contentType);
-    check('  … en notant que la source sait découper', sonde.ranges === true);
-    check("  … pour le prix d'un octet", demande.range === 'bytes=0-0', demande.range);
+    check('le sondage rend la taille totale', probe.size === BODY.length, `${probe.size} octets`);
+    check('  … et le type, que la balise <video> réclame', probe.contentType === 'video/mp4', probe.contentType);
+    check('  … en notant que la source sait découper', probe.ranges === true);
+    check("  … pour le prix d'un octet", firstRequest.range === 'bytes=0-0', firstRequest.range);
   }
 
   {
-    const amont = await source({ ignorePlages: true });
-    const sonde = await probeRemote(amont.url);
+    const upstream = await source({ ignoreRanges: true });
+    const probe = await probeRemote(upstream.url);
 
-    check('une source qui ignore les plages est reconnue', sonde.ranges === false);
-    check('  … et sa taille lue sur la longueur annoncée', sonde.size === CORPS.length, `${sonde.size} octets`);
+    check('une source qui ignore les plages est reconnue', probe.ranges === false);
+    check('  … et sa taille lue sur la longueur annoncée', probe.size === BODY.length, `${probe.size} octets`);
 
-    const bot = await relais(amont);
-    const r = await demander(bot.port, { range: 'bytes=1000-1999' });
+    const bot = await startRelay(upstream);
+    const r = await fetchRelay(bot.port, { range: 'bytes=1000-1999' });
     await bot.close();
-    await amont.close();
+    await upstream.close();
 
     check(
       '  … et le relais y taille tout de même la plage demandée',
-      r.status === 206 && r.corps.equals(CORPS.subarray(1000, 2000)),
-      `${r.corps.length} octets, sans quoi le client recevrait le fichier entier`,
+      r.status === 206 && r.body.equals(BODY.subarray(1000, 2000)),
+      `${r.body.length} octets, sans quoi le client recevrait le fichier entier`,
     );
   }
 

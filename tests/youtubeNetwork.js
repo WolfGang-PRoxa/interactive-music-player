@@ -49,14 +49,14 @@ const calls = [];
 let behaviour = () => ({ title: 'ok' });
 {
   const ytdlPath = require.resolve('youtube-dl-exec');
-  const faux = new Module(ytdlPath);
-  faux.filename = ytdlPath;
-  faux.loaded = true;
-  faux.exports = async (url, flags) => {
+  const fakeModule = new Module(ytdlPath);
+  fakeModule.filename = ytdlPath;
+  fakeModule.loaded = true;
+  fakeModule.exports = async (url, flags) => {
     calls.push({ url, ipv4: !!flags.forceIpv4 });
     return behaviour(flags);
   };
-  require.cache[ytdlPath] = faux;
+  require.cache[ytdlPath] = fakeModule;
 }
 
 const net = require('../src/utils/youtubeNetwork');

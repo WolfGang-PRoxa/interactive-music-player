@@ -99,8 +99,8 @@ test("le state de l'un ne rend pas le nonce de l'autre", () => {
   // C'est exactement l'attaque : présenter le state de l'attaquant à la
   // victime. Le rappel comparera ce nonce-ci au cookie de la victime, qui
   // porte le sien ou rien du tout.
-  const attaquant = stateOf(oauth.buildAuthorizeUrl('/', { nonce: 'celui-de-l-attaquant' }));
-  const route = oauth.consumeState(attaquant);
+  const attackerState = stateOf(oauth.buildAuthorizeUrl('/', { nonce: 'celui-de-l-attaquant' }));
+  const route = oauth.consumeState(attackerState);
   assert.strictEqual(route.nonce, 'celui-de-l-attaquant');
   assert.notStrictEqual(route.nonce, 'celui-de-la-victime');
 });

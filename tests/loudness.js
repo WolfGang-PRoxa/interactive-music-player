@@ -426,12 +426,12 @@ const panelSpot = (() => {
   return sandbox.__f;
 })();
 
-const PANNEAU = { width: 258, height: 144 };
-const ECRAN = { width: 1280, height: 800 };
+const PANEL = { width: 258, height: 144 };
+const SCREEN = { width: 1280, height: 800 };
 
 {
   // Le cas ordinaire : sous le nombre cliqué, aligné à son bord gauche.
-  const spot = panelSpot(PANNEAU, { left: 300, top: 50, bottom: 68 }, ECRAN);
+  const spot = panelSpot(PANEL, { left: 300, top: 50, bottom: 68 }, SCREEN);
   check('le panneau se pose sous son ancre', spot.top === 74, `top=${spot.top}`);
   check('  … aligné sur son bord gauche', spot.left === 300, `left=${spot.left}`);
 }
@@ -444,7 +444,7 @@ const ECRAN = { width: 1280, height: 800 };
    * poser à sa droite recouvrirait le reste de la ligne, dont l'autre
    * nombre, qu'on veut garder sous les yeux pendant qu'on règle.
    */
-  const spot = panelSpot(PANNEAU, { left: 300, top: 50, bottom: 68 }, ECRAN);
+  const spot = panelSpot(PANEL, { left: 300, top: 50, bottom: 68 }, SCREEN);
   check(
     "il ne se pose pas à côté de l'ancre",
     spot.left <= 300,
@@ -454,10 +454,10 @@ const ECRAN = { width: 1280, height: 800 };
 
 {
   // Un nombre près du bord droit : le panneau rentre, il ne déborde pas.
-  const spot = panelSpot(PANNEAU, { left: 1200, top: 50, bottom: 68 }, ECRAN);
+  const spot = panelSpot(PANEL, { left: 1200, top: 50, bottom: 68 }, SCREEN);
   check(
     'près du bord droit, il rentre dans la fenêtre',
-    spot.left + PANNEAU.width <= ECRAN.width - 8,
+    spot.left + PANEL.width <= SCREEN.width - 8,
     `left=${spot.left}`,
   );
 }
@@ -465,15 +465,15 @@ const ECRAN = { width: 1280, height: 800 };
 {
   // Pas la place en dessous : au-dessus, plutôt que collé au bord où il
   // recouvrirait ce qu'on vient de cliquer.
-  const spot = panelSpot(PANNEAU, { left: 300, top: 700, bottom: 718 }, ECRAN);
-  check('sans place en dessous, il bascule au-dessus', spot.top === 700 - PANNEAU.height - 6, `top=${spot.top}`);
-  check("  … sans recouvrir l'ancre", spot.top + PANNEAU.height < 700);
+  const spot = panelSpot(PANEL, { left: 300, top: 700, bottom: 718 }, SCREEN);
+  check('sans place en dessous, il bascule au-dessus', spot.top === 700 - PANEL.height - 6, `top=${spot.top}`);
+  check("  … sans recouvrir l'ancre", spot.top + PANEL.height < 700);
 }
 
 {
   // Une fenêtre plus petite que le panneau : il reste dans le cadre plutôt
   // que de partir en négatif, hors de portée du curseur.
-  const spot = panelSpot(PANNEAU, { left: 4, top: 30, bottom: 48 }, { width: 200, height: 160 });
+  const spot = panelSpot(PANEL, { left: 4, top: 30, bottom: 48 }, { width: 200, height: 160 });
   check('dans une fenêtre trop petite, il ne sort pas par le haut', spot.top >= 8, `top=${spot.top}`);
   check('  … ni par la gauche', spot.left >= 8, `left=${spot.left}`);
 }

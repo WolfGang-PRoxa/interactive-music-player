@@ -135,49 +135,53 @@ console.log("La hauteur du dégradé, et ce qu'elle dit\n");
 
 {
   // Une liste courte : tout tient à l'écran, rien n'est caché.
-  const court = makeList('court', { clientHeight: 200, scrollHeight: 200 });
-  mount([court]);
+  const short = makeList('court', { clientHeight: 200, scrollHeight: 200 });
+  mount([short]);
   check(
     "une liste qui ne défile pas n'a aucun dégradé",
-    court.top() === '0px' && court.bottom() === '0px',
+    short.top() === '0px' && short.bottom() === '0px',
     "estomper sa première piste alors que rien n'est caché au-dessus",
   );
 }
 
 {
   // Tout en haut d'une liste qui déborde : rien au-dessus, beaucoup en dessous.
-  const haut = makeList('haut', { clientHeight: 200, scrollHeight: 600, scrollTop: 0 });
-  mount([haut]);
-  check('en haut de liste, le bord haut reste franc', haut.top() === '0px', haut.top());
-  check("  … et le bord bas s'efface", haut.bottom() === '18px', haut.bottom());
+  const atTop = makeList('haut', { clientHeight: 200, scrollHeight: 600, scrollTop: 0 });
+  mount([atTop]);
+  check('en haut de liste, le bord haut reste franc', atTop.top() === '0px', atTop.top());
+  check("  … et le bord bas s'efface", atTop.bottom() === '18px', atTop.bottom());
 }
 
 {
-  const bas = makeList('bas', { clientHeight: 200, scrollHeight: 600, scrollTop: 400 });
-  mount([bas]);
-  check('en butée basse, le bord bas redevient franc', bas.bottom() === '0px', bas.bottom());
-  check("  … car plus rien n'est caché en dessous", bas.top() === '18px');
+  const atBottom = makeList('bas', { clientHeight: 200, scrollHeight: 600, scrollTop: 400 });
+  mount([atBottom]);
+  check('en butée basse, le bord bas redevient franc', atBottom.bottom() === '0px', atBottom.bottom());
+  check("  … car plus rien n'est caché en dessous", atBottom.top() === '18px');
 }
 
 {
-  const milieu = makeList('milieu', { clientHeight: 200, scrollHeight: 600, scrollTop: 200 });
-  mount([milieu]);
-  check("au milieu, les deux bords s'effacent", milieu.top() === '18px' && milieu.bottom() === '18px');
+  const middle = makeList('milieu', { clientHeight: 200, scrollHeight: 600, scrollTop: 200 });
+  mount([middle]);
+  check("au milieu, les deux bords s'effacent", middle.top() === '18px' && middle.bottom() === '18px');
 }
 
 {
   // Le point qui fait tout : le dégradé naît de rien et grandit avec ce qu'il
   // annonce. Un dégradé qui s'allumerait d'un coup au premier pixel se
   // remarquerait — celui-ci n'a besoin d'aucune transition.
-  const naissant = makeList('naissant', { clientHeight: 200, scrollHeight: 600, scrollTop: 3 });
-  mount([naissant]);
-  check('trois pixels cachés ne donnent que trois pixels de dégradé', naissant.top() === '3px', naissant.top());
+  const barelyScrolled = makeList('naissant', { clientHeight: 200, scrollHeight: 600, scrollTop: 3 });
+  mount([barelyScrolled]);
+  check(
+    'trois pixels cachés ne donnent que trois pixels de dégradé',
+    barelyScrolled.top() === '3px',
+    barelyScrolled.top(),
+  );
 
-  const plafond = makeList('plafond', { clientHeight: 200, scrollHeight: 5000, scrollTop: 900 });
-  mount([plafond]);
+  const capped = makeList('plafond', { clientHeight: 200, scrollHeight: 5000, scrollTop: 900 });
+  mount([capped]);
   check(
     '  … et au-delà, le dégradé cesse de grandir',
-    plafond.top() === '18px' && plafond.bottom() === '18px',
+    capped.top() === '18px' && capped.bottom() === '18px',
     "il annonce qu'il y a plus, pas combien de plus",
   );
 }
@@ -187,8 +191,8 @@ console.log("La hauteur du dégradé, et ce qu'elle dit\n");
 console.log('\nCe à quoi le module se raccroche\n');
 
 {
-  const liste = makeList('liste', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
-  const m = mount([liste]);
+  const list = makeList('liste', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
+  const m = mount([list]);
 
   // Le défilement ne remonte pas la page : sans la phase de capture, la
   // racine n'entendrait jamais celui d'une liste.
@@ -207,7 +211,7 @@ console.log('\nCe à quoi le module se raccroche\n');
 
   check(
     'la taille des conteneurs est suivie à part',
-    m.sizeObserved.length === 1 && m.sizeObserved[0] === liste,
+    m.sizeObserved.length === 1 && m.sizeObserved[0] === list,
     'une carte redimensionnée ne défile ni ne mute',
   );
 }
@@ -215,58 +219,58 @@ console.log('\nCe à quoi le module se raccroche\n');
 {
   // Un conteneur remplacé doit être repris sans que rien n'ait été enregistré
   // sur lui : le module repart de la page à chaque réveil.
-  const ancien = makeList('ancien', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
-  const listes = [ancien];
-  const m = mount(listes);
+  const stale = makeList('ancien', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
+  const mounted = [stale];
+  const m = mount(mounted);
 
-  const neuf = makeList('neuf', { clientHeight: 200, scrollHeight: 600, scrollTop: 50 });
-  listes.length = 0;
-  listes.push(neuf);
+  const fresh = makeList('neuf', { clientHeight: 200, scrollHeight: 600, scrollTop: 50 });
+  mounted.length = 0;
+  mounted.push(fresh);
 
   m.fire('document', 'scroll');
   m.flush();
   check(
     'une liste reconstruite est reprise au réveil suivant',
-    neuf.top() === '18px' && neuf.bottom() === '18px',
+    fresh.top() === '18px' && fresh.bottom() === '18px',
     "rien n'est retenu par conteneur",
   );
 }
 
 {
-  const liste = makeList('liste', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
-  const m = mount([liste]);
-  const apresMontage = liste.writes();
+  const list = makeList('liste', { clientHeight: 200, scrollHeight: 600, scrollTop: 100 });
+  const m = mount([list]);
+  const afterMount = list.writes();
 
   // Le défilement réveille à chaque image ; réécrire la même valeur
   // invaliderait le style pour rien.
   m.fire('document', 'scroll');
   m.flush();
-  check("une valeur inchangée n'est pas réécrite", liste.writes() === apresMontage, `${liste.writes()} écritures`);
+  check("une valeur inchangée n'est pas réécrite", list.writes() === afterMount, `${list.writes()} écritures`);
 
   // Au milieu d'une longue liste, les deux bords sont au plafond et défiler
   // n'y change rien : c'est en approchant du bout que la valeur bouge.
-  liste.scrollTop = 150;
+  list.scrollTop = 150;
   m.fire('document', 'scroll');
   m.flush();
   check(
     '  … et défiler loin des deux bouts ne change rien non plus',
-    liste.writes() === apresMontage,
+    list.writes() === afterMount,
     'le dégradé y est au plafond',
   );
 
-  liste.scrollTop = 395;
+  list.scrollTop = 395;
   m.fire('document', 'scroll');
   m.flush();
   check(
     '  … mais approcher du bout rétrécit le dégradé',
-    liste.bottom() === '5px' && liste.writes() > apresMontage,
-    liste.bottom(),
+    list.bottom() === '5px' && list.writes() > afterMount,
+    list.bottom(),
   );
 }
 
 {
-  const liste = makeList('liste', { clientHeight: 200, scrollHeight: 600 });
-  const m = mount([liste]);
+  const list = makeList('liste', { clientHeight: 200, scrollHeight: 600 });
+  const m = mount([list]);
 
   // Plusieurs réveils dans la même image ne doivent donner qu'un seul passage.
   m.fire('document', 'scroll');

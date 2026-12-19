@@ -62,7 +62,7 @@ function loadDecider() {
   return sandbox.__f;
 }
 
-const disponible = loadDecider();
+const available = loadDecider();
 
 console.log('\n=== Les qualités réellement disponibles ===\n');
 
@@ -74,16 +74,16 @@ console.log("Tant que la source n'a pas répondu\n");
   // Trois états, et les deux premiers ne se traitent pas comme le troisième.
   check(
     'jamais demandé : tout reste offert',
-    disponible('video', '2160', undefined) && disponible('audio', '320', undefined),
+    available('video', '2160', undefined) && available('audio', '320', undefined),
   );
   check(
     'demandé, sans réponse : tout reste offert aussi',
-    disponible('video', '2160', null) && disponible('audio', '320', null),
+    available('video', '2160', null) && available('audio', '320', null),
     "griser à l'aveugle serait pire que de ne rien dire",
   );
   check(
     'source muette : tout reste offert',
-    disponible('video', '2160', { known: false, heights: [], audioKbps: null }),
+    available('video', '2160', { known: false, heights: [], audioKbps: null }),
     "une plateforme que l'outil ne sait pas lire n'interdit rien",
   );
 }
@@ -95,26 +95,23 @@ console.log("\nLa définition existe, ou n'existe pas\n");
 {
   const source = { known: true, heights: [1080, 720, 480, 360], audioKbps: 128 };
 
-  check(
-    'une définition présente est offerte',
-    disponible('video', '1080', source) && disponible('video', '360', source),
-  );
+  check('une définition présente est offerte', available('video', '1080', source) && available('video', '360', source));
   check(
     "  … une absente ne l'est pas",
-    !disponible('video', '2160', source) && !disponible('video', '1440', source),
+    !available('video', '2160', source) && !available('video', '1440', source),
     'promettre du 4K sur une mise en ligne en 1080p',
   );
 
   // Les hauteurs arrivent en nombres, le menu les manipule en chaînes.
   check(
     'la comparaison ne bute pas sur le type',
-    disponible('video', 1080, source) && disponible('video', '1080', source),
+    available('video', 1080, source) && available('video', '1080', source),
   );
 
-  const sansImage = { known: true, heights: [], audioKbps: 160 };
+  const noVideo = { known: true, heights: [], audioKbps: 160 };
   check(
     "une source sans image n'offre aucune définition",
-    !disponible('video', '720', sansImage) && !disponible('video', '360', sansImage),
+    !available('video', '720', noVideo) && !available('video', '360', noVideo),
     "le menu vidéo n'a alors rien à proposer",
   );
 }
@@ -128,7 +125,7 @@ console.log('\nLe débit : atteignable, mais pas toujours utile\n');
 
   check(
     'un débit sous la source garde son sens',
-    disponible('audio', '128', source) && disponible('audio', '96', source),
+    available('audio', '128', source) && available('audio', '96', source),
   );
 
   /*
@@ -137,23 +134,23 @@ console.log('\nLe débit : atteignable, mais pas toujours utile\n');
    */
   check(
     "  … au-dessus, il n'ajoute que du poids",
-    !disponible('audio', '320', source) && !disponible('audio', '256', source),
+    !available('audio', '320', source) && !available('audio', '256', source),
     'plus lourd, pas meilleur',
   );
 
   // Les débits variables flottent sous leur étiquette : écarter 320 pour une
   // source annoncée à 317 serait une exactitude inutile.
-  const presque = { known: true, heights: [], audioKbps: 317 };
+  const almost = { known: true, heights: [], audioKbps: 317 };
   check(
     "une marge évite d'écarter pour trois kilobits",
-    disponible('audio', '320', presque),
+    available('audio', '320', almost),
     '317 kbps annoncés, 320 offert',
   );
 
-  const inconnu = { known: true, heights: [1080], audioKbps: null };
+  const unknownAudio = { known: true, heights: [1080], audioKbps: null };
   check(
     "un débit que la source n'annonce pas n'interdit rien",
-    disponible('audio', '320', inconnu),
+    available('audio', '320', unknownAudio),
     "ne rien savoir n'est pas savoir que non",
   );
 }
@@ -268,7 +265,7 @@ console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
   );
 
   // Les formats réels de la vidéo signalée.
-  const reels = [
+  const realSamples = [
     [144, 256],
     [240, 426],
     [360, 640],
@@ -277,7 +274,7 @@ console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
     [720, 1280],
     [1080, 1920],
   ];
-  const definitions = reels.map(([w, h]) => Math.min(w, h));
+  const definitions = realSamples.map(([w, h]) => Math.min(w, h));
   const source = require(path.join(ROOT, 'src', 'audio', 'videoSource.ts'));
 
   check(
@@ -291,7 +288,7 @@ console.log("\nCe qu'on appelle « 1080p » quand la vidéo est verticale\n");
     source.stepDown(
       source.VIDEO_LADDER,
       2160,
-      reels.map(([, h]) => h),
+      realSamples.map(([, h]) => h),
     ) === 1920,
     "ce que faisait le code d'avant",
   );

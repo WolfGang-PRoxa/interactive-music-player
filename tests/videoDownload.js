@@ -101,30 +101,30 @@ console.log('Ce que le module distingue\n');
    * table audio : « mp4 » y passait la validation et plantait juste après, sur
    * une entrée inexistante.
    */
-  const audioSurVideo = formats.encodeArgs('mp4', 320);
+  const audioOnVideo = formats.encodeArgs('mp4', 320);
   check(
     "un conteneur vidéo demandé à l'encodeur audio ne casse rien",
-    audioSurVideo.ext === '.mp3',
+    audioOnVideo.ext === '.mp3',
     'il retombe sur le repli plutôt que de chercher un codec absent',
   );
 }
 
 {
-  const copie = formats.videoEncodeArgs('mp4', 192);
+  const copy = formats.videoEncodeArgs('mp4', 192);
   check(
     'une image existante est recopiée, jamais réencodée',
-    copie.args.join(' ').includes('-c:v copy'),
+    copy.args.join(' ').includes('-c:v copy'),
     "la réencoder perdrait ce qu'on venait chercher",
   );
 
-  const noire = formats.videoEncodeArgs('mp4', 192, { still: true });
+  const black = formats.videoEncodeArgs('mp4', 192, { still: true });
   check(
     'une image fabriquée est encodée, et cadrée sur le son',
-    noire.args.includes('-shortest') && noire.args.join(' ').includes('libx264'),
+    black.args.includes('-shortest') && black.args.join(' ').includes('libx264'),
     'sans -shortest le noir tournerait indéfiniment',
   );
 
-  check('MP4 remonte ses tables en tête', copie.args.join(' ').includes('-movflags +faststart'));
+  check('MP4 remonte ses tables en tête', copy.args.join(' ').includes('-movflags +faststart'));
   check("  … ce que MKV n'a pas à faire", !formats.videoEncodeArgs('mkv', 192).args.join(' ').includes('movflags'));
 }
 
@@ -133,8 +133,8 @@ console.log('Ce que le module distingue\n');
 console.log("\nL'image noire, produite et relue\n");
 
 {
-  const son = path.join(box, 'son.wav');
-  const fait = run([
+  const audioFile = path.join(box, 'son.wav');
+  const done = run([
     '-v',
     'error',
     '-f',
@@ -146,14 +146,14 @@ console.log("\nL'image noire, produite et relue\n");
     '-ac',
     '1',
     '-y',
-    son,
+    audioFile,
   ]);
-  check("un son d'essai est produit", fait.code === 0 && fs.existsSync(son), fait.err);
+  check("un son d'essai est produit", done.code === 0 && fs.existsSync(audioFile), done.err);
 
   // Exactement ce que le gestionnaire assemble : l'entrée noire à la
   // définition demandée, le son, puis les arguments du module.
   const { ext, args } = formats.videoEncodeArgs('mp4', 192, { still: true });
-  const sortie = path.join(box, `resultat${ext}`);
+  const output = path.join(box, `resultat${ext}`);
   const res = run([
     '-v',
     'error',
@@ -162,23 +162,23 @@ console.log("\nL'image noire, produite et relue\n");
     '-i',
     `color=c=black:s=${formats.blackCanvas(720)}:r=2`,
     '-i',
-    son,
+    audioFile,
     ...args,
     '-y',
-    sortie,
+    output,
   ]);
 
   check('ffmpeg accepte la ligne de commande', res.code === 0, res.err);
   check(
     '  … et écrit un fichier',
-    fs.existsSync(sortie) && fs.statSync(sortie).size > 0,
-    fs.existsSync(sortie) ? `${fs.statSync(sortie).size} octets` : 'absent',
+    fs.existsSync(output) && fs.statSync(output).size > 0,
+    fs.existsSync(output) ? `${fs.statSync(output).size} octets` : 'absent',
   );
 
-  const info = probe(sortie);
-  const flux = (info && info.streams) || [];
-  const image = flux.find((s) => s.codec_type === 'video');
-  const audio = flux.find((s) => s.codec_type === 'audio');
+  const info = probe(output);
+  const streamList = (info && info.streams) || [];
+  const image = streamList.find((s) => s.codec_type === 'video');
+  const audio = streamList.find((s) => s.codec_type === 'audio');
 
   check(
     'le fichier porte bien une image',
@@ -189,8 +189,12 @@ console.log("\nL'image noire, produite et relue\n");
 
   // La durée du noir est celle du son, et non l'inverse : c'est `-shortest`
   // qui le garantit, et c'est la seule chose qui empêche un fichier infini.
-  const duree = info && info.format ? parseFloat(info.format.duration) : 0;
-  check('  … sur la durée du son, pas au-delà', duree > 2.5 && duree < 4, `${duree.toFixed(2)} s pour 3 s de son`);
+  const seconds = info && info.format ? parseFloat(info.format.duration) : 0;
+  check(
+    '  … sur la durée du son, pas au-delà',
+    seconds > 2.5 && seconds < 4,
+    `${seconds.toFixed(2)} s pour 3 s de son`,
+  );
 
   /*
    * La définition demandée doit se retrouver dans le fichier.
@@ -200,7 +204,7 @@ console.log("\nL'image noire, produite et relue\n");
    * réglage qui ment. On l'éprouve sur une valeur qui n'est pas le défaut,
    * sans quoi le test passerait même si la hauteur était ignorée.
    */
-  const petite = path.join(box, `petite${ext}`);
+  const small = path.join(box, `petite${ext}`);
   run([
     '-v',
     'error',
@@ -209,13 +213,13 @@ console.log("\nL'image noire, produite et relue\n");
     '-i',
     `color=c=black:s=${formats.blackCanvas(480)}:r=2`,
     '-i',
-    son,
+    audioFile,
     ...args,
     '-y',
-    petite,
+    small,
   ]);
 
-  const image480 = ((probe(petite) || {}).streams || []).find((s) => s.codec_type === 'video');
+  const image480 = ((probe(small) || {}).streams || []).find((s) => s.codec_type === 'video');
   check(
     'la définition demandée est celle du fichier écrit',
     !!image480 && image480.width === 854 && image480.height === 480,
@@ -229,7 +233,7 @@ console.log("\nLa taille de l'image fabriquée\n");
 
 {
   // Chaque entrée du menu, et le 16/9 qui en découle.
-  const attendu = {
+  const expected = {
     2160: '3840x2160',
     1440: '2560x1440',
     1080: '1920x1080',
@@ -237,8 +241,12 @@ console.log("\nLa taille de l'image fabriquée\n");
     480: '854x480',
     360: '640x360',
   };
-  for (const [hauteur, taille] of Object.entries(attendu)) {
-    check(`${hauteur}p donne ${taille}`, formats.blackCanvas(hauteur) === taille, formats.blackCanvas(hauteur));
+  for (const [heightKey, expectedSize] of Object.entries(expected)) {
+    check(
+      `${heightKey}p donne ${expectedSize}`,
+      formats.blackCanvas(heightKey) === expectedSize,
+      formats.blackCanvas(heightKey),
+    );
   }
 
   // 480p est le cas qui casse une implémentation naïve : sa largeur exacte
@@ -268,8 +276,8 @@ console.log("\nCe que la recherche d'image répond\n");
     'les fichiers du disque sont copiés tels quels',
   );
 
-  const vide = await videoSource.resolve('');
-  check('une adresse vide non plus', vide.audioOnly === true);
+  const empty = await videoSource.resolve('');
+  check('une adresse vide non plus', empty.audioOnly === true);
 
   // ───────────────────── Le manifeste, côté image ─────────────────────
 
@@ -307,21 +315,21 @@ console.log("\nCe que la recherche d'image répond\n");
       ],
     };
 
-    const gardes = videoSource.videoTracks(entry);
+    const kept = videoSource.videoTracks(entry);
     check(
       'les manifestes sont écartés',
-      gardes.every((f) => f.protocol === 'https'),
-      `${gardes.length} sur 4`,
+      kept.every((f) => f.protocol === 'https'),
+      `${kept.length} sur 4`,
     );
     check(
       "  … alors même qu'ils annoncent le meilleur débit",
-      entry.formats[0].tbr > gardes[0].tbr,
-      `${entry.formats[0].tbr} en manifeste contre ${gardes[0].tbr} en direct`,
+      entry.formats[0].tbr > kept[0].tbr,
+      `${entry.formats[0].tbr} en manifeste contre ${kept[0].tbr} en direct`,
     );
 
     // Une définition qui n'existe qu'en manifeste ne doit pas être offerte :
     // la proposer serait promettre un fichier qu'on ne sait pas chercher.
-    const quEnManifeste = {
+    const manifestOnly = {
       formats: [
         image({ format_id: '701', protocol: 'm3u8_native', width: 3840, height: 2160 }),
         image({ format_id: '298', tbr: 1666.2 }),
@@ -329,7 +337,7 @@ console.log("\nCe que la recherche d'image répond\n");
     };
     check(
       "une définition qui n'existe qu'en manifeste n'est pas offerte",
-      videoSource.videoTracks(quEnManifeste).every((f) => f.height === 720),
+      videoSource.videoTracks(manifestOnly).every((f) => f.height === 720),
       'le menu ne promet que ce qui se télécharge',
     );
 

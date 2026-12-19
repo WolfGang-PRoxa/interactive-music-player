@@ -30,9 +30,9 @@ const path = require('path');
  * On déménage donc avant de charger quoi que ce soit : le module fixe alors son
  * chemin dans un dossier temporaire, et le vrai fichier n'est jamais ouvert.
  */
-const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-owner-'));
-fs.mkdirSync(path.join(bac, 'data'), { recursive: true });
-process.chdir(bac);
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-owner-'));
+fs.mkdirSync(path.join(tempDir, 'data'), { recursive: true });
+process.chdir(tempDir);
 
 const owner = require(path.join(__dirname, '..', 'src', 'web', 'owner'));
 const transfer = require(path.join(__dirname, '..', 'src', 'web', 'ownerTransfer'));
@@ -64,11 +64,11 @@ log.warn = (...args) => {
   capture.push(args.join(' '));
 };
 
-function ouvrir(user) {
+function openRequest(user) {
   capture = [];
   const id = transfer.open(user);
-  const ligne = capture.find((l) => l.includes('Code à recopier'));
-  const code = ligne ? ligne.split(':').pop().trim() : null;
+  const codeLine = capture.find((l) => l.includes('Code à recopier'));
+  const code = codeLine ? codeLine.split(':').pop().trim() : null;
   return { id, code };
 }
 
@@ -80,13 +80,13 @@ console.log("\n=== Reprise de l'installation ===\n");
 /* ── Le code passe par la console, et par elle seule ─────────────────── */
 
 test('le code est écrit dans la console', () => {
-  const { code } = ouvrir(ALICE);
+  const { code } = openRequest(ALICE);
   assert.ok(code, 'aucun code trouvé dans la console');
   assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{2}$/, `forme inattendue : ${code}`);
 });
 
 test("le code n'est pas rendu à l'appelant", () => {
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   assert.notStrictEqual(id, code);
   assert.ok(!String(id).includes(code.replace('-', '')), "le code transparaît dans l'identifiant de la demande");
 });
@@ -104,7 +104,7 @@ test('le bon code transfère la propriété', () => {
   owner.claim(BOB);
   assert.ok(owner.isOwner({ userId: '222' }), 'bob devrait être propriétaire');
 
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   const verdict = transfer.confirm(id, code, '111');
   assert.strictEqual(verdict.ok, true, `refusé : ${verdict.reason}`);
   assert.ok(owner.isOwner({ userId: '111' }), 'alice aurait dû devenir propriétaire');
@@ -113,14 +113,14 @@ test('le bon code transfère la propriété', () => {
 test('la casse et le tiret sont sans importance', () => {
   owner.forget();
   owner.claim(BOB);
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   assert.strictEqual(transfer.confirm(id, code.toLowerCase().replace('-', ' '), '111').ok, true);
 });
 
 test('un mauvais code ne transfère rien', () => {
   owner.forget();
   owner.claim(BOB);
-  const { id } = ouvrir(ALICE);
+  const { id } = openRequest(ALICE);
   const verdict = transfer.confirm(id, 'AAAA-AA', '111');
   assert.strictEqual(verdict.ok, false);
   assert.strictEqual(verdict.reason, 'wrong');
@@ -130,7 +130,7 @@ test('un mauvais code ne transfère rien', () => {
 test('trois mauvais codes closent la demande', () => {
   owner.forget();
   owner.claim(BOB);
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   transfer.confirm(id, 'AAAA-AA', '111');
   transfer.confirm(id, 'BBBB-BB', '111');
   transfer.confirm(id, 'CCCC-CC', '111');
@@ -144,7 +144,7 @@ test('trois mauvais codes closent la demande', () => {
 test("un autre compte ne peut pas s'approprier la demande", () => {
   owner.forget();
   owner.claim(BOB);
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   // Le code a été aperçu, mais c'est une autre session qui le présente.
   const verdict = transfer.confirm(id, code, '333');
   assert.strictEqual(verdict.ok, false);
@@ -155,7 +155,7 @@ test("un autre compte ne peut pas s'approprier la demande", () => {
 test("une tentative d'un autre compte ne consomme pas d'essai", () => {
   owner.forget();
   owner.claim(BOB);
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   transfer.confirm(id, 'AAAA-AA', '333');
   transfer.confirm(id, 'BBBB-BB', '333');
   transfer.confirm(id, 'CCCC-CC', '333');
@@ -168,7 +168,7 @@ test("une tentative d'un autre compte ne consomme pas d'essai", () => {
 test('une demande consommée ne se rejoue pas', () => {
   owner.forget();
   owner.claim(BOB);
-  const { id, code } = ouvrir(ALICE);
+  const { id, code } = openRequest(ALICE);
   assert.strictEqual(transfer.confirm(id, code, '111').ok, true);
   assert.strictEqual(transfer.confirm(id, code, '111').reason, 'unknown');
 });
@@ -179,11 +179,11 @@ test('un identifiant inventé ne vaut rien', () => {
 
 test('peek décrit la demande sans livrer le code', () => {
   transfer.reset();
-  const { id, code } = ouvrir(ALICE);
-  const vue = transfer.peek(id);
-  assert.strictEqual(vue.username, 'alice');
-  assert.strictEqual(vue.userId, '111');
-  assert.ok(!JSON.stringify(vue).includes(code.replace('-', '')), 'le code fuite par peek()');
+  const { id, code } = openRequest(ALICE);
+  const peeked = transfer.peek(id);
+  assert.strictEqual(peeked.username, 'alice');
+  assert.strictEqual(peeked.userId, '111');
+  assert.ok(!JSON.stringify(peeked).includes(code.replace('-', '')), 'le code fuite par peek()');
 });
 
 /* ── La revendication initiale n'est pas concernée ───────────────────── */

@@ -44,15 +44,15 @@ console.log('\n=== La pochette de repli ===\n');
 console.log("Ce qui est remplacé, et ce qui ne l'est pas\n");
 
 {
-  const distante = artwork.REMOTE_PLACEHOLDER;
+  const remote = artwork.REMOTE_PLACEHOLDER;
 
   check(
     "l'adresse imposée par la bibliothèque est celle qu'on connaît",
-    distante === 'https://upload.wikimedia.org/wikipedia/commons/2/2a/' + 'ITunes_12.2_logo.png',
+    remote === 'https://upload.wikimedia.org/wikipedia/commons/2/2a/' + 'ITunes_12.2_logo.png',
     'codée en dur dans @discord-player/extractor',
   );
 
-  check('elle est remplacée par la nôtre', artwork.localise(distante) === '/img/itunes-fallback.png');
+  check('elle est remplacée par la nôtre', artwork.localise(remote) === '/img/itunes-fallback.png');
 
   check(
     '  … par un chemin absolu',
@@ -61,8 +61,8 @@ console.log("Ce qui est remplacé, et ce qui ne l'est pas\n");
   );
 
   // Une vraie pochette n'a rien à voir là-dedans.
-  const vraie = 'https://i.ytimg.com/vi/abc/hqdefault.jpg';
-  check('une vraie pochette passe intacte', artwork.localise(vraie) === vraie);
+  const realUrl = 'https://i.ytimg.com/vi/abc/hqdefault.jpg';
+  check('une vraie pochette passe intacte', artwork.localise(realUrl) === realUrl);
 
   check(
     '  … y compris une autre image de Wikimedia',
@@ -157,25 +157,25 @@ console.log("\nOù elle s'applique, et où elle se garde de le faire\n");
   );
 
   // Ce qui reste de l'adresse distante dans le code : rien qui la serve.
-  const restes = [];
-  const parcours = (dir) => {
+  const leftovers = [];
+  const walkDir = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        parcours(full);
+        walkDir(full);
         continue;
       }
       if (!/\.(js|html|css)$/.test(entry.name)) continue;
       const text = fs.readFileSync(full, 'utf8');
-      if (text.includes('ITunes_12.2_logo.png')) restes.push(full);
+      if (text.includes('ITunes_12.2_logo.png')) leftovers.push(full);
     }
   };
-  parcours(path.join(ROOT, 'src'));
+  walkDir(path.join(ROOT, 'src'));
 
   check(
     "plus aucun fichier du code ne pointe vers l'image distante",
-    restes.every((f) => f.endsWith('artwork.js')),
-    restes.map((f) => path.relative(ROOT, f)).join(', ') || 'aucun',
+    leftovers.every((f) => f.endsWith('artwork.js')),
+    leftovers.map((f) => path.relative(ROOT, f)).join(', ') || 'aucun',
   );
 }
 

@@ -529,21 +529,21 @@ console.log('\nLe clic tient la promesse du survol\n');
 console.log('\nLe cadenas penche vers ce que le clic ferait\n');
 
 {
-  const ouvert = mount({ locked: false });
-  ouvert.lock.fire('mouseenter');
-  ouvert.advance(16);
-  ouvert.advance(200);
+  const unlockedView = mount({ locked: false });
+  unlockedView.lock.fire('mouseenter');
+  unlockedView.advance(16);
+  unlockedView.advance(200);
 
-  const a = ouvert.angleOf(ouvert.shackle());
+  const a = unlockedView.angleOf(unlockedView.shackle());
   check("ouvert, l'anse s'incline vers la fermeture", a && a.deg > 2, a ? `${a.deg.toFixed(2)}°` : 'aucune rotation');
   check('  … autour de la charnière, en (7, 11)', a && a.cx === 7 && a.cy === 11, a ? `${a.cx}, ${a.cy}` : '—');
 
-  const ferme = mount({ locked: true });
-  ferme.lock.fire('mouseenter');
-  ferme.advance(16);
-  ferme.advance(200);
+  const lockedView = mount({ locked: true });
+  lockedView.lock.fire('mouseenter');
+  lockedView.advance(16);
+  lockedView.advance(200);
 
-  const b = ferme.angleOf(ferme.shackle());
+  const b = lockedView.angleOf(lockedView.shackle());
   check(
     "fermé, elle tire au contraire vers l'ouverture",
     b && b.deg < -2,
@@ -552,7 +552,7 @@ console.log('\nLe cadenas penche vers ce que le clic ferait\n');
 
   check(
     "seule l'anse visible est animée",
-    ferme.angleOf(ferme.openShackle) === null,
+    lockedView.angleOf(lockedView.openShackle) === null,
     'animer le glyphe caché ne se verrait jamais',
   );
 
@@ -560,14 +560,14 @@ console.log('\nLe cadenas penche vers ce que le clic ferait\n');
    * Le penchant s'arrête avant l'autre état : il annonce le geste, il ne le
    * fait pas. Une anse qui irait au bout dirait que c'est déjà fait.
    */
-  for (let i = 0; i < 30; i++) ouvert.advance(40);
-  const held = ouvert.angleOf(ouvert.shackle());
+  for (let i = 0; i < 30; i++) unlockedView.advance(40);
+  const held = unlockedView.angleOf(unlockedView.shackle());
   check("le penchant n'atteint jamais l'autre état", held && held.deg < 20, `${held.deg.toFixed(2)}° au repos tenu`);
 
   const sway = [];
   for (let i = 0; i < 40; i++) {
-    ouvert.advance(40);
-    sway.push(ouvert.angleOf(ouvert.shackle()).deg);
+    unlockedView.advance(40);
+    sway.push(unlockedView.angleOf(unlockedView.shackle()).deg);
   }
   check(
     "  … et l'anse balance au lieu de rester figée",

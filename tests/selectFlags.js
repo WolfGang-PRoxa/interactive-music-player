@@ -69,8 +69,8 @@ function load() {
   return sandbox;
 }
 
-const bac = load();
-const buildFlag = bac.buildFlag;
+const loaded = load();
+const buildFlag = loaded.buildFlag;
 
 console.log('\n=== Les drapeaux du menu de langue ===\n');
 
@@ -81,29 +81,29 @@ console.log('Ce qui est posé dans la liste\n');
 {
   check('la fabrique est bien celle du fichier livré', typeof buildFlag === 'function');
 
-  const drapeau = buildFlag({ dataset: { flag: 'fr' } });
-  check('une option qui déclare un drapeau en reçoit un', !!drapeau);
+  const flagEl = buildFlag({ dataset: { flag: 'fr' } });
+  check('une option qui déclare un drapeau en reçoit un', !!flagEl);
   check(
     "  … et c'est un dessin, non un caractère",
-    drapeau.innerHTML.includes('<svg') && !/[\u{1F1E6}-\u{1F1FF}]/u.test(drapeau.innerHTML),
+    flagEl.innerHTML.includes('<svg') && !/[\u{1F1E6}-\u{1F1FF}]/u.test(flagEl.innerHTML),
     "un émoji dépendrait d'une police que Windows n'a pas",
   );
   check(
     '  … porté par une classe que la feuille de style connaît',
-    drapeau.className === 'option-flag' && /\.option-flag/.test(CSS),
+    flagEl.className === 'option-flag' && /\.option-flag/.test(CSS),
   );
 
   /*
    * Il ne se lit pas : le libellé le dit déjà, en toutes lettres et dans la
    * langue concernée. Un lecteur d'écran annoncerait « France, Français ».
    */
-  check("  … et se tait pour un lecteur d'écran", /aria-hidden="true"/.test(drapeau.innerHTML));
+  check("  … et se tait pour un lecteur d'écran", /aria-hidden="true"/.test(flagEl.innerHTML));
 
   // Un liseré, sinon le jaune espagnol et l'or allemand se fondent dans le
   // fond sombre du menu.
   check(
     '  … avec un liseré, faute de quoi les clairs se fondent',
-    /stroke="rgba\(0,0,0,0\.35\)"/.test(drapeau.innerHTML),
+    /stroke="rgba\(0,0,0,0\.35\)"/.test(flagEl.innerHTML),
   );
 
   /*
@@ -116,23 +116,23 @@ console.log('Ce qui est posé dans la liste\n');
    * même monnaie — la boîte fait 20 × 14 unités pour 20 × 14 pixels — et
    * doivent rester égales.
    */
-  const rxDessin = /rx="([\d.]+)"/.exec(drapeau.innerHTML);
-  const rxFeuille = /\.option-flag svg[\s\S]{0,200}?border-radius: ([\d.]+)px;/.exec(CSS);
+  const svgRx = /rx="([\d.]+)"/.exec(flagEl.innerHTML);
+  const cssRadius = /\.option-flag svg[\s\S]{0,200}?border-radius: ([\d.]+)px;/.exec(CSS);
 
   check(
     'les coins sont arrondis',
-    !!rxFeuille && parseFloat(rxFeuille[1]) > 0,
-    rxFeuille ? `${rxFeuille[1]}px` : 'aucun arrondi',
+    !!cssRadius && parseFloat(cssRadius[1]) > 0,
+    cssRadius ? `${cssRadius[1]}px` : 'aucun arrondi',
   );
   check(
     '  … légèrement, non en pastille',
-    !!rxFeuille && parseFloat(rxFeuille[1]) <= 5,
+    !!cssRadius && parseFloat(cssRadius[1]) <= 5,
     'au-delà, la vignette cesse de se lire comme un drapeau',
   );
   check(
     '  … et le liseré épouse la même courbe',
-    !!rxDessin && !!rxFeuille && parseFloat(rxDessin[1]) === parseFloat(rxFeuille[1]),
-    rxDessin && rxFeuille ? `rx ${rxDessin[1]} / radius ${rxFeuille[1]}px` : 'valeur absente',
+    !!svgRx && !!cssRadius && parseFloat(svgRx[1]) === parseFloat(cssRadius[1]),
+    svgRx && cssRadius ? `rx ${svgRx[1]} / radius ${cssRadius[1]}px` : 'valeur absente',
   );
 }
 
@@ -176,27 +176,27 @@ console.log('\nCe qui aligne la colonne\n');
 console.log('\nCe que les options déclarent\n');
 
 {
-  const bloc = MARKUP.slice(
+  const block = MARKUP.slice(
     MARKUP.indexOf('id="setting-language-select"'),
     MARKUP.indexOf('</select>', MARKUP.indexOf('id="setting-language-select"')),
   );
 
-  for (const [valeur, code] of [
+  for (const [value, code] of [
     ['fr', 'fr'],
     ['en', 'gb'],
     ['es', 'es'],
     ['de', 'de'],
   ]) {
     check(
-      `la langue « ${valeur} » déclare son drapeau`,
-      new RegExp(`value="${valeur}" data-flag="${code}"`).test(bloc),
+      `la langue « ${value} » déclare son drapeau`,
+      new RegExp(`value="${value}" data-flag="${code}"`).test(block),
       code,
     );
   }
 
   check(
     "l'émoji a disparu du balisage",
-    !/[\u{1F1E6}-\u{1F1FF}]/u.test(bloc),
+    !/[\u{1F1E6}-\u{1F1FF}]/u.test(block),
     "c'est lui qui s'affichait « FR » sous Windows",
   );
 
@@ -204,7 +204,7 @@ console.log('\nCe que les options déclarent\n');
   // lisible seul, sans le drapeau qui ne s'y affiche pas.
   check(
     '  … et le libellé se suffit à lui-même',
-    /<option value="fr" data-flag="fr" selected>Français<\/option>/.test(bloc),
+    /<option value="fr" data-flag="fr" selected>Français<\/option>/.test(block),
   );
 }
 
@@ -218,17 +218,17 @@ console.log('\nCe que le déclencheur montre\n');
    * option. L'oublier au second faisait disparaître le drapeau dès qu'on
    * changeait de langue, jusqu'au prochain rendu.
    */
-  const poses = (SOURCE.match(/buildFlag\(/g) || []).length;
+  const calls = (SOURCE.match(/buildFlag\(/g) || []).length;
   check(
     'le drapeau est posé partout où il se pose',
-    poses === 4,
+    calls === 4,
     'sa définition, la ligne, le déclencheur au rendu, le déclencheur au clic',
   );
 
-  const auClic = SOURCE.slice(SOURCE.indexOf('this.nativeSelect.value = option.value;'));
+  const onClick = SOURCE.slice(SOURCE.indexOf('this.nativeSelect.value = option.value;'));
   check(
     "  … y compris quand on vient d'en choisir une",
-    /const clickedFlag = buildFlag\(option\);/.test(auClic),
+    /const clickedFlag = buildFlag\(option\);/.test(onClick),
     'sinon il disparaît au changement de langue',
   );
 

@@ -60,10 +60,10 @@ const check = (label, ok, detail = '') => {
 };
 
 const G = 'guilde_test';
-const piste = (nom) => ({ title: nom, url: `https://exemple/${nom}` });
-const noms = (liste) => liste.map((t) => (transitions.isTransition(t) ? `→${t.target}` : t.title)).join(',');
+const track = (name) => ({ title: name, url: `https://exemple/${name}` });
+const names = (list) => list.map((t) => (transitions.isTransition(t) ? `→${t.target}` : t.title)).join(',');
 
-const dans = (channelId) => {
+const inChannel = (channelId) => {
   database.setLastVoiceChannel(G, channelId);
   return database.getSettings(G);
 };
@@ -75,19 +75,20 @@ console.log('\n=== La file rangée par salon vocal ===\n');
 console.log('Chaque salon garde la sienne\n');
 
 {
-  channelQueue.write(G, [piste('A'), piste('B')], dans('salon_soiree'));
-  check('la file du salon se relit', noms(channelQueue.read(dans('salon_soiree'))) === 'A,B');
+  channelQueue.write(G, [track('A'), track('B')], inChannel('salon_soiree'));
+  check('la file du salon se relit', names(channelQueue.read(inChannel('salon_soiree'))) === 'A,B');
 
   check(
     '  … et un autre salon commence vide',
-    channelQueue.read(dans('salon_calme')).length === 0,
+    channelQueue.read(inChannel('salon_calme')).length === 0,
     'une file unique par serveur suivait le bot partout',
   );
 
-  channelQueue.write(G, [piste('C')], dans('salon_calme'));
+  channelQueue.write(G, [track('C')], inChannel('salon_calme'));
   check(
     '  … chacun garde la sienne',
-    noms(channelQueue.read(dans('salon_soiree'))) === 'A,B' && noms(channelQueue.read(dans('salon_calme'))) === 'C',
+    names(channelQueue.read(inChannel('salon_soiree'))) === 'A,B' &&
+      names(channelQueue.read(inChannel('salon_calme'))) === 'C',
   );
 
   // Hors de tout salon, c'est le dernier fréquenté qui répond : le tableau de
@@ -104,7 +105,7 @@ console.log('Chaque salon garde la sienne\n');
   );
 
   // Une file vidée ne laisse pas d'entrée derrière elle.
-  channelQueue.write(G, [], dans('salon_calme'));
+  channelQueue.write(G, [], inChannel('salon_calme'));
   check(
     "un salon vidé ne garde pas d'entrée vide",
     !Object.prototype.hasOwnProperty.call(database.getSettings(G).channelQueues || {}, 'salon_calme'),
@@ -116,14 +117,14 @@ console.log('Chaque salon garde la sienne\n');
 console.log("\nCe que le lecteur dit, et ce qu'il ignore\n");
 
 {
-  dans('salon_miroir');
+  inChannel('salon_miroir');
   database.updateSettings(G, { activePlaybackSource: 'queue' });
 
-  channelQueue.write(G, [piste('A'), transitions.create('playlist_x'), piste('B')], dans('salon_miroir'));
+  channelQueue.write(G, [track('A'), transitions.create('playlist_x'), track('B')], inChannel('salon_miroir'));
 
   check(
     'le lecteur ne reçoit que la tête',
-    noms(channelQueue.playable(dans('salon_miroir'))) === 'A',
+    names(channelQueue.playable(inChannel('salon_miroir'))) === 'A',
     'rien au-delà du premier aiguillage',
   );
 
@@ -132,31 +133,31 @@ console.log("\nCe que le lecteur dit, et ce qu'il ignore\n");
    * photographierait rendrait une file vide, effaçant l'aiguillage et le
    * titre qui le suit — que le lecteur n'a jamais reçus.
    */
-  channelQueue.mirror(G, [], dans('salon_miroir'));
+  channelQueue.mirror(G, [], inChannel('salon_miroir'));
   check(
     "le miroir garde ce que le lecteur n'a jamais eu",
-    noms(channelQueue.read(dans('salon_miroir'))) === '→playlist_x,B',
+    names(channelQueue.read(inChannel('salon_miroir'))) === '→playlist_x,B',
     'photographier le lecteur seul aurait tout effacé',
   );
 
   // Un titre ajouté au lecteur remonte dans le rangement, devant la queue.
-  channelQueue.write(G, [piste('A'), transitions.create('playlist_x'), piste('B')], dans('salon_miroir'));
-  channelQueue.mirror(G, [piste('A'), piste('Z')], dans('salon_miroir'));
+  channelQueue.write(G, [track('A'), transitions.create('playlist_x'), track('B')], inChannel('salon_miroir'));
+  channelQueue.mirror(G, [track('A'), track('Z')], inChannel('salon_miroir'));
   check(
     '  … et recolle la tête du lecteur devant',
-    noms(channelQueue.read(dans('salon_miroir'))) === 'A,Z,→playlist_x,B',
+    names(channelQueue.read(inChannel('salon_miroir'))) === 'A,Z,→playlist_x,B',
   );
 }
 
 {
   // Une playlist occupe le lecteur : ce qu'il porte n'est pas la file.
-  channelQueue.write(G, [piste('A'), piste('B')], dans('salon_playlist'));
+  channelQueue.write(G, [track('A'), track('B')], inChannel('salon_playlist'));
   database.updateSettings(G, { activePlaybackSource: 'playlist_x' });
 
-  channelQueue.mirror(G, [piste('Autre chose')], dans('salon_playlist'));
+  channelQueue.mirror(G, [track('Autre chose')], inChannel('salon_playlist'));
   check(
     "une playlist qui joue n'écrase pas la file",
-    noms(channelQueue.read(dans('salon_playlist'))) === 'A,B',
+    names(channelQueue.read(inChannel('salon_playlist'))) === 'A,B',
     "c'est le sens qu'avait la « file mise de côté », sans second stockage",
   );
 
@@ -167,10 +168,10 @@ console.log("\nCe que le lecteur dit, et ce qu'il ignore\n");
   // Rien n'a bougé : pas d'écriture. Le miroir tourne à chaque diffusion
   // d'état, soit une fois par seconde, pour une liste qui ne change qu'aux
   // gestes de l'utilisateur.
-  channelQueue.write(G, [piste('A')], dans('salon_stable'));
-  const avant = JSON.stringify(database.getSettings(G).channelQueues);
-  channelQueue.mirror(G, [piste('A')], dans('salon_stable'));
-  check("un état inchangé n'écrit rien", JSON.stringify(database.getSettings(G).channelQueues) === avant);
+  channelQueue.write(G, [track('A')], inChannel('salon_stable'));
+  const before = JSON.stringify(database.getSettings(G).channelQueues);
+  channelQueue.mirror(G, [track('A')], inChannel('salon_stable'));
+  check("un état inchangé n'écrit rien", JSON.stringify(database.getSettings(G).channelQueues) === before);
 }
 
 // ───────────────────── Les sauvegardes d'avant ─────────────────────
@@ -178,24 +179,24 @@ console.log("\nCe que le lecteur dit, et ce qu'il ignore\n");
 console.log("\nCe qu'une version antérieure avait laissé\n");
 
 {
-  dans('salon_ancien');
+  inChannel('salon_ancien');
   database.updateSettings(G, {
     channelQueues: {},
-    queueBackupEveryone: { tracks: [piste('Ancien A'), piste('Ancien B')] },
+    queueBackupEveryone: { tracks: [track('Ancien A'), track('Ancien B')] },
     queueBackupPersonal: null,
   });
 
-  check("la sauvegarde d'avant est relue", noms(channelQueue.read(database.getSettings(G))) === 'Ancien A,Ancien B');
+  check("la sauvegarde d'avant est relue", names(channelQueue.read(database.getSettings(G))) === 'Ancien A,Ancien B');
 
   // Les deux clés portaient la même file — l'écriture effaçait l'autre —, et
   // sont donc lues indifféremment.
   database.updateSettings(G, {
     queueBackupEveryone: null,
-    queueBackupPersonal: { virtualCurrentTrack: piste('Tête'), virtualTracks: [piste('Suite')] },
+    queueBackupPersonal: { virtualCurrentTrack: track('Tête'), virtualTracks: [track('Suite')] },
   });
   check(
     "  … sous l'une comme sous l'autre clé",
-    noms(channelQueue.read(database.getSettings(G))) === 'Tête,Suite',
+    names(channelQueue.read(database.getSettings(G))) === 'Tête,Suite',
     "l'écriture effaçait l'autre : il n'y en a jamais eu qu'une de vivante",
   );
 
@@ -207,13 +208,13 @@ console.log("\nCe qu'une version antérieure avait laissé\n");
   );
 
   // Une écriture la solde définitivement.
-  channelQueue.write(G, [piste('Neuf')], database.getSettings(G));
-  const apres = database.getSettings(G);
+  channelQueue.write(G, [track('Neuf')], database.getSettings(G));
+  const after = database.getSettings(G);
   check(
     '  … puis elle est soldée',
-    apres.queueBackupEveryone === null &&
-      apres.queueBackupPersonal === null &&
-      noms(channelQueue.read(apres)) === 'Neuf',
+    after.queueBackupEveryone === null &&
+      after.queueBackupPersonal === null &&
+      names(channelQueue.read(after)) === 'Neuf',
     "deux sources pour une même file, et l'on ne saurait plus laquelle croire",
   );
 }
@@ -223,11 +224,11 @@ console.log("\nCe qu'une version antérieure avait laissé\n");
 console.log("\nCe que les vingt appelants continuent d'obtenir\n");
 
 {
-  channelQueue.write(G, [piste('X')], dans('salon_facade'));
-  check('readSetAsideQueue lit le rangement', noms(setAside.readSetAsideQueue(dans('salon_facade'))) === 'X');
+  channelQueue.write(G, [track('X')], inChannel('salon_facade'));
+  check('readSetAsideQueue lit le rangement', names(setAside.readSetAsideQueue(inChannel('salon_facade'))) === 'X');
 
-  setAside.writeSetAsideQueue(G, [piste('Y')], dans('salon_facade'));
-  check('  … et writeSetAsideQueue y écrit', noms(channelQueue.read(dans('salon_facade'))) === 'Y');
+  setAside.writeSetAsideQueue(G, [track('Y')], inChannel('salon_facade'));
+  check('  … et writeSetAsideQueue y écrit', names(channelQueue.read(inChannel('salon_facade'))) === 'Y');
 
   // Le mode de diffusion ne range plus rien : il n'y a plus de déménagement
   // à faire au changement de mode.
@@ -277,12 +278,12 @@ console.log('\nCe qui tient les deux bouts\n');
 
   // Les mutations de la file portent sur le rangement : les indices affichés
   // sont les siens, et le lecteur n'en connaît qu'une partie.
-  for (const [nom, motif] of [
+  for (const [name, pattern] of [
     ['le retrait', /const stored = channelQueue\.read\(settings\);\s*\n\s*if \(index >= 0/],
     ['le déplacement', /const stored = channelQueue\.read\(settings\);\s*\n\s*if \(fromIndex >= 0/],
     ['le vidage', /channelQueue\.write\(currentGuildId, \[\], settings\);/],
   ]) {
-    check(`${nom} porte sur le rangement`, motif.test(FILE), 'compter dans le lecteur désignerait le mauvais titre');
+    check(`${name} porte sur le rangement`, pattern.test(FILE), 'compter dans le lecteur désignerait le mauvais titre');
   }
 
   check(

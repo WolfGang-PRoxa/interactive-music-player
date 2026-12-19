@@ -358,14 +358,14 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
 
     // Le choix est extrait du fichier livré : le recopier ici laisserait le
     // test passer pendant que la route, elle, aurait changé d'avis.
-    const debut = source.indexOf('function codecRank(');
-    const fin = source.indexOf('\n}\n', source.indexOf('function pickVideoFormat(')) + 3;
-    const bac = { console };
-    bac.globalThis = bac;
-    vm.createContext(bac);
+    const start = source.indexOf('function codecRank(');
+    const end = source.indexOf('\n}\n', source.indexOf('function pickVideoFormat(')) + 3;
+    const vmContext = { console };
+    vmContext.globalThis = vmContext;
+    vm.createContext(vmContext);
     const { stripTypes } = require('./support/stripTypes');
-    vm.runInContext(`${stripTypes(source.slice(debut, fin))}\nglobalThis.__f = pickVideoFormat;`, bac);
-    const choisir = bac.__f;
+    vm.runInContext(`${stripTypes(source.slice(start, end))}\nglobalThis.__f = pickVideoFormat;`, vmContext);
+    const pick = vmContext.__f;
 
     const image = (o) =>
       Object.assign(
@@ -391,16 +391,16 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
     // Le comportement d'avant, reproduit : c'est lui qui a cassé la lecture.
     check(
       'unfiltered, the manifest wins on bitrate alone',
-      choisir(entry.formats, 720).format_id === '311',
+      pick(entry.formats, 720).format_id === '311',
       'sorting better would not help: it has to be excluded first',
     );
 
-    const jouables = videoSource
+    const playable = videoSource
       .videoTracks(entry)
       .filter((f) => f.acodec === 'none' && (f.ext === 'mp4' || f.container === 'mp4'));
     check(
       '  … filtered, a real stream is served',
-      choisir(jouables, 720).format_id === '298',
+      pick(playable, 720).format_id === '298',
       'https, playable by a <video> tag',
     );
 

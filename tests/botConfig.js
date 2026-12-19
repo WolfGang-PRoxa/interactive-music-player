@@ -36,9 +36,9 @@ const check = (label, ok, detail = '') => {
 };
 
 // Un dossier de travail à soi : envFile écrit dans `process.cwd()/.env`.
-const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-config-'));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-config-'));
 const home = process.cwd();
-process.chdir(bac);
+process.chdir(tempDir);
 
 const envFile = require(path.join(ROOT, 'src', 'utils', 'envFile'));
 const botConfig = require(path.join(ROOT, 'src', 'web', 'botConfig'));
@@ -46,7 +46,7 @@ const permissions = require(path.join(ROOT, 'src', 'web', 'permissions'));
 const auth = require(path.join(ROOT, 'src', 'web', 'auth'));
 const handlers = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers')).default;
 
-const ENV = path.join(bac, '.env');
+const ENV = path.join(tempDir, '.env');
 const TOKEN = 'MTAxMjM0NTY3ODkwMTIzNDU2.GabcDe.abcdefghijklmnopqrstuvwxyz0123';
 const local = { fromThisMachine: true };
 const remote = { fromThisMachine: false };
@@ -105,7 +105,10 @@ try {
   }
   {
     fs.unlinkSync(ENV);
-    fs.writeFileSync(path.join(bac, '.env.example'), '# Explication\nDISCORD_TOKEN=your_bot_token_here\nPORT=3000\n');
+    fs.writeFileSync(
+      path.join(tempDir, '.env.example'),
+      '# Explication\nDISCORD_TOKEN=your_bot_token_here\nPORT=3000\n',
+    );
     envFile.update({ PORT: '3100' });
     check(
       'sans .env, le fichier part du modèle et de ses explications',
@@ -260,7 +263,7 @@ try {
   }
 } finally {
   process.chdir(home);
-  fs.rmSync(bac, { recursive: true, force: true });
+  fs.rmSync(tempDir, { recursive: true, force: true });
 }
 
 /*

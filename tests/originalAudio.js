@@ -50,7 +50,7 @@ const check = (label, ok, detail = '') => {
 /* ═══════════════════════ Les extraits ═══════════════════════ */
 
 /** Un format sonore, tel que yt-dlp le décrit. */
-const son = (o) =>
+const audioFormat = (o) =>
   Object.assign(
     {
       acodec: 'mp4a.40.2',
@@ -68,16 +68,16 @@ const son = (o) =>
  * plus petit débit au plus grand. Le premier de la liste est donc le pire choix
  * possible sur les deux plans à la fois.
  */
-const DOUBLEE = {
+const DUBBED = {
   id: '9q9NJvRDzzM',
   language: 'fr-FR',
   formats: [
-    son({ format_id: '233-0', protocol: 'm3u8_native', abr: null, language: 'en-US' }),
-    son({ format_id: '233-1', protocol: 'm3u8_native', abr: null, language: 'fr-FR', language_preference: 10 }),
-    son({ format_id: '139-0', abr: 48.787, language: 'en-US', language_preference: -1 }),
-    son({ format_id: '139-1', abr: 48.79, language: 'fr-FR', language_preference: 10 }),
-    son({ format_id: '140-0', abr: 129.475, language: 'en-US', language_preference: -1 }),
-    son({ format_id: '140-1', abr: 129.477, language: 'fr-FR', language_preference: 10 }),
+    audioFormat({ format_id: '233-0', protocol: 'm3u8_native', abr: null, language: 'en-US' }),
+    audioFormat({ format_id: '233-1', protocol: 'm3u8_native', abr: null, language: 'fr-FR', language_preference: 10 }),
+    audioFormat({ format_id: '139-0', abr: 48.787, language: 'en-US', language_preference: -1 }),
+    audioFormat({ format_id: '139-1', abr: 48.79, language: 'fr-FR', language_preference: 10 }),
+    audioFormat({ format_id: '140-0', abr: 129.475, language: 'en-US', language_preference: -1 }),
+    audioFormat({ format_id: '140-1', abr: 129.477, language: 'fr-FR', language_preference: 10 }),
   ],
 };
 
@@ -87,13 +87,13 @@ const DOUBLEE = {
  * C'est le cas qui condamne le tri par débit : 124 kbps en indonésien contre
  * 110 en anglais d'origine. Un choix au mieux-disant prendrait l'indonésien.
  */
-const DOUBLEE_MIEUX = {
+const DUBBED_BETTER = {
   id: 'jS0nFxAHkBU',
   language: 'en-US',
   formats: [
-    son({ format_id: '233-0', protocol: 'm3u8_native', abr: null, language: 'ar' }),
-    son({ format_id: '251-19', abr: 124.615, language: 'id', language_preference: -1 }),
-    son({ format_id: '251-20', abr: 110.418, language: 'en-US', language_preference: 10 }),
+    audioFormat({ format_id: '233-0', protocol: 'm3u8_native', abr: null, language: 'ar' }),
+    audioFormat({ format_id: '251-19', abr: 124.615, language: 'id', language_preference: -1 }),
+    audioFormat({ format_id: '251-20', abr: 110.418, language: 'en-US', language_preference: 10 }),
   ],
 };
 
@@ -102,9 +102,9 @@ const SIMPLE = {
   id: 'ordinaire',
   language: null,
   formats: [
-    son({ format_id: '233', protocol: 'm3u8_native', abr: null }),
-    son({ format_id: '139', abr: 49.2 }),
-    son({ format_id: '140', abr: 129.5 }),
+    audioFormat({ format_id: '233', protocol: 'm3u8_native', abr: null }),
+    audioFormat({ format_id: '139', abr: 49.2 }),
+    audioFormat({ format_id: '140', abr: 129.5 }),
   ],
 };
 
@@ -119,24 +119,24 @@ console.log('\n=== La piste sonore retenue ===\n');
 console.log("Ce qui n'est pas un flux\n");
 
 {
-  const choisi = videoSource.bestAudio(DOUBLEE);
+  const chosen = videoSource.bestAudio(DUBBED);
   check(
     "un manifeste HLS n'est jamais retenu",
-    choisi.protocol === 'https',
-    `${choisi.format_id} en ${choisi.protocol}`,
+    chosen.protocol === 'https',
+    `${chosen.format_id} en ${chosen.protocol}`,
   );
   check(
     '  … même placé en tête de liste',
-    DOUBLEE.formats[0].protocol === 'm3u8_native' && choisi.format_id !== '233-0',
+    DUBBED.formats[0].protocol === 'm3u8_native' && chosen.format_id !== '233-0',
     'yt-dlp ordonne du pire au meilleur',
   );
 
   // Ce n'est pas une question de goût : l'adresse d'un manifeste est signée
   // pour le client qui l'a demandée, et ffmpeg s'y voit refuser l'entrée.
-  const tous = videoSource.audioTracks(DOUBLEE);
+  const allTracks = videoSource.audioTracks(DUBBED);
   check(
     'aucun manifeste ne survit au filtre',
-    tous.every((f) => f.protocol === 'https' || f.protocol === 'http'),
+    allTracks.every((f) => f.protocol === 'https' || f.protocol === 'http'),
     "404 à l'ouverture, et zéro octet écrit",
   );
 }
@@ -146,54 +146,54 @@ console.log("Ce qui n'est pas un flux\n");
 console.log("\nLa langue d'origine, toujours\n");
 
 {
-  const choisi = videoSource.bestAudio(DOUBLEE);
-  check("la piste d'origine est retenue", choisi.format_id === '140-1', `${choisi.language} — ${choisi.abr} kbps`);
-  check('  … et non le doublage', choisi.language === 'fr-FR');
+  const chosen = videoSource.bestAudio(DUBBED);
+  check("la piste d'origine est retenue", chosen.format_id === '140-1', `${chosen.language} — ${chosen.abr} kbps`);
+  check('  … et non le doublage', chosen.language === 'fr-FR');
 
   // Les deux sont à 129 kbps : un départage au débit aurait pu tomber juste
   // par accident. Le cas suivant l'empêche.
-  const mieux = videoSource.bestAudio(DOUBLEE_MIEUX);
+  const better = videoSource.bestAudio(DUBBED_BETTER);
   check(
     'un doublage mieux servi ne passe pas devant',
-    mieux.format_id === '251-20',
-    `${mieux.language} — ${mieux.abr} kbps`,
+    better.format_id === '251-20',
+    `${better.language} — ${better.abr} kbps`,
   );
   check(
     "  … alors même qu'il sonne plus haut",
-    DOUBLEE_MIEUX.formats[1].abr > mieux.abr,
-    `${DOUBLEE_MIEUX.formats[1].abr} kbps en indonésien contre ${mieux.abr}`,
+    DUBBED_BETTER.formats[1].abr > better.abr,
+    `${DUBBED_BETTER.formats[1].abr} kbps en indonésien contre ${better.abr}`,
   );
 }
 
 {
   // La marque directe : `language_preference` vaut 10 sur l'originale.
-  const gardes = videoSource.originalLanguage(DOUBLEE.formats, DOUBLEE);
+  const kept = videoSource.originalLanguage(DUBBED.formats, DUBBED);
   check(
     "la marque de yt-dlp désigne l'originale",
-    gardes.every((f) => f.language === 'fr-FR'),
-    `${gardes.length} formats gardés`,
+    kept.every((f) => f.language === 'fr-FR'),
+    `${kept.length} formats gardés`,
   );
 
   // Sans marque, la langue déclarée de la vidéo tranche.
-  const sansMarque = {
+  const unflagged = {
     language: 'fr-FR',
     formats: [
-      son({ format_id: 'a', abr: 130, language: 'en-US' }),
-      son({ format_id: 'b', abr: 120, language: 'fr-FR' }),
+      audioFormat({ format_id: 'a', abr: 130, language: 'en-US' }),
+      audioFormat({ format_id: 'b', abr: 120, language: 'fr-FR' }),
     ],
   };
   check(
     'à défaut, la langue déclarée de la vidéo tranche',
-    videoSource.bestAudio(sansMarque).format_id === 'b',
+    videoSource.bestAudio(unflagged).format_id === 'b',
     'et non le mieux servi',
   );
 
   // Et si rien ne dit rien, tout reste : filtrer sur une marque absente ne
   // laisserait aucune piste, donc aucun son.
-  const rendus = videoSource.originalLanguage(SIMPLE.formats, SIMPLE);
+  const returned = videoSource.originalLanguage(SIMPLE.formats, SIMPLE);
   check(
     'une source muette sur la langue garde tous ses formats',
-    rendus.length === SIMPLE.formats.length,
+    returned.length === SIMPLE.formats.length,
     "l'immense majorité des vidéos n'a qu'une piste",
   );
   check("  … et c'est alors le meilleur débit qui gagne", videoSource.bestAudio(SIMPLE).format_id === '140');
@@ -205,34 +205,37 @@ console.log("\nCe qu'on peut réellement lire\n");
 
 {
   // Un format sans adresse ne mène nulle part.
-  const bancal = {
+  const lopsided = {
     language: null,
-    formats: [son({ format_id: 'sans-url', abr: 320, url: null }), son({ format_id: 'bon', abr: 128 })],
+    formats: [audioFormat({ format_id: 'sans-url', abr: 320, url: null }), audioFormat({ format_id: 'bon', abr: 128 })],
   };
   check(
     'un format sans adresse est écarté',
-    videoSource.bestAudio(bancal).format_id === 'bon',
+    videoSource.bestAudio(lopsided).format_id === 'bon',
     "même s'il annonce le meilleur débit",
   );
 
   // Le son seul plutôt qu'un format complet : descendre l'image avec lui
   // coûterait la bande passante d'une vidéo pour n'encoder que du son.
-  const melange = {
+  const mixed = {
     language: null,
-    formats: [son({ format_id: 'complet', abr: 192, vcodec: 'avc1.4d401f' }), son({ format_id: 'seul', abr: 128 })],
+    formats: [
+      audioFormat({ format_id: 'complet', abr: 192, vcodec: 'avc1.4d401f' }),
+      audioFormat({ format_id: 'seul', abr: 128 }),
+    ],
   };
   check(
     'le son seul passe avant un format complet',
-    videoSource.bestAudio(melange).format_id === 'seul',
+    videoSource.bestAudio(mixed).format_id === 'seul',
     "sinon on descend une vidéo entière pour n'en garder que le son",
   );
 
   // Mais un format complet vaut mieux que rien.
-  const completSeulement = {
+  const completeOnly = {
     language: null,
-    formats: [son({ format_id: 'complet', abr: 192, vcodec: 'avc1.4d401f' })],
+    formats: [audioFormat({ format_id: 'complet', abr: 192, vcodec: 'avc1.4d401f' })],
   };
-  check('  … mais un format complet reste un repli', videoSource.bestAudio(completSeulement).format_id === 'complet');
+  check('  … mais un format complet reste un repli', videoSource.bestAudio(completeOnly).format_id === 'complet');
 
   check(
     'une source sans aucun son ne rend rien',
@@ -242,11 +245,11 @@ console.log("\nCe qu'on peut réellement lire\n");
 
   // Une source qui ne porte que des manifestes : rien d'utilisable, et il
   // vaut mieux le dire que rendre une adresse qui échouera à l'ouverture.
-  const queDesManifestes = {
+  const manifestsOnly = {
     language: null,
-    formats: [son({ format_id: '233', protocol: 'm3u8_native', abr: null })],
+    formats: [audioFormat({ format_id: '233', protocol: 'm3u8_native', abr: null })],
   };
-  check("  … pas plus qu'une source qui n'offre que des manifestes", videoSource.bestAudio(queDesManifestes) === null);
+  check("  … pas plus qu'une source qui n'offre que des manifestes", videoSource.bestAudio(manifestsOnly) === null);
 }
 
 // ───────────────────── Les mêmes règles partout ─────────────────────
@@ -299,7 +302,7 @@ console.log('\nLes trois chemins qui choisissent un son\n');
    * mains vides d'une piste qui s'entendait très bien.
    */
   const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
-  const bloc = PRELOAD.slice(PRELOAD.indexOf('bestAudio(entry)'), PRELOAD.indexOf('} catch (ytdlErr)'));
+  const block = PRELOAD.slice(PRELOAD.indexOf('bestAudio(entry)'), PRELOAD.indexOf('} catch (ytdlErr)'));
 
   // yt-dlp ne rend rien quand il ne trouve rien ; le flux de l'extracteur
   // n'est refermé que si yt-dlp a rendu quelque chose. Voir aussi le test de
@@ -310,13 +313,13 @@ console.log('\nLes trois chemins qui choisissent un son\n');
   );
   check(
     "le flux de l'extracteur n'est lâché que pour mieux",
-    /if \(!chosen \|\| !chosen\.url\) return null;/.test(bloc) &&
+    /if \(!chosen \|\| !chosen\.url\) return null;/.test(block) &&
       /if \(direct\) \{[\s\S]*?stale\.destroy\(\)[\s\S]*?return direct;/.test(resolver),
     "l'abandonner sans rien en échange laissait une piste muette",
   );
   check(
     '  … et le journal dit ce qui a été retenu',
-    /chosen\.format_id/.test(bloc) && /languageLabel/.test(bloc),
+    /chosen\.format_id/.test(block) && /languageLabel/.test(block),
     'un « succès » qui ne nomme rien a masqué ce défaut pendant tout ce temps',
   );
 }
@@ -333,27 +336,27 @@ console.log('\nCe que le téléchargement rend, sans réseau\n');
    * YouTube ni du réseau.
    */
   const ytdlPath = require.resolve('youtube-dl-exec');
-  const faux = new Module(ytdlPath);
-  faux.filename = ytdlPath;
-  faux.loaded = true;
-  faux.exports = async () => DOUBLEE;
-  require.cache[ytdlPath] = faux;
+  const fakeModule = new Module(ytdlPath);
+  fakeModule.filename = ytdlPath;
+  fakeModule.loaded = true;
+  fakeModule.exports = async () => DUBBED;
+  require.cache[ytdlPath] = fakeModule;
 
   (async () => {
-    const retenu = await videoSource.resolveAudio('https://youtube.com/watch?v=9q9NJvRDzzM', 128);
+    const picked = await videoSource.resolveAudio('https://youtube.com/watch?v=9q9NJvRDzzM', 128);
     check(
       "un téléchargement à 128 kbps prend l'original",
-      retenu && retenu.url === 'https://exemple/140-1',
-      retenu ? `${retenu.url} à ${retenu.kbps} kbps` : 'rien',
+      picked && picked.url === 'https://exemple/140-1',
+      picked ? `${picked.url} à ${picked.kbps} kbps` : 'rien',
     );
 
     // 320 n'existe pas : on descend sur ce que la source porte vraiment,
     // et sans changer de langue en chemin.
-    const haut = await videoSource.resolveAudio('https://youtube.com/watch?v=9q9NJvRDzzM', 320);
+    const high = await videoSource.resolveAudio('https://youtube.com/watch?v=9q9NJvRDzzM', 320);
     check(
       '  … et une demande trop haute descend sans changer de langue',
-      haut && haut.url === 'https://exemple/140-1',
-      haut ? `${haut.url} à ${haut.kbps} kbps` : 'rien',
+      high && high.url === 'https://exemple/140-1',
+      high ? `${high.url} à ${high.kbps} kbps` : 'rien',
     );
 
     delete require.cache[ytdlPath];

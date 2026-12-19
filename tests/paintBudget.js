@@ -54,10 +54,10 @@ const check = (label, ok, detail = '') => {
   }
 };
 
-const lire = (f) => fs.readFileSync(path.join(CSS_DIR, f), 'utf8');
+const readCss = (f) => fs.readFileSync(path.join(CSS_DIR, f), 'utf8');
 
 /** Les feuilles où un calque peut naître. */
-const FEUILLES = [
+const SHEETS = [
   'base.css',
   'components.css',
   'device.css',
@@ -77,20 +77,20 @@ const FEUILLES = [
  * dont l'ouverture ne porte pas de déclaration et ressort donc avec un corps
  * vide.
  *
- * @returns {{ selecteurs: string[], corps: string }[]}
+ * @returns {{ selectors: string[], body: string }[]}
  */
-function regles(source) {
-  const sansCommentaires = source.replace(/\/\*[\s\S]*?\*\//g, '');
+function parseRules(source) {
+  const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = re.exec(sansCommentaires))) {
+  while ((m = re.exec(withoutComments))) {
     out.push({
-      selecteurs: m[1]
+      selectors: m[1]
         .split(',')
         .map((s) => s.trim().replace(/\s+/g, ' ').replace(/'/g, '"'))
         .filter(Boolean),
-      corps: m[2],
+      body: m[2],
     });
   }
   return out;
@@ -100,7 +100,7 @@ function regles(source) {
  * Exécute deviceMode.js dans un DOM simulé, et rend les attributs posés.
  * @param {{ gestures?: boolean }} env
  */
-function charger({ gestures = false } = {}) {
+function loadDevice({ gestures = false } = {}) {
   const attrs = {};
   const fakeWindow = {
     matchMedia: () => ({ matches: false }),
@@ -146,11 +146,11 @@ console.log('\n=== Le budget de composition ===\n');
 console.log('Le moteur est nommé sur la racine\n');
 
 {
-  const safari = charger({ gestures: true });
-  const autre = charger({ gestures: false });
+  const safari = loadDevice({ gestures: true });
+  const other = loadDevice({ gestures: false });
 
   check('Safari est reconnu', safari['data-engine'] === 'webkit', String(safari['data-engine']));
-  check('  … et lui seul', autre['data-engine'] === undefined, String(autre['data-engine']));
+  check('  … et lui seul', other['data-engine'] === undefined, String(other['data-engine']));
   check(
     "  … sans lire la chaîne d'agent",
     !fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'deviceMode.js'), 'utf8').includes('userAgent'),
@@ -172,48 +172,48 @@ console.log('\nChaque calque permanent est désamorcé pour WebKit\n');
  * classe pendant le geste et la perd en le lâchant. Un calque qui vit deux
  * secondes ne pèse sur aucun budget, et l'indication sert là où elle est.
  */
-const TRANSITOIRES = ['.drawer-widget.widget-dragging', '.drag-preview'];
+const TRANSIENT = ['.drawer-widget.widget-dragging', '.drag-preview'];
 
-const promus = [];
-for (const f of FEUILLES) {
-  for (const r of regles(lire(f))) {
-    if (!/will-change:\s*transform/.test(r.corps)) continue;
-    for (const s of r.selecteurs) promus.push({ feuille: f, selecteur: s });
+const promoted = [];
+for (const f of SHEETS) {
+  for (const r of parseRules(readCss(f))) {
+    if (!/will-change:\s*transform/.test(r.body)) continue;
+    for (const s of r.selectors) promoted.push({ sheet: f, selector: s });
   }
 }
 
-check('des calques permanents existent bien', promus.length >= 6, `${promus.length} sélecteurs promus`);
+check('des calques permanents existent bien', promoted.length >= 6, `${promoted.length} sélecteurs promus`);
 
 // Ce que device.css rend au calque commun, par sélecteur exact.
-const desamorces = { touch: new Set(), webkit: new Set() };
-for (const r of regles(lire('device.css'))) {
-  if (!/will-change:\s*auto/.test(r.corps)) continue;
-  for (const s of r.selecteurs) {
+const defused = { touch: new Set(), webkit: new Set() };
+for (const r of parseRules(readCss('device.css'))) {
+  if (!/will-change:\s*auto/.test(r.body)) continue;
+  for (const s of r.selectors) {
     const touch = s.match(/^\[data-touch-mode="true"\]\s+(.*)$/);
     const webkit = s.match(/^\[data-engine="webkit"\]\s+(.*)$/);
-    if (touch) desamorces.touch.add(touch[1]);
-    if (webkit) desamorces.webkit.add(webkit[1]);
+    if (touch) defused.touch.add(touch[1]);
+    if (webkit) defused.webkit.add(webkit[1]);
   }
 }
 
-const durables = promus.filter((p) => !TRANSITOIRES.includes(p.selecteur));
-const oublies = durables.filter((p) => !desamorces.webkit.has(p.selecteur));
+const lasting = promoted.filter((p) => !TRANSIENT.includes(p.selector));
+const forgotten = lasting.filter((p) => !defused.webkit.has(p.selector));
 
 check(
   'tous sont désamorcés sur WebKit',
-  oublies.length === 0,
-  oublies.length
-    ? oublies.map((p) => `${p.selecteur} (${p.feuille})`).join(', ')
-    : durables.map((p) => p.selecteur).join(', '),
+  forgotten.length === 0,
+  forgotten.length
+    ? forgotten.map((p) => `${p.selector} (${p.sheet})`).join(', ')
+    : lasting.map((p) => p.selector).join(', '),
 );
 check(
   '  … et le mode tactile garde les siens',
-  durables.every((p) => desamorces.touch.has(p.selecteur)),
+  lasting.every((p) => defused.touch.has(p.selector)),
   'le premier remède ne doit pas partir avec le second',
 );
 check(
   "  … tandis que le calque d'un glissement est laissé tel quel",
-  TRANSITOIRES.every((s) => !desamorces.webkit.has(s)),
+  TRANSIENT.every((s) => !defused.webkit.has(s)),
   'deux secondes de calque ne pèsent sur aucun budget',
 );
 
@@ -222,19 +222,19 @@ check(
 console.log("\nCe que l'invité sur Safari a vu disparaître\n");
 
 {
-  const composants = lire('components.css');
-  const lecteur = lire('player.css');
+  const componentsCss = readCss('components.css');
+  const playerCss = readCss('player.css');
 
   check(
     'la roulette de vitesse porte bien les chiffres',
-    /\.speed-pad-track\s*\{[^}]*\}/.test(composants) && /\.speed-value\s*\{/.test(composants),
+    /\.speed-pad-track\s*\{[^}]*\}/.test(componentsCss) && /\.speed-value\s*\{/.test(componentsCss),
     '.speed-value vit dans .speed-pad-track',
   );
-  check("  … et c'est elle qui était promue", desamorces.webkit.has('.speed-pad-track'));
+  check("  … et c'est elle qui était promue", defused.webkit.has('.speed-pad-track'));
 
   check(
     'la barre de progression de « En cours de lecture » aussi',
-    /\.progress-fill\s*\{[^}]*will-change:\s*transform/.test(lecteur) && desamorces.webkit.has('.progress-fill'),
+    /\.progress-fill\s*\{[^}]*will-change:\s*transform/.test(playerCss) && defused.webkit.has('.progress-fill'),
   );
 }
 
@@ -243,23 +243,23 @@ console.log("\nCe que l'invité sur Safari a vu disparaître\n");
 console.log("\nCe qui se verrait n'est pas étendu\n");
 
 {
-  const device = lire('device.css');
-  const pourWebkit = (motif) => new RegExp(`\\[data-engine=["']webkit["']\\][^,{]*${motif}`).test(device);
+  const device = readCss('device.css');
+  const forWebkit = (pattern) => new RegExp(`\\[data-engine=["']webkit["']\\][^,{]*${pattern}`).test(device);
 
   check(
     "l'animation de la pochette tourne toujours sur Safari",
-    !pourWebkit('\\.thumbnail-wrapper'),
+    !forWebkit('\\.thumbnail-wrapper'),
     'le disque qui tourne est une fonctionnalité, pas un effet de bord',
   );
-  check("  … et l'icône de repli avec elle", !pourWebkit('\\.icon-disc'));
+  check("  … et l'icône de repli avec elle", !forWebkit('\\.icon-disc'));
   check(
     'le flou des menus déroulants est conservé',
-    !pourWebkit('\\.custom-select-trigger'),
+    !forWebkit('\\.custom-select-trigger'),
     "le verre se voit, et rien ne dit encore qu'il faille le retirer",
   );
   check(
     'les listes gardent leur défilement propre',
-    !pourWebkit('\\.playlist-queue'),
+    !forWebkit('\\.playlist-queue'),
     "le supprimer changerait la mise en page d'un écran de bureau",
   );
 

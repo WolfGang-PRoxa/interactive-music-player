@@ -20,9 +20,9 @@ const path = require('path');
 
 // Un dossier de travail à soi, avant tout `require` : plusieurs modules fixent
 // leurs chemins d'après `process.cwd()` au chargement.
-const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-startup-'));
-fs.mkdirSync(path.join(bac, 'data'), { recursive: true });
-process.chdir(bac);
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-startup-'));
+fs.mkdirSync(path.join(tempDir, 'data'), { recursive: true });
+process.chdir(tempDir);
 
 const SRC = path.join(__dirname, '..', 'src');
 
@@ -134,7 +134,7 @@ function get(server, pathname) {
     try {
       const { restartProcess } = require(path.join(SRC, 'web', 'websocket', 'handlers', 'systemHandlers'));
       try {
-        restartProcess(startingServer(), { entryPoint: path.join(bac, 'src', 'index.ts') });
+        restartProcess(startingServer(), { entryPoint: path.join(tempDir, 'src', 'index.ts') });
       } catch (err) {
         if (err.message !== '__exit__') throw err;
       }
@@ -201,7 +201,7 @@ function get(server, pathname) {
 
   // Windows refuse d'effacer le dossier courant d'un processus : on en sort d'abord.
   process.chdir(__dirname);
-  fs.rmSync(bac, { recursive: true, force: true });
+  fs.rmSync(tempDir, { recursive: true, force: true });
 
   console.log(`\n${passed} passed, ${failed} failed\n`);
   process.exit(failed > 0 ? 1 : 0);

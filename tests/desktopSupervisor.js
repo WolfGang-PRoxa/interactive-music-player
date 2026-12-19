@@ -19,9 +19,9 @@ const path = require('path');
 
 // Un dossier de travail à soi, avant tout `require` : plusieurs modules fixent
 // leurs chemins d'après `process.cwd()` au chargement.
-const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-supervisor-'));
-fs.mkdirSync(path.join(bac, 'data'), { recursive: true });
-process.chdir(bac);
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-supervisor-'));
+fs.mkdirSync(path.join(tempDir, 'data'), { recursive: true });
+process.chdir(tempDir);
 
 const supervisor = require(path.join(__dirname, '..', 'src', 'utils', 'supervisor'));
 const systemHandlers = require(path.join(__dirname, '..', 'src', 'web', 'websocket', 'handlers', 'systemHandlers'));
@@ -108,7 +108,7 @@ test('hors application, le redémarrage se fait comme avant : instance détaché
 
 // Windows refuse d'effacer le dossier courant d'un processus : on en sort d'abord.
 process.chdir(__dirname);
-fs.rmSync(bac, { recursive: true, force: true });
+fs.rmSync(tempDir, { recursive: true, force: true });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);

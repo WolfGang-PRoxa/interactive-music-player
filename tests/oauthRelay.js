@@ -142,13 +142,13 @@ const CASES = [
       ok.headers.get('Cache-Control') === 'no-store' && ok.headers.get('Referrer-Policy') === 'no-referrer',
     );
 
-    const refus = await call(`https://imp-auth.romainpiau.dev/discord/callback?error=access_denied&state=${state}`);
-    const refusNext = new URL(refus.headers.get('Location') || 'http://x');
+    const denied = await call(`https://imp-auth.romainpiau.dev/discord/callback?error=access_denied&state=${state}`);
+    const deniedNext = new URL(denied.headers.get('Location') || 'http://x');
     check(
       'un refus de Discord est relayé aussi, avec son state',
-      refus.status === 302 &&
-        refusNext.searchParams.get('error') === 'access_denied' &&
-        refusNext.searchParams.get('state') === state,
+      denied.status === 302 &&
+        deniedNext.searchParams.get('error') === 'access_denied' &&
+        deniedNext.searchParams.get('state') === state,
       "c'est le state qui dit au bot si l'essai était muet",
     );
 

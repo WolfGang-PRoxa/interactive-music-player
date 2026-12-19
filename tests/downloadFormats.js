@@ -109,15 +109,15 @@ check(
  * et en fabrique une noire quand la source n'en porte pas. Mêlés à la même liste,
  * MP4 et MP3 se choisiraient comme deux variantes d'un même geste.
  */
-const groupes = [...select.matchAll(/<optgroup label="([^"]+)"[\s\S]*?<\/optgroup>/g)];
+const groups = [...select.matchAll(/<optgroup label="([^"]+)"[\s\S]*?<\/optgroup>/g)];
 check(
   '  … rangés en deux groupes, audio et vidéo',
-  groupes.length === 2,
-  groupes.map((g) => g[1]).join(' / ') || 'aucun groupe',
+  groups.length === 2,
+  groups.map((g) => g[1]).join(' / ') || 'aucun groupe',
 );
 
-const groupeVideo = groupes.find((g) => /vid/i.test(g[1]));
-const optionsVideo = groupeVideo ? [...groupeVideo[0].matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]) : [];
+const videoGroup = groups.find((g) => /vid/i.test(g[1]));
+const optionsVideo = videoGroup ? [...videoGroup[0].matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]) : [];
 
 check(
   '  … et le groupe vidéo porte exactement les conteneurs vidéo du module',
@@ -127,7 +127,7 @@ check(
 
 check(
   "  … qu'aucun ne se retrouve du côté audio",
-  !groupes.filter((g) => !/vid/i.test(g[1])).some((g) => /<option value="(mp4|mkv)"/.test(g[0])),
+  !groups.filter((g) => !/vid/i.test(g[1])).some((g) => /<option value="(mp4|mkv)"/.test(g[0])),
   'deux entrées homonymes ne se distinguent pas dans un menu',
 );
 

@@ -28,7 +28,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const QUEUE_CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'queue.css'), 'utf8');
-const LISTES = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
+const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
 const { parseDurationToMs } = require(path.join(ROOT, 'src', 'utils', 'duration.ts'));
 
 let failed = 0;
@@ -118,29 +118,29 @@ for (const bad of ['', null, undefined, 'inconnue', '1:2:3:4', '-5:00']) {
 console.log('\nCe que le résumé annonce\n');
 
 /** Une pastille de résumé, réduite à ce que le peintre touche. */
-function pastille() {
+function badge() {
   return { hidden: false, textContent: '', dataset: {} };
 }
 
-const morceau = (titre, duree) => ({ title: titre, url: `http://x/${titre}`, duration: duree });
-const aiguillage = (cible) => ({ isTransition: true, url: 'transition:1', target: cible });
+const track = (trackTitle, seconds) => ({ title: trackTitle, url: `http://x/${trackTitle}`, duration: seconds });
+const transitionTo = (targetId) => ({ isTransition: true, url: 'transition:1', target: targetId });
 
 /** Repeint et rend la pastille. */
 function resume(tracks, dict = null) {
   MP.t = dict ? (k) => dict[k] || k : (k) => k;
-  const el = pastille();
+  const el = badge();
   MP.paintPlaylistSummary(el, { id: 'p', tracks });
   return el;
 }
 
 {
-  const el = resume([morceau('A', '3:45'), morceau('B', '2:15')]);
+  const el = resume([track('A', '3:45'), track('B', '2:15')]);
   check('deux morceaux et leur total', el.textContent === '2 morceaux · 6:00', el.textContent);
   check('  … et la pastille se montre', el.hidden === false);
 }
 
 {
-  const el = resume([morceau('A', '3:45')]);
+  const el = resume([track('A', '3:45')]);
   check('un seul morceau se dit au singulier', el.textContent === '1 morceau · 3:45', el.textContent);
 }
 
@@ -154,22 +154,22 @@ function resume(tracks, dict = null) {
 }
 
 {
-  const el = resume([morceau('A', '45:00'), morceau('B', '20:30')]);
+  const el = resume([track('A', '45:00'), track('B', '20:30')]);
   check("le total passe l'heure sans se tromper", el.textContent === '2 morceaux · 1:05:30', el.textContent);
 }
 
 {
-  const el = resume([morceau('A', '3:00'), aiguillage('queue'), morceau('B', '2:00')]);
+  const el = resume([track('A', '3:00'), transitionTo('queue'), track('B', '2:00')]);
   check('un aiguillage ne compte pas pour un morceau', el.textContent === '2 morceaux · 5:00', el.textContent);
 }
 
 {
-  const el = resume([aiguillage('queue')]);
+  const el = resume([transitionTo('queue')]);
   check("  … et une playlist qui n'a que lui n'a rien à résumer", el.hidden === true);
 }
 
 {
-  const el = resume([morceau('A', '3:00'), morceau('B', '0:00')]);
+  const el = resume([track('A', '3:00'), track('B', '0:00')]);
   check('une durée inconnue rend le total minimal', el.textContent === '2 morceaux · ≥ 3:00', el.textContent);
   check(
     "  … et l'infobulle le dit sur une seconde ligne",
@@ -179,10 +179,10 @@ function resume(tracks, dict = null) {
 }
 
 {
-  const el = pastille();
+  const el = badge();
   el.dataset.tooltipHint = 'playlist_summary_unknown';
   MP.t = (k) => k;
-  MP.paintPlaylistSummary(el, { id: 'p', tracks: [morceau('A', '3:00')] });
+  MP.paintPlaylistSummary(el, { id: 'p', tracks: [track('A', '3:00')] });
   check(
     "la seconde ligne s'efface quand tout est connu",
     el.dataset.tooltipHint === undefined,
@@ -191,7 +191,7 @@ function resume(tracks, dict = null) {
 }
 
 {
-  const el = resume([morceau('A', '1:00'), morceau('B', '1:00'), morceau('C', '1:00')], {
+  const el = resume([track('A', '1:00'), track('B', '1:00'), track('C', '1:00')], {
     playlist_summary_many: '{n} tracks',
   });
   check('le libellé traduit garde sa place pour le nombre', el.textContent === '3 tracks · 3:00', el.textContent);
@@ -204,7 +204,7 @@ console.log('\nLà où il se range\n');
 check(
   "le résumé s'intercale entre le nom et la corbeille",
   /headerDiv\.appendChild\(nameContainer\);\s*\n\s*headerDiv\.appendChild\(summary\);\s*\n\s*headerDiv\.appendChild\(deleteBtn\);/.test(
-    LISTES,
+    PLAYLISTS_JS,
   ),
   "c'est la seule place libre de l'en-tête, et celle que désigne la maquette",
 );
@@ -215,8 +215,8 @@ check(
  */
 check(
   '  … et il est repeint à chaque passage, pas au seul changement de playlist',
-  LISTES.indexOf('window.MusicPlayer.paintPlaylistSummary(') >
-    LISTES.indexOf("tracksListDiv = activePlaylistContent.querySelector('#playlist-tracks-list')"),
+  PLAYLISTS_JS.indexOf('window.MusicPlayer.paintPlaylistSummary(') >
+    PLAYLISTS_JS.indexOf("tracksListDiv = activePlaylistContent.querySelector('#playlist-tracks-list')"),
   'un morceau ajouté ne change pas la playlist affichée',
 );
 

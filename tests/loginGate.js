@@ -390,8 +390,8 @@ server.listen(0, '127.0.0.1', async () => {
      * étant deux origines distinctes pour un navigateur.
      */
     const oauthPath = path.join(ROOT, 'src', 'web', 'oauth.ts');
-    const origine = (u) => new URL(u).origin;
-    const avant = process.env.PUBLIC_URL;
+    const originOf = (u) => new URL(u).origin;
+    const previousUrl = process.env.PUBLIC_URL;
     process.env.PORT = process.env.PORT || '3000';
 
     {
@@ -401,12 +401,12 @@ server.listen(0, '127.0.0.1', async () => {
 
       check(
         "avec PUBLIC_URL : la fenêtre s'ouvre là où Discord renvoie",
-        origine(`${oauth.entryUrl()}/?token=x`) === origine(oauth.redirectUri()),
+        originOf(`${oauth.entryUrl()}/?token=x`) === originOf(oauth.redirectUri()),
         oauth.entryUrl(),
       );
       check(
         "  … et l'interface d'écoute n'y menait pas",
-        origine('http://127.0.0.1:3000/') !== origine(oauth.redirectUri()),
+        originOf('http://127.0.0.1:3000/') !== originOf(oauth.redirectUri()),
         'deux origines distinctes ne partagent aucun cookie',
       );
     }
@@ -430,7 +430,7 @@ server.listen(0, '127.0.0.1', async () => {
       );
       check(
         "  … qui sait revenir là où la fenêtre s'ouvre",
-        relay.acceptedTarget(oauth.entryUrl()) === origine(oauth.entryUrl()),
+        relay.acceptedTarget(oauth.entryUrl()) === originOf(oauth.entryUrl()),
         oauth.entryUrl(),
       );
       check(
@@ -440,7 +440,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
 
     delete require.cache[require.resolve(oauthPath)];
-    if (avant) process.env.PUBLIC_URL = avant;
+    if (previousUrl) process.env.PUBLIC_URL = previousUrl;
     else delete process.env.PUBLIC_URL;
 
     const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
@@ -476,7 +476,7 @@ server.listen(0, '127.0.0.1', async () => {
      * `Invoke-RestMethod` ne garde pas : la question revenait en 401, à
      * chaque fois, sans que rien ne le signale.
      */
-    const avantLanceur = process.env.PUBLIC_URL;
+    const previousLauncherUrl = process.env.PUBLIC_URL;
     process.env.PUBLIC_URL = 'https://exemple.romainpiau.dev';
 
     const launcher = await new Promise((resolve, reject) => {
@@ -528,7 +528,7 @@ server.listen(0, '127.0.0.1', async () => {
         /\$headers\.Authorization = "Bearer \$token"/.test(LAUNCHER),
     );
 
-    if (avantLanceur) process.env.PUBLIC_URL = avantLanceur;
+    if (previousLauncherUrl) process.env.PUBLIC_URL = previousLauncherUrl;
     else delete process.env.PUBLIC_URL;
   }
 

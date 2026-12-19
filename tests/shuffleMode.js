@@ -78,15 +78,15 @@ const database = require(path.join(ROOT, 'src', 'database', 'Database')).default
 // à sable, ce qui ne dit rien de plus et coûte un fichier par cas.
 let settings = { shuffle: false };
 database.getSettings = () => settings;
-database.updateSettings = (guildId, champs) => {
-  Object.assign(settings, champs);
+database.updateSettings = (guildId, fields) => {
+  Object.assign(settings, fields);
 };
 
-const fileDe = (...noms) => ({ virtualTracks: noms.map((nom) => ({ title: nom })) });
+const queueOf = (...names) => ({ virtualTracks: names.map((name) => ({ title: name })) });
 
 {
   settings = { shuffle: false };
-  const queue = fileDe('A', 'B', 'C');
+  const queue = queueOf('A', 'B', 'C');
   const draw = webServer.drawNextVirtualTrack(queue, 'G1');
   check("sans le mode, la file se dépile dans l'ordre", draw.title === 'A', draw.title);
   check("  … et le titre tiré quitte l'attente", queue.virtualTracks.map((t) => t.title).join('') === 'BC');
@@ -94,22 +94,22 @@ const fileDe = (...noms) => ({ virtualTracks: noms.map((nom) => ({ title: nom })
 
 {
   settings = { shuffle: true };
-  const vus = new Set();
-  let toujoursUn = true;
+  const seen = new Set();
+  let alwaysOne = true;
 
   // Deux cents tirages sur trois pistes : voir les trois est quasi certain,
   // et ne jamais les voir toutes signalerait un tirage qui n'en est pas un.
   for (let i = 0; i < 200; i++) {
-    const queue = fileDe('A', 'B', 'C');
+    const queue = queueOf('A', 'B', 'C');
     const draw = webServer.drawNextVirtualTrack(queue, 'G1');
-    vus.add(draw.title);
+    seen.add(draw.title);
     if (queue.virtualTracks.length !== 2 || queue.virtualTracks.some((t) => t.title === draw.title)) {
-      toujoursUn = false;
+      alwaysOne = false;
     }
   }
 
-  check('avec le mode, le tirage visite toute la file', vus.size === 3, [...vus].sort().join(''));
-  check("  … et n'en retire jamais qu'une piste, celle qui part", toujoursUn);
+  check('avec le mode, le tirage visite toute la file', seen.size === 3, [...seen].sort().join(''));
+  check("  … et n'en retire jamais qu'une piste, celle qui part", alwaysOne);
 }
 
 {
@@ -125,15 +125,15 @@ const fileDe = (...noms) => ({ virtualTracks: noms.map((nom) => ({ title: nom })
 console.log('\nLe mélange de discord-player suit le réglage\n');
 
 {
-  const gestes = [];
+  const gestures = [];
   const queue = {
     isShuffling: false,
-    enableShuffle(dynamique) {
-      gestes.push(`on:${dynamique}`);
+    enableShuffle(dynamic) {
+      gestures.push(`on:${dynamic}`);
       this.isShuffling = true;
     },
     disableShuffle() {
-      gestes.push('off');
+      gestures.push('off');
       this.isShuffling = false;
     },
   };
@@ -142,19 +142,19 @@ console.log('\nLe mélange de discord-player suit le réglage\n');
   webServer.applyShuffle(queue, 'G1');
   check(
     'le mélange demandé est le mélange dynamique',
-    gestes.join() === 'on:true',
+    gestures.join() === 'on:true',
     "le mélange en place serait irréversible, et la file n'annoncerait plus rien",
   );
 
   webServer.applyShuffle(queue, 'G1');
-  check('  … et ne se redemande pas quand il est déjà en cours', gestes.length === 1, gestes.join());
+  check('  … et ne se redemande pas quand il est déjà en cours', gestures.length === 1, gestures.join());
 
   settings = { shuffle: false };
   webServer.applyShuffle(queue, 'G1');
-  check("quitter le mode l'annule", gestes.join() === 'on:true,off');
+  check("quitter le mode l'annule", gestures.join() === 'on:true,off');
 
   webServer.applyShuffle(queue, 'G1');
-  check('  … une seule fois de même', gestes.length === 2, gestes.join());
+  check('  … une seule fois de même', gestures.length === 2, gestures.join());
 }
 
 check(
@@ -187,10 +187,10 @@ playbackStateManager.saveState = () => {};
 
 const { QueueRepeatMode } = require('discord-player');
 
-function clic(mode, depart) {
-  settings = { loopPlaylist: false, shuffle: false, ...depart };
+function clickMode(mode, initial) {
+  settings = { loopPlaylist: false, shuffle: false, ...initial };
   const queue = {
-    repeatMode: depart && depart.repeatMode !== undefined ? depart.repeatMode : QueueRepeatMode.OFF,
+    repeatMode: initial && initial.repeatMode !== undefined ? initial.repeatMode : QueueRepeatMode.OFF,
     isShuffling: false,
     setRepeatMode(m) {
       this.repeatMode = m;
@@ -213,64 +213,64 @@ function clic(mode, depart) {
 }
 
 {
-  const apres = clic('shuffle', { shuffle: false });
-  check("cliquer sur l'aléatoire l'allume", apres.shuffle === true);
-  check('  … et met la file en mélange dynamique', apres.queue.isShuffling === true);
+  const after = clickMode('shuffle', { shuffle: false });
+  check("cliquer sur l'aléatoire l'allume", after.shuffle === true);
+  check('  … et met la file en mélange dynamique', after.queue.isShuffling === true);
 }
 
 {
-  const apres = clic('shuffle', { shuffle: true });
+  const after = clickMode('shuffle', { shuffle: true });
   check(
     "recliquer dessus ne l'éteint pas",
-    apres.shuffle === true,
+    after.shuffle === true,
     "son bouton allume, comme les trois autres ; c'est le menu que ce clic referme",
   );
 }
 
 {
-  const apres = clic('shuffle', { shuffle: false, loopPlaylist: true });
+  const after = clickMode('shuffle', { shuffle: false, loopPlaylist: true });
   check(
     "il n'éteint pas le bouclage de playlist",
-    apres.shuffle === true && apres.loopPlaylist === true,
+    after.shuffle === true && after.loopPlaylist === true,
     'relire une playlist en la rebattant est une demande courante',
   );
 }
 
 {
-  const apres = clic('loop_playlist', { shuffle: true });
-  check("et le bouclage de playlist ne l'éteint pas non plus", apres.loopPlaylist === true && apres.shuffle === true);
+  const after = clickMode('loop_playlist', { shuffle: true });
+  check("et le bouclage de playlist ne l'éteint pas non plus", after.loopPlaylist === true && after.shuffle === true);
 }
 
 {
-  const apres = clic('shuffle', { shuffle: false, repeatMode: QueueRepeatMode.TRACK });
+  const after = clickMode('shuffle', { shuffle: false, repeatMode: QueueRepeatMode.TRACK });
   check(
     'il éteint la répétition de la piste',
-    apres.queue.repeatMode === QueueRepeatMode.OFF,
+    after.queue.repeatMode === QueueRepeatMode.OFF,
     'une piste répétée ne fait jamais avancer la file : rien à tirer',
   );
 }
 
 {
-  const apres = clic('loop_track', { shuffle: true, loopPlaylist: true });
+  const after = clickMode('loop_track', { shuffle: true, loopPlaylist: true });
   check(
     "la répétition de la piste l'éteint en retour",
-    apres.shuffle === false && apres.loopPlaylist === false,
-    apres.queue.repeatMode === QueueRepeatMode.TRACK ? 'piste en boucle' : 'mode inattendu',
+    after.shuffle === false && after.loopPlaylist === false,
+    after.queue.repeatMode === QueueRepeatMode.TRACK ? 'piste en boucle' : 'mode inattendu',
   );
 }
 
 {
-  const apres = clic('default', { shuffle: true, loopPlaylist: true });
+  const after = clickMode('default', { shuffle: true, loopPlaylist: true });
   check(
     'la lecture suivie éteint tout',
-    apres.shuffle === false && apres.loopPlaylist === false && apres.queue.repeatMode === QueueRepeatMode.OFF,
+    after.shuffle === false && after.loopPlaylist === false && after.queue.repeatMode === QueueRepeatMode.OFF,
   );
 }
 
 {
   // Un mode changé sans file de lecture ne doit pas jeter : le lecteur peut
   // n'avoir jamais démarré.
-  let jete = false;
+  let thrown = false;
   try {
     handleSetPlayMode({
       data: { mode: 'shuffle' },
@@ -280,9 +280,9 @@ function clic(mode, depart) {
       queue: null,
     });
   } catch (e) {
-    jete = true;
+    thrown = true;
   }
-  check('sans file de lecture, le clic ne casse rien', !jete);
+  check('sans file de lecture, le clic ne casse rien', !thrown);
 }
 
 console.log('\nCe que le serveur en garde\n');
@@ -352,16 +352,16 @@ check(
  * qu'aucune règle générale ne rattrape.
  */
 {
-  const tailleDe = (css, prefixe) =>
-    new RegExp(prefixe + '\\.mode-switch-btn\\.mode-shuffle svg \\{[^}]*width: (\\d+)px').exec(css);
+  const sizeOf = (css, prefix) =>
+    new RegExp(prefix + '\\.mode-switch-btn\\.mode-shuffle svg \\{[^}]*width: (\\d+)px').exec(css);
 
-  const carte = tailleDe(read('src', 'web', 'public', 'css', 'modals.css'), '');
-  const video = tailleDe(read('src', 'web', 'public', 'css', 'video.css'), '\\.video-play-mode-switch ');
+  const card = sizeOf(read('src', 'web', 'public', 'css', 'modals.css'), '');
+  const video = sizeOf(read('src', 'web', 'public', 'css', 'video.css'), '\\.video-play-mode-switch ');
 
   check(
     'le symbole a une taille à lui, dans les deux sélecteurs',
-    Boolean(carte) && Boolean(video) && Number(carte[1]) > 16 && Number(video[1]) > 15,
-    carte && video ? `${carte[1]} px dans la carte, ${video[1]} px dans la vidéo` : 'règle absente',
+    Boolean(card) && Boolean(video) && Number(card[1]) > 16 && Number(video[1]) > 15,
+    card && video ? `${card[1]} px dans la carte, ${video[1]} px dans la vidéo` : 'règle absente',
   );
 }
 
@@ -386,7 +386,7 @@ async function browserSide() {
   const fr = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'locales', 'fr.json'), 'utf8'));
   const SHUFFLE = read('src', 'web', 'public', 'js', 'shuffleHint.js');
 
-  const groupe = (extra = '') =>
+  const group = (extra = '') =>
     `<div class="play-mode-switch ${extra}">` +
     '<button class="mode-switch-btn" data-mode="default"></button>' +
     '<button class="mode-switch-btn" data-mode="loop_track"></button>' +
@@ -395,27 +395,27 @@ async function browserSide() {
     ' data-tooltip="Lire les musiques dans un ordre aléatoire"></button>' +
     '</div>';
 
-  const mount = async (preloading, actif = false) => {
+  const mount = async (preloading, active = false) => {
     const dom = new JSDOM(
-      `<!doctype html><html><body>${groupe()}${groupe('video-play-mode-switch')}` +
+      `<!doctype html><html><body>${group()}${group('video-play-mode-switch')}` +
         '<button id="ailleurs">Ailleurs</button></body></html>',
       { runScripts: 'outside-only', url: 'http://localhost:3000/', pretendToBeVisual: true },
     );
 
     const win = dom.window;
-    const reglees = [];
+    const applied = [];
     win.MusicPlayer = {
-      state: { shuffle: actif },
+      state: { shuffle: active },
       // Copié : le réglage est muté par le menu, et deux cas ne
       // doivent pas se passer le résultat de l'autre.
       dashboardSettings: { language: 'fr', preloading: { ...preloading } },
       t: (key) => fr[key] || key,
-      setPreloadAll: (quoi) => {
-        reglees.push(quoi);
+      setPreloadAll: (value) => {
+        applied.push(value);
         const p = win.MusicPlayer.dashboardSettings.preloading;
         p.enabled = true;
-        if (!quoi || quoi === 'queue') p.queueCount = -1;
-        if (!quoi || quoi === 'playlist') p.playlistCount = -1;
+        if (!value || value === 'queue') p.queueCount = -1;
+        if (!value || value === 'playlist') p.playlistCount = -1;
         win.MusicPlayer.refreshShuffleHint();
       },
     };
@@ -443,7 +443,7 @@ async function browserSide() {
      * que le module relit, l'aperçu optimiste ne faisant que peindre. Le
      * tableau de bord repeint alors sa carte, d'où le second appel.
      */
-    const clique = async (el) => {
+    const press = async (el) => {
       el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
       await new Promise((r) => setTimeout(r, 20));
 
@@ -457,37 +457,37 @@ async function browserSide() {
 
     return {
       win,
-      reglees,
-      clique,
-      boutons: [...win.document.querySelectorAll('.mode-shuffle')],
+      applied,
+      press,
+      buttons: [...win.document.querySelectorAll('.mode-shuffle')],
       menu: () => win.document.getElementById('shuffle-menu'),
-      ouvert: () => {
+      isOpen: () => {
         const m = win.document.getElementById('shuffle-menu');
         return Boolean(m) && !m.hidden;
       },
     };
   };
 
-  const COURT = { enabled: true, queueCount: 3, playlistCount: 3, historyCount: 3 };
-  const TOUT = { enabled: true, queueCount: -1, playlistCount: -1, historyCount: 3 };
+  const SHORT = { enabled: true, queueCount: 3, playlistCount: 3, historyCount: 3 };
+  const ALL = { enabled: true, queueCount: -1, playlistCount: -1, historyCount: 3 };
 
   console.log('\nQuand le bouton ondule\n');
 
   {
-    const s = await mount(COURT, false);
+    const s = await mount(SHORT, false);
     s.win.MusicPlayer.refreshShuffleHint();
     check(
       'mode éteint : rien ne bouge',
-      s.boutons.every((b) => !b.classList.contains('needs-preload')),
+      s.buttons.every((b) => !b.classList.contains('needs-preload')),
     );
   }
 
   {
-    const s = await mount(TOUT, true);
+    const s = await mount(ALL, true);
     s.win.MusicPlayer.refreshShuffleHint();
     check(
       'mode actif, tout préchargé : rien non plus',
-      s.boutons.every((b) => !b.classList.contains('needs-preload')),
+      s.buttons.every((b) => !b.classList.contains('needs-preload')),
       "il n'y a plus rien à proposer",
     );
   }
@@ -497,27 +497,27 @@ async function browserSide() {
     s.win.MusicPlayer.refreshShuffleHint();
     check(
       'le préchargement éteint compte comme absent',
-      s.boutons.every((b) => b.classList.contains('needs-preload')),
+      s.buttons.every((b) => b.classList.contains('needs-preload')),
       'deux infinis dans un réglage désactivé ne préchargent rien',
     );
   }
 
   {
-    const s = await mount(COURT, true);
+    const s = await mount(SHORT, true);
     s.win.MusicPlayer.refreshShuffleHint();
     check(
       'mode actif, préchargement à la traîne : les deux boutons ondulent',
-      s.boutons.length === 2 && s.boutons.every((b) => b.classList.contains('needs-preload')),
+      s.buttons.length === 2 && s.buttons.every((b) => b.classList.contains('needs-preload')),
     );
   }
 
   console.log('\nLe menu, au clic sur le bouton du mode\n');
 
   {
-    const s = await mount(COURT, false);
-    await s.clique(s.boutons[0]);
+    const s = await mount(SHORT, false);
+    await s.press(s.buttons[0]);
 
-    check('le clic ouvre le menu', s.ouvert());
+    check('le clic ouvre le menu', s.isOpen());
     const menu = s.menu();
     check("  … qui dit ce qui vient d'être activé", menu.textContent.includes(fr.shuffle_menu_title));
     check('  … et pourquoi le préchargement compte ici', menu.textContent.includes(fr.shuffle_menu_text.slice(0, 40)));
@@ -529,66 +529,66 @@ async function browserSide() {
       btns.map((b) => b.textContent).join(' / '),
     );
 
-    await s.clique(btns[0]);
-    check('un bouton règle sa liste, et elle seule', s.reglees.join() === 'queue');
+    await s.press(btns[0]);
+    check('un bouton règle sa liste, et elle seule', s.applied.join() === 'queue');
     check(
       "  … après quoi il s'efface",
       [...s.menu().querySelectorAll('.shuffle-menu-btn')].map((b) => b.dataset.liste).join() === 'playlist',
     );
-    check("  … le menu restant ouvert tant qu'il reste à faire", s.ouvert());
+    check("  … le menu restant ouvert tant qu'il reste à faire", s.isOpen());
 
-    await s.clique(s.menu().querySelector('.shuffle-menu-btn'));
-    check('la dernière liste réglée ferme le menu', !s.ouvert(), "il n'a plus rien à proposer");
+    await s.press(s.menu().querySelector('.shuffle-menu-btn'));
+    check('la dernière liste réglée ferme le menu', !s.isOpen(), "il n'a plus rien à proposer");
     check(
       "  … et l'onde s'arrête",
-      s.boutons.every((b) => !b.classList.contains('needs-preload')),
+      s.buttons.every((b) => !b.classList.contains('needs-preload')),
     );
   }
 
   {
-    const s = await mount(TOUT, false);
-    await s.clique(s.boutons[0]);
+    const s = await mount(ALL, false);
+    await s.press(s.buttons[0]);
     check(
       "tout étant déjà préchargé, le clic n'ouvre rien",
-      !s.ouvert(),
+      !s.isOpen(),
       "le mode s'active sans qu'on ait rien à dire",
     );
     check(
       "  … mais le mode s'active bien",
-      s.boutons.every((b) => b.classList.contains('active')),
+      s.buttons.every((b) => b.classList.contains('active')),
     );
   }
 
   {
-    const s = await mount(COURT, false);
-    await s.clique(s.boutons[1]);
-    check('le menu naît sous le bouton touché', s.ouvert(), 'celui de la fenêtre vidéo comme celui de la carte');
+    const s = await mount(SHORT, false);
+    await s.press(s.buttons[1]);
+    check('le menu naît sous le bouton touché', s.isOpen(), 'celui de la fenêtre vidéo comme celui de la carte');
 
-    await s.clique(s.boutons[1]);
-    check('un second clic ne referme que le menu', !s.ouvert());
-    check('  … le mode restant allumé', s.boutons[1].classList.contains('active'), "le bouton allume, il n'éteint pas");
+    await s.press(s.buttons[1]);
+    check('un second clic ne referme que le menu', !s.isOpen());
+    check('  … le mode restant allumé', s.buttons[1].classList.contains('active'), "le bouton allume, il n'éteint pas");
 
-    await s.clique(s.boutons[1]);
-    check("  … et le clic d'après le rouvre", s.ouvert(), "tant qu'il reste une liste à régler");
+    await s.press(s.buttons[1]);
+    check("  … et le clic d'après le rouvre", s.isOpen(), "tant qu'il reste une liste à régler");
   }
 
   {
-    const s = await mount(COURT, false);
-    await s.clique(s.boutons[0]);
-    await s.clique(s.win.document.getElementById('ailleurs'));
-    check('le clic à côté referme', !s.ouvert());
+    const s = await mount(SHORT, false);
+    await s.press(s.buttons[0]);
+    await s.press(s.win.document.getElementById('ailleurs'));
+    check('le clic à côté referme', !s.isOpen());
 
-    check('  … sans avoir touché au mode', s.boutons[0].classList.contains('active'), "refermer le menu n'éteint rien");
+    check('  … sans avoir touché au mode', s.buttons[0].classList.contains('active'), "refermer le menu n'éteint rien");
 
-    await s.clique(s.boutons[0]);
-    check('  … et le bouton rouvre le menu', s.ouvert());
+    await s.press(s.buttons[0]);
+    check('  … et le bouton rouvre le menu', s.isOpen());
   }
 
   {
-    const s = await mount(COURT, false);
-    await s.clique(s.boutons[0]);
+    const s = await mount(SHORT, false);
+    await s.press(s.buttons[0]);
     s.win.document.dispatchEvent(new s.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    check("la touche d'échappement referme", !s.ouvert());
+    check("la touche d'échappement referme", !s.isOpen());
   }
 
   console.log("\nL'aperçu optimiste dit la même chose que le serveur\n");
@@ -600,51 +600,51 @@ async function browserSide() {
      * nomme l'absence de mode — il doit s'éteindre sur-le-champ, et non
      * clignoter le temps que l'état revienne du serveur.
      */
-    const s = await mount(COURT, false);
-    const parMode = (nom) => s.win.document.querySelector(`.mode-switch-btn[data-mode="${nom}"]`);
+    const s = await mount(SHORT, false);
+    const byMode = (name) => s.win.document.querySelector(`.mode-switch-btn[data-mode="${name}"]`);
 
-    await s.clique(parMode('default'));
-    check("la lecture suivie s'allume quand rien d'autre ne l'est", parMode('default').classList.contains('active'));
+    await s.press(byMode('default'));
+    check("la lecture suivie s'allume quand rien d'autre ne l'est", byMode('default').classList.contains('active'));
 
-    await s.clique(s.boutons[0]);
+    await s.press(s.buttons[0]);
     check(
       "  … et s'éteint dès l'aperçu, sans clignoter",
-      !parMode('default').classList.contains('active') && parMode('shuffle').classList.contains('active'),
+      !byMode('default').classList.contains('active') && byMode('shuffle').classList.contains('active'),
       "la peinture d'après l'état l'éteint : l'aperçu doit dire pareil",
     );
   }
 
   {
-    const s = await mount(COURT, false);
-    const parMode = (nom) => s.win.document.querySelector(`.mode-switch-btn[data-mode="${nom}"]`);
+    const s = await mount(SHORT, false);
+    const byMode = (name) => s.win.document.querySelector(`.mode-switch-btn[data-mode="${name}"]`);
 
-    await s.clique(parMode('loop_playlist'));
-    await s.clique(s.boutons[0]);
+    await s.press(byMode('loop_playlist'));
+    await s.press(s.buttons[0]);
     check(
       "l'aléatoire s'ajoute au bouclage de playlist",
-      parMode('loop_playlist').classList.contains('active') && parMode('shuffle').classList.contains('active'),
+      byMode('loop_playlist').classList.contains('active') && byMode('shuffle').classList.contains('active'),
     );
 
-    await s.clique(parMode('default'));
+    await s.press(byMode('default'));
     check(
       'la lecture suivie est la porte de sortie',
-      !parMode('shuffle').classList.contains('active') && !parMode('loop_playlist').classList.contains('active'),
+      !byMode('shuffle').classList.contains('active') && !byMode('loop_playlist').classList.contains('active'),
       "le bouton aléatoire n'éteignant pas, c'est par là qu'on le quitte",
     );
 
-    await s.clique(s.boutons[0]);
-    await s.clique(parMode('loop_track'));
+    await s.press(s.buttons[0]);
+    await s.press(byMode('loop_track'));
     check(
       'la répétition de la piste les éteint tous deux',
-      parMode('loop_track').classList.contains('active') &&
-        !parMode('shuffle').classList.contains('active') &&
-        !parMode('loop_playlist').classList.contains('active'),
+      byMode('loop_track').classList.contains('active') &&
+        !byMode('shuffle').classList.contains('active') &&
+        !byMode('loop_playlist').classList.contains('active'),
     );
 
-    await s.clique(s.boutons[0]);
+    await s.press(s.buttons[0]);
     check(
       "et l'aléatoire éteint la répétition de la piste",
-      parMode('shuffle').classList.contains('active') && !parMode('loop_track').classList.contains('active'),
+      byMode('shuffle').classList.contains('active') && !byMode('loop_track').classList.contains('active'),
     );
   }
 
@@ -683,15 +683,15 @@ async function browserSide() {
 
   for (const lang of ['fr', 'en', 'es', 'de']) {
     const dict = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'locales', `${lang}.json`), 'utf8'));
-    const clefs = [
+    const keys = [
       'tooltip_mode_shuffle',
       'shuffle_menu_title',
       'shuffle_menu_text',
       'shuffle_menu_queue',
       'shuffle_menu_playlists',
     ];
-    const manquantes = clefs.filter((k) => !dict[k]);
-    check(`« ${lang} » dit le mode et son menu`, manquantes.length === 0, manquantes.join(', '));
+    const missing = keys.filter((k) => !dict[k]);
+    check(`« ${lang} » dit le mode et son menu`, missing.length === 0, missing.join(', '));
     check(
       `  … et ne garde rien de l'infobulle agissante`,
       !['shuffle_preload_hint', 'shuffle_preload_action', 'shuffle_preload_done'].some((k) => k in dict),

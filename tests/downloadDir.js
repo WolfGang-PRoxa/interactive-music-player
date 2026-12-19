@@ -341,21 +341,21 @@ console.log('\nLes groupes de réglages\n');
   const modals = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
   const at = modals.indexOf('\n.setting-item-group {');
-  const regle = at === -1 ? '' : modals.slice(at, modals.indexOf('}', at));
+  const ruleText = at === -1 ? '' : modals.slice(at, modals.indexOf('}', at));
 
   check(
     'un groupe de réglages se referme',
-    /margin-bottom:\s*1\.4rem/.test(regle),
+    /margin-bottom:\s*1\.4rem/.test(ruleText),
     'rien ne le séparait de la section suivante',
   );
 
   // Plus large que l'espace entre deux réglages ordinaires : en haut, le
   // trait dit déjà la coupure ; en bas, il n'y a que le vide pour la dire.
-  const entreLignes = /\.setting-item-row \{[^}]*margin-bottom:\s*([\d.]+)rem/s.exec(modals);
+  const rowSpacing = /\.setting-item-row \{[^}]*margin-bottom:\s*([\d.]+)rem/s.exec(modals);
   check(
     '  … plus nettement que deux réglages voisins',
-    !!entreLignes && 1.4 > parseFloat(entreLignes[1]),
-    entreLignes ? `1.4rem contre ${entreLignes[1]}rem` : 'règle introuvable',
+    !!rowSpacing && 1.4 > parseFloat(rowSpacing[1]),
+    rowSpacing ? `1.4rem contre ${rowSpacing[1]}rem` : 'règle introuvable',
   );
 
   check(
@@ -480,8 +480,8 @@ server.listen(0, '127.0.0.1', async () => {
     String(gone.json && gone.json.requested),
   );
 
-  const nul = await get('/api/browse-dirs?path=%00evil');
-  check('un octet nul est refusé', nul.status === 400, `HTTP ${nul.status}`);
+  const nullByte = await get('/api/browse-dirs?path=%00evil');
+  check('un octet nul est refusé', nullByte.status === 400, `HTTP ${nullByte.status}`);
 
   const listed = await get(`/api/browse-dirs?path=${encodeURIComponent(root)}`);
   const names = ((listed.json && listed.json.dirs) || []).map((d) => d.name);

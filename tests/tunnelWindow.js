@@ -172,16 +172,17 @@ console.log('Ce que chaque étape montre, et propose\n');
     "l'étape dit ce qui manque, et pourquoi",
     m.texts().some((x) => x.includes('tunnel_absent_title')) && m.texts().some((x) => x.includes('tunnel_absent_body')),
   );
-  const telecharger = () => m.buttons().find((b) => b.textContent === 'k#tunnel_absent_action');
+  const downloadButton = () => m.buttons().find((b) => b.textContent === 'k#tunnel_absent_action');
 
   check(
     '  … et propose le téléchargement comme un vrai bouton',
-    !!telecharger(),
+    !!downloadButton(),
     'un lien discret ne se remarquait pas',
   );
   check(
     "  … avec une infobulle qui dit ce qu'il déclenche",
-    !!telecharger().attributes['data-tooltip'] && telecharger().attributes['data-i18n-tooltip'] === 'tunnel_absent_tip',
+    !!downloadButton().attributes['data-tooltip'] &&
+      downloadButton().attributes['data-i18n-tooltip'] === 'tunnel_absent_tip',
   );
 
   /*
@@ -189,7 +190,7 @@ console.log('Ce que chaque étape montre, et propose\n');
    * se pose dans son dossier sans droits administrateur. Le navigateur n'a
    * donc rien à rapporter — il demande, et le serveur constate avant d'agir.
    */
-  telecharger().listeners.click();
+  downloadButton().listeners.click();
   check('  … qui demande au bot de le rapporter', m.sent[m.sent.length - 1].type === 'tunnelInstall');
   check(
     '  … sans que le navigateur télécharge quoi que ce soit',
@@ -207,7 +208,7 @@ console.log('Ce que chaque étape montre, et propose\n');
   m.show({ step: 'absent', installer: { url: 'https://developers.cloudflare.com/x/', direct: false } });
   check(
     '  … sur une plateforme sans téléchargement direct, un lien vers la page',
-    m.links().some((h) => h.startsWith('https://developers.cloudflare.com/')) && !telecharger(),
+    m.links().some((h) => h.startsWith('https://developers.cloudflare.com/')) && !downloadButton(),
     'macOS passe par Homebrew',
   );
 
@@ -281,7 +282,7 @@ console.log('\nCe que propose le bouton de reprise\n');
    * dire de lui-même, et porte le geste accompli plutôt que l'action
    * technique : « Réexaminer » n'apprenait ni ce qui était examiné ni pourquoi.
    */
-  const attendus = [
+  const expected = [
     [
       { step: 'absent', installer: { url: 'https://developers.cloudflare.com/x/', direct: false } },
       'k#tunnel_recheck_installed',
@@ -289,11 +290,11 @@ console.log('\nCe que propose le bouton de reprise\n');
     [{ step: 'starting' }, 'k#tunnel_recheck_starting'],
   ];
 
-  for (const [state, label] of attendus) {
+  for (const [state, label] of expected) {
     m.show(state);
-    const bouton = m.buttons().find((b) => b.textContent === label);
-    check(`« ${state.step} » nomme le geste accompli`, !!bouton, label);
-    check("  … et l'infobulle dit qu'il réexamine", !!bouton && !!bouton.attributes['data-tooltip']);
+    const button = m.buttons().find((b) => b.textContent === label);
+    check(`« ${state.step} » nomme le geste accompli`, !!button, label);
+    check("  … et l'infobulle dit qu'il réexamine", !!button && !!button.attributes['data-tooltip']);
   }
 
   // Là où le bot agit et constate lui-même, il n'y a rien à reprendre.
@@ -304,10 +305,10 @@ console.log('\nCe que propose le bouton de reprise\n');
     { step: 'failed' },
   ]) {
     m.show(state);
-    const reprise = m.buttons().filter((b) => /recheck/.test(b.textContent));
+    const retryButtons = m.buttons().filter((b) => /recheck/.test(b.textContent));
     check(
       `« ${state.step}${state.installer ? ' (direct)' : ''} » n'en propose aucun`,
-      reprise.length === 0,
+      retryButtons.length === 0,
       "rien ne s'est passé ailleurs",
     );
   }
@@ -411,10 +412,10 @@ console.log('\nCe que le serveur vérifie\n');
     redirectUri: 'https://imp.romainpiau.dev/auth/discord/callback',
     clientId: '42',
   });
-  const fixe = m.buttons().find((b) => b.textContent === 'k#tunnel_declare_action');
+  const fixButton = m.buttons().find((b) => b.textContent === 'k#tunnel_declare_action');
   check(
     "sur une adresse fixe, l'infobulle d'avant",
-    !!fixe && fixe.attributes['data-i18n-tooltip'] === 'tunnel_declare_tip',
+    !!fixButton && fixButton.attributes['data-i18n-tooltip'] === 'tunnel_declare_tip',
   );
 }
 
@@ -508,10 +509,10 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
    * bouton y serait muet. `copyToClipboard` porte ce repli pour toute
    * l'interface — le réécrire ici en aurait fait deux versions.
    */
-  const ETAT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'state.js'), 'utf8');
+  const STATE_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'state.js'), 'utf8');
   check(
     'la copie a un repli hors origine sûre',
-    /window\.isSecureContext/.test(ETAT) && /execCommand\('copy'\)/.test(ETAT),
+    /window\.isSecureContext/.test(STATE_JS) && /execCommand\('copy'\)/.test(STATE_JS),
     "porté une fois, pour toute l'interface",
   );
 
@@ -554,17 +555,17 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
 
   // L'ordre du DOM porte le sens : le geste, puis l'adresse dont il ne
   // s'agit pas.
-  const bloc = CLIENT.slice(
+  const block = CLIENT.slice(
     CLIENT.indexOf('if (step.url || step.declare) {'),
     CLIENT.indexOf('if (step.gestes.length)'),
   );
   check(
     "  … et il précède l'adresse dans le document",
-    bloc.indexOf('tunnel-declare-row') < bloc.indexOf('urlButton(step.url)'),
+    block.indexOf('tunnel-declare-row') < block.indexOf('urlButton(step.url)'),
     "d'abord ce qu'on va faire, ensuite l'adresse dont il ne s'agit pas",
   );
 
-  const CLES = [
+  const KEYS = [
     'tunnel_declare_action',
     'tunnel_declare_tip',
     'tunnel_declare_relay_tip',
@@ -578,11 +579,11 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
     const dict = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'locales', `${lang}.json`), 'utf8'),
     );
-    const manquantes = CLES.filter((k) => !dict[k] || !String(dict[k]).trim());
+    const missing = KEYS.filter((k) => !dict[k] || !String(dict[k]).trim());
     check(
-      `${lang} : les ${CLES.length} libellés de la déclaration sont traduits`,
-      manquantes.length === 0,
-      manquantes.join(', '),
+      `${lang} : les ${KEYS.length} libellés de la déclaration sont traduits`,
+      missing.length === 0,
+      missing.join(', '),
     );
   }
 }
@@ -635,23 +636,23 @@ console.log("\nCe que l'adresse elle-même permet\n");
   // Elle garde son allure de champ : un bouton de plus, dans une fenêtre qui
   // en compte déjà trois, disperserait le regard.
   {
-    const regle = CSS.slice(CSS.indexOf('.tunnel-url {'), CSS.indexOf('}', CSS.indexOf('.tunnel-url {')));
+    const rule = CSS.slice(CSS.indexOf('.tunnel-url {'), CSS.indexOf('}', CSS.indexOf('.tunnel-url {')));
     check(
       "elle ne prend pas l'allure d'un bouton",
-      /font-family: var\(--font-mono/.test(regle) && /cursor: pointer/.test(regle),
+      /font-family: var\(--font-mono/.test(rule) && /cursor: pointer/.test(rule),
       "la chasse fixe d'une adresse, et le curseur d'un geste",
     );
   }
   check('  … mais répond au survol', /\.tunnel-url:hover \{/.test(CSS));
 
-  const CLES = ['tunnel_url_copy_tip', 'tunnel_url_copied'];
+  const KEYS = ['tunnel_url_copy_tip', 'tunnel_url_copied'];
   for (const lang of ['fr', 'en', 'es', 'de']) {
     const dict = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'locales', `${lang}.json`), 'utf8'),
     );
     check(
-      `${lang} : les ${CLES.length} libellés de la copie sont traduits`,
-      CLES.every((k) => dict[k] && String(dict[k]).trim()),
+      `${lang} : les ${KEYS.length} libellés de la copie sont traduits`,
+      KEYS.every((k) => dict[k] && String(dict[k]).trim()),
     );
   }
 }
@@ -715,8 +716,8 @@ console.log('\nCe que les boutons de la fenêtre ont en commun\n');
 
   // Ancré en début de ligne : « .tunnel-btn { » se retrouve aussi dans
   // « .tunnel-declare-row .tunnel-btn { », et l'on lirait la mauvaise règle.
-  const regle = (selecteur) => {
-    const at = CSS.indexOf('\n' + selecteur + ' {');
+  const rule = (selector) => {
+    const at = CSS.indexOf('\n' + selector + ' {');
     return at === -1 ? '' : CSS.slice(at, CSS.indexOf('}', at));
   };
 
@@ -726,21 +727,21 @@ console.log('\nCe que les boutons de la fenêtre ont en commun\n');
    * celles de `.maint-btn` une fois l'ajustement de `.share-invite-btn`
    * appliqué — l'envoi du lien sert d'étalon.
    */
-  const etalon = { padding: '0.55rem 1.1rem', rayon: '12px', police: '0.95rem' };
+  const reference = { padding: '0.55rem 1.1rem', rayon: '12px', police: '0.95rem' };
 
   check(
     "le bouton d'envoi garde ses marges d'origine",
-    regle('.share-invite-btn').includes(`padding: ${etalon.padding} !important`),
+    rule('.share-invite-btn').includes(`padding: ${reference.padding} !important`),
     "c'est lui l'étalon",
   );
 
-  for (const cible of ['.tunnel-btn', '.tunnel-url']) {
-    const bloc = regle(cible);
-    check(`${cible} a les marges de l'étalon`, bloc.includes(`padding: ${etalon.padding}`), etalon.padding);
-    check(`  … et son arrondi`, bloc.includes(`border-radius: ${etalon.rayon}`));
+  for (const target of ['.tunnel-btn', '.tunnel-url']) {
+    const block = rule(target);
+    check(`${target} a les marges de l'étalon`, block.includes(`padding: ${reference.padding}`), reference.padding);
+    check(`  … et son arrondi`, block.includes(`border-radius: ${reference.rayon}`));
   }
 
-  check('.tunnel-btn a aussi sa police', regle('.tunnel-btn').includes(`font-size: ${etalon.police}`));
+  check('.tunnel-btn a aussi sa police', rule('.tunnel-btn').includes(`font-size: ${reference.police}`));
 
   /*
    * La hauteur ne suit pas des marges égales.
@@ -752,12 +753,12 @@ console.log('\nCe que les boutons de la fenêtre ont en commun\n');
    */
   check(
     '  … et une interligne réglée, faute de quoi elle dépasse de trois pixels',
-    /line-height: 1\.15/.test(regle('.tunnel-btn')),
+    /line-height: 1\.15/.test(rule('.tunnel-btn')),
     'des marges égales ne suffisent pas à égaliser la hauteur',
   );
   check(
     "  … l'adresse aussi, sans passer au modèle flex",
-    /line-height: 1\.28/.test(regle('.tunnel-url')) && /display: block/.test(regle('.tunnel-url')),
+    /line-height: 1\.28/.test(rule('.tunnel-url')) && /display: block/.test(rule('.tunnel-url')),
     'une adresse longue doit pouvoir revenir à la ligne',
   );
 
@@ -765,7 +766,7 @@ console.log('\nCe que les boutons de la fenêtre ont en commun\n');
   // plus grosse qu'une proportionnelle.
   check(
     "l'adresse est en chasse fixe, un cran en dessous",
-    /font-size: 0\.85rem/.test(regle('.tunnel-url')) && /font-family: var\(--font-mono/.test(regle('.tunnel-url')),
+    /font-size: 0\.85rem/.test(rule('.tunnel-url')) && /font-family: var\(--font-mono/.test(rule('.tunnel-url')),
   );
 }
 
@@ -794,10 +795,10 @@ console.log("\nCe que le bouton d'envoi répond\n");
    * annonce, et il peut échouer — le bot n'a pas toujours le droit d'écrire
    * dans le salon.
    */
-  const bloc = SHARED.slice(SHARED.indexOf('onShareResult'), SHARED.indexOf('const reasons'));
+  const block = SHARED.slice(SHARED.indexOf('onShareResult'), SHARED.indexOf('const reasons'));
   check(
     "  … seulement quand l'envoi a réellement abouti",
-    /if \(data\.ok && data\.channelName\) \{\s*\n\s*flashInviteSent\(\);/.test(bloc),
+    /if \(data\.ok && data\.channelName\) \{\s*\n\s*flashInviteSent\(\);/.test(block),
     'une confirmation posée au clic mentirait quand le bot ne peut pas écrire',
   );
 
@@ -854,14 +855,14 @@ console.log("\nCe que le bouton d'envoi répond\n");
       });
       return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     };
-    const contraste = (a, b) => {
+    const contrast = (a, b) => {
       const [h, l] = lum(a) > lum(b) ? [lum(a), lum(b)] : [lum(b), lum(a)];
       return (h + 0.05) / (l + 0.05);
     };
 
     const base = hex('#57F287'); // --c-success du thème par défaut
-    const fondu = base.map((v) => Math.round(v * 0.55));
-    const ratio = contraste(fondu, [255, 255, 255]);
+    const faded = base.map((v) => Math.round(v * 0.55));
+    const ratio = contrast(faded, [255, 255, 255]);
 
     check(
       '  … et le blanc y passe le seuil AA du texte courant',
@@ -876,7 +877,7 @@ console.log("\nCe que le bouton d'envoi répond\n");
    * fait — un mouvement dont on ne peut plus nommer les morceaux ne se relit
    * pas.
    */
-  for (const [temps, image] of [
+  for (const [time, image] of [
     ["l'élan", 'share-invite-press'],
     ["le départ de l'étiquette", 'share-invite-leave'],
     ['le vol', 'share-invite-fly'],
@@ -885,7 +886,7 @@ console.log("\nCe que le bouton d'envoi répond\n");
     ["l'arrivée", 'share-invite-land'],
     ['le tracé de la coche', 'share-invite-draw'],
   ]) {
-    check(`${temps} a ses images clés`, new RegExp(`@keyframes ${image} \\{`).test(CSS));
+    check(`${time} a ses images clés`, new RegExp(`@keyframes ${image} \\{`).test(CSS));
   }
 
   /*
@@ -896,10 +897,10 @@ console.log("\nCe que le bouton d'envoi répond\n");
    * s'était glissé au milieu : l'étiquette partie, l'avion éteint, et la coche
    * pas encore là.
    */
-  const joue = CSS.slice(CSS.indexOf('.share-invite-btn.is-sent {'), CSS.indexOf('@keyframes share-invite-leave'));
+  const sentRule = CSS.slice(CSS.indexOf('.share-invite-btn.is-sent {'), CSS.indexOf('@keyframes share-invite-leave'));
   check(
     'la séquence entière est jouée en animations',
-    !/transition:/.test(joue) && (joue.match(/animation:/g) || []).length >= 5,
+    !/transition:/.test(sentRule) && (sentRule.match(/animation:/g) || []).length >= 5,
     "deux modèles mêlés ne se calent pas l'un sur l'autre",
   );
 
@@ -913,14 +914,14 @@ console.log("\nCe que le bouton d'envoi répond\n");
 
   // L'arrivée recouvre la fin du vol : deux gestes qui s'attendent poliment
   // donnent une saynète, deux gestes qui se recouvrent donnent un mouvement.
-  const retard = (nom) => {
-    const m = new RegExp(`animation: ${nom} [\\d.]+s [^;]*?([\\d.]+)s both`).exec(CSS);
+  const delayOf = (animName) => {
+    const m = new RegExp(`animation: ${animName} [\\d.]+s [^;]*?([\\d.]+)s both`).exec(CSS);
     return m ? parseFloat(m[1]) : NaN;
   };
   check(
     "  … et l'arrivée commence avant la fin du vol",
-    retard('share-invite-land') < 0.1 + 0.5,
-    `l'arrivée à ${retard('share-invite-land')}s, le vol jusqu'à 0.6s`,
+    delayOf('share-invite-land') < 0.1 + 0.5,
+    `l'arrivée à ${delayOf('share-invite-land')}s, le vol jusqu'à 0.6s`,
   );
 
   /*
@@ -964,18 +965,18 @@ console.log("\nCe que le bouton d'envoi répond\n");
     return blocks.join('\n');
   };
 
-  const reduit = reducedMotionRules(CSS);
+  const reduced = reducedMotionRules(CSS);
   check(
     '  … et se tait quand le mouvement est refusé',
     /\.is-sent \.share-invite-plane,\s*\n\s*\.share-invite-btn\.is-sent \.plane-trail \{\s*animation: none;\s*opacity: 0;\s*\}/.test(
-      reduit,
+      reduced,
     ),
     'le vol et son sillage ne portaient rien à eux seuls',
   );
   check(
     '  … sans emporter ce qui porte le message',
-    /\.is-sent \.share-invite-done \{[\s\S]{0,120}opacity: 1;/.test(reduit) &&
-      /\.share-invite-check \{\s*stroke-dashoffset: 0;\s*\}/.test(reduit),
+    /\.is-sent \.share-invite-done \{[\s\S]{0,120}opacity: 1;/.test(reduced) &&
+      /\.share-invite-check \{\s*stroke-dashoffset: 0;\s*\}/.test(reduced),
     'la coche entière, le mot, le fond vert',
   );
 

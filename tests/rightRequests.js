@@ -467,16 +467,16 @@ async function browserSide() {
      * de réglages ajouté sans sa garde doit faire échouer ce test, et un
      * envoi ajouté avec la sienne ne doit rien demander à personne.
      */
-    const envois = (SETTINGS.match(/type: 'updateSettings'/g) || []).length;
-    const gardes = (
+    const sends = (SETTINGS.match(/type: 'updateSettings'/g) || []).length;
+    const guards = (
       SETTINGS.match(
         /&&\s*!\(typeof window\.MusicPlayer\.isGuest === 'function' && window\.MusicPlayer\.isGuest\(\)\)\s*\)/g,
       ) || []
     ).length;
     check(
       'les paramètres ne recopient pas les réglages du serveur chez un invité',
-      envois >= 3 && gardes === envois,
-      `${gardes} gardes pour ${envois} envois`,
+      sends >= 3 && guards === sends,
+      `${guards} gardes pour ${sends} envois`,
     );
     check('  … ni la reconnexion le préchargement', /if \(preloading && !guest\)/.test(APP));
   }

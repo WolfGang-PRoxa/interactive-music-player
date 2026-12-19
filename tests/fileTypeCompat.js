@@ -22,7 +22,7 @@ require(path.join(ROOT, 'src', 'utils', 'fileTypeCompat')).installFileTypeCompat
 const { AttachmentExtractor } = require('@discord-player/extractor');
 const { QueryType } = require('discord-player');
 
-const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-filetype-'));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'imp-filetype-'));
 
 let passed = 0;
 let failed = 0;
@@ -79,7 +79,7 @@ function malformedAsf() {
   });
 
   await test('un fichier audio local est toujours reconnu', async () => {
-    const mp3 = path.join(bac, 'bip.mp3');
+    const mp3 = path.join(tempDir, 'bip.mp3');
     childProcess.execFileSync(require('ffmpeg-static'), [
       '-y',
       '-loglevel',
@@ -96,14 +96,14 @@ function malformedAsf() {
   });
 
   await test("un fichier qui n'est pas un média est refusé", async () => {
-    const text = path.join(bac, 'notes.mp3');
+    const text = path.join(tempDir, 'notes.mp3');
     fs.writeFileSync(text, 'pas de musique ici\n'.repeat(100));
     const result = await extractor().handle(text, { type: QueryType.FILE });
     assert.strictEqual(result.tracks.length, 0);
   });
 
   await test('un ASF malformé ne bloque plus le processus', () => {
-    const asf = path.join(bac, 'piege.wma');
+    const asf = path.join(tempDir, 'piege.wma');
     fs.writeFileSync(asf, malformedAsf());
     // Dans un processus à part : une boucle infinie ici gèlerait le test lui-même.
     const script = `
@@ -120,7 +120,7 @@ function malformedAsf() {
     assert.strictEqual(run.status, 0, String(run.stderr));
   });
 
-  fs.rmSync(bac, { recursive: true, force: true });
+  fs.rmSync(tempDir, { recursive: true, force: true });
   console.log(`\n${passed} passed, ${failed} failed\n`);
   process.exit(failed > 0 ? 1 : 0);
 })();

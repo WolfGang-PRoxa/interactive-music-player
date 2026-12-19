@@ -37,7 +37,7 @@ const refuse = async (url) => {
   assert.strictEqual(v.ok, false, `${url} aurait dû être refusée`);
   return v.reason;
 };
-const accepte = async (url) => {
+const accepts = async (url) => {
   const v = await outbound.isFetchable(url);
   assert.strictEqual(v.ok, true, `${url} aurait dû passer (${v.reason})`);
 };
@@ -115,8 +115,8 @@ const accepte = async (url) => {
   /* ── Le web public passe ─────────────────────────────────────────── */
 
   await test('une adresse publique littérale passe', async () => {
-    await accepte('https://8.8.8.8/');
-    await accepte('http://1.1.1.1/');
+    await accepts('https://8.8.8.8/');
+    await accepts('http://1.1.1.1/');
   });
 
   await test('un nom public passe', async () => {
@@ -129,7 +129,7 @@ const accepte = async (url) => {
       console.log('        (réseau absent : cas sauté)');
       return;
     }
-    await accepte('https://example.com/chanson.mp3');
+    await accepts('https://example.com/chanson.mp3');
   });
 
   console.log(`\n=== ${passed} passed, ${failed} failed ===\n`);
