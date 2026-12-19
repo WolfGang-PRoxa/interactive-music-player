@@ -100,15 +100,15 @@ function upTo<T extends TrackLike>(
   startIndex: number,
 ): { tracks: Exclude<T, TransitionMarker>[]; transition: TransitionMarker | null; at: number } {
   const list = Array.isArray(tracks) ? tracks : [];
-  const debut = Number.isInteger(startIndex) && startIndex > 0 ? startIndex : 0;
-  const sortie: Exclude<T, TransitionMarker>[] = [];
+  const from = Number.isInteger(startIndex) && startIndex > 0 ? startIndex : 0;
+  const tracksBefore: Exclude<T, TransitionMarker>[] = [];
 
-  for (let i = debut; i < list.length; i += 1) {
+  for (let i = from; i < list.length; i += 1) {
     const entry = list[i];
-    if (isTransition(entry)) return { tracks: sortie, transition: entry, at: i };
-    sortie.push(entry as Exclude<T, TransitionMarker>);
+    if (isTransition(entry)) return { tracks: tracksBefore, transition: entry, at: i };
+    tracksBefore.push(entry as Exclude<T, TransitionMarker>);
   }
-  return { tracks: sortie, transition: null, at: -1 };
+  return { tracks: tracksBefore, transition: null, at: -1 };
 }
 
 /**
@@ -145,15 +145,15 @@ function nextAfter(tracks: TrackLike[], currentIndex: number): { transition: Tra
  *   dans laquelle la transition est créée.
  */
 function destinations(playlists: Playlist[], containerId: string): { id: string; name: string | null }[] {
-  const sorties: { id: string; name: string | null }[] = [];
+  const exits: { id: string; name: string | null }[] = [];
 
-  if (containerId !== QUEUE) sorties.push({ id: QUEUE, name: null });
+  if (containerId !== QUEUE) exits.push({ id: QUEUE, name: null });
 
   for (const p of Array.isArray(playlists) ? playlists : []) {
     if (!p || !p.id || p.id === containerId) continue;
-    sorties.push({ id: p.id, name: p.name || '' });
+    exits.push({ id: p.id, name: p.name || '' });
   }
-  return sorties;
+  return exits;
 }
 
 /**

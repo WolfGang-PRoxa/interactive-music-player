@@ -396,8 +396,8 @@ console.log("\nCe que la recherche d'image répond\n");
 
   check(
     'image et son séparés passent par des fichiers',
-    /rangeStream\.fetchToFile\(adresse, chemin/.test(HANDLER) &&
-      /await rapatrier\(source\.videoUrl(?: as string)?, 'video', source\.videoHeaders\)/.test(HANDLER),
+    /rangeStream\.fetchToFile\(sourceUrl, tempPath/.test(HANDLER) &&
+      /await fetchToTemp\(source\.videoUrl(?: as string)?, 'video', source\.videoHeaders\)/.test(HANDLER),
     "ffmpeg n'a qu'une entrée standard, et il en faudrait deux",
   );
 
@@ -406,21 +406,21 @@ console.log("\nCe que la recherche d'image répond\n");
   // le robot d'indexation de Google.
   check(
     '  … chacun avec les en-têtes que yt-dlp a employés pour lui',
-    /await rapatrier\(source\.audioUrl, 'audio', source\.audioHeaders\)/.test(HANDLER) &&
-      /headers: choisi\.headers/.test(HANDLER) &&
+    /await fetchToTemp\(source\.audioUrl, 'audio', source\.audioHeaders\)/.test(HANDLER) &&
+      /headers: picked\.headers/.test(HANDLER) &&
       !/googlebot/.test(HANDLER),
     "l'image, le son recousu, et le son seul au débit choisi",
   );
 
   check(
     '  … posés là où le fichier final ira',
-    /const chemin = `\$\{partial\}\.\$\{role\}`/.test(HANDLER),
+    /const tempPath = `\$\{partial\}\.\$\{role\}`/.test(HANDLER),
     "le dossier système n'a pas forcément la place d'une vidéo en 2160p",
   );
 
   check(
     "  … et retirés quoi qu'il arrive",
-    /\} finally \{[\s\S]{0,300}fs\.unlinkSync\(chemin\)/.test(HANDLER),
+    /\} finally \{[\s\S]{0,300}fs\.unlinkSync\(tempPath\)/.test(HANDLER),
     "un échec ne doit pas laisser 300 Mo au milieu d'un dossier de musique",
   );
 

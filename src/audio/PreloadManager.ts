@@ -1298,11 +1298,11 @@ class PreloadManager {
           headers: chosen.http_headers || {},
         });
 
-        const langue = chosen.language ? `, ${chosen.language}` : '';
+        const languageLabel = chosen.language ? `, ${chosen.language}` : '';
         log.success(
           `[PreloadManager] Direct URL extracted successfully for: ` +
             `${track.title} (${chosen.format_id}, ` +
-            `${Math.round(Number(chosen.abr) || 0) || '?'} kbps${langue})`,
+            `${Math.round(Number(chosen.abr) || 0) || '?'} kbps${languageLabel})`,
         );
         return { ffmpegInput: 'pipe:0', inputStream };
       }

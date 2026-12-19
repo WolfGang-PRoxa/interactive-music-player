@@ -406,8 +406,8 @@ const LOCAL_URL = 'file://morceau-de-test.opus';
 
     check(
       'the route funnels every bucket through the filter',
-      /const jouables = videoSource\.videoTracks\(entry\);/.test(source) &&
-        /const anyVideoFormats = jouables;/.test(source),
+      /const videoStreams = videoSource\.videoTracks\(entry\);/.test(source) &&
+        /const anyVideoFormats = videoStreams;/.test(source),
       'one bucket left unfiltered would bring the manifest back as a fallback',
     );
 

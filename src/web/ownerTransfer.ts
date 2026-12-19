@@ -61,8 +61,8 @@ const MAX_ATTEMPTS = 3;
 const pending = new Map();
 
 function purge(now = Date.now()) {
-  for (const [id, demande] of pending.entries()) {
-    if (now - demande.createdAt > TTL_MS) pending.delete(id);
+  for (const [id, request] of pending.entries()) {
+    if (now - request.createdAt > TTL_MS) pending.delete(id);
   }
 }
 
@@ -76,8 +76,8 @@ function purge(now = Date.now()) {
  */
 function makeCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const octets = crypto.randomBytes(6);
-  const chars = [...octets].map((b) => alphabet[b % alphabet.length]);
+  const codeBytes = crypto.randomBytes(6);
+  const chars = [...codeBytes].map((b) => alphabet[b % alphabet.length]);
   return `${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`;
 }
 
@@ -148,9 +148,9 @@ function open(user: { id: string; username?: string; avatar?: string | null }): 
  */
 function peek(id: string): { username: string; userId: string } | null {
   purge();
-  const demande = pending.get(id);
-  if (!demande) return null;
-  return { username: demande.username, userId: demande.userId };
+  const request = pending.get(id);
+  if (!request) return null;
+  return { username: request.username, userId: request.userId };
 }
 
 /**
@@ -167,8 +167,8 @@ function confirm(
 ): { ok: true } | { ok: false; reason: 'unknown' | 'mismatch' | 'wrong'; left?: number } {
   purge();
 
-  const demande = pending.get(id);
-  if (!demande) return { ok: false, reason: 'unknown' };
+  const request = pending.get(id);
+  if (!request) return { ok: false, reason: 'unknown' };
 
   /*
    * Le code ne vaut que pour celui qui l'a demandé.
@@ -177,13 +177,13 @@ function confirm(
    * n'importe quel compte connecté : il suffirait d'ouvrir le formulaire
    * depuis une autre session pour s'approprier une demande faite par un autre.
    */
-  if (String(sessionUserId) !== demande.userId) {
+  if (String(sessionUserId) !== request.userId) {
     return { ok: false, reason: 'mismatch' };
   }
 
-  demande.attempts++;
-  if (!safeEquals(normalise(code), demande.code)) {
-    const left = MAX_ATTEMPTS - demande.attempts;
+  request.attempts++;
+  if (!safeEquals(normalise(code), request.code)) {
+    const left = MAX_ATTEMPTS - request.attempts;
     if (left <= 0) {
       pending.delete(id);
       log.warn(`[Owner] Transfer request closed: ${MAX_ATTEMPTS} wrong codes.`);
@@ -195,9 +195,9 @@ function confirm(
 
   pending.delete(id);
   owner.transfer({
-    id: demande.userId,
-    username: demande.username,
-    avatar: demande.avatar,
+    id: request.userId,
+    username: request.username,
+    avatar: request.avatar,
   });
   return { ok: true };
 }

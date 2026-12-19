@@ -71,7 +71,7 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
  * @param req
  */
 function originOf(req: import('express').Request): string {
-  const direct = req.socket?.remoteAddress || req.ip || 'inconnu';
+  const direct = req.socket?.remoteAddress || req.ip || 'unknown';
   const relayed = req.headers?.['cf-connecting-ip'];
   if (LOOPBACK.has(direct) && typeof relayed === 'string' && relayed.trim()) {
     return relayed.trim().slice(0, 64);

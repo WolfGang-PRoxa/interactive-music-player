@@ -274,7 +274,7 @@ console.log('\nLes trois chemins qui choisissent un son\n');
     'yt-dlp met le pire en tête',
   );
 
-  check('le téléchargement audio passe par le même filtre', /const sons = audioTracks\(entry\);/.test(SRC));
+  check('le téléchargement audio passe par le même filtre', /const audios = audioTracks\(entry\);/.test(SRC));
   check(
     '  … le téléchargement vidéo aussi',
     (SRC.match(/audioTracks\(entry\)/g) || []).length >= 3,
@@ -286,7 +286,7 @@ console.log('\nLes trois chemins qui choisissent un son\n');
    * annonçait le débit du doublage le mieux servi, l'utilisateur choisirait
    * une qualité que le fichier obtenu n'aurait pas.
    */
-  check("l'inventaire annonce le débit de la piste d'origine", /const debits = audioTracks\(entry\)/.test(SRC));
+  check("l'inventaire annonce le débit de la piste d'origine", /const bitrates = audioTracks\(entry\)/.test(SRC));
 }
 
 {
@@ -316,7 +316,7 @@ console.log('\nLes trois chemins qui choisissent un son\n');
   );
   check(
     '  … et le journal dit ce qui a été retenu',
-    /chosen\.format_id/.test(bloc) && /langue/.test(bloc),
+    /chosen\.format_id/.test(bloc) && /languageLabel/.test(bloc),
     'un « succès » qui ne nomme rien a masqué ce défaut pendant tout ce temps',
   );
 }

@@ -74,7 +74,7 @@ const ALWAYS = null;
  * droit voit donc sa demande vidée de tout contenu, ce que l'appelant traite
  * comme un refus.
  */
-const FIELD_FILTERED: unique symbol = Symbol('champs');
+const FIELD_FILTERED: unique symbol = Symbol('fields');
 
 /** Ce qu'un message demande : un droit du catalogue, ou l'une des trois règles ci-dessus. */
 type Right = string | typeof ALWAYS | typeof MASTER_ONLY | typeof FIELD_FILTERED;

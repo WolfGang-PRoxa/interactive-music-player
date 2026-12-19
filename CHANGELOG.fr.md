@@ -25,6 +25,12 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
 ### Améliorations
 
 - Le bot est désormais écrit en TypeScript, et vérifié comme tel avant chaque version. Aucun changement de comportement : tout fonctionne comme avant.
+- Les noms dans le code du bot sont désormais tous en anglais.
+
+### Corrections
+
+- Une file créée par le bot (à la reprise après un redémarrage, en lançant la lecture depuis le tableau de bord, en important un fichier ou avec `/play`) reçoit de nouveau les réglages prévus pour elle (volume de départ, bot non sourd, maintien dans un salon vide) : discord-player les ignorait.
+- Les commandes slash ne sont proposées que sur les serveurs. Tapées en message privé au bot, elles échouaient avec une erreur générique.
 
 ## [0.4.0] - 2026-12-13
 

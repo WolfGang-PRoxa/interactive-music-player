@@ -97,8 +97,8 @@ function lowPassCoefficient(cutoffHz: number): number {
   return 1 - Math.exp((-2 * Math.PI * cutoffHz) / SAMPLE_RATE);
 }
 
-/** `puissance` : puissance totale constante au croisement ; `perceptif` : courbe carrée. */
-type FadeCurve = 'puissance' | 'perceptif';
+/** `equalPower` : puissance totale constante au croisement ; `perceptual` : courbe carrée. */
+type FadeCurve = 'equalPower' | 'perceptual';
 
 interface MixSourceOptions {
   player: Player;
@@ -182,7 +182,7 @@ class MixSource extends EventEmitter {
     this._targetGain = gain;
     this._fadeFrames = 0;
     this._fadeFrame = 0;
-    this._fadeCurve = 'puissance';
+    this._fadeCurve = 'equalPower';
     this._onFadeComplete = null;
 
     /*
@@ -374,14 +374,14 @@ class MixSource extends EventEmitter {
       } catch (e) {}
     }
 
-    this.emit('donnees');
+    this.emit('dataAvailable');
   }
 
   _endStream() {
     if (this._streamEnded) return;
     this._streamEnded = true;
     if (this._available === 0) this._exhausted = true;
-    this.emit('donnees');
+    this.emit('dataAvailable');
   }
 
   _resumeDecoding() {
@@ -402,7 +402,7 @@ class MixSource extends EventEmitter {
 
       const finish = (error?: Error) => {
         clearTimeout(deadline);
-        this.removeListener('donnees', check);
+        this.removeListener('dataAvailable', check);
         if (error) reject(error);
         else resolve();
       };
@@ -417,7 +417,7 @@ class MixSource extends EventEmitter {
       }, MAX_PRIMING_DELAY_MS);
       if (deadline.unref) deadline.unref();
 
-      this.on('donnees', check);
+      this.on('dataAvailable', check);
       check();
     });
 
@@ -506,15 +506,15 @@ class MixSource extends EventEmitter {
    * Programme un fondu vers un gain cible.
    *
    * @param cible - Gain final, 0 à 1
-   * @param options.courbe - `puissance` maintient
+   * @param options.curve - `equalPower` maintient
    *   la puissance totale constante lorsque deux sources se croisent, ce qui
-   *   évite le creux sonore au milieu d'un fondu enchaîné. `perceptif` suit
+   *   évite le creux sonore au milieu d'un fondu enchaîné. `perceptual` suit
    *   une courbe carrée, mieux adaptée à une entrée en fondu isolée.
    */
   fade(
     target: number,
     durationMs: number,
-    { curve = 'puissance', atEnd = null }: { curve?: FadeCurve; atEnd?: (() => void) | null } = {},
+    { curve = 'equalPower', atEnd = null }: { curve?: FadeCurve; atEnd?: (() => void) | null } = {},
   ) {
     const clamp = Math.max(0, Math.min(1, target));
     this._startGain = this._gain;
@@ -549,7 +549,7 @@ class MixSource extends EventEmitter {
     this._fadeFrame++;
     const t = Math.min(1, this._fadeFrame / this._fadeFrames);
 
-    if (this._fadeCurve === 'perceptif') {
+    if (this._fadeCurve === 'perceptual') {
       this._gain = this._startGain + (this._targetGain - this._startGain) * t * t;
     } else {
       // Interpolation linéaire de la puissance : deux sources croisées
@@ -626,9 +626,9 @@ class MixSource extends EventEmitter {
    * suppose de le relancer, donc de rompre le flux — précisément ce qu'un
    * fondu enchaîné ne peut pas se permettre.
    */
-  sweepFilter(direction: 'ferme' | 'ouvre') {
+  sweepFilter(direction: 'close' | 'open') {
     this._filterActive = true;
-    if (direction === 'ferme') {
+    if (direction === 'close') {
       this._startCutoff = TRANSPARENT_CUTOFF_HZ;
       this._targetCutoff = LOW_CUTOFF_HZ;
     } else {

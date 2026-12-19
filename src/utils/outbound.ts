@@ -86,9 +86,9 @@ function isPrivateV6(ip: string): boolean {
 
   const hexa = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(value);
   if (hexa) {
-    const haut = parseInt(hexa[1], 16);
-    const bas = parseInt(hexa[2], 16);
-    return isPrivateV4(`${haut >> 8}.${haut & 255}.${bas >> 8}.${bas & 255}`);
+    const high = parseInt(hexa[1], 16);
+    const low = parseInt(hexa[2], 16);
+    return isPrivateV4(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
   }
 
   if (value.startsWith('fe80:')) return true; // lien-local

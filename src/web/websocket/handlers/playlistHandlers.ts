@@ -200,8 +200,8 @@ async function handleInsertTransition(ctx: HandlerContext) {
   if (!container || !target || typeof index !== 'number') return;
   if (container === target) return; // un aiguillage sur place ne mène nulle part
 
-  const versPlaylist = String(container).startsWith('playlist_');
-  if (!versPlaylist && container !== 'queue') return;
+  const toPlaylist = String(container).startsWith('playlist_');
+  if (!toPlaylist && container !== 'queue') return;
 
   // Une destination qui n'existe pas : la poser mènerait à un aiguillage
   // qu'on ne pourrait que consommer sans effet, le jour où on l'atteindrait.
@@ -211,11 +211,11 @@ async function handleInsertTransition(ctx: HandlerContext) {
 
   const settings = database.getSettings(currentGuildId);
 
-  if (!versPlaylist) {
-    const liste = channelQueue.read(settings);
-    const at = Math.max(0, Math.min(index, liste.length));
-    liste.splice(at, 0, transitions.create(target));
-    channelQueue.write(currentGuildId, liste, settings);
+  if (!toPlaylist) {
+    const list = channelQueue.read(settings);
+    const at = Math.max(0, Math.min(index, list.length));
+    list.splice(at, 0, transitions.create(target));
+    channelQueue.write(currentGuildId, list, settings);
 
     /*
      * Le lecteur porte peut-être des titres qui suivent désormais un
@@ -264,13 +264,13 @@ function handleSetTransitionTarget(ctx: HandlerContext) {
 
   if (container === 'queue') {
     const settings = database.getSettings(currentGuildId);
-    const liste = channelQueue.read(settings);
-    const marker = liste.find((t) => t && (t as TransitionMarker).id === id && transitions.isTransition(t)) as
+    const list = channelQueue.read(settings);
+    const marker = list.find((t) => t && (t as TransitionMarker).id === id && transitions.isTransition(t)) as
       TransitionMarker | undefined;
     if (!marker) return;
 
     marker.target = target;
-    channelQueue.write(currentGuildId, liste, settings);
+    channelQueue.write(currentGuildId, list, settings);
   } else if (!database.setPlaylistTransitionTarget(container, id, target)) {
     return;
   }

@@ -467,7 +467,7 @@ console.log("\nLa file, qui se lit autrement qu'une playlist\n");
   );
   check(
     '  … la file regarde sa tête',
-    /const \[premier\] = channelQueue\.read\(settings\);/.test(SERVER),
+    /const \[head\] = channelQueue\.read\(settings\);/.test(SERVER),
     "ses titres joués l'ont quittée : l'aiguillage atteint est le premier",
   );
   check(
@@ -478,8 +478,8 @@ console.log("\nLa file, qui se lit autrement qu'une playlist\n");
 
   check(
     'la file accepte désormais un aiguillage',
-    /const versPlaylist = String\(container\)\.startsWith\('playlist_'\);/.test(HANDLER) &&
-      /if \(!versPlaylist && container !== 'queue'\) return;/.test(HANDLER),
+    /const toPlaylist = String\(container\)\.startsWith\('playlist_'\);/.test(HANDLER) &&
+      /if \(!toPlaylist && container !== 'queue'\) return;/.test(HANDLER),
   );
 
   /*

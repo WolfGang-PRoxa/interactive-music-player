@@ -80,18 +80,18 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 function request(url: string, headers: Record<string, string>): Promise<import('http').IncomingMessage> {
   return new Promise((resolve, reject) => {
-    let restantes = MAX_REDIRECTS;
+    let redirectsLeft = MAX_REDIRECTS;
 
-    const aller = (cible: string) => {
-      const module = cible.startsWith('http:') ? http : https;
+    const follow = (target: string) => {
+      const module = target.startsWith('http:') ? http : https;
       // Par l'IPv4 si YouTube refuse l'IPv6 : voir utils/youtubeNetwork.
-      const req = module.get(cible, { headers, family: familyFor(cible) }, (res) => {
+      const req = module.get(target, { headers, family: familyFor(target) }, (res) => {
         const code = res.statusCode ?? 0;
 
-        if (code >= 300 && code < 400 && res.headers.location && restantes > 0) {
-          restantes -= 1;
+        if (code >= 300 && code < 400 && res.headers.location && redirectsLeft > 0) {
+          redirectsLeft -= 1;
           res.resume(); // la réponse d'une redirection n'a pas de corps utile
-          aller(new URL(res.headers.location, cible).toString());
+          follow(new URL(res.headers.location, target).toString());
           return;
         }
         if (code >= 400) {
@@ -106,7 +106,7 @@ function request(url: string, headers: Record<string, string>): Promise<import('
       req.setTimeout(TIMEOUT_MS, () => req.destroy(new Error('délai dépassé')));
     };
 
-    aller(url);
+    follow(url);
   });
 }
 
@@ -122,15 +122,15 @@ function request(url: string, headers: Record<string, string>): Promise<import('
  * fichier de vingt-cinq mégas, une dizaine de tranches suffisent à faire crier
  * Node au fuite de mémoire — et il a raison.
  */
-function placeLibre(out: import('stream').Writable) {
+function drained(out: import('stream').Writable) {
   return new Promise<void>((resolve) => {
-    const fini = () => {
-      out.off('drain', fini);
-      out.off('close', fini);
+    const done = () => {
+      out.off('drain', done);
+      out.off('close', done);
       resolve();
     };
-    out.once('drain', fini);
-    out.once('close', fini);
+    out.once('drain', done);
+    out.once('close', done);
   });
 }
 
@@ -151,36 +151,36 @@ function placeLibre(out: import('stream').Writable) {
  * demandé. Elle est donc sans effet sur le compteur, dont la reprise ne concerne
  * que l'autre cas — celui où chaque tranche est bien celle qu'on a réclamée.
  */
-async function verser(
+async function copyBody(
   res: import('stream').Readable,
   out: import('stream').Writable,
-  compteur: { recus: number },
-  fenetre: { ignorer: number; restant: number | null } | null = null,
+  counter: { received: number },
+  slice: { skip: number; remaining: number | null } | null = null,
 ) {
-  let ignorer = fenetre ? fenetre.ignorer : 0;
-  let restant = fenetre ? fenetre.restant : null;
+  let skip = slice ? slice.skip : 0;
+  let remaining = slice ? slice.remaining : null;
 
-  for await (const brut of res) {
-    compteur.recus += brut.length;
+  for await (const raw of res) {
+    counter.received += raw.length;
 
-    let morceau = brut;
-    if (ignorer > 0) {
-      const saute = Math.min(ignorer, morceau.length);
-      ignorer -= saute;
-      morceau = morceau.subarray(saute);
+    let piece = raw;
+    if (skip > 0) {
+      const skipped = Math.min(skip, piece.length);
+      skip -= skipped;
+      piece = piece.subarray(skipped);
     }
-    if (restant !== null) {
-      if (restant <= 0) {
+    if (remaining !== null) {
+      if (remaining <= 0) {
         res.destroy();
         return;
       }
-      morceau = morceau.subarray(0, restant);
-      restant -= morceau.length;
+      piece = piece.subarray(0, remaining);
+      remaining -= piece.length;
     }
-    if (!morceau.length) continue;
+    if (!piece.length) continue;
 
-    if (!out.write(morceau)) {
-      await placeLibre(out);
+    if (!out.write(piece)) {
+      await drained(out);
       if (out.destroyed) {
         res.destroy();
         return;
@@ -214,23 +214,23 @@ function chunkedFetch(
   const out = new PassThrough();
 
   (async () => {
-    let debut = start;
+    let from = start;
     // La taille du fichier, apprise du `Content-Range` ; distincte de `end`,
     // qui dit seulement jusqu'où va la commande.
     let total = null;
-    let echecs = 0;
+    let failures = 0;
 
     for (;;) {
-      const compteur = { recus: 0 };
+      const counter = { received: 0 };
       // Jamais au-delà de la borne : la dernière tranche est raccourcie.
-      const fin = end === null ? debut + chunkBytes - 1 : Math.min(debut + chunkBytes - 1, end);
-      const demandes = fin - debut + 1;
+      const to = end === null ? from + chunkBytes - 1 : Math.min(from + chunkBytes - 1, end);
+      const requested = to - from + 1;
 
       try {
         const res = await request(
           url,
           Object.assign({}, headers, {
-            Range: `bytes=${debut}-${fin}`,
+            Range: `bytes=${from}-${to}`,
           }),
         );
 
@@ -242,39 +242,39 @@ function chunkedFetch(
          * fichier entier à la place des octets demandés.
          */
         if (res.statusCode === 200) {
-          await verser(res, out, compteur, {
-            ignorer: start,
-            restant: end === null ? null : end - start + 1,
+          await copyBody(res, out, counter, {
+            skip: start,
+            remaining: end === null ? null : end - start + 1,
           });
           break;
         }
 
         // « bytes 0-4194303/24600694 » : le dernier nombre dit où
         // s'arrêter, et évite une requête de trop dans le vide.
-        const portee = /bytes \d+-\d+\/(\d+|\*)/.exec(res.headers['content-range'] || '');
-        if (portee && portee[1] !== '*') total = Number(portee[1]);
+        const rangeMatch = /bytes \d+-\d+\/(\d+|\*)/.exec(res.headers['content-range'] || '');
+        if (rangeMatch && rangeMatch[1] !== '*') total = Number(rangeMatch[1]);
 
-        await verser(res, out, compteur);
-        echecs = 0;
+        await copyBody(res, out, counter);
+        failures = 0;
       } catch (err) {
         // Ce qui est déjà parti reste acquis : on reprend après, sans
         // le redemander — le renvoyer doublerait ces octets-là dans le
         // fichier obtenu.
-        debut += compteur.recus;
-        echecs += 1;
-        if (echecs > RETRIES) throw err;
-        await pause(300 * echecs);
+        from += counter.received;
+        failures += 1;
+        if (failures > RETRIES) throw err;
+        await pause(300 * failures);
         continue;
       }
 
-      debut += compteur.recus;
+      from += counter.received;
 
       if (out.destroyed) return;
-      if (!compteur.recus) break;
-      if (end !== null && debut > end) break;
-      if (total !== null && debut >= total) break;
+      if (!counter.received) break;
+      if (end !== null && from > end) break;
+      if (total !== null && from >= total) break;
       // Taille inconnue : une tranche plus courte que demandée est la fin.
-      if (total === null && compteur.recus < demandes) break;
+      if (total === null && counter.received < requested) break;
     }
 
     out.end();

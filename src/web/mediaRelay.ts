@@ -51,7 +51,7 @@
 import { chunkedFetch, openRequest } from '../audio/rangeStream';
 
 /** Faute de mieux : une balise <video> ne sait rien faire d'un type inconnu. */
-const TYPE_PAR_DEFAUT = 'video/mp4';
+const DEFAULT_TYPE = 'video/mp4';
 
 /**
  * Analyse un en-tête Range.
@@ -107,17 +107,17 @@ async function probeRemote(
 ): Promise<{ size: number | null; contentType: string; ranges: boolean }> {
   const res = await openRequest(url, Object.assign({}, headers, { Range: 'bytes=0-0' }));
   const ranges = res.statusCode === 206;
-  const portee = /bytes \d+-\d+\/(\d+)/.exec(res.headers['content-range'] || '');
+  const rangeMatch = /bytes \d+-\d+\/(\d+)/.exec(res.headers['content-range'] || '');
 
   // Détruire, et non `resume()` : sur une source qui ignore les plages, la
   // réponse est le fichier entier, qu'il ne s'agit pas de télécharger pour
   // connaître sa taille.
   res.destroy();
 
-  const annoncee = Number(res.headers['content-length']);
+  const announced = Number(res.headers['content-length']);
   return {
-    size: portee ? Number(portee[1]) : Number.isFinite(annoncee) && !ranges ? annoncee : null,
-    contentType: res.headers['content-type'] || TYPE_PAR_DEFAUT,
+    size: rangeMatch ? Number(rangeMatch[1]) : Number.isFinite(announced) && !ranges ? announced : null,
+    contentType: res.headers['content-type'] || DEFAULT_TYPE,
     ranges,
   };
 }
@@ -146,7 +146,7 @@ function relayRemote(
     url,
     headers = {},
     size,
-    contentType = TYPE_PAR_DEFAUT,
+    contentType = DEFAULT_TYPE,
     chunkBytes,
     onError,
   }: {
@@ -158,30 +158,30 @@ function relayRemote(
     onError?: (message: string) => void;
   },
 ) {
-  const plage = parseRange(req.headers.range, size);
+  const requestedRange = parseRange(req.headers.range, size);
 
-  if (plage && plage.invalid) {
+  if (requestedRange && requestedRange.invalid) {
     res.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Accept-Ranges': 'bytes' });
     return res.end();
   }
 
-  const start = plage ? plage.start : 0;
-  const end = plage ? plage.end : size - 1;
+  const start = requestedRange ? requestedRange.start : 0;
+  const end = requestedRange ? requestedRange.end : size - 1;
 
-  const entetes: Record<string, string | number> = {
+  const responseHeaders: Record<string, string | number> = {
     'Content-Type': contentType,
     'Content-Length': end - start + 1,
     'Accept-Ranges': 'bytes',
   };
-  if (plage) entetes['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  if (requestedRange) responseHeaders['Content-Range'] = `bytes ${start}-${end}/${size}`;
 
-  res.writeHead(plage ? 206 : 200, entetes);
+  res.writeHead(requestedRange ? 206 : 200, responseHeaders);
 
   // Une balise <video> sonde parfois par un HEAD : les en-têtes suffisent, et
   // aller chercher le moindre octet en amont serait du trafic pour rien.
   if (req.method === 'HEAD') return res.end();
 
-  const flux = chunkedFetch(url, { headers, start, end, chunkBytes });
+  const remote = chunkedFetch(url, { headers, start, end, chunkBytes });
 
   /*
    * Le client qui s'en va coupe l'amont.
@@ -190,16 +190,16 @@ function relayRemote(
    * tranches réclamer un fichier que plus personne n'attend — et une vidéo,
    * ce sont des dizaines de mégaoctets tirés dans le vide.
    */
-  res.on('close', () => flux.destroy());
+  res.on('close', () => remote.destroy());
 
-  flux.on('error', (err) => {
+  remote.on('error', (err) => {
     if (onError) onError(err.message);
     // Les en-têtes sont partis : il ne reste qu'à couper, ce que le client
     // lit comme un flux tronqué — et il redemandera la plage manquante.
     res.destroy();
   });
 
-  flux.pipe(res);
+  remote.pipe(res);
 }
 
-export { parseRange, probeRemote, relayRemote, TYPE_PAR_DEFAUT };
+export { parseRange, probeRemote, relayRemote, DEFAULT_TYPE };

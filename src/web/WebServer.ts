@@ -2646,18 +2646,18 @@ class WebServer {
     const queue = player.queues.get(guildId);
     if (!queue) return;
 
-    const attendus = channelQueue.playable(settings);
+    const playableTracks = channelQueue.playable(settings);
 
     if (settings.broadcastMode === 'personal') {
-      queue.virtualTracks = attendus;
+      queue.virtualTracks = playableTracks;
       return;
     }
 
     queue.tracks.clear();
-    if (!attendus.length) return;
+    if (!playableTracks.length) return;
 
     queue.addTrack(
-      attendus.map((t) => {
+      playableTracks.map((t) => {
         const track = new Track(player, {
           title: t.title,
           author: t.author || 'Inconnu',
@@ -2725,10 +2725,10 @@ class WebServer {
         ? { name: 'the pending queue' }
         : (database.getGlobalPlaylists() || []).find((p) => p.id === source);
     // Trouvée juste au-dessus : `_playlistTransition` l'a déjà cherchée.
-    const nom = transitions.targetName(transition, database.getGlobalPlaylists());
+    const targetLabel = transitions.targetName(transition, database.getGlobalPlaylists());
     log.info(
       `[WebServer] Transition reached in « ${playlist!.name} »: ` +
-        `switching to ${transition.target === 'queue' ? 'the pending queue' : `« ${nom} »`}.`,
+        `switching to ${transition.target === 'queue' ? 'the pending queue' : `« ${targetLabel} »`}.`,
     );
 
     // Consommée : elle a servi, et ne doit pas se retrouver dans la liste
@@ -2824,9 +2824,9 @@ class WebServer {
    * position — et s'il ne l'est pas, il n'y en avait pas.
    */
   _queueTransition(settings: GuildSettings): { transition: TransitionMarker; at: number } | null {
-    const [premier] = channelQueue.read(settings);
-    if (!transitions.isTransition(premier)) return null;
-    return { transition: premier, at: 0 };
+    const [head] = channelQueue.read(settings);
+    if (!transitions.isTransition(head)) return null;
+    return { transition: head, at: 0 };
   }
 
   /**
@@ -2840,9 +2840,9 @@ class WebServer {
     if (transition.target === 'queue') {
       return readSetAsideQueue(settings).length > 0;
     }
-    const cible = (database.getGlobalPlaylists() || []).find((p) => p.id === transition.target);
-    if (!cible) return false;
-    return transitions.withoutTransitions(cible.tracks).length > 0;
+    const targetPlaylist = (database.getGlobalPlaylists() || []).find((p) => p.id === transition.target);
+    if (!targetPlaylist) return false;
+    return transitions.withoutTransitions(targetPlaylist.tracks).length > 0;
   }
 
   /**

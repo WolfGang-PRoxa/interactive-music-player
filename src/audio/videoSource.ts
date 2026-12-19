@@ -141,15 +141,15 @@ async function dump(url: string): Promise<YtEntry | null> {
  *   l'on interrogerait une page qui ne porte aucun flux.
  */
 async function inventory(url: string): Promise<{ heights: number[]; audioKbps: number | null; known: boolean }> {
-  const inconnu = { heights: [], audioKbps: null, known: false };
-  if (!url || !/^https?:\/\//i.test(url)) return inconnu;
+  const noInfo = { heights: [], audioKbps: null, known: false };
+  if (!url || !/^https?:\/\//i.test(url)) return noInfo;
 
   const cached = inventoryCache.get(url);
   if (cached && Date.now() - cached.at < INVENTORY_TTL_MS) return cached.value;
 
   const entry = await dump(url);
   const formats = entry && Array.isArray(entry.formats) ? entry.formats : [];
-  if (!formats.length) return inconnu;
+  if (!formats.length) return noInfo;
 
   // Les définitions réellement présentes, sans doublon, de la plus haute à la
   // plus basse : la même hauteur revient souvent en plusieurs codecs. Celles
@@ -165,13 +165,13 @@ async function inventory(url: string): Promise<{ heights: number[]; audioKbps: n
 
   // Le débit annoncé au menu doit être celui qu'on ira chercher : c'est la
   // piste d'origine qui sera téléchargée, et non le doublage le mieux servi.
-  const debits = audioTracks(entry)
+  const bitrates = audioTracks(entry)
     .map(nominalKbps)
     .filter((v) => v > 0);
 
   const value = {
     heights,
-    audioKbps: debits.length ? Math.max(...debits) : null,
+    audioKbps: bitrates.length ? Math.max(...bitrates) : null,
     known: true,
   };
 
@@ -232,15 +232,15 @@ const DIRECT_PROTOCOLS = new Set(['https', 'http']);
  * @param entry - L'entrée complète, qui porte la langue d'origine.
  */
 function originalLanguage(formats: YtFormat[], entry: YtEntry | null): YtFormat[] {
-  const marques = formats.filter((f) => Number(f.language_preference) === 10);
-  if (marques.length) return marques;
+  const flagged = formats.filter((f) => Number(f.language_preference) === 10);
+  if (flagged.length) return flagged;
 
-  const langue = entry && entry.language;
-  if (langue) {
-    const memeLangue = formats.filter(
-      (f) => f.language && String(f.language).toLowerCase() === String(langue).toLowerCase(),
+  const entryLanguage = entry && entry.language;
+  if (entryLanguage) {
+    const sameLanguage = formats.filter(
+      (f) => f.language && String(f.language).toLowerCase() === String(entryLanguage).toLowerCase(),
     );
-    if (memeLangue.length) return memeLangue;
+    if (sameLanguage.length) return sameLanguage;
   }
 
   return formats;
@@ -253,14 +253,14 @@ function originalLanguage(formats: YtFormat[], entry: YtEntry | null): YtFormat[
  */
 function audioTracks(entry: YtEntry | null): YtFormat[] {
   const formats = entry && Array.isArray(entry.formats) ? entry.formats : [];
-  const utilisables = formats.filter(
+  const usable = formats.filter(
     (f) => f && f.url && f.acodec && f.acodec !== 'none' && DIRECT_PROTOCOLS.has(String(f.protocol)),
   );
 
   // Le son seul d'abord. Un format complet ferait descendre l'image avec lui,
   // pour rien quand on n'encode que du son — mais il vaut mieux que rien.
-  const seuls = utilisables.filter((f) => f.vcodec === 'none');
-  const pool = seuls.length ? seuls : utilisables;
+  const audioOnlyFormats = usable.filter((f) => f.vcodec === 'none');
+  const pool = audioOnlyFormats.length ? audioOnlyFormats : usable;
 
   return originalLanguage(pool, entry)
     .slice()
@@ -306,13 +306,13 @@ function videoTracks(entry: YtEntry | null): YtFormat[] {
  * @returns 0 quand la source n'annonce aucun débit.
  */
 function nominalKbps(format: YtFormat): number {
-  const mesure = Number(format && format.abr) || 0;
-  if (!(mesure > 0)) return 0;
+  const measured = Number(format && format.abr) || 0;
+  if (!(measured > 0)) return 0;
 
   // Cinq pour cent : de quoi absorber l'en-tête d'un conteneur, pas de quoi
   // confondre deux barreaux voisins, le plus resserré allant de 96 à 128.
-  const barreau = AUDIO_LADDER.find((v) => mesure >= v && mesure <= v * 1.05);
-  return barreau || Math.round(mesure);
+  const rung = AUDIO_LADDER.find((v) => measured >= v && measured <= v * 1.05);
+  return rung || Math.round(measured);
 }
 
 /**
@@ -372,15 +372,15 @@ async function resolveAudio(
   if (!url || !/^https?:\/\//i.test(url)) return null;
 
   const entry = await dump(url);
-  const sons = audioTracks(entry);
-  if (!sons.length) return null;
+  const audios = audioTracks(entry);
+  if (!audios.length) return null;
 
-  const debits = sons.map(nominalKbps).filter((v) => v > 0);
-  if (!debits.length) return null;
+  const bitrates = audios.map(nominalKbps).filter((v) => v > 0);
+  if (!bitrates.length) return null;
 
-  const retenu = stepDown(AUDIO_LADDER, kbps, debits);
-  const exact = sons.find((f) => nominalKbps(f) === retenu);
-  return exact ? { url: exact.url as string, kbps: retenu, headers: exact.http_headers || {} } : null;
+  const picked = stepDown(AUDIO_LADDER, kbps, bitrates);
+  const exact = audios.find((f) => nominalKbps(f) === picked);
+  return exact ? { url: exact.url as string, kbps: picked, headers: exact.http_headers || {} } : null;
 }
 
 /**
@@ -414,7 +414,7 @@ async function resolve(
 }
 
 async function resolveWith(url: string, height: number, audioKbps: number | null): Promise<ResolvedVideo> {
-  const vide: ResolvedVideo = {
+  const noVideo: ResolvedVideo = {
     videoUrl: null,
     audioUrl: null,
     audioOnly: true,
@@ -423,7 +423,7 @@ async function resolveWith(url: string, height: number, audioKbps: number | null
     videoHeaders: {},
     audioHeaders: {},
   };
-  if (!url || !/^https?:\/\//i.test(url)) return vide;
+  if (!url || !/^https?:\/\//i.test(url)) return noVideo;
 
   // Interrogation partagée avec `inventory` : une source qui ne répond pas
   // n'a pas d'image, et l'appelant en fabriquera une plutôt que d'échouer.
@@ -432,31 +432,31 @@ async function resolveWith(url: string, height: number, audioKbps: number | null
   // Rien qu'on sache aller chercher : l'appelant fabriquera une image noire
   // autour du son, plutôt que d'échouer sur une adresse qui refusera l'entrée.
   const images = videoTracks(entry);
-  if (!images.length) return vide;
+  if (!images.length) return noVideo;
 
   // ── L'image, pour son compte ──
-  const retenue = stepDown(VIDEO_LADDER, height, images.map(definitionOf));
-  const candidates = images.filter((f) => definitionOf(f) === retenue);
+  const pickedHeight = stepDown(VIDEO_LADDER, height, images.map(definitionOf));
+  const candidates = images.filter((f) => definitionOf(f) === pickedHeight);
   // À définition égale, le débit le plus élevé : c'est le même nombre de
   // pixels, mieux servis.
-  const choisi = candidates.sort((a, b) => (b.tbr || 0) - (a.tbr || 0))[0];
-  if (!choisi || !choisi.url) return vide;
+  const chosen = candidates.sort((a, b) => (b.tbr || 0) - (a.tbr || 0))[0];
+  if (!chosen || !chosen.url) return noVideo;
 
   // ── Le son, pour le sien ──
   let audioUrl: string | null | undefined = null;
   let audioHeaders: Record<string, string> = {};
-  let sonRetenu: number | null = null;
+  let pickedAudioKbps: number | null = null;
 
-  if (!choisi.acodec || choisi.acodec === 'none') {
+  if (!chosen.acodec || chosen.acodec === 'none') {
     // Déjà réduits à la langue d'origine, et déjà triés du meilleur débit
     // au moindre : recoudre l'image avec un doublage passerait inaperçu
     // jusqu'à la lecture.
-    const sons = audioTracks(entry);
-    const debits = sons.map(nominalKbps).filter((v) => v > 0);
+    const audios = audioTracks(entry);
+    const bitrates = audios.map(nominalKbps).filter((v) => v > 0);
 
-    if (debits.length && audioKbps) {
-      sonRetenu = stepDown(AUDIO_LADDER, audioKbps, debits);
-      const exact = sons.filter((f) => nominalKbps(f) === sonRetenu);
+    if (bitrates.length && audioKbps) {
+      pickedAudioKbps = stepDown(AUDIO_LADDER, audioKbps, bitrates);
+      const exact = audios.filter((f) => nominalKbps(f) === pickedAudioKbps);
       audioUrl = (exact[0] || null) && exact[0].url;
       if (audioUrl) audioHeaders = exact[0].http_headers || {};
     }
@@ -464,24 +464,24 @@ async function resolveWith(url: string, height: number, audioKbps: number | null
     // Aucun débit annoncé, ou aucune demande : le meilleur disponible, comme
     // avant. Ne rien prendre laisserait une vidéo muette.
     if (!audioUrl) {
-      const meilleur = sons[0];
-      audioUrl = meilleur ? meilleur.url : null;
-      audioHeaders = (meilleur && meilleur.http_headers) || {};
-      sonRetenu = meilleur ? nominalKbps(meilleur) || null : null;
+      const best = audios[0];
+      audioUrl = best ? best.url : null;
+      audioHeaders = (best && best.http_headers) || {};
+      pickedAudioKbps = best ? nominalKbps(best) || null : null;
     }
   } else {
     // Format complet : son et image voyagent ensemble, et les séparer
     // obligerait à réencoder l'image pour les recoudre.
-    sonRetenu = nominalKbps(choisi) || null;
+    pickedAudioKbps = nominalKbps(chosen) || null;
   }
 
   return {
-    videoUrl: choisi.url,
+    videoUrl: chosen.url,
     audioUrl: audioUrl as string | null,
     audioOnly: false,
-    height: definitionOf(choisi) || null,
-    audioKbps: sonRetenu,
-    videoHeaders: choisi.http_headers || {},
+    height: definitionOf(chosen) || null,
+    audioKbps: pickedAudioKbps,
+    videoHeaders: chosen.http_headers || {},
     audioHeaders,
   };
 }

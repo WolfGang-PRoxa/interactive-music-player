@@ -77,7 +77,7 @@ interface FadeSide {
 const PREPARATION_LEAD_MS = 4000;
 
 /** Fondu appliqué à un morceau qui démarre seul, quand l'effet mix est actif. */
-const ISOLATED_FADE_IN_CURVE = 'perceptif';
+const ISOLATED_FADE_IN_CURVE = 'perceptual';
 
 /**
  * Durée d'une piste en millisecondes, 0 si elle est inconnue.
@@ -200,7 +200,7 @@ class MixEngine {
 
     this.bus = new MixBus();
     this.bus.onFrame(() => this._clock());
-    this.bus.on('sourceEpuisee', (source) => this._onSourceExhausted(source));
+    this.bus.on('sourceExhausted', (source) => this._onSourceExhausted(source));
     this.bus.on('engineError', (err) => {
       log.error('[MixEngine] Error in the bus clock:', err.message);
     });
@@ -438,7 +438,7 @@ class MixEngine {
       const duration = this._fadeDuration(settings);
       source.setGain(0);
       source.fade(1, duration, { curve: ISOLATED_FADE_IN_CURVE });
-      if (settings.mixType === 'effects') source.sweepFilter('ouvre');
+      if (settings.mixType === 'effects') source.sweepFilter('open');
     }
 
     this.bus!.add(source);
@@ -715,13 +715,13 @@ class MixEngine {
     // Loi de puissance constante des deux côtés : la somme des puissances
     // reste égale à un tout au long du croisement, là où deux rampes
     // linéaires creuseraient le niveau au milieu du fondu.
-    outgoing.fade(0, fadeDuration, { curve: 'puissance' });
+    outgoing.fade(0, fadeDuration, { curve: 'equalPower' });
     incoming.setGain(0);
-    incoming.fade(1, fadeDuration, { curve: 'puissance' });
+    incoming.fade(1, fadeDuration, { curve: 'equalPower' });
 
     if (settings.mixType === 'effects') {
-      outgoing.sweepFilter('ferme');
-      incoming.sweepFilter('ouvre');
+      outgoing.sweepFilter('close');
+      incoming.sweepFilter('open');
     }
 
     this.bus!.add(incoming);

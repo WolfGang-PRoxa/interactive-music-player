@@ -59,10 +59,10 @@ function safeEquals(a: unknown, b: unknown): boolean {
  * sont aujourd'hui des littéraux de ce fichier, mais rien ne le garantit
  * demain, et échapper une phrase écrite à la main ne change rien à son rendu.
  */
-function echapperHtml(valeur: unknown): string {
-  return String(valeur).replace(
+function escapeHtml(value: unknown): string {
+  return String(value).replace(
     /[&<>"']/g,
-    (caractere) =>
+    (char) =>
       (
         ({
           '&': '&amp;',
@@ -71,7 +71,7 @@ function echapperHtml(valeur: unknown): string {
           '"': '&quot;',
           "'": '&#39;',
         }) as Record<string, string>
-      )[caractere],
+      )[char],
   );
 }
 
@@ -93,18 +93,18 @@ function echapperHtml(valeur: unknown): string {
  * qui ne peut pas désigner un autre hôte : le chemin et sa requête. `//evil`,
  * `/\evil`, `https://evil` et `javascript:` retombent tous sur un chemin d'ici.
  *
- * @param valeur
+ * @param value
  * @returns Un chemin absolu de ce serveur, `/` à défaut.
  */
-function cheminInterne(valeur: unknown): string {
+function internalPath(value: unknown): string {
   try {
-    const url = new URL(String(valeur ?? '/'), 'http://localhost');
-    const chemin = (url.pathname || '/') + url.search;
+    const url = new URL(String(value ?? '/'), 'http://localhost');
+    const pathAndQuery = (url.pathname || '/') + url.search;
     // Un schéma que l'analyseur ne tient pas pour « spécial » — `javascript:`
     // en tête — rend un chemin sans barre oblique de tête, donc relatif à la
     // page courante. Inoffensif, mais ce n'est pas ce que cette fonction
     // promet : elle rend un chemin absolu de ce serveur, toujours.
-    return chemin.startsWith('/') ? chemin : `/${chemin}`;
+    return pathAndQuery.startsWith('/') ? pathAndQuery : `/${pathAndQuery}`;
   } catch (e) {
     return '/';
   }
@@ -112,13 +112,13 @@ function cheminInterne(valeur: unknown): string {
 
 /** Page d'erreur du trajet, dans le style de celle de web/auth.ts. */
 function errorPage(rawTitle: string, rawMessage: string, rawDetail?: unknown): string {
-  const title = echapperHtml(rawTitle);
-  const message = echapperHtml(rawMessage);
+  const title = escapeHtml(rawTitle);
+  const message = escapeHtml(rawMessage);
   // Tronqué avant l'échappement, dans cet ordre : couper après trancherait
   // une entité en deux et laisserait un `&quo` orphelin dans la page. La
   // borne porte donc sur le texte reçu, comme avant ce correctif ;
   // l'échappement vient en dernier, ce qui est tout ce que la sûreté exige.
-  const detail = rawDetail ? echapperHtml(String(rawDetail).slice(0, 300)) : '';
+  const detail = rawDetail ? escapeHtml(String(rawDetail).slice(0, 300)) : '';
   const block = detail ? `<p class="detail"><code>${detail}</code></p>` : '';
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>${title}</title>
@@ -147,8 +147,8 @@ function errorPage(rawTitle: string, rawMessage: string, rawDetail?: unknown): s
  * de recopier quoi que ce soit : c'est aussi ce qui permet de s'apercevoir
  * qu'une demande n'est pas la sienne.
  */
-function confirmPage(id: string, username: string, erreur?: string | null): string {
-  const bloc = erreur ? `<p class="erreur">${echapperHtml(erreur)}</p>` : '';
+function confirmPage(id: string, username: string, errorText?: string | null): string {
+  const errorBlock = errorText ? `<p class="error">${escapeHtml(errorText)}</p>` : '';
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Reprendre l'installation</title>
 <style>
@@ -157,7 +157,7 @@ function confirmPage(id: string, username: string, erreur?: string | null): stri
   main { max-width: 34rem; padding: 2rem; line-height: 1.6; }
   h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
   code { background: #26262f; padding: 0.15em 0.4em; border-radius: 4px; }
-  .erreur { color: #ff6b70; }
+  .error { color: #ff6b70; }
   input { font-family: ui-monospace, monospace; font-size: 1.2rem; letter-spacing: .12em;
           padding: .6em .8em; border-radius: 8px; border: 1px solid #2e2e38;
           background: #26262f; color: #e6e6ec; width: 11ch; text-transform: uppercase; }
@@ -169,11 +169,11 @@ function confirmPage(id: string, username: string, erreur?: string | null): stri
 <body><main>
   <h1>Reprendre l'installation</h1>
   <p>Le bot vient d'écrire un code dans sa console, sur la machine où il tourne.
-     Recopiez-le pour que <strong>${echapperHtml(username)}</strong> en devienne
+     Recopiez-le pour que <strong>${escapeHtml(username)}</strong> en devienne
      le propriétaire.</p>
-  ${bloc}
+  ${errorBlock}
   <form method="post" action="/auth/owner/confirm">
-    <input type="hidden" name="id" value="${echapperHtml(id)}">
+    <input type="hidden" name="id" value="${escapeHtml(id)}">
     <input name="code" placeholder="XXXX-XX" autocomplete="off" autofocus
            maxlength="10" aria-label="Code de reprise">
     <button type="submit">Confirmer</button>
@@ -245,7 +245,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
    * et une rafale s'arrête avant d'épuiser quoi que ce soit. Voir
    * web/rateLimit.ts pour ce que « par adresse » veut dire derrière un tunnel.
    */
-  const porte = (require('../rateLimit') as typeof import('../rateLimit')).createLimiter({
+  const limiter = (require('../rateLimit') as typeof import('../rateLimit')).createLimiter({
     name: 'oauth',
     limit: 30,
     windowMs: 60 * 1000,
@@ -287,7 +287,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
     });
   });
 
-  router.get('/discord', porte, (req, res) => {
+  router.get('/discord', limiter, (req, res) => {
     if (!oauth.isConfigured()) {
       return res
         .status(503)
@@ -301,7 +301,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
         );
     }
 
-    const safeReturnTo = cheminInterne(req.query.returnTo);
+    const safeReturnTo = internalPath(req.query.returnTo);
 
     /*
      * Le jeton est constaté ici, et non au rappel.
@@ -410,7 +410,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
     return res.redirect(302, url.pathname + url.search);
   }
 
-  router.get('/discord/callback', porte, async (req, res) => {
+  router.get('/discord/callback', limiter, async (req, res) => {
     const { code, state, error } = req.query;
 
     /*
@@ -469,8 +469,8 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
      * pas quand il a cliqué.
      */
     if (route.nonce) {
-      const presente = auth.parseCookies(req.headers.cookie || '')[OAUTH_COOKIE];
-      if (!safeEquals(presente, route.nonce)) {
+      const presented = auth.parseCookies(req.headers.cookie || '')[OAUTH_COOKIE];
+      if (!safeEquals(presented, route.nonce)) {
         log.warn('[OAuth] Callback refused: this sign-in was opened by another browser.');
         res.clearCookie(OAUTH_COOKIE, auth.cookieOptions(undefined));
         if (route.silent) return giveUpSilently(res, route.returnTo);
@@ -606,7 +606,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
       return res.redirect(302, `/auth/owner/confirm?id=${encodeURIComponent(transferId)}`);
     }
 
-    res.redirect(302, cheminInterne(route.returnTo));
+    res.redirect(302, internalPath(route.returnTo));
   });
 
   /**
@@ -623,8 +623,8 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
    * présenté par un autre compte que le demandeur.
    */
   router.get('/owner/confirm', (req, res) => {
-    const demande = ownerTransfer.peek(String(req.query.id || ''));
-    if (!demande) {
+    const transfer = ownerTransfer.peek(String(req.query.id || ''));
+    if (!transfer) {
       return res
         .status(400)
         .type('html')
@@ -636,7 +636,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
           ),
         );
     }
-    res.type('html').send(confirmPage(String(req.query.id), demande.username, null));
+    res.type('html').send(confirmPage(String(req.query.id), transfer.username, null));
   });
 
   router.post('/owner/confirm', express.urlencoded({ extended: false, limit: '4kb' }), (req, res) => {
@@ -665,12 +665,12 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
     }
 
     if (verdict.reason === 'wrong') {
-      const demande = ownerTransfer.peek(id);
+      const transfer = ownerTransfer.peek(id);
       return res
         .status(400)
         .type('html')
         .send(
-          confirmPage(id, demande ? demande.username : '', `Code incorrect. Il vous reste ${verdict.left} essai(s).`),
+          confirmPage(id, transfer ? transfer.username : '', `Code incorrect. Il vous reste ${verdict.left} essai(s).`),
         );
     }
 

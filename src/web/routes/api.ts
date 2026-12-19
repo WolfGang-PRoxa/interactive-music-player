@@ -1169,9 +1169,9 @@ function createApiRouter(webServer: WebServer) {
                 // Direct, et dans la langue d'origine : un tri au
                 // meilleur débit prenait le doublage automatique
                 // le mieux servi, langue au hasard.
-                const son = videoSource.bestAudio(entry);
-                if (son) {
-                  ffmpegAudioUrl = son.url;
+                const audio = videoSource.bestAudio(entry);
+                if (audio) {
+                  ffmpegAudioUrl = audio.url;
                 }
               }
             }
@@ -1359,10 +1359,12 @@ function createApiRouter(webServer: WebServer) {
        * se chargeait alors jamais, et le navigateur redemandait dix fois
        * la même adresse morte.
        */
-      const jouables = videoSource.videoTracks(entry);
-      const videoFormats = jouables.filter((f) => f.acodec === 'none' && (f.ext === 'mp4' || f.container === 'mp4'));
-      const fallbackVideoFormats = jouables.filter((f) => f.acodec === 'none');
-      const anyVideoFormats = jouables;
+      const videoStreams = videoSource.videoTracks(entry);
+      const videoFormats = videoStreams.filter(
+        (f) => f.acodec === 'none' && (f.ext === 'mp4' || f.container === 'mp4'),
+      );
+      const fallbackVideoFormats = videoStreams.filter((f) => f.acodec === 'none');
+      const anyVideoFormats = videoStreams;
 
       const formats =
         videoFormats.length > 0
@@ -1447,10 +1449,10 @@ function createApiRouter(webServer: WebServer) {
      * chercher une autre entrée de cache que celle qui vient d'être annoncée,
      * et la vidéo se rechargerait en plein milieu.
      */
-    const demandee = Number(req.query.height);
+    const requestedHeightRaw = Number(req.query.height);
     const targetHeight =
-      Number.isFinite(demandee) && demandee > 0
-        ? demandee
+      Number.isFinite(requestedHeightRaw) && requestedHeightRaw > 0
+        ? requestedHeightRaw
         : resolveVideoHeight(guildId || webServer._getFirstGuildId(), { url: trackUrl });
 
     // La hauteur entre dans la clé : changer de qualité doit relancer une

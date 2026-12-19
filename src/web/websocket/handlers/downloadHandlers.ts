@@ -297,7 +297,7 @@ async function transcodeVideo(
 
   const args: string[] = [];
   let stdin: Readable | null = null;
-  const temporaires: string[] = [];
+  const tempFiles: string[] = [];
 
   /**
    * Rapatrie une adresse dans un fichier voisin du fichier final.
@@ -306,11 +306,11 @@ async function transcodeVideo(
    * dont on sait qu'il existe, qu'on peut y écrire et qu'il a la place — une
    * vidéo en 2160p ne tient pas partout.
    */
-  const rapatrier = async (adresse: string, role: string, headers?: Record<string, string>) => {
-    const chemin = `${partial}.${role}`;
-    temporaires.push(chemin);
-    await rangeStream.fetchToFile(adresse, chemin, { headers: headers || {} });
-    return chemin;
+  const fetchToTemp = async (sourceUrl: string, role: string, headers?: Record<string, string>) => {
+    const tempPath = `${partial}.${role}`;
+    tempFiles.push(tempPath);
+    await rangeStream.fetchToFile(sourceUrl, tempPath, { headers: headers || {} });
+    return tempPath;
   };
 
   try {
@@ -345,10 +345,10 @@ async function transcodeVideo(
        * s'y déplacer. Recopier une piste vidéo sans la réencoder demande
        * de lire l'index du conteneur, qui vit parfois à la fin.
        */
-      args.push('-i', await rapatrier(source.videoUrl as string, 'video', source.videoHeaders));
+      args.push('-i', await fetchToTemp(source.videoUrl as string, 'video', source.videoHeaders));
 
       if (source.audioUrl) {
-        args.push('-i', await rapatrier(source.audioUrl, 'audio', source.audioHeaders));
+        args.push('-i', await fetchToTemp(source.audioUrl, 'audio', source.audioHeaders));
         args.push('-map', '0:v:0', '-map', '1:a:0');
       }
     }
@@ -358,9 +358,9 @@ async function transcodeVideo(
   } finally {
     // Réussite ou échec, ces fichiers-là n'ont plus rien à faire dans un
     // dossier de musique.
-    for (const chemin of temporaires) {
+    for (const tempPath of tempFiles) {
       try {
-        fs.unlinkSync(chemin);
+        fs.unlinkSync(tempPath);
       } catch (e) {}
     }
   }
@@ -446,9 +446,9 @@ async function handleDownloadTrack(ctx: HandlerContext) {
          * Le repli reste le chemin d'avant : une source qui ne se laisse
          * pas inventorier doit continuer de se télécharger.
          */
-        const choisi = await videoSource.resolveAudio(playable.url, bitrate);
-        const input = choisi
-          ? { ffmpegInput: choisi.url, inputStream: null, headers: choisi.headers }
+        const picked = await videoSource.resolveAudio(playable.url, bitrate);
+        const input = picked
+          ? { ffmpegInput: picked.url, inputStream: null, headers: picked.headers }
           : await preloadManager.resolveAudioInput(playable.track, playable.url);
 
         if (!input.ffmpegInput && !input.inputStream) {

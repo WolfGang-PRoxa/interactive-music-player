@@ -112,7 +112,7 @@ class MixBus extends Readable {
   add(source: MixSource) {
     if (this._closed || this.sources.includes(source)) return;
     this.sources.push(source);
-    source.on('donnees', this._restart);
+    source.on('dataAvailable', this._restart);
     this._produce();
   }
 
@@ -128,7 +128,7 @@ class MixBus extends Readable {
     const index = this.sources.indexOf(source);
     if (index === -1) return;
     this.sources.splice(index, 1);
-    source.removeListener('donnees', this._restart);
+    source.removeListener('dataAvailable', this._restart);
   }
 
   /** Une source vient de recevoir du son : de quoi débloquer une famine. */
@@ -243,7 +243,7 @@ class MixBus extends Readable {
 
     for (const source of exhaustedSources) {
       this.remove(source);
-      this.emit('sourceEpuisee', source);
+      this.emit('sourceExhausted', source);
     }
     if (frames.length === 0) return null;
 

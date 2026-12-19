@@ -27,6 +27,12 @@ entries keep their date and their title.
 ### Changed
 
 - The bot is now written in TypeScript, and checked as such before every release. No change in behaviour: everything works as before.
+- Names in the bot's code are now all in English.
+
+### Fixed
+
+- A queue created by the bot (when resuming after a restart, playing from the dashboard, importing a file or using `/play`) gets the settings meant for it again (starting volume, bot not deafened, staying in an empty channel): discord-player used to ignore them.
+- Slash commands are offered on servers only. Typed in a direct message to the bot, they failed with a generic error.
 
 ## [0.4.0] - 2026-12-13
 
