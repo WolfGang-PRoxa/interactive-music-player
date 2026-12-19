@@ -20,7 +20,9 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.ts.
 -->
 
-## [Unreleased]
+## [0.5.0] - 2026-12-19
+
+Le bot réécrit en TypeScript, et deux corrections : les réglages des files de nouveau appliqués, les commandes slash réservées aux serveurs.
 
 ### Améliorations
 
@@ -580,7 +582,8 @@ Le tableau de bord n'avait aucune notion de qui agissait : un jeton partagé, da
 
 - Lecture audio dans un salon vocal Discord, atténuation automatique du volume quand quelqu'un parle, et tableau de bord web pour tout piloter.
 
-[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/WolfGang-PRoxa/interactive-music-player/compare/v0.2.0...v0.3.0
