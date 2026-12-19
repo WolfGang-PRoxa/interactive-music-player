@@ -2,13 +2,16 @@
  * Commande /nowplaying — Afficher le morceau en cours.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { useQueue } from 'discord-player';
 import embeds from '../utils/embeds';
 import type { Command } from '../types/command';
 
 const command: Command = {
-  data: new SlashCommandBuilder().setName('nowplaying').setDescription('Afficher le morceau en cours de lecture'),
+  data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
+    .setName('nowplaying')
+    .setDescription('Afficher le morceau en cours de lecture'),
 
   async execute(interaction) {
     const queue = useQueue(interaction.guildId);

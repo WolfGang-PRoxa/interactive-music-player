@@ -2,7 +2,7 @@
  * Commande /play — Jouer de la musique depuis une recherche, URL ou fichier local.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { useMainPlayer, QueryType, type Track } from 'discord-player';
 import fs from 'fs';
 import path from 'path';
@@ -15,6 +15,7 @@ import type { Command } from '../types/command';
 
 const command: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('play')
     .setDescription('Jouer un morceau (recherche, URL, ou fichier local)')
     .addStringOption((option) =>
@@ -44,17 +45,10 @@ const command: Command = {
         const player = useMainPlayer();
         let queue = player.queues.get(interaction.guildId);
         if (!queue) {
-          // `nodeOptions` n'est pas une option de `player.queues.create` (elle
-          // n'existe que pour `player.play`) : ces réglages sont ignorés, la
-          // file prend ceux par défaut de discord-player. Gardé tel quel : la
-          // conversion en TypeScript ne change aucun comportement.
           queue = player.queues.create(interaction.guild, {
-            // @ts-expect-error -- voir ci-dessus
-            nodeOptions: {
-              metadata: { channel: null },
-              selfDeaf: false,
-              volume: settings.baseVolume,
-            },
+            metadata: { channel: null },
+            selfDeaf: false,
+            volume: settings.baseVolume,
           });
         }
 

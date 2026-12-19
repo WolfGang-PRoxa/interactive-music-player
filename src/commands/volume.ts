@@ -2,7 +2,7 @@
  * Commande /volume — Régler le volume de la musique.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { useQueue } from 'discord-player';
 import embeds from '../utils/embeds';
 import perms from '../utils/permissions';
@@ -12,6 +12,7 @@ import type { Command } from '../types/command';
 
 const command: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('volume')
     .setDescription('Régler le volume de la musique')
     .addIntegerOption((option) =>

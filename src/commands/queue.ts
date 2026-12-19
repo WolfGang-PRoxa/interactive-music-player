@@ -2,7 +2,7 @@
  * Commande /queue, /skip, /stop, /pause, /resume — Contrôle de la file d'attente.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { useQueue } from 'discord-player';
 import embeds from '../utils/embeds';
 import perms from '../utils/permissions';
@@ -11,6 +11,7 @@ import type { Command } from '../types/command';
 // --- /queue ---
 const queueCommand: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('queue')
     .setDescription("Afficher la file d'attente")
     .addIntegerOption((option) =>
@@ -48,7 +49,10 @@ const queueCommand: Command = {
 
 // --- /skip ---
 const skipCommand: Command = {
-  data: new SlashCommandBuilder().setName('skip').setDescription('Passer au morceau suivant'),
+  data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
+    .setName('skip')
+    .setDescription('Passer au morceau suivant'),
 
   async execute(interaction) {
     if (!perms.isInVoiceChannel(interaction.member)) {
@@ -78,7 +82,10 @@ const skipCommand: Command = {
 
 // --- /stop ---
 const stopCommand: Command = {
-  data: new SlashCommandBuilder().setName('stop').setDescription("Arrêter la musique et vider la file d'attente"),
+  data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
+    .setName('stop')
+    .setDescription("Arrêter la musique et vider la file d'attente"),
 
   async execute(interaction) {
     if (!perms.isInVoiceChannel(interaction.member)) {
@@ -107,7 +114,10 @@ const stopCommand: Command = {
 
 // --- /pause ---
 const pauseCommand: Command = {
-  data: new SlashCommandBuilder().setName('pause').setDescription('Mettre la musique en pause'),
+  data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
+    .setName('pause')
+    .setDescription('Mettre la musique en pause'),
 
   async execute(interaction) {
     if (!perms.isInVoiceChannel(interaction.member)) {
@@ -143,7 +153,10 @@ const pauseCommand: Command = {
 
 // --- /resume ---
 const resumeCommand: Command = {
-  data: new SlashCommandBuilder().setName('resume').setDescription('Reprendre la musique'),
+  data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
+    .setName('resume')
+    .setDescription('Reprendre la musique'),
 
   async execute(interaction) {
     if (!perms.isInVoiceChannel(interaction.member)) {

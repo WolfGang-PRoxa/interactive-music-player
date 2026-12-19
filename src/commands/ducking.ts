@@ -2,13 +2,14 @@
  * Commande /ducking — Configurer l'audio ducking.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import embeds from '../utils/embeds';
 import database from '../database/Database';
 import type { Command } from '../types/command';
 
 const command: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('ducking')
     .setDescription("Configurer le ducking audio (réduction du volume quand quelqu'un parle)")
     .addSubcommand((sub) => sub.setName('toggle').setDescription('Activer ou désactiver le ducking'))

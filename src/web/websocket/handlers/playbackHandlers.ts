@@ -53,17 +53,10 @@ async function handlePlay(ctx: HandlerContext) {
   try {
     let queue = player.queues.get(currentGuildId);
     if (!queue) {
-      // `nodeOptions` n'est pas une option de `queues.create` (c'en est une de
-      // `player.play`) : ces réglages sont ignorés, la file prend ceux par
-      // défaut de discord-player. Gardé tel quel : la conversion en
-      // TypeScript ne change aucun comportement.
       queue = player.queues.create(guild, {
-        // @ts-expect-error -- voir ci-dessus
-        nodeOptions: {
-          metadata: { channel: null },
-          selfDeaf: false,
-          volume: settings.baseVolume,
-        },
+        metadata: { channel: null },
+        selfDeaf: false,
+        volume: settings.baseVolume,
       });
     }
 

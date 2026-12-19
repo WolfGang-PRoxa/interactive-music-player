@@ -9,7 +9,7 @@
 
 import type { ChildProcess, SpawnOptions } from 'child_process';
 import type { GuildQueue, Player as DiscordPlayer } from 'discord-player';
-import type { Command, CommandInteraction } from './types/command';
+import type { Command } from './types/command';
 
 /*
  * Les modules sont chargés par `require`, dans cet ordre précis : certains
@@ -175,14 +175,6 @@ async function initPlayer() {
   const ffmpegPath = require('ffmpeg-static') as string;
 
   const player = new Player(client, {
-    // `ytdlOptions` n'est plus une option de discord-player : ignorée.
-    // Gardée telle quelle : la conversion en TypeScript ne change aucun
-    // comportement.
-    // @ts-expect-error -- voir ci-dessus
-    ytdlOptions: {
-      quality: 'highestaudio',
-      highWaterMark: 1 << 25,
-    },
     skipFFmpeg: false,
     ffmpegPath: ffmpegPath,
   });
@@ -394,9 +386,21 @@ client.on(Events.InteractionCreate, async (interaction) => {
   const command = client.commands.get(interaction.commandName);
   if (!command) return;
 
+  // Les commandes ne sont déclarées que pour les serveurs. Une déclaration
+  // plus ancienne, tant que `npm run deploy` n'est pas repassé, peut encore
+  // les proposer en message privé : elles y échouaient faute de serveur.
+  if (!interaction.inCachedGuild()) {
+    await interaction
+      .reply({
+        embeds: [embeds.error('Serveur requis', 'Cette commande ne fonctionne que sur un serveur.')],
+        ephemeral: true,
+      })
+      .catch(() => {});
+    return;
+  }
+
   try {
-    // Une commande suppose un serveur : voir CommandInteraction.
-    await command.execute(interaction as CommandInteraction);
+    await command.execute(interaction);
   } catch (error) {
     log.error(`[Command] Error in /${interaction.commandName}:`, error);
 

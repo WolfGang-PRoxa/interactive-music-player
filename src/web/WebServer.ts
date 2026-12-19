@@ -1391,20 +1391,13 @@ class WebServer {
     if (!guild) return null;
 
     try {
-      // `nodeOptions` n'est pas une option de `queues.create` (c'en est une de
-      // `player.play`) : ces réglages sont ignorés, la file prend ceux par
-      // défaut de discord-player. Gardé tel quel : la conversion en
-      // TypeScript ne change aucun comportement.
       const queue = player.queues.create(guild, {
-        // @ts-expect-error -- voir ci-dessus
-        nodeOptions: {
-          selfDeaf: false,
-          leaveOnEmpty: false,
-          leaveOnEmptyCooldown: 30000,
-          leaveOnEnd: false,
-          leaveOnEndCooldown: 60000,
-          volume: settings.baseVolume,
-        },
+        selfDeaf: false,
+        leaveOnEmpty: false,
+        leaveOnEmptyCooldown: 30000,
+        leaveOnEnd: false,
+        leaveOnEndCooldown: 60000,
+        volume: settings.baseVolume,
       });
       /*
        * Le salon que le tableau de bord regarde, sans y entrer.

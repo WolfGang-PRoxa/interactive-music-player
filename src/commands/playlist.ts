@@ -2,7 +2,7 @@
  * Commande /playlist — Charger un dossier local comme playlist.
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { useMainPlayer } from 'discord-player';
 import embeds from '../utils/embeds';
 import perms from '../utils/permissions';
@@ -12,6 +12,7 @@ import type { Command } from '../types/command';
 
 const command: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('playlist')
     .setDescription('Charger un dossier de fichiers audio comme playlist')
     .addStringOption((option) =>

@@ -1,13 +1,12 @@
 import type { ChatInputCommandInteraction, SharedSlashCommand } from 'discord.js';
 
 /**
- * L'interaction que reçoit une commande.
+ * L'interaction que reçoit une commande : toujours sur un serveur.
  *
- * Les commandes supposent un serveur : `guild`, `guildId` et `member` y sont
- * lus sans vérification. Rien ne les empêche pourtant d'arriver en message
- * privé (elles sont déclarées globalement, sans restriction de contexte) :
- * elles y échouent alors, et src/index répond par un message d'erreur.
- * Comportement d'avant la conversion, gardé tel quel.
+ * Les commandes ne sont déclarées que pour les serveurs
+ * (`setContexts(InteractionContextType.Guild)`), et src/index écarte celles
+ * qui arriveraient d'ailleurs : `guild`, `guildId` et `member` sont donc
+ * toujours renseignés.
  */
 export type CommandInteraction = ChatInputCommandInteraction<'cached'>;
 

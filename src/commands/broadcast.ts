@@ -2,7 +2,7 @@
  * Commande /broadcast — Changer le mode de diffusion (admin uniquement).
  */
 
-import { SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import embeds from '../utils/embeds';
 import perms from '../utils/permissions';
 import broadcastManager from '../broadcast/BroadcastManager';
@@ -10,6 +10,7 @@ import type { Command } from '../types/command';
 
 const command: Command = {
   data: new SlashCommandBuilder()
+    .setContexts(InteractionContextType.Guild)
     .setName('broadcast')
     .setDescription('Configurer le mode de diffusion (admin uniquement)')
     .addStringOption((option) =>
