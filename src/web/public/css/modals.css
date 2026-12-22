@@ -738,7 +738,10 @@
 .theme-controls-wrapper {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  /* Dix boutons à la file ne tiennent pas dans une fenêtre étroite : le groupe
+     passe à la ligne plutôt que de sortir de l'écran. */
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
 }
 
 .style-selector-wrapper {
@@ -1327,14 +1330,13 @@
 }
 
 /*
- * Aussi large que les paramètres quand l'écran le permet : les libellés des
- * droits sont des phrases entières, à deux colonnes, et l'en-tête de chaque
- * invité porte désormais un bouton de plus. En deçà, les 94 % reprennent la
- * main — rien ne change sur un écran étroit.
+ * Aussi large que les paramètres : les libellés des droits sont des phrases
+ * entières, et l'en-tête de chaque invité porte un bouton de plus. Les
+ * rubriques se rangent en colonnes, voir `.settings-modal-body`.
  */
 .share-modal-box {
-  max-width: 950px !important;
   width: 94% !important;
+  max-width: none !important;
   padding: 2.2rem !important;
   text-align: left !important;
   display: flex;
@@ -2842,7 +2844,7 @@
 
 .modal-input {
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-field);
   border: 1px solid var(--border-card);
   border-radius: 12px;
   padding: 0.8rem 1.2rem;
@@ -3067,7 +3069,7 @@
 
 .playback-source-container select {
   flex-grow: 1;
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, rgba(255, 255, 255, 0.6) var(--blend-pct), rgba(0, 0, 0, 0.25));
   border: 1px solid var(--border-card);
   border-radius: 12px;
   padding: 8px 12px;
@@ -3337,8 +3339,8 @@ html[data-theme='light'][data-style='retro-synthwave'] #custom-tooltip {
    ========================================== */
 
 .settings-modal-box {
-  max-width: 950px !important;
   width: 94% !important;
+  max-width: none !important;
   padding: 2.2rem !important;
   text-align: left !important;
   display: flex;
@@ -3393,9 +3395,23 @@ html[data-theme='light'][data-style='retro-synthwave'] #custom-tooltip {
 .settings-modal-body {
   overflow-y: auto;
   padding-right: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  /*
+     * Des colonnes, pas une grille : les rubriques vont d'une ligne à deux
+     * écrans, et une grille laisserait sous les courtes le vide de la plus
+     * longue. Le navigateur en pose autant que la fenêtre en contient ; la
+     * largeur d'une colonne suit l'écran entre deux bornes, celle d'une ligne
+     * de réglage encore lisible.
+     */
+  column-width: clamp(420px, 30vw, 640px);
+  column-gap: 1.5rem;
+}
+
+.settings-modal-body > * {
+  break-inside: avoid;
+}
+
+.settings-modal-body > .settings-section {
+  margin-bottom: 1.5rem;
 }
 
 .settings-modal-body::-webkit-scrollbar {
@@ -3467,9 +3483,27 @@ html[data-theme='light'][data-style='retro-synthwave'] #custom-tooltip {
   color: var(--text-main);
 }
 
-.setting-item-row .header-select-container {
-  min-width: 500px;
+/* Le menu prend la place que laisse le libellé, et passe dessous s'il n'en
+   reste pas assez. */
+.setting-item-row:has(> .header-select-container, > .scroll-input-wrapper) {
+  flex-wrap: wrap;
+}
+
+.setting-item-row:not(.vertical) > .scroll-input-wrapper {
+  flex: 1 1 240px;
   width: auto;
+  min-width: 0;
+}
+
+/* Un curseur refuse sinon de descendre sous 130 px et sort de son cadre. */
+.scroll-input-wrapper input[type='range'] {
+  min-width: 0;
+}
+
+.setting-item-row:not(.vertical) .header-select-container {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 500px;
 }
 
 .setting-item-row.vertical {
@@ -3519,6 +3553,49 @@ html[data-theme='light'][data-style='retro-synthwave'] #custom-tooltip {
   width: 16px;
   height: 16px;
   cursor: pointer;
+}
+
+/* Raccourcis clavier : les touches d'un côté, ce qu'elles font de l'autre. */
+.shortcut-list {
+  margin: 0 0 0.6rem;
+}
+
+.shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+}
+
+.shortcut-row dt {
+  flex: 0 0 9.5rem;
+  color: var(--text-muted);
+}
+
+.shortcut-row dd {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--text-main);
+}
+
+.shortcut-row kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border-card-hover);
+  border-radius: 6px;
+  background: var(--bg-field);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Un téléphone n'a pas de clavier. */
+[data-device-mode='phone'] #shortcuts-section {
+  display: none;
 }
 
 /* Horizontal Scrollable Input & Range Slider Theme Integration */
@@ -3728,7 +3805,7 @@ input[type='range']::-moz-range-thumb:hover {
   gap: 0.5rem;
   max-height: 180px;
   overflow-y: auto;
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, rgba(255, 255, 255, 0.6) var(--blend-pct), rgba(0, 0, 0, 0.25));
   border: 1px solid var(--border-card);
   border-radius: 10px;
   padding: 0.5rem;
@@ -4443,7 +4520,7 @@ body.login-gate-open {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border-card);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-field);
   color: var(--text-main);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.78rem;
@@ -4871,7 +4948,7 @@ html[data-role]:not([data-role='master']) #config-section {
   padding: 0.7rem 1.1rem;
   border: 1px solid var(--border-card-hover);
   border-radius: 14px;
-  background: rgba(18, 16, 25, 0.92);
+  background: var(--bg-dropdown);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);

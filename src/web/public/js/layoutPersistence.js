@@ -416,6 +416,81 @@
     return { kind: 'resize', placeholder: copyRect(rect), layout, partner: null };
   }
 
+  /**
+   * Étire la grille là où une boîte est plus basse que son contenu.
+   *
+   * Une cellule suit la largeur de la fenêtre, le contenu d'une boîte non : six
+   * rangées suffisent à « Ajouter un fichier » sur un écran de 2560 px et n'en
+   * montrent plus que le quart à 1360. Des rangées sont donc insérées juste
+   * au-dessus du bas de la boîte trop basse, dans toute la largeur de la
+   * grille. Les bords alignés le restent, aucun vide n'apparaît, et une
+   * disposition où tout tient ressort à l'identique.
+   *
+   * `needs` donne, en rangées, la hauteur minimale de chaque boîte. Le résultat
+   * ne sert qu'à l'affichage : c'est `layout` qui reste enregistrée, et la
+   * boîte retrouve sa taille dès que la fenêtre le permet. `toSaved` ramène une
+   * rangée de l'écran à celle de la disposition enregistrée.
+   */
+  function stretchToFit(layout, needs) {
+    const rects = Object.keys(layout).map((id) => ({ id, rect: layout[id] }));
+    const bounds = [...new Set(rects.flatMap(({ rect }) => [rect.rowStart, rect.rowStart + rect.rowSpan]))].sort(
+      (a, b) => a - b,
+    );
+
+    const shownAt = new Map();
+    let inserted = 0;
+    bounds.forEach((bound) => {
+      let row = bound + inserted;
+      rects.forEach(({ id, rect }) => {
+        if (rect.rowStart + rect.rowSpan !== bound) return;
+        row = Math.max(row, shownAt.get(rect.rowStart) + ((needs && needs[id]) || 0));
+      });
+      inserted = row - bound;
+      shownAt.set(bound, row);
+    });
+
+    const shown = {};
+    rects.forEach(({ id, rect }) => {
+      const top = shownAt.get(rect.rowStart);
+      shown[id] = { ...copyRect(rect), rowStart: top, rowSpan: shownAt.get(rect.rowStart + rect.rowSpan) - top };
+    });
+
+    const toSaved = (row) => {
+      let index = -1;
+      while (index + 1 < bounds.length && shownAt.get(bounds[index + 1]) <= row) index++;
+      if (index < 0) return row;
+      const saved = bounds[index] + row - shownAt.get(bounds[index]);
+      return index + 1 < bounds.length ? Math.min(saved, bounds[index + 1]) : saved;
+    };
+
+    return { layout: shown, toSaved };
+  }
+
+  /**
+   * Ce qu'il faut enregistrer après un geste fait sur une grille étirée.
+   *
+   * `before` est la disposition montrée au début du geste, `after` celle qu'il
+   * laisse. Une boîte restée en place garde ce qui était enregistré pour elle ;
+   * une boîte déplacée garde sa hauteur enregistrée ; seule celle qu'on a
+   * redimensionnée prend la hauteur demandée à l'écran.
+   */
+  function savedAfterGesture(saved, before, after, toSaved, locked) {
+    const next = {};
+    Object.keys(after).forEach((id) => {
+      if (sameRect(before[id], after[id])) {
+        next[id] = copyRect(saved[id]);
+        return;
+      }
+      next[id] = {
+        colStart: after[id].colStart,
+        colSpan: after[id].colSpan,
+        rowStart: before[id].rowStart === after[id].rowStart ? saved[id].rowStart : toSaved(after[id].rowStart),
+        rowSpan: before[id].rowSpan === after[id].rowSpan ? saved[id].rowSpan : after[id].rowSpan,
+      };
+    });
+    return normalize(next, locked);
+  }
+
   window.MusicPlayer.layoutEngine = {
     COLUMNS,
     MIN_COL_SPAN,
@@ -427,6 +502,8 @@
     normalize,
     arrangeMove,
     arrangeResize,
+    stretchToFit,
+    savedAfterGesture,
   };
 
   /* ══════════════════ Grille, cartes et persistance ══════════════════ */
@@ -469,6 +546,9 @@
   const motions = new WeakMap();
   /** Rectangle effectivement posé sur chaque élément de la grille. */
   const applied = new WeakMap();
+  /** Hauteur minimale de chaque boîte, en rangées, à la largeur présente. */
+  let cardNeeds = {};
+  let refitFrame = 0;
 
   function gridCards() {
     return Array.from(grid.children).filter((el) => el.classList.contains('card') && el.id);
@@ -562,6 +642,71 @@
   function isCollapsed() {
     const tracks = getComputedStyle(grid).gridTemplateColumns;
     return !tracks || tracks === 'none' || tracks.trim().split(/\s+/).length < COLUMNS;
+  }
+
+  /* ─────────────── Hauteur du contenu ─────────────── */
+
+  /**
+   * Hauteur minimale de chaque boîte pour que rien n'y soit coupé, en rangées.
+   *
+   * Les boîtes sont écrasées le temps de la lecture : ce qui sait se réduire et
+   * défiler — une file, un historique — descend alors à sa hauteur minimale, et
+   * `scrollHeight` ne compte que ce qui doit rester visible. Une seule mise en
+   * page forcée, quel que soit le nombre de cartes.
+   */
+  function measureNeeds() {
+    const cards = gridCards();
+    const m = gridMetrics();
+    grid.classList.add('layout-measuring');
+    const needs = {};
+    cards.forEach((card) => {
+      const border = card.offsetHeight - card.clientHeight;
+      needs[card.id] = Math.ceil((card.scrollHeight + border + m.gapY - 0.5) / m.unitY);
+    });
+    grid.classList.remove('layout-measuring');
+    return needs;
+  }
+
+  /** La disposition enregistrée, étirée pour que chaque boîte montre tout. */
+  function fittedLayout() {
+    return stretchToFit(currentLayout(), cardNeeds);
+  }
+
+  function refit(animated) {
+    // Pendant un geste, la grille ne bouge que sous le pointeur ; endGesture()
+    // réajuste de lui-même.
+    if (gesture || isCollapsed()) return;
+    cardNeeds = measureNeeds();
+    const { layout } = fittedLayout();
+    if (animated) {
+      applyLayout(layout);
+      return;
+    }
+    gridCards().forEach((card) => {
+      if (layout[card.id]) window.MusicPlayer.applyLayoutToCard(card, layout[card.id]);
+    });
+  }
+
+  /** Une seule mesure par image, si nombreux que soient les changements. */
+  function scheduleRefit() {
+    if (refitFrame) return;
+    refitFrame = requestAnimationFrame(() => {
+      refitFrame = 0;
+      refit(false);
+    });
+  }
+
+  /**
+   * Le contenu d'une boîte change sans que la fenêtre bouge : un titre passe à
+   * la ligne, un réglage apparaît, la langue change. On observe les enfants et
+   * non la boîte, dont la taille est justement ce qu'on décide ici.
+   */
+  function watchContent() {
+    if (typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver(scheduleRefit);
+    gridCards().forEach((card) => {
+      Array.from(card.children).forEach((child) => observer.observe(child));
+    });
   }
 
   /* ─────────────── Animations ─────────────── */
@@ -801,7 +946,10 @@
     }
 
     g.started = true;
-    g.start = currentLayout();
+    const fitted = fittedLayout();
+    g.saved = currentLayout();
+    g.start = fitted.layout;
+    g.toSaved = fitted.toSaved;
     const own = g.start[g.id];
 
     stopMotion(g.card);
@@ -989,7 +1137,19 @@
 
     // Au relâchement, c'est la dernière intention qui compte, même si l'arrêt
     // du pointeur n'a pas encore eu le temps de la montrer.
-    const final = cancelled || g.decision.kind === 'blocked' ? g.start : g.decision.layout;
+    const refused = cancelled || g.decision.kind === 'blocked';
+    if (!refused) {
+      const saved = savedAfterGesture(g.saved, g.start, g.decision.layout, g.toSaved, window.MusicPlayer.lockedCards);
+      Object.keys(saved).forEach((id) => {
+        window.MusicPlayer.cardLayouts[id] = saved[id];
+      });
+      saveLayout();
+      // Une boîte redimensionnée n'a plus la même largeur, donc plus forcément
+      // la même hauteur minimale. La mesure se fait la carte déjà posée.
+      window.MusicPlayer.applyLayoutToCard(g.card, g.decision.layout[g.id]);
+      cardNeeds = measureNeeds();
+    }
+    const final = fittedLayout().layout;
 
     applyLayout(final, g.card);
     const m = gridMetrics();
@@ -1029,11 +1189,8 @@
       );
     }
 
-    if (cancelled) return;
-    Object.keys(final).forEach((id) => {
-      window.MusicPlayer.cardLayouts[id] = copyRect(final[id]);
-    });
-    saveLayout();
+    // Le contenu a pu changer pendant le geste.
+    scheduleRefit();
   }
 
   function onTitlePointerDown(e) {
@@ -1241,7 +1398,12 @@
     });
 
     window.MusicPlayer.updateGridCellSize();
-    window.addEventListener('resize', window.MusicPlayer.updateGridCellSize);
+    refit(false);
+    window.addEventListener('resize', () => {
+      window.MusicPlayer.updateGridCellSize();
+      scheduleRefit();
+    });
+    watchContent();
 
     gridCards().forEach((card) => {
       const title = card.querySelector('.card-title');

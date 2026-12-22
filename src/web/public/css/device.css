@@ -661,19 +661,19 @@ body.touch-dragging * {
 [data-device-mode='phone'] .settings-modal-body {
   flex: 1;
   min-height: 0;
+  /* Une hauteur imposée ferait couler les colonnes vers la droite, hors de
+     l'écran. Il n'y a de place que pour une. */
+  columns: auto;
 }
 
 /*
  * Les menus déroulants des réglages, qui sortaient de la page.
  *
- * Ils portent deux largeurs minimales fixes, écrites pour un écran large :
- * 280 px pour tout menu d'en-tête, et 500 px pour ceux des rangées de réglage.
- * Cette seconde valeur dépasse à elle seule la largeur d'un téléphone tenu
- * debout — 402 px de fenêtre, dont environ 370 utiles dans la boîte. Le menu
- * débordait donc de 130 px, et comme le corps de la boîte défile déjà
- * verticalement, le débordement horizontal le rendait défilable des deux côtés :
- * la page glissait latéralement, et les libellés se retrouvaient tronqués à
- * gauche pendant que les menus dépassaient à droite.
+ * Ils portaient deux largeurs minimales fixes, écrites pour un écran large :
+ * 280 px pour tout menu d'en-tête, et 500 px pour ceux des rangées de réglage
+ * — plus que la largeur d'un téléphone tenu debout. Le menu débordait, et comme
+ * le corps de la boîte défile déjà verticalement, la page glissait latéralement
+ * et les libellés se retrouvaient tronqués.
  *
  * Une largeur minimale n'a de sens que là où il y a une largeur à défendre.
  * Ici, il n'y en a qu'une : celle de l'écran. Les menus la prennent toute.
@@ -683,9 +683,16 @@ body.touch-dragging * {
  * déborder de la même façon.
  */
 [data-device-mode='phone'] .header-select-container,
-[data-device-mode='phone'] .setting-item-row .header-select-container {
+[data-device-mode='phone'] .setting-item-row:not(.vertical) .header-select-container {
   min-width: 0;
+  max-width: none;
   width: 100%;
+}
+
+/* La rangée est une colonne ici : la base de 240 px y serait une hauteur. */
+[data-device-mode='phone'] .setting-item-row:not(.vertical) .header-select-container,
+[data-device-mode='phone'] .setting-item-row:not(.vertical) > .scroll-input-wrapper {
+  flex: none;
 }
 
 /* Le palier « petit écran » de docs.css ajuste l'intérieur de la fenêtre ; sa

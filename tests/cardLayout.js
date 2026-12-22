@@ -312,6 +312,39 @@ console.log('\nLe redimensionnement\n');
 
 /* ════════════════ Réversibilité ════════════════ */
 
+console.log('\nUne boîte plus basse que son contenu\n');
+
+{
+  const shown = (needs) => engine.stretchToFit(DEFAULT, needs);
+  check('tout tient : la disposition ressort telle quelle', sameLayout(shown({ 'search-card': 6 }).layout, DEFAULT));
+
+  const { layout, toSaved } = shown({ 'search-card': 15, 'settings-card': 10 });
+  check('la boîte trop basse prend la hauteur demandée', layout['search-card'].rowSpan === 15);
+  check('  … celle du dessous suit, sans vide', layout['settings-card'].rowStart === 16);
+  check(
+    '  … ses voisines s’étirent, et les bas alignés le restent',
+    layout['player-card'].rowSpan === 25 && layout['speakers-card'].rowSpan === 25,
+  );
+  check('  … le reste garde sa hauteur', layout['queue-card'].rowSpan === 16 && layout['queue-card'].rowStart === 26);
+  check('la grille étirée est valide', flaw(layout) === null, flaw(layout) || '');
+  check(
+    'chaque bord de l’écran retrouve son bord enregistré',
+    Object.keys(DEFAULT).every((id) => toSaved(layout[id].rowStart) === DEFAULT[id].rowStart),
+  );
+
+  const move = engine.arrangeMove(layout, 'mix-card', { colStart: 1, rowStart: 80 }, {}, null);
+  const saved = engine.savedAfterGesture(DEFAULT, layout, move.layout, toSaved, {});
+  check(
+    'déplacer une boîte sur la grille étirée n’enregistre que ce déplacement',
+    untouched(DEFAULT, saved, ['mix-card']) && saved['mix-card'].rowSpan === DEFAULT['mix-card'].rowSpan,
+  );
+
+  const resize = engine.arrangeResize(layout, 'search-card', { colSpan: 16, rowSpan: 20 }, {});
+  const taller = engine.savedAfterGesture(DEFAULT, layout, resize.layout, toSaved, {});
+  check('redimensionner enregistre la hauteur vue à l’écran', taller['search-card'].rowSpan === 20);
+  check('  … dans une disposition valide', flaw(taller) === null, flaw(taller) || '');
+}
+
 console.log('\nRéversibilité\n');
 
 {

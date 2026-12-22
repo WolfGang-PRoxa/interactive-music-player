@@ -225,6 +225,20 @@
 }
 
 /*
+ * Le temps d'une mesure — measureNeeds() dans js/layoutPersistence.js. Écrasée,
+ * une boîte révèle par son `scrollHeight` la hauteur dont elle ne peut se passer.
+ */
+.dashboard-grid.layout-measuring > .card {
+  align-self: start;
+  height: 0;
+}
+
+/* Le panneau flotte par-dessus la boîte : sa hauteur n'est pas la sienne. */
+.dashboard-grid.layout-measuring .search-history-panel {
+  display: none;
+}
+
+/*
  * L'emplacement où la boîte se posera. Élément de la grille placé comme une
  * carte, il la précède dans le document et se peint donc dessous.
  */

@@ -13,79 +13,33 @@
  * Le bot est démarré sans connexion Discord (tests/perf/startupProbe.js) : la
  * page est celle d'avant « Ready! », qui charge les mêmes fichiers.
  *
- * Demande Playwright et son Chromium ; sans eux, le test est sauté. Les temps
+ * Demande un Chromium (tests/support/dashboardServer.js) ; sans lui, le test est sauté. Les temps
  * d'un Chromium sans carte graphique (CI, conteneur) sont plus longs que ceux
  * de l'application de bureau, qui dessine avec le GPU.
  *
  * Usage : node tests/perf/dashboard.js [--runs 5] [--bot <dossier du bot, ex. desktop/.bot>]
  */
 /* global window -- les fonctions passées à page.evaluate s’exécutent dans la page. */
-const cp = require('child_process');
-const fs = require('fs');
-const net = require('net');
 const path = require('path');
-const { ROOT, summarize, Report, parseArgs, scratchDir, botScript } = require('./lib');
+const { ROOT, summarize, Report, parseArgs } = require('./lib');
+const { startBot, launchBrowser } = require('../support/dashboardServer');
 const budgets = require('./budgets');
-
-const PROBE = path.join(__dirname, 'startupProbe.js');
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.once('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
-async function startBot(bot = ROOT) {
-  const work = scratchDir('imp-perf-dash-');
-  const port = await freePort();
-  const env = { ...process.env, DISCORD_TOKEN: 'perf.invalid.token', PORT: String(port), HOST: '127.0.0.1' };
-  Object.assign(env, { IMP_LOG_DIR: path.join(work, 'logs'), PERF_KEEP_ALIVE: '1', AUTO_OPEN_DASHBOARD: 'false' });
-  const child = cp.spawn(process.execPath, ['-r', PROBE, ...botScript(bot)], {
-    cwd: work,
-    env,
-    stdio: ['ignore', 'ignore', 'pipe'],
-  });
-  let err = '';
-  await new Promise((resolve, reject) => {
-    child.stderr.on('data', (c) => {
-      err += c;
-      if (/PERF-STARTUP/.test(err)) resolve();
-    });
-    child.once('exit', () => reject(new Error(`le bot s'est arrêté :\n${err.split('\n').slice(-10).join('\n')}`)));
-  });
-  const token = fs.readFileSync(path.join(work, 'data', 'dashboard-token'), 'utf8').trim();
-  return {
-    url: `http://127.0.0.1:${port}/?token=${encodeURIComponent(token)}`,
-    stop() {
-      child.kill();
-      try {
-        fs.rmSync(work, { recursive: true, force: true });
-      } catch (e) {}
-    },
-  };
-}
 
 async function main() {
   const args = parseArgs();
   const runs = Number(args.runs) || 5;
   const report = new Report('Tableau de bord (navigateur)');
 
-  let chromium;
+  let browser;
   try {
-    ({ chromium } = require('playwright'));
+    browser = await launchBrowser();
   } catch (err) {
-    report.skip('tableau de bord', 'Playwright non installé');
+    report.skip('tableau de bord', 'aucun Chromium trouvé');
     report.print();
     return report;
   }
 
   const bot = await startBot(typeof args.bot === 'string' ? path.resolve(args.bot) : ROOT);
-  const browser = await chromium.launch();
   try {
     const loads = [];
     const longTotals = [];

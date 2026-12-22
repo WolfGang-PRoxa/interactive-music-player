@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { performance } = require('perf_hooks');
+const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..', '..');
 
@@ -153,7 +154,10 @@ function scratchDir(prefix) {
 function botScript(bot, name = 'index') {
   const js = path.join(bot, 'src', `${name}.js`);
   if (fs.existsSync(js)) return [js];
-  return ['--import', 'tsx', path.join(bot, 'src', `${name}.ts`)];
+  // Résolu depuis le bot : le processus tourne dans un dossier jetable, d'où
+  // le nom « tsx » seul ne mènerait à rien.
+  const tsx = pathToFileURL(require.resolve('tsx', { paths: [bot] })).href;
+  return ['--import', tsx, path.join(bot, 'src', `${name}.ts`)];
 }
 
 module.exports = { ROOT, summarize, eventLoopMonitor, timeRuns, fmt, Report, parseArgs, scratchDir, botScript };

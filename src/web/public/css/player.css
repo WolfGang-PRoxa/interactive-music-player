@@ -85,7 +85,7 @@
 .progress-bar-wrapper {
   position: relative;
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, rgba(0, 0, 0, 0.05) var(--blend-pct), rgba(255, 255, 255, 0.05));
   border-radius: 5px;
   overflow: hidden;
   margin-bottom: 0.5rem;
@@ -97,7 +97,7 @@
 
 .progress-bar-wrapper:hover {
   height: 8px;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, rgba(0, 0, 0, 0.08) var(--blend-pct), rgba(255, 255, 255, 0.08));
 }
 
 .progress-buffer {
@@ -294,7 +294,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
 }
 
 .control-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, rgba(0, 0, 0, 0.08) var(--blend-pct), rgba(255, 255, 255, 0.08));
   transform: scale(1.08);
   border-color: rgba(255, 255, 255, 0.2);
 }
@@ -370,7 +370,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
 
 .search-box input {
   flex-grow: 1;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-field);
   border: 1px solid var(--border-card);
   border-radius: 12px;
   padding: 0.9rem 1.2rem;
@@ -408,7 +408,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
 }
 
 .file-btn {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, rgba(0, 0, 0, 0.05) var(--blend-pct), rgba(255, 255, 255, 0.05));
   border: 1px solid var(--border-card);
   border-radius: 12px;
   color: var(--text-main);
@@ -494,7 +494,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
   -webkit-appearance: none;
   height: 6px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-track);
   outline: none;
 }
 
@@ -524,7 +524,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
 /* Styled Select */
 .styled-select {
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-field);
   border: 1px solid var(--border-card);
   border-radius: 12px;
   padding: 0.8rem 1.2rem;
@@ -561,7 +561,7 @@ html[data-style='retro-synthwave'] .progress-buffer {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: color-mix(in srgb, rgba(0, 0, 0, 0.08) var(--blend-pct), rgba(255, 255, 255, 0.08));
   transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   border-radius: 34px;
   border: 1px solid var(--border-card);

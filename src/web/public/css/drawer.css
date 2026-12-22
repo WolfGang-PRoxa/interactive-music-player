@@ -84,6 +84,13 @@ body.drawer-is-open .drawer-edge-tab,
   transform: translateX(0);
 }
 
+/* Fermé, le tiroir est juste hors de l'écran : son ombre dépasserait seule sur
+   le bord droit, ce que le thème clair rend très visible. Aucun style ne la
+   remet, d'où le `!important`. */
+.drawer-panel:not(.open) {
+  box-shadow: none !important;
+}
+
 /* Drawer Header */
 .drawer-header {
   display: flex;
@@ -319,7 +326,7 @@ body.drawer-widget-drag-active .drawer-panel * {
 
 /* Dynamic Auto-Scaling Bandwidth Card */
 .bandwidth-single-card {
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, rgba(255, 255, 255, 0.6) var(--blend-pct), rgba(0, 0, 0, 0.25));
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 12px;
   padding: 1.2rem;

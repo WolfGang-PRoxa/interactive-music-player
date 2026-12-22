@@ -40,3 +40,31 @@ jobs:
       # The account service (cloudflare/): its pure tools and public pages, without Wrangler.
       - name: Account service tests
         run: node --experimental-strip-types --test cloudflare/test/*.test.ts
+
+  # The dashboard in a real browser, from 390 to 2560 px wide: nothing overflows,
+  # no button off screen, no cut content. Uses the runner's own Chrome.
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Layout test
+        run: npm run test:layout -- --captures captures
+
+      - name: Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-captures
+          path: captures

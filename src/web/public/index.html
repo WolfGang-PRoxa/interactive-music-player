@@ -3985,6 +3985,78 @@
               </div>
             </div>
 
+            <!-- Raccourcis clavier : voir js/shortcuts.js. Ceux marqués
+                 `data-app-shortcut` n'existent que dans l'application. -->
+            <div class="settings-section" id="shortcuts-section">
+              <h3 class="settings-section-title">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15h6"></path>
+                </svg>
+                <span data-i18n="shortcuts_title">Raccourcis clavier</span>
+              </h3>
+              <dl class="shortcut-list">
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>,</kbd></dt>
+                  <dd data-i18n="shortcut_settings">Ouvrir ou fermer les paramètres</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>F1</kbd></dt>
+                  <dd data-i18n="shortcut_docs">Ouvrir ou fermer la documentation</dd>
+                </div>
+                <div class="shortcut-row" data-app-shortcut>
+                  <dt><kbd>Ctrl</kbd> + <kbd>F</kbd></dt>
+                  <dd data-i18n="shortcut_search">Aller au champ de recherche</dd>
+                </div>
+                <div class="shortcut-row" data-app-shortcut>
+                  <dt><kbd>Ctrl</kbd> + <kbd>W</kbd></dt>
+                  <dd data-i18n="shortcut_close">Fermer la fenêtre</dd>
+                </div>
+                <div class="shortcut-row" data-app-shortcut>
+                  <dt><kbd>Ctrl</kbd> + <kbd>=</kbd> / <kbd>Ctrl</kbd> + <kbd>-</kbd></dt>
+                  <dd data-i18n="shortcut_zoom">Agrandir ou réduire l'interface</dd>
+                </div>
+                <div class="shortcut-row" data-app-shortcut>
+                  <dt><kbd>Ctrl</kbd> + <kbd>0</kbd></dt>
+                  <dd data-i18n="shortcut_zoom_reset">Taille normale de l'interface</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd data-i18n="key_escape">Échap</kbd></dt>
+                  <dd data-i18n="shortcut_escape">Fermer la fenêtre du dessus</dd>
+                </div>
+              </dl>
+              <h4 class="setting-sub-title" data-i18n="shortcuts_video_title">Quand la vidéo est affichée</h4>
+              <dl class="shortcut-list">
+                <div class="shortcut-row">
+                  <dt><kbd data-i18n="key_space">Espace</kbd></dt>
+                  <dd data-i18n="shortcut_video_play">Lecture ou pause</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>←</kbd> / <kbd>→</kbd></dt>
+                  <dd data-i18n="shortcut_video_seek">Reculer ou avancer de 10 secondes</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>↑</kbd> / <kbd>↓</kbd></dt>
+                  <dd data-i18n="shortcut_video_volume">Monter ou baisser le volume</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>F</kbd></dt>
+                  <dd data-i18n="shortcut_video_fullscreen">Plein écran</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>M</kbd></dt>
+                  <dd data-i18n="shortcut_video_mute">Couper ou remettre le son</dd>
+                </div>
+              </dl>
+            </div>
+
             <!--
                      Section 4 : la configuration du bot, c'est-à-dire son
                      fichier .env. Réservée au propriétaire : masquée aux
@@ -5342,6 +5414,8 @@
       <script src="js/changelog.js"></script>
       <script src="js/desktop.js"></script>
       <script src="js/problems.js"></script>
+      <!-- Après les fenêtres qu'il ouvre et ferme. -->
+      <script src="js/shortcuts.js"></script>
       <script src="js/memoryBreakdown.js"></script>
       <!-- Après queue.js et playlists.js : ils traduisent les gestes vers leurs
          gestionnaires de glisser-déposer, qui doivent donc être en place.

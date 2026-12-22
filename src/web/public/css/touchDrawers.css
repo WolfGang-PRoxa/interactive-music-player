@@ -73,6 +73,8 @@
   display: flex !important;
   opacity: 1;
   pointer-events: none;
+  /* Sans quoi l'ombre dépasse seule sur le bord droit de l'écran. */
+  box-shadow: none !important;
   transform: translateX(100%) !important;
 }
 

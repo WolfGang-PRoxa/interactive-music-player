@@ -1842,6 +1842,8 @@ window.MusicPlayer.setupFloatingVideoWindow = function () {
     const isVideoActive =
       (toggleVideoMode && toggleVideoMode.checked) || (videoWindow && !videoWindow.classList.contains('hidden'));
     if (!isVideoActive) return;
+    // Ctrl+F cherche et Ctrl+0 règle le zoom : ce ne sont pas les touches F et 0.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     const key = e.key.toLowerCase();
 

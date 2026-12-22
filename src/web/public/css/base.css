@@ -142,6 +142,11 @@
   --bg-dropdown: color-mix(in srgb, var(--day-bg-dropdown) var(--blend-pct), var(--night-bg-dropdown));
   --bg-select: color-mix(in srgb, var(--day-bg-select) var(--blend-pct), var(--night-bg-select));
   --bg-hover: color-mix(in srgb, var(--day-bg-hover) var(--blend-pct), var(--night-bg-hover));
+  /* Champs de saisie et gouttières des curseurs. Un noir translucide fait un
+     creux sur fond sombre, mais une tache grise sur fond clair ; un blanc
+     translucide y disparaît. */
+  --bg-field: color-mix(in srgb, rgba(255, 255, 255, 0.6) var(--blend-pct), rgba(0, 0, 0, 0.2));
+  --bg-track: color-mix(in srgb, rgba(0, 0, 0, 0.12) var(--blend-pct), rgba(255, 255, 255, 0.06));
   --particle-a: color-mix(in srgb, var(--day-particle-a) var(--blend-pct), var(--night-particle-a));
   --particle-b: color-mix(in srgb, var(--day-particle-b) var(--blend-pct), var(--night-particle-b));
   --particle-c: color-mix(in srgb, var(--day-particle-c) var(--blend-pct), var(--night-particle-c));
