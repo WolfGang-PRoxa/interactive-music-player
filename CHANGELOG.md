@@ -22,7 +22,9 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.ts.
 -->
 
-## [Unreleased]
+## [0.6.1] - 2026-12-23
+
+The dashboard rewritten in TypeScript, with no visible change.
 
 ### Changed
 

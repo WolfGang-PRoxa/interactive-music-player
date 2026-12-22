@@ -20,7 +20,9 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.ts.
 -->
 
-## [Unreleased]
+## [0.6.1] - 2026-12-23
+
+Le tableau de bord réécrit en TypeScript, sans aucun changement visible.
 
 ### Améliorations
 
