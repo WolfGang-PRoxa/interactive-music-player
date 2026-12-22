@@ -1,6 +1,6 @@
 /**
  * Vérifie le fondu du jour à la nuit — les jetons de css/base.css et le vrai
- * js/themeBlend.js, exécuté dans un DOM simulé.
+ * client/themeBlend.ts, exécuté dans un DOM simulé.
  *
  * Le tableau de bord n'a plus deux thèmes mais un curseur entre les deux, ouvert
  * par un appui long sur le bouton jour/nuit. Quatre choses portent ce réglage,
@@ -35,12 +35,12 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource, loadedByPage } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'base.css'), 'utf8');
 const MODALS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'themeBlend.js'), 'utf8');
 
 let failed = 0;
 let passed = 0;
@@ -315,7 +315,7 @@ for (const [style, selector] of Object.entries(STYLES)) {
   check(`  … et toutes se détachent du fond de « ${style} »`, worst >= 2, `au pire ${worst.toFixed(2)} (${where})`);
 }
 
-const PARTICLES = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'particlePath.js'), 'utf8');
+const PARTICLES = clientSource('particlePath');
 
 /*
  * Le défaut qui a fait disparaître les couleurs : `getPropertyValue` sur une
@@ -438,7 +438,7 @@ check(
   'sans quoi le panneau ne se referme jamais',
 );
 check('le curseur va de la nuit au jour', /id="theme-blend-range"[\s\S]{0,120}?min="0"\s+max="100"/.test(MARKUP));
-check('le module est chargé', /<script src="js\/themeBlend\.js"><\/script>/.test(MARKUP));
+check('le module est chargé', loadedByPage('themeBlend'));
 
 /*
  * Le ressort n'est plus écrit ici : il appartient à `.header-pop`, que ce
@@ -508,7 +508,7 @@ function makeElement(tag) {
     getAttribute: (k) => (k in el._attrs ? el._attrs[k] : null),
     /*
      * La phase est retenue : le module avale le clic qui suit un appui long
-     * en écoutant *en capture*, donc avant l'écouteur de bascule d'app.js.
+     * en écoutant *en capture*, donc avant l'écouteur de bascule d'app.ts.
      * Un double qui ignorerait la phase et `stopPropagation` ne saurait pas
      * dire si le clic a bel et bien été arrêté — il verrait les deux
      * écouteurs se déclencher dans tous les cas.
@@ -614,7 +614,7 @@ function mount({ theme = 'dark', saved = null } = {}) {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('themeBlend'), sandbox);
 
   return {
     button,

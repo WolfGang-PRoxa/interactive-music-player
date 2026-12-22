@@ -403,7 +403,7 @@ Applying it differs by audio path:
   heard. The two are multiplied per frame. A change is spread over ten frames
   (200 ms), without which every notch of the slider would be heard as a click.
 - **Browser** —
-  [`loudnessGain.js`](../../../src/web/public/js/loudnessGain.js) wraps the
+  [`loudnessGain.ts`](../../../src/web/client/loudnessGain.ts) wraps the
   `volume` property of both `<audio>` elements. The rest of the dashboard goes
   on writing the *intended* volume — fade ramps, ducking, shutdown — and the
   wrapper lays down the product. An `<audio>` never exceeds volume 1:

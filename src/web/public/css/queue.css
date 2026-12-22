@@ -221,7 +221,7 @@
  * bande terne sur le flou. Le masque efface vers le transparent — ce qui est
  * derrière reste derrière.
  *
- * Les deux hauteurs sont écrites par js/scrollFade.js et valent ce que chaque
+ * Les deux hauteurs sont écrites par client/scrollFade.ts et valent ce que chaque
  * bord cache réellement, plafonné. À zéro — liste courte, ou défilement en
  * butée — les arrêts du dégradé se confondent avec les bords, et le masque ne
  * fait rien.
@@ -661,7 +661,7 @@ html[data-style='neon-cyberpunk'] .history-item.is-preloaded {
      * passer à la ligne plutôt que de défiler.
      *
      * `hidden` ne renonce qu'au défilement *natif* : la position reste pilotable
-     * par `scrollLeft`, et js/playlistTabsScroll.js s'en charge — glissement au
+     * par `scrollLeft`, et client/playlistTabsScroll.ts s'en charge — glissement au
      * doigt avec élan, molette à la souris. Le navigateur, lui, ne voit plus
      * qu'une boîte qui rogne, et la peint dans le calque principal comme le
      * reste de la carte.
@@ -700,7 +700,7 @@ html[data-style='neon-cyberpunk'] .history-item.is-preloaded {
      *
      * Les deux longueurs valent zéro au repos : le dégradé passe alors du
      * transparent à l'opaque sur une distance nulle, ce qui revient à n'avoir
-     * aucun masque. js/playlistTabsScroll.js pose les classes ci-dessous selon
+     * aucun masque. client/playlistTabsScroll.ts pose les classes ci-dessous selon
      * la position de défilement.
      */
   --fade-left: 0px;

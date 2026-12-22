@@ -64,6 +64,7 @@ const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.ts'));
 const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.ts'));
 const createAuthRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'auth.ts')).default;
 const createApiRouter = require(path.join(ROOT, 'src', 'web', 'routes', 'api.ts')).default;
+const { clientSource } = require('./support/clientModule');
 
 const TOKEN = auth.getToken();
 
@@ -329,7 +330,7 @@ server.listen(0, '127.0.0.1', async () => {
   console.log('\nCe que la fenêtre ne permet pas\n');
 
   const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
-  const SCRIPT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'loginGate.js'), 'utf8');
+  const SCRIPT = clientSource('loginGate');
   const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
   const box = MARKUP.slice(MARKUP.indexOf('id="login-gate"'), MARKUP.indexOf('id="maintenance-modal"'));

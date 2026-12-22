@@ -9,11 +9,8 @@
  * Les deux garanties à ne jamais reperdre sont donc : les classes d'état sont
  * retirées du clone, et les propriétés de placement sont posées en `!important`.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
-
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'dragPreview.js'), 'utf8');
+const { clientScript } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -90,7 +87,7 @@ function load() {
   };
   context.globalThis = context;
   vm.createContext(context);
-  vm.runInContext(SOURCE, context);
+  vm.runInContext(clientScript('dragPreview'), context);
   return { api: fakeWindow.MusicPlayer.dragPreview, handlers, fakeBody, fakeWindow };
 }
 

@@ -51,7 +51,7 @@ die das Token ohne Sitzung vorlegt, erhält Zugang zur Seite — die das
 Anmeldefenster trägt, muss ja ausgeliefert werden — und sonst nichts:
 `identify()` liefert `master: false` und setzt `pendingLogin`, was das Dashboard
 in ein Fenster übersetzt, das sich nicht schließen lässt
-([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
+([`loginGate.ts`](../../../src/web/client/loginGate.ts)).
 
 Eigentümer ist das erste Konto, das **unter Vorlage des Tokens** von Discord
 zurückkommt ([`owner.ts`](../../../src/web/owner.ts)). Das ist keine Abkürzung:

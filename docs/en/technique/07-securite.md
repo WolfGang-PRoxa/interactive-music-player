@@ -50,7 +50,7 @@ request presenting the token without a session gets access to the page — the o
 carrying the sign-in window has to be served — and nothing else: `identify()`
 returns `master: false` and raises `pendingLogin`, which the dashboard turns
 into a window that does not close
-([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
+([`loginGate.ts`](../../../src/web/client/loginGate.ts)).
 
 The owner is the first account back from Discord **while presenting the token**
 ([`owner.ts`](../../../src/web/owner.ts)). That is not a shortcut: the token is

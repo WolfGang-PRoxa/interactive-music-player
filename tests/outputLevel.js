@@ -33,12 +33,13 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'outputLevel.js'), 'utf8');
+const SOURCE = clientSource('outputLevel');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'player.css'), 'utf8');
-const APP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'app.js'), 'utf8');
+const APP = clientSource('app');
 const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
 
 let failed = 0;
@@ -140,7 +141,7 @@ function mount({ panel = true } = {}) {
   }
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('outputLevel'), sandbox);
 
   const api = sandbox.window.MusicPlayer;
 
@@ -379,7 +380,7 @@ console.log('\nCe que les infobulles ajoutent aux deux nombres\n');
 }
 
 {
-  const TIPS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'tooltipSystem.js'), 'utf8');
+  const TIPS = clientSource('tooltipSystem');
 
   check("le système d'infobulles sait se redessiner", /return \{ init, hide, refresh \};/.test(TIPS));
   check(
@@ -421,7 +422,7 @@ console.log('\nCe que les infobulles ajoutent aux deux nombres\n');
 }
 
 {
-  const TIPS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'tooltipSystem.js'), 'utf8');
+  const TIPS = clientSource('tooltipSystem');
 
   // Le nom affiché vient du fichier en cours, donc d'ailleurs : une balise
   // glissée dans un titre ne doit pas devenir du balisage.
@@ -597,7 +598,7 @@ console.log('\nCe qui tient les deux bouts\n');
   // instant que le titre affiché au-dessus d'elle.
   check(
     "l'afficheur est repeint avec le reste de l'état",
-    /refreshOutputLevel === 'function'[\s\S]{0,80}refreshOutputLevel\(state\)/.test(APP),
+    /refreshOutputLevel\(MusicPlayer\.state\);/.test(APP),
     "et reçoit l'état, dont le panneau ouvert a besoin",
   );
 

@@ -1,6 +1,6 @@
 /**
  * Vérifie le sous-menu du bouton GitHub — le balisage, la feuille de style et
- * le vrai js/githubMenu.js, exécuté dans un DOM simulé.
+ * le vrai client/githubMenu.ts, exécuté dans un DOM simulé.
  *
  * Un appui long sur le bouton GitHub déplie trois entrées : mettre le projet en
  * favori, le partager, signaler un problème. Quatre choses s'y jouent, et
@@ -26,12 +26,12 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource, loadedByPage } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const MODALS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
-const TOOLTIPS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'tooltipSystem.js'), 'utf8');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'githubMenu.js'), 'utf8');
+const TOOLTIPS = clientSource('tooltipSystem');
 
 let failed = 0;
 let passed = 0;
@@ -84,7 +84,7 @@ for (const id of ['gh-menu-star', 'gh-menu-issue']) {
   );
 }
 
-check('le module est chargé', /<script src="js\/githubMenu\.js"><\/script>/.test(MARKUP));
+check('le module est chargé', loadedByPage('githubMenu'));
 check(
   "l'appui long est annoncé sur le bouton",
   /id="btn-github"[^>]*data-tooltip-hint="tooltip_github_menu_hint"/.test(MARKUP),
@@ -298,7 +298,7 @@ function mount({ href = HREF, share = null } = {}) {
   if (share) sandbox.navigator = { share };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('githubMenu'), sandbox);
 
   return {
     button,

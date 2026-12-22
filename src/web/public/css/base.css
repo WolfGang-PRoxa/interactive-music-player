@@ -5,7 +5,7 @@
  *
  * Le tableau de bord n'a plus deux thèmes mais un curseur entre les deux :
  * 0 % la nuit, 100 % le jour, et tout ce qu'il y a entre. Un appui long sur le
- * bouton jour/nuit le fait apparaître — voir js/themeBlend.js.
+ * bouton jour/nuit le fait apparaître — voir client/themeBlend.ts.
  *
  * ## Deux valeurs par jeton, et un seul calcul
  *
@@ -389,7 +389,7 @@ html[data-theme='light'][data-style='retro-synthwave'] {
  * voit, cartes et en-tête, là où un document a besoin qu'on lui montre où l'on
  * en est. Et la bande de douze pixels du bord droit sert à autre chose : entre
  * 30 et 180 px de haut, elle ouvre le tiroir d'activité à l'approche du curseur
- * (js/drawer.js) — approcher de l'ascenseur pour le saisir ouvrait donc le
+ * (client/drawer.ts) — approcher de l'ascenseur pour le saisir ouvrait donc le
  * tiroir par-dessus.
  *
  * `html` et non `*` : le sélecteur universel ci-dessus habille les ascenseurs
@@ -430,7 +430,7 @@ body {
 }
 
 /*
- * Page figée derrière une fenêtre modale. Posé par js/scrollLock.js.
+ * Page figée derrière une fenêtre modale. Posé par client/scrollLock.ts.
  *
  * `position: fixed` et non un simple `overflow: hidden` : sur iOS, `body` en
  * `overflow: hidden` continue de défiler, et le geste traverse le voile pour

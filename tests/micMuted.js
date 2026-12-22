@@ -1,6 +1,6 @@
 /**
  * Vérifie le micro coupé dans la boîte d'activité vocale — le vrai
- * js/queue.js, exécuté dans un DOM simulé.
+ * client/queue.ts, exécuté dans un DOM simulé.
  *
  * ## Pourquoi ce symbole existe
  *
@@ -35,9 +35,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'queue.css'), 'utf8');
 const SERVER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'WebServer.ts'), 'utf8');
 const FR = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'locales', 'fr.json'), 'utf8'));
@@ -254,7 +254,7 @@ function mount() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('queue'), sandbox);
 
   return {
     container,

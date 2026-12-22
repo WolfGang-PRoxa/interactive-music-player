@@ -57,6 +57,7 @@ const near = (a, b, tolerance = 0.001) => Math.abs(a - b) <= tolerance;
 const database = require(path.join(ROOT, 'src/database/Database')).default;
 const loudness = require(path.join(ROOT, 'src/audio/loudness'));
 const { parseLoudnorm } = require(path.join(ROOT, 'src/audio/LoudnessAnalyzer'));
+const { clientSource } = require('./support/clientModule');
 
 console.log('\n=== Niveau sonore (LUFS) ===\n');
 
@@ -310,7 +311,7 @@ check(
 
 console.log('\nCe que le curseur et le serveur doivent avoir en commun\n');
 
-const menuSource = fs.readFileSync(path.join(ROOT, 'src/web/public/js/qualityMenu.js'), 'utf8');
+const menuSource = clientSource('qualityMenu');
 const markup = fs.readFileSync(path.join(ROOT, 'src/web/public/index.html'), 'utf8');
 
 const readConst = (name) => {
@@ -365,9 +366,9 @@ check(
 
 check(
   '  … et ne cohabite pas avec le menu contextuel',
-  /window\.MusicPlayer\.hideTrackQualityMenu\(\);/.test(
+  /\bhideTrackQualityMenu\(\);/.test(
     menuSource.slice(
-      menuSource.indexOf('openLoudnessPanel = function'),
+      menuSource.indexOf('function openLoudnessPanel('),
       menuSource.indexOf('loosePanel = buildLoudnessPanel'),
     ),
   ),
@@ -376,7 +377,7 @@ check(
 
 check(
   'rouvrir sur la même piste referme',
-  /if \(loosePanel && looseUrl === track\.url\) \{\s*window\.MusicPlayer\.closeLoudnessPanel\(\);/.test(menuSource),
+  /if \(loosePanel && looseUrl === track\.url\) \{\s*(?:MusicPlayer\.)?closeLoudnessPanel\(\);/.test(menuSource),
   "c'est ce qu'on attend d'un bouton qui a ouvert quelque chose",
 );
 

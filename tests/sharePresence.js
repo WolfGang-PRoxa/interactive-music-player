@@ -1,6 +1,6 @@
 /**
  * Vérifie les photos des invités connectés sur le bouton de partage — le vrai
- * js/sharedControl.js, dans jsdom, et les règles de modals.css qui le font
+ * client/sharedControl.ts, dans jsdom, et les règles de modals.css qui le font
  * s'étirer.
  *
  * Le bouton portait un badge chiffré. Il se prolonge désormais des photos des
@@ -22,6 +22,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'src', 'web', 'public');
@@ -59,7 +60,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     );
     check(
       'le badge chiffré a disparu',
-      !MARKUP.includes('share-badge') && !read('js', 'sharedControl.js').includes('share-badge'),
+      !MARKUP.includes('share-badge') && !clientSource('sharedControl').includes('share-badge'),
     );
 
     const CSS = read('css', 'modals.css').replace(/\/\*[\s\S]*?\*\//g, ' ');
@@ -123,7 +124,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const win = dom.window;
   const doc = win.document;
   win.MusicPlayer = { sendWS: () => {}, showToast: () => {}, state: { role: 'master', members: [] } };
-  win.eval(read('js', 'sharedControl.js'));
+  win.eval(clientScript('sharedControl'));
 
   const row = doc.getElementById('share-presence');
   const dot = doc.getElementById('share-knock-dot');

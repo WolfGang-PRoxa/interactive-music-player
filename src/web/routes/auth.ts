@@ -333,7 +333,7 @@ function createAuthRouter(webServer: WebServer): import('express').Router {
      * chaque fois qu'il revient : son cookie de session ne dure que trente
      * jours, et se perd d'un navigateur à l'autre. La porte demande donc
      * d'abord à Discord, en silence, s'il reconnaît le visiteur — voir
-     * `js/loginGate.js`. Le drapeau dit au rappel de rendre la main sans
+     * `client/loginGate.ts`. Le drapeau dit au rappel de rendre la main sans
      * page d'erreur si la réponse est non.
      */
     const silent = req.query.silent === '1';

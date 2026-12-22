@@ -1,5 +1,5 @@
 /*
-   Lecteur de documentation — voir js/docs.js pour la mécanique.
+   Lecteur de documentation — voir client/docs.ts pour la mécanique.
 
    Deux principes tiennent toute cette feuille :
 
@@ -372,7 +372,7 @@
   perspective: 2600px;
   /*
      * Le glissement horizontal revient au livre, qui s'en sert pour tourner les
-     * pages (voir `brancherGlissement()` dans js/docs.js). Le vertical et le
+     * pages (voir `brancherGlissement()` dans client/docs.ts). Le vertical et le
      * pincement restent au navigateur : le premier fait défiler le mode flux,
      * le second agrandit un schéma devenu trop petit. Sans cette déclaration,
      * le navigateur commencerait à interpréter le geste avant de nous le
@@ -696,7 +696,7 @@
 
    Sans overflow, le bloc se répartit sur deux pages comme n'importe quel
    paragraphe. Reste à garantir qu'aucune ligne ne dépasse en largeur : c'est le
-   travail d'`ajusterBlocsCode()` dans js/docs.js, qui règle la taille du texte
+   travail d'`ajusterBlocsCode()` dans client/docs.ts, qui règle la taille du texte
    sur la plus longue ligne de chaque bloc.
 */
 .docs-code-block {

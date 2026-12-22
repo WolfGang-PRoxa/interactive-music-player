@@ -3,11 +3,8 @@
  * simulé. Ce module décide de la mise en page et de l'activation du tactile :
  * une erreur de détection y est invisible tant qu'on ne change pas d'appareil.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
-
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'deviceMode.js'), 'utf8');
+const { clientScript } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -86,7 +83,7 @@ function load(env) {
   };
   context.globalThis = context;
   vm.createContext(context);
-  vm.runInContext(SOURCE, context);
+  vm.runInContext(clientScript('deviceMode'), context);
 
   return { api: fakeWindow.MusicPlayer.deviceMode, attrs, storage };
 }

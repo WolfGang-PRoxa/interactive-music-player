@@ -60,7 +60,7 @@ else if (u.includes('WARN') || u.includes('WARNING') || u.includes('ATTENTION'))
 
 Eine völlig gewöhnliche französische Meldung, die „attention" enthielt, wurde
 damit als Warnung eingestuft. Dieselbe Heuristik bestand **ein zweites Mal** auf
-der Client-Seite, in `logs.js`, wo sie die Stufe jedes `INFO`-Eintrags
+der Client-Seite, in `logs.ts`, wo sie die Stufe jedes `INFO`-Eintrags
 überschrieb.
 
 Die Stufe wird nun an der Aufrufstelle festgelegt, und beide Heuristiken wurden
@@ -186,7 +186,7 @@ protokolliert hat): Die Kopiertaste der Benachrichtigung wird zu „Details
 kopieren“ (Uhrzeit, Version, Nachricht, technischer Fehler ohne Geheimnisse; für
 einen Gast nur dessen erste Zeile, ohne Pfade), und die Benachrichtigung bietet
 „Protokoll öffnen“ im App-Fenster, anderswo „Problem melden“. Siehe
-[`js/problems.js`](../../../src/web/public/js/problems.js).
+[`client/problems.ts`](../../../src/web/client/problems.ts).
 
 „Problem melden“, in den Einstellungen und auf den Fehlerbildschirmen der App,
 öffnet die „New issue“-Seite des Repositorys, ausgefüllt mit Version, System
@@ -197,7 +197,7 @@ Unerwartete Fehler werden alle erfasst: die des Bots
 ([`index.ts`](../../../src/index.ts), der sie schreibt und dann anhält), die des
 Hauptprozesses der App und ihrer Fenster
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), die des Browsers
-(`clientErrors.js`).
+(`clientErrors.ts`).
 
 ---
 
@@ -207,7 +207,7 @@ Das Dashboard kann seine eigenen Meldungen über die WebSocket-Nachricht
 `clientLog` an den Server zurückschicken:
 
 ```js
-window.MusicPlayer.sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
+sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
 ```
 
 Sie werden mit dem mitgelieferten Präfix auf Stufe `info` protokolliert und dann

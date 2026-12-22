@@ -26,6 +26,7 @@ const { Readable } = require('stream');
 
 const ROOT = path.join(__dirname, '..');
 const chunked = require(path.join(ROOT, 'src', 'web', 'chunkedUpload.ts'));
+const { clientSource } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -160,7 +161,7 @@ const fails = async (promise) => {
 
   {
     check('un morceau reste sous le plafond de Cloudflare', chunked.MAX_CHUNK_BYTES < 100 * 1024 * 1024);
-    const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
+    const CLIENT = clientSource('queue');
     const size = /const CHUNK_BYTES = (\d+) \* 1024 \* 1024;/.exec(CLIENT);
     check(
       '  … et le navigateur découpe en dessous de ce que le serveur tolère',
@@ -169,7 +170,7 @@ const fails = async (promise) => {
     );
     check(
       '  … en reprenant au morceau que le serveur attend',
-      /status === 409 && data && Number\.isInteger\(data\.expected\)/.test(CLIENT),
+      /status === 409 && data\?\.expected !== undefined && Number\.isInteger\(data\.expected\)/.test(CLIENT),
     );
   }
 

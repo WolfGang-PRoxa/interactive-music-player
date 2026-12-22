@@ -138,7 +138,7 @@
   --grid-gap: 16px;
   /*
      * Le repli reprend la valeur de celui de `grid-auto-rows` juste au-dessus :
-     * tant que js/layoutPersistence.js n'a pas mesuré la largeur réelle, le
+     * tant que client/layoutPersistence.ts n'a pas mesuré la largeur réelle, le
      * tracé de la grille est faux, mais il reste carré plutôt que dégénéré. Le
      * cas ne dure que jusqu'au premier `updateGridCellSize()`, appelé dès
      * l'initialisation de la mise en page.
@@ -207,7 +207,7 @@
 }
 
 /*
- * Déplacement et redimensionnement des boîtes — js/layoutPersistence.js.
+ * Déplacement et redimensionnement des boîtes — client/layoutPersistence.ts.
  *
  * Pendant un geste, la grille apparaît à demi : c'est elle qui dit où la boîte
  * va se caler. Déjà affichée par le réglage, elle reste pleine.
@@ -225,7 +225,7 @@
 }
 
 /*
- * Le temps d'une mesure — measureNeeds() dans js/layoutPersistence.js. Écrasée,
+ * Le temps d'une mesure — measureNeeds() dans client/layoutPersistence.ts. Écrasée,
  * une boîte révèle par son `scrollHeight` la hauteur dont elle ne peut se passer.
  */
 .dashboard-grid.layout-measuring > .card {

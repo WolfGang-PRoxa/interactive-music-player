@@ -82,7 +82,8 @@ src/
     │   ├── wsHandler.ts      Enrutador de los mensajes WebSocket
     │   ├── handlerUtils.ts   Ayudantes compartidos por los handlers
     │   └── handlers/         Un módulo por dominio + tabla de enrutamiento
-    └── public/               Frontend servido tal cual (HTML, CSS, JS)
+    ├── client/                Panel, en TypeScript
+    └── public/               Página, estilos, idiomas e imágenes
 ```
 
 La carpeta `data/`, creada en ejecución, no está versionada:
@@ -354,7 +355,7 @@ colisiones) ya está conseguido.
 **Añadir un comando de Discord** — crear un archivo en `src/commands/` que
 exporte `{ data, execute }`, y luego relanzar `npm run deploy`. El cargador de
 [`index.ts`](../../../src/index.ts) contiene un caso particular escrito a mano
-para `queue.js`, que exporta cinco comandos.
+para `queue.ts`, que exporta cinco comandos.
 
 **Añadir un mensaje WebSocket** — véase
 [05 — Panel de control](05-tableau-de-bord.md#añadir-un-mensaje).

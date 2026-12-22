@@ -24,6 +24,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const artwork = require(path.join(ROOT, 'src', 'utils', 'artwork.ts'));
+const { clientSource } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -149,7 +150,7 @@ console.log("\nOù elle s'applique, et où elle se garde de le faire\n");
     );
   }
 
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'outputLevel.js'), 'utf8');
+  const CLIENT = clientSource('outputLevel');
   check(
     'le client emploie la même graphie',
     CLIENT.includes("'/img/itunes-fallback.png'"),

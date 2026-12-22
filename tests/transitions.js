@@ -48,6 +48,7 @@ process.chdir(SANDBOX);
 
 const transitions = require(path.join(ROOT, 'src', 'audio', 'transitions.ts'));
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
+const { clientScript, clientSource, loadedByPage } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -368,13 +369,12 @@ console.log("\nCe qui ne descend pas jusqu'au lecteur\n");
 console.log("\nCe que l'interface en montre, et interdit\n");
 
 {
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
-  const MENU = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
-  const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
-  const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
-  const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
+  const CLIENT = clientSource('transitions');
+  const MENU = clientSource('qualityMenu');
+  const PLAYLISTS_JS = clientSource('playlists');
+  const FILE = clientSource('queue');
 
-  check('le module client est chargé par la page', /<script src="js\/transitions\.js"><\/script>/.test(MARKUP));
+  check('le module client est chargé par la page', loadedByPage('transitions'));
 
   // Les deux côtés partagent le même préfixe d'adresse : deux graphies d'une
   // même convention finissent par diverger.
@@ -409,10 +409,7 @@ console.log("\nCe que l'interface en montre, et interdit\n");
     /if \(openedContext\) menuEl\.appendChild\(buildTransitionButton\(\)\);/.test(MENU),
     "l'historique et la fenêtre vidéo ne désignent aucune position",
   );
-  check(
-    '  … et le contexte est relu au clic droit',
-    /typeof resolveContext === 'function' \? resolveContext\(\) : null/.test(MENU),
-  );
+  check('  … et le contexte est relu au clic droit', /const context = resolveContext\?\.\(\) \?\? null;/.test(MENU));
   check('  … les playlists le fournissent', /\(\) => \(\{ container: playlist\.id, index \}\)/.test(PLAYLISTS_JS));
 
   check(
@@ -428,15 +425,15 @@ console.log("\nCe que l'interface en montre, et interdit\n");
   // Le module qui dessine la ligne ne fait que *définir* la règle : il ne
   // l'applique nulle part. L'appliquer au `dragstart` interdirait aussi le
   // déplacement légitime, à l'intérieur de la playlist qui porte la ligne.
-  const uses = (CLIENT.match(/transitionLeavingHome/g) || []).length;
+  const uses = (CLIENT.match(/transitionLeavingHome\(/g) || []).length;
   check(
     '  … refusé au dépôt, pas au glissement',
-    uses === 1 && /window\.MusicPlayer\.transitionLeavingHome = function/.test(CLIENT),
+    uses === 1 && /function transitionLeavingHome\(/.test(CLIENT),
     `${uses} occurrence(s) — la définition, et rien d'autre`,
   );
   check(
     '  … et les trois zones de la file le refusent',
-    (FILE.match(/transitionLeavingHome/g) || []).length === 3,
+    (FILE.match(/transitionLeavingHome\(/g) || []).length === 3,
     'la carte du lecteur, celle de la file, et la liste elle-même',
   );
 }
@@ -451,7 +448,7 @@ console.log("\nLa file, qui se lit autrement qu'une playlist\n");
     path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.ts'),
     'utf8',
   );
-  const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
+  const FILE = clientSource('queue');
 
   /*
    * Les deux sources ne se lisent pas pareil, et pour une bonne raison.
@@ -539,8 +536,8 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
 }
 
 {
-  const MENU = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
+  const MENU = clientSource('qualityMenu');
+  const CLIENT = clientSource('transitions');
   const HANDLER = fs.readFileSync(
     path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'playlistHandlers.ts'),
     'utf8',
@@ -581,7 +578,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   // La liste des destinations est écrite une fois pour les deux usages.
   check(
     'création et modification partagent la même liste',
-    /function buildTargetList\(cibles, courante, choisir\)/.test(MENU) &&
+    /function buildTargetList\(\s*cibles,\s*courante,\s*choisir,?\s*\)/.test(MENU) &&
       (MENU.match(/buildTargetList\(/g) || []).length === 3,
     'sa définition, et ses deux emplois',
   );
@@ -650,12 +647,11 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
    * prochain rechargement.
    */
   const vm = require('vm');
-  const SRC = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'transitions.js'), 'utf8');
 
   const vmContext = { window: {}, console, Number };
   vmContext.globalThis = vmContext;
   vm.createContext(vmContext);
-  vm.runInContext(SRC, vmContext);
+  vm.runInContext(clientScript('transitions'), vmContext);
   const MP = vmContext.window.MusicPlayer;
 
   MP.state = {
@@ -695,8 +691,8 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
     'le renommage envoie à chaque frappe : tout reconstruire serait pire',
   );
 
-  const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
-  const FILE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'queue.js'), 'utf8');
+  const PLAYLISTS_JS = clientSource('playlists');
+  const FILE = clientSource('queue');
 
   check(
     'les deux listes consultent la même signature',
@@ -713,7 +709,7 @@ console.log("\nCe qu'un clic droit sur un aiguillage permet\n");
   );
   check(
     '  … et les playlists passent par le même formateur',
-    /tracks: \(p\.tracks \|\| \[\]\)\.map\(formatTrackWithPreload\)/.test(SERVER),
+    /tracks: \(p\.tracks \|\| \[\]\)\.map\(\(t\) => formatTrackWithPreload\(t\)\)/.test(SERVER),
   );
 }
 
@@ -759,7 +755,7 @@ console.log('\nVers quoi le mix croise quand un aiguillage suit\n');
   vmContext.globalThis = vmContext;
   vm.createContext(vmContext);
   for (const f of ['transitions', 'state']) {
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', `${f}.js`), 'utf8'), vmContext);
+    vm.runInContext(clientScript(f), vmContext);
   }
   const MP = vmContext.window.MusicPlayer;
 

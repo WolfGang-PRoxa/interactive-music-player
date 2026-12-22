@@ -38,6 +38,8 @@ import * as guests from '../../guests';
 import * as oauth from '../../oauth';
 import log from '../../../utils/logger';
 import type { ClientData, DashboardSocket, HandlerContext, WebServer } from '../../../types/web';
+import type { ServerMessage } from '../../../types/dashboard';
+import { serverMessage } from '../../serverMessage';
 
 /**
  * Salon vocal auquel s'adresse le tableau de bord.
@@ -199,7 +201,7 @@ function handleRevokeControl(ctx: HandlerContext) {
   for (const client of webServer.wss.clients) {
     if (client.identity?.session?.userId === String(userId)) {
       try {
-        client.send(JSON.stringify({ type: 'controlRevoked', data: {} }));
+        client.send(serverMessage({ type: 'controlRevoked', data: {} }));
       } catch (e) {}
     }
   }
@@ -223,23 +225,23 @@ const REQUEST_COOLDOWN_MS = 3000;
 const lastRequestAt = new Map<string, number>();
 
 /** Envoie un message à chaque onglet d'un compte, sur ce serveur. */
-function tellUser(webServer: WebServer, guildId: string, userId: string, type: string, data: ClientData) {
+function tellUser(webServer: WebServer, guildId: string, userId: string, message: ServerMessage) {
   for (const client of webServer.wss?.clients || []) {
     if (client.readyState !== 1 || client.selectedGuildId !== guildId) continue;
     if (client.identity?.session?.userId !== String(userId)) continue;
     try {
-      client.send(JSON.stringify({ type, data }));
+      client.send(serverMessage(message));
     } catch (e) {}
   }
 }
 
 /** Envoie un message à chaque onglet de l'administrateur, sur ce serveur. */
-function tellMaster(webServer: WebServer, guildId: string, type: string, data: ClientData) {
+function tellMaster(webServer: WebServer, guildId: string, message: ServerMessage) {
   for (const client of webServer.wss?.clients || []) {
     if (client.readyState !== 1 || client.selectedGuildId !== guildId) continue;
     if (!client.identity?.master) continue;
     try {
-      client.send(JSON.stringify({ type, data }));
+      client.send(serverMessage(message));
     } catch (e) {}
   }
 }
@@ -271,7 +273,7 @@ function handleRequestRight(ctx: HandlerContext) {
 
   const answer = (ok: boolean, reason: string | null) => {
     try {
-      ws.send(JSON.stringify({ type: 'rightRequestResult', data: { action, ok, reason } }));
+      ws.send(serverMessage({ type: 'rightRequestResult', data: { action, ok, reason } }));
     } catch (e) {}
   };
 
@@ -298,11 +300,14 @@ function handleRequestRight(ctx: HandlerContext) {
 
   // L'état diffusé porte la demande ; ce message-ci ne sert qu'à sonner, pour
   // que l'administrateur qui n'a pas la fenêtre ouverte l'apprenne.
-  tellMaster(webServer, currentGuildId, 'rightRequested', {
-    userId,
-    displayName: session!.displayName || session!.username || userId,
-    avatar: session!.avatar || null,
-    action,
+  tellMaster(webServer, currentGuildId, {
+    type: 'rightRequested',
+    data: {
+      userId,
+      displayName: session!.displayName || session!.username || userId,
+      avatar: session!.avatar || null,
+      action,
+    },
   });
 
   answer(true, null);
@@ -332,7 +337,7 @@ function handleAnswerRightRequest(ctx: HandlerContext) {
   database.removeRightRequests(currentGuildId, userId, action);
   log.info(`[Share] Request of ${userId} for « ${action} »: ${grant ? 'granted' : 'refused'}.`);
 
-  tellUser(webServer, currentGuildId, userId, 'rightRequestAnswered', { action, granted: grant });
+  tellUser(webServer, currentGuildId, userId, { type: 'rightRequestAnswered', data: { action, granted: grant } });
   reply(ws, true, null, { userId, action, granted: grant });
   webServer.broadcastState(currentGuildId);
 }
@@ -361,7 +366,7 @@ function handleMuteRightRequests(ctx: HandlerContext) {
 function reply(ws: DashboardSocket, ok: boolean, reason: string | null, extra: ClientData = {}) {
   try {
     ws.send(
-      JSON.stringify({
+      serverMessage({
         type: 'shareResult',
         data: { ok, reason: reason, ...extra },
       }),

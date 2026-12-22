@@ -1,5 +1,5 @@
 /**
- * Vérifie les raccourcis communs — le vrai js/shortcuts.js, dans un DOM simulé.
+ * Vérifie les raccourcis communs — le vrai client/shortcuts.ts, dans un DOM simulé.
  *
  *  - `Ctrl` + `,` ouvre et ferme les paramètres, et les retrouve sous un lecteur ;
  *  - `F1` ouvre et ferme la documentation ;
@@ -11,10 +11,11 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const PUBLIC = path.join(__dirname, '..', 'src', 'web', 'public');
 const read = (...parts) => fs.readFileSync(path.join(PUBLIC, ...parts), 'utf8');
-const SOURCE = read('js', 'shortcuts.js');
+const SOURCE = clientScript('shortcuts');
 const MARKUP = read('index.html');
 
 let failed = 0;
@@ -138,7 +139,7 @@ for (const lang of ['fr', 'en', 'es', 'de']) {
 // Ctrl+F et Ctrl+0 ne doivent pas passer pour les touches F et 0 de la vidéo.
 check(
   'les touches de la vidéo ignorent Ctrl',
-  /if \(e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey\) return;/.test(read('js', 'video.js')),
+  /if \(e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey\) return;/.test(clientSource('video')),
 );
 
 console.log(`\n=== ${passed} passed, ${failed} failed ===\n`);

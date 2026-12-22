@@ -73,6 +73,7 @@ console.log("Le titre suivant se tire à l'enchaînement\n");
 
 const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.ts')).default;
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
+const { clientScript, clientSource } = require('./support/clientModule');
 
 // Le réglage de la guilde, tenu en mémoire : la vraie base écrirait dans le bac
 // à sable, ce qui ne dit rien de plus et coûte un fichier par cas.
@@ -316,8 +317,8 @@ check(
 
 console.log('\nLe fondu enchaîné ne devine plus\n');
 
-const STATE = read('src', 'web', 'public', 'js', 'state.js');
-const nextTrackOf = STATE.slice(STATE.indexOf('window.MusicPlayer.nextTrackOf ='));
+const STATE = clientSource('state');
+const nextTrackOf = STATE.slice(STATE.indexOf('function nextTrackOf('));
 check(
   '`nextTrackOf` ne promet rien en mode aléatoire',
   /if \(snapshot\.shuffle\) return null;/.test(nextTrackOf.slice(0, 900)),
@@ -340,8 +341,7 @@ check(
 
 check(
   "l'infobulle est redevenue une infobulle",
-  !MARKUP.includes('data-tooltip-action') &&
-    !read('src', 'web', 'public', 'js', 'tooltipSystem.js').includes('actionOf'),
+  !MARKUP.includes('data-tooltip-action') && !clientSource('tooltipSystem').includes('actionOf'),
   "c'est le menu qui porte le geste, elle n'a plus à le faire",
 );
 
@@ -384,7 +384,7 @@ async function browserSide() {
   }
 
   const fr = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'locales', 'fr.json'), 'utf8'));
-  const SHUFFLE = read('src', 'web', 'public', 'js', 'shuffleHint.js');
+  const SHUFFLE = clientScript('shuffleHint');
 
   const group = (extra = '') =>
     `<div class="play-mode-switch ${extra}">` +
@@ -427,11 +427,11 @@ async function browserSide() {
     }
 
     /*
-     * L'aperçu optimiste du tableau de bord, tel qu'app.js le déclenche :
+     * L'aperçu optimiste du tableau de bord, tel qu'app.ts le déclenche :
      * il peint le bouton puis prévient le module, et c'est ce couple que le
-     * menu suit. La règle elle-même est celle de js/player.js, chargée ici.
+     * menu suit. La règle elle-même est celle de client/player.ts, chargée ici.
      */
-    win.eval(read('src', 'web', 'public', 'js', 'player.js').split("// Controller de mode d'animation")[0]);
+    win.eval(clientScript('player'));
     for (const btn of win.document.querySelectorAll('.mode-switch-btn')) {
       btn.addEventListener('click', () => {
         win.MusicPlayer.previewPlayMode(btn.getAttribute('data-mode'));
@@ -651,9 +651,9 @@ async function browserSide() {
   console.log('\nCe que le réglage écrit\n');
 
   {
-    const SETTINGS = read('src', 'web', 'public', 'js', 'settingsModal.js');
+    const SETTINGS = clientSource('settingsModal');
     const setPreloadAll = SETTINGS.slice(
-      SETTINGS.indexOf('window.MusicPlayer.setPreloadAll = function'),
+      SETTINGS.indexOf('MusicPlayer.setPreloadAll = function'),
       SETTINGS.indexOf('/** Du réglage enregistré vers la position du curseur. */'),
     );
 
@@ -674,7 +674,7 @@ async function browserSide() {
     );
     check(
       "l'invité le garde pour lui",
-      /window\.MusicPlayer\.isGuest\(\)/.test(setPreloadAll),
+      /MusicPlayer\.isGuest\(\)/.test(setPreloadAll),
       'le préchargement est un réglage du serveur, refusé côté serveur',
     );
   }

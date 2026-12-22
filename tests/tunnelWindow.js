@@ -24,9 +24,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'shareTunnel.js'), 'utf8');
 const HANDLERS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.ts'), 'utf8');
 
 let failed = 0;
@@ -123,7 +123,7 @@ function mount() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('shareTunnel'), sandbox);
 
   /** Tous les nœuds, à plat, pour interroger le rendu. */
   const flat = (n = zone, out = []) => {
@@ -424,7 +424,7 @@ console.log('\nCe que le serveur vérifie\n');
 console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
 
 {
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'shareTunnel.js'), 'utf8');
+  const CLIENT = clientSource('shareTunnel');
   const HANDLER = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'tunnelHandlers.ts'), 'utf8');
   const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
@@ -509,7 +509,7 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
    * bouton y serait muet. `copyToClipboard` porte ce repli pour toute
    * l'interface — le réécrire ici en aurait fait deux versions.
    */
-  const STATE_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'state.js'), 'utf8');
+  const STATE_JS = clientSource('state');
   check(
     'la copie a un repli hors origine sûre',
     /window\.isSecureContext/.test(STATE_JS) && /execCommand\('copy'\)/.test(STATE_JS),
@@ -593,7 +593,7 @@ console.log('\nCe que le bouton de déclaration copie, et où il mène\n');
 console.log("\nCe que l'adresse elle-même permet\n");
 
 {
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'shareTunnel.js'), 'utf8');
+  const CLIENT = clientSource('shareTunnel');
   const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
   /*
@@ -617,7 +617,7 @@ console.log("\nCe que l'adresse elle-même permet\n");
    */
   check(
     '  … et elle passe par la copie commune du tableau de bord',
-    /window\.MusicPlayer\.copyToClipboard\(/.test(CLIENT) && !/execCommand\('copy'\)/.test(CLIENT),
+    /MusicPlayer\.copyToClipboard\(/.test(CLIENT) && !/execCommand\('copy'\)/.test(CLIENT),
     'une seconde version aurait un jour perdu son repli',
   );
 
@@ -662,7 +662,7 @@ console.log("\nCe que l'adresse elle-même permet\n");
 console.log('\nCe que « le salon vocal » désigne\n');
 
 {
-  const SHARED = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
+  const SHARED = clientSource('sharedControl');
   const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 
   /*
@@ -775,7 +775,7 @@ console.log('\nCe que les boutons de la fenêtre ont en commun\n');
 console.log("\nCe que le bouton d'envoi répond\n");
 
 {
-  const SHARED = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
+  const SHARED = clientSource('sharedControl');
   const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
   const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 

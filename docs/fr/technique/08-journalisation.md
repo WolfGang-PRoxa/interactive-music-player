@@ -60,7 +60,7 @@ else if (u.includes('WARN') || u.includes('WARNING') || u.includes('ATTENTION'))
 
 Un message français parfaitement normal contenant « attention » était donc
 classé comme avertissement. La même heuristique existait **en double** côté
-client, dans `logs.js`, où elle réécrivait le niveau de toute entrée `INFO`.
+client, dans `logs.ts`, où elle réécrivait le niveau de toute entrée `INFO`.
 
 Le niveau est désormais fixé au point d'appel, et les deux heuristiques ont été
 retirées.
@@ -186,7 +186,7 @@ le bouton de copie de la notification devient « Copier les détails » (heure,
 version, message, erreur technique sans secrets ; sa première ligne seulement,
 sans chemins, pour un invité), et la notification propose « Ouvrir le journal »
 dans la fenêtre de l'application, « Signaler un problème » ailleurs. Voir
-[`js/problems.js`](../../../src/web/public/js/problems.js).
+[`client/problems.ts`](../../../src/web/client/problems.ts).
 
 « Signaler un problème », dans les réglages et sur les écrans de panne de
 l'application, ouvre la page « New issue » du dépôt remplie avec la version, le
@@ -197,7 +197,7 @@ Les erreurs non prévues sont toutes capturées : celles du bot
 ([`index.ts`](../../../src/index.ts), qui les écrit puis s'arrête), celles du
 processus principal de l'application et de ses fenêtres
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), celles du navigateur
-(`clientErrors.js`).
+(`clientErrors.ts`).
 
 ---
 
@@ -207,7 +207,7 @@ Le tableau de bord peut renvoyer ses propres messages au serveur par le message
 WebSocket `clientLog` :
 
 ```js
-window.MusicPlayer.sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
+sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
 ```
 
 Ils sont journalisés en `info` avec le préfixe fourni, puis rediffusés comme

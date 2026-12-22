@@ -8,6 +8,7 @@ versions/
 package-lock.json
 desktop/.staging/
 desktop/.bot/
+src/web/public/build/
 
 # Left as they are on purpose
 # - the documentation in docs/<language>/ is maintained as is

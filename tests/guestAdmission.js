@@ -50,6 +50,7 @@ fs.mkdirSync(path.join(SANDBOX, 'data'));
 const CWD = process.cwd();
 process.chdir(SANDBOX);
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
+const { clientSource } = require('./support/clientModule');
 
 console.log('\n=== Qui frappe, qui entre ===\n');
 
@@ -108,12 +109,12 @@ console.log('\nQui figure dans la fenêtre de partage\n');
  * l'état. La découper est le seul moyen de l'éprouver sur le fichier réel.
  */
 function listenersOf(state, sharing) {
-  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
+  const SOURCE = clientSource('sharedControl');
   const start = SOURCE.indexOf('function listeners() {');
   const end = SOURCE.indexOf('function initial(', start);
   if (start < 0 || end < 0) throw new Error('listeners() introuvable');
 
-  const sandbox = { window: { MusicPlayer: { state } }, sharing, console };
+  const sandbox = { MusicPlayer: { state }, sharing, console };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(`${SOURCE.slice(start, end)}\nglobalThis.__out = listeners();`, sandbox);
@@ -190,7 +191,7 @@ console.log('\nCe qui tient les deux bouts\n');
 
 {
   const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.ts'), 'utf8');
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
+  const CLIENT = clientSource('sharedControl');
   const PERMS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'permissions.ts'), 'utf8');
 
   check(

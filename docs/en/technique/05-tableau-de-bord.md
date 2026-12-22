@@ -330,41 +330,52 @@ A 30-second *heartbeat* (`ping`/`pong`) closes dead connections.
 
 ## Frontend
 
-Around 28,000 lines of JavaScript, served without transformation. No ES modules,
-no bundler: 53 `<script>` tags loaded sequentially in
-[`index.html`](../../../src/web/public/index.html) — 51 modules from `js/`, the
-translations and `app.js` — communicating through the global `window.MusicPlayer`
-namespace.
+Around 34,000 lines of strict TypeScript, as ES modules, in
+[`src/web/client/`](../../../src/web/client/). esbuild bundles them into two
+files that [`index.html`](../../../src/web/public/index.html) loads from
+`public/build/`: `head.js` in the header, before the first render, and `app.js`
+at the bottom of the page.
+
+Launched from the code, the bot builds them the first time the page is opened,
+then on every change ([`clientBuild.ts`](../../../src/web/clientBuild.ts)):
+reloading is enough. The desktop app ships them already built. The messages
+exchanged with the bot have the same types on both sides
+([`src/types/dashboard.ts`](../../../src/types/dashboard.ts)): a field renamed on
+one side only no longer passes the type check.
 
 | File | Role |
 |---|---|
-| `state.js` | Shared state, preferences, internationalisation |
-| `websocket.js` | Connection, automatic reconnection, sending |
-| `app.js` | Conductor: player, settings, personal playback |
-| `player.js`, `mediaSession.js`, `loudnessGain.js` | Progress bar, durations, system controls, level gain |
-| `queue.js`, `searchHistory.js`, `downloadTarget.js` | Queue, history, the add field and its destination |
-| `playlists.js`, `playlistTabsScroll.js`, `transitions.js` | Playlist tabs and switches |
-| `video.js`, `qualityMenu.js` | Video playback, visualiser, quality and format menus |
-| `logs.js`, `clientErrors.js` | Log terminal, reporting of browser errors |
-| `drawer.js`, `drawerWidgets.js`, `memoryBreakdown.js` | Statistics side panel |
-| `docs.js` | Reader for this documentation, column pagination |
-| `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Discord sign-in, account, control sharing, tunnel |
-| `versions.js`, `githubMenu.js` | Running version and GitHub gestures |
-| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js`, `shortcuts.js` | Interface controls |
-| `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Adaptation to touch and small screens |
-| `layoutPersistence.js` | Box layout: moving, swapping, resizing, saving |
-| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `theme.js`, `themeBlend.js` | Styling, chosen theme |
+| `state.ts` | Shared state, preferences, internationalisation |
+| `websocket.ts` | Connection, automatic reconnection, sending |
+| `boot.ts`, `store.ts`, `controls.ts`, `dom.ts` | Start-up, shared values, access to the elements of the page |
+| `app.ts` | Conductor: player, settings, personal playback |
+| `player.ts`, `mediaSession.ts`, `loudnessGain.ts` | Progress bar, durations, system controls, level gain |
+| `queue.ts`, `searchHistory.ts`, `downloadTarget.ts` | Queue, history, the add field and its destination |
+| `playlists.ts`, `playlistTabsScroll.ts`, `transitions.ts` | Playlist tabs and switches |
+| `video.ts`, `qualityMenu.ts` | Video playback, visualiser, quality and format menus |
+| `logs.ts`, `clientErrors.ts` | Log terminal, reporting of browser errors |
+| `drawer.ts`, `drawerWidgets.ts`, `memoryBreakdown.ts` | Statistics side panel |
+| `docs.ts` | Reader for this documentation, column pagination |
+| `loginGate.ts`, `account.ts`, `sharedControl.ts`, `shareTunnel.ts` | Discord sign-in, account, control sharing, tunnel |
+| `versions.ts`, `githubMenu.ts` | Running version and GitHub gestures |
+| `settingsModal.ts`, `speedPad.ts`, `customSelect.ts`, `outputLevel.ts`, `shortcuts.ts` | Interface controls |
+| `deviceMode.ts`, `touchDrawers.ts`, `touchDragDrop.ts`, `dragPreview.ts`, `scrollLock.ts`, `scrollFade.ts` | Adaptation to touch and small screens |
+| `layoutPersistence.ts` | Box layout: moving, swapping, resizing, saving |
+| `tooltipSystem.ts`, `faviconAnimator.ts`, `headerButtonAnimations.ts`, `particlePath.ts`, `theme.ts`, `themeBlend.ts` | Styling, chosen theme |
 
 The thirteen style sheets are assembled by `@import` in
 [`style.css`](../../../src/web/public/style.css), the only sheet referenced by
 `index.html`.
 
-The loading order is an implicit dependency: `state.js` must come before all the
-others, `app.js` must come last.
+Importing a module only defines what it provides. Whatever acts on the page waits
+for its `start()`, which [`boot.ts`](../../../src/web/client/boot.ts) calls in an
+order written out in full; `app.ts` comes last. Values that several modules
+change live in `store.ts`, and `byId()` names an element written in `index.html`:
+[`tests/clientDom.js`](../../../tests/clientDom.js) checks that each one exists.
 
 ### Box layout
 
-[`layoutPersistence.js`](../../../src/web/public/js/layoutPersistence.js) places
+[`layoutPersistence.ts`](../../../src/web/client/layoutPersistence.ts) places
 the boxes on a 48-column grid of square cells. The box being dragged follows the
 pointer pixel for pixel, and a dashed slot, snapped to the grid, shows where it
 will land. Everything else follows five rules:
@@ -386,7 +397,7 @@ dashboard in one quick gesture does not jostle it. The previous system
 recomputed everything on every movement from the layout it had just jostled,
 then packed every box towards the top — including the one just dropped.
 
-The placement engine, `MusicPlayer.layoutEngine`, is pure: no DOM, no storage.
+The placement engine, `layoutEngine`, is pure: no DOM, no storage.
 [`tests/cardLayout.js`](../../../tests/cardLayout.js) checks it outside the
 browser, randomly drawn layouts included. Two pitfalls lie in the style sheets,
 and neither shows in a diff:
@@ -408,15 +419,14 @@ from 390 to 2560 px wide.
 
 ### Unfinished split
 
-[`app.js`](../../../src/web/public/app.js) is 3,819 lines long and concentrates
-responsibilities that the `js/` folder has already begun to extract. It is the
-frontend counterpart of the split carried out on the server side, which remains
-to be finished.
+[`app.ts`](../../../src/web/client/app.ts) is still 3,900 lines long and concentrates
+responsibilities that the other modules have begun to take over: personal
+playback and the crossfade, above all.
 
 ### Duplication to watch
 
-`window.MusicPlayer.formatMs` in
-[`player.js`](../../../src/web/public/js/player.js) must stay aligned with
+`formatMs` in
+[`player.ts`](../../../src/web/client/player.ts) must stay aligned with
 `formatMs` from [`src/utils/duration.ts`](../../../src/utils/duration.ts): it is
 the client that renders the timeline, from milliseconds and not from the string
 sent by the server.

@@ -6,7 +6,7 @@ version 0.0.1, changes were logged by the day they were delivered: those
 entries keep their date and their title.
 
 <!--
-    Format — read by src/web/changelog.ts, displayed by js/changelog.js.
+    Format — read by src/web/changelog.ts, displayed by src/web/client/changelog.ts.
 
     ## [Unreleased]
     ## [X.Y.Z] - YYYY-MM-DD
@@ -21,6 +21,13 @@ entries keep their date and their title.
     Sécurité). The dashboard's other languages fall back to English: see
     REFERENCE_LANG in src/web/changelog.ts.
 -->
+
+## [Unreleased]
+
+### Changed
+
+- The dashboard is now written in TypeScript, like the bot, and checked as such before each release. Nothing changes on screen or in the controls.
+- The dashboard loads in 31 files instead of 82.
 
 ## [0.6.0] - 2026-12-22
 

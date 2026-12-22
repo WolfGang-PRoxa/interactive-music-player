@@ -21,14 +21,8 @@
  *  - **il ne s'arrête pas net** au départ du curseur, et il finit tout de même
  *    par s'éteindre plutôt que de tourner indéfiniment.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
-
-const SOURCE = fs.readFileSync(
-  path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'headerButtonAnimations.js'),
-  'utf8',
-);
+const { clientScript } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -190,7 +184,7 @@ function mountSteam() {
   sandbox.globalThis = sandbox;
 
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('headerButtonAnimations'), sandbox);
 
   let clock = 0;
   /** Joue n images de 16 ms et rend les disques peints à chacune. */
@@ -362,7 +356,7 @@ console.log('\nLe mouvement réduit\n');
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('headerButtonAnimations'), sandbox);
 
   check("aucun canevas n'est créé", created === 0, `${created} créé(s)`);
   check(

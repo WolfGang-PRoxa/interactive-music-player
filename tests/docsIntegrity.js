@@ -8,7 +8,7 @@
  *  - **Les ancres.** Un lien vers `05-tableau-de-bord.md#robustesse` désigne un
  *    titre. Traduire le titre sans traduire l'ancre, ou l'inverse, donne un lien
  *    qui ne mène nulle part — dans cette langue-là seulement. Le calcul de
- *    l'ancre reprend ici celui de js/docs.js, qui suit la convention de GitHub.
+ *    l'ancre reprend ici celui de client/docs.ts, qui suit la convention de GitHub.
  *
  *  - **La charpente.** Une traduction doit avoir autant de titres, de blocs de
  *    code et de lignes de tableau que son original. Un écart signale une section
@@ -41,7 +41,7 @@ const check = (label, ok, detail = '') => {
 /**
  * Identifiant d'ancre d'un titre.
  *
- * Doit rester identique à `anchor()` de js/docs.js : c'est ce calcul-là que le
+ * Doit rester identique à `anchor()` de client/docs.ts : c'est ce calcul-là que le
  * lecteur applique, et un écart entre les deux ferait passer ce test sur des
  * liens que la fenêtre de lecture ne résoudrait pas.
  */

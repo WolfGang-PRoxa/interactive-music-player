@@ -14,6 +14,8 @@ import { applyLoudness } from '../../../audio/playbackSettings';
 import log from '../../../utils/logger';
 import type { HandlerContext } from '../../../types/web';
 import type { TrackLike } from '../../../types/data';
+import type { TrackFormats } from '../../../types/dashboard';
+import { serverMessage } from '../../serverMessage';
 
 /** Débits MP3 proposés dans l'interface, en kbps. */
 const VALID_AUDIO_BITRATES = ['320', '256', '192', '128', '96'];
@@ -197,9 +199,9 @@ async function handleRequestTrackFormats(ctx: HandlerContext) {
   const url = data && typeof data.url === 'string' ? data.url.trim() : '';
   if (!url) return;
 
-  const send = (payload: Record<string, unknown>) => {
+  const send = (payload: Omit<TrackFormats, 'url'>) => {
     try {
-      ws.send(JSON.stringify({ type: 'trackFormats', data: { url, ...payload } }));
+      ws.send(serverMessage({ type: 'trackFormats', data: { url, ...payload } }));
     } catch (e) {
       // Socket fermée : le menu qui attendait n'existe plus non plus.
     }

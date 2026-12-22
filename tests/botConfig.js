@@ -45,6 +45,7 @@ const botConfig = require(path.join(ROOT, 'src', 'web', 'botConfig'));
 const permissions = require(path.join(ROOT, 'src', 'web', 'permissions'));
 const auth = require(path.join(ROOT, 'src', 'web', 'auth'));
 const handlers = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers')).default;
+const { clientScript } = require('./support/clientModule');
 
 const ENV = path.join(tempDir, '.env');
 const TOKEN = 'MTAxMjM0NTY3ODkwMTIzNDU2.GabcDe.abcdefghijklmnopqrstuvwxyz0123';
@@ -287,9 +288,9 @@ try {
     });
     const win = dom.window;
     const sent = [];
-    win.eval(pub('js', 'customSelect.js'));
+    win.eval(clientScript('customSelect'));
     win.MusicPlayer.sendWS = (m) => sent.push(m);
-    win.eval(pub('js', 'botConfig.js'));
+    win.eval(clientScript('botConfig'));
 
     const state = {
       fromThisMachine: false,

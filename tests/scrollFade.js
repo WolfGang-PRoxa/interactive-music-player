@@ -29,11 +29,10 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, loadedByPage } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'scrollFade.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'queue.css'), 'utf8');
-const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 
 let failed = 0;
 let passed = 0;
@@ -104,7 +103,7 @@ function mount(lists) {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('scrollFade'), sandbox);
 
   const fire = (on, type) => {
     const found = events.find((e) => e.on === on && e.type === type);
@@ -317,7 +316,7 @@ console.log("\nCe que le masque efface, et ce qu'il épargne\n");
   );
 }
 
-check('le module est chargé par la page', MARKUP.includes('<script src="js/scrollFade.js"></script>'));
+check('le module est chargé par la page', loadedByPage('scrollFade'));
 
 console.log(`\n=== ${passed} passed, ${failed} failed ===\n`);
 process.exit(failed > 0 ? 1 : 0);

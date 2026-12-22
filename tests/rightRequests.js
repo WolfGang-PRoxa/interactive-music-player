@@ -54,6 +54,7 @@ log.warn = () => {};
 const database = require(path.join(ROOT, 'src', 'database', 'Database')).default;
 const permissions = require(path.join(ROOT, 'src', 'web', 'permissions'));
 const share = require(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers'));
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const GUILD = 'G1';
 
@@ -295,10 +296,10 @@ async function browserSide() {
     const win = dom.window;
     const sent = [];
     const toasts = [];
-    win.eval(read('js', 'customSelect.js'));
+    win.eval(clientScript('customSelect'));
     win.MusicPlayer.sendWS = (payload) => sent.push(payload);
     win.MusicPlayer.showToast = (message, action) => toasts.push({ message, action });
-    win.eval(read('js', 'sharedControl.js'));
+    win.eval(clientScript('sharedControl'));
     if (win.document.readyState !== 'complete') {
       await new Promise((resolve) => win.addEventListener('load', resolve));
     }
@@ -460,8 +461,8 @@ async function browserSide() {
 
     // Les envois d'habitude — pas de geste derrière — ne partent pas de chez
     // un invité : ils revenaient en refus, donc en notifications.
-    const SETTINGS = read('js', 'settingsModal.js');
-    const APP = read('app.js');
+    const SETTINGS = clientSource('settingsModal');
+    const APP = clientSource('app');
     /*
      * Comptés l'un par l'autre, et non contre un nombre écrit ici : un envoi
      * de réglages ajouté sans sa garde doit faire échouer ce test, et un
@@ -470,7 +471,7 @@ async function browserSide() {
     const sends = (SETTINGS.match(/type: 'updateSettings'/g) || []).length;
     const guards = (
       SETTINGS.match(
-        /&&\s*!\(typeof window\.MusicPlayer\.isGuest === 'function' && window\.MusicPlayer\.isGuest\(\)\)\s*\)/g,
+        /if \((?:[^\n]*&& )?!MusicPlayer\.isGuest\(\)\) \{\s*MusicPlayer\.sendWS\(\{\s*type: 'updateSettings'/g,
       ) || []
     ).length;
     check(
@@ -484,30 +485,30 @@ async function browserSide() {
   {
     // Les constructeurs déclarent ce qu'ils bâtissent.
     const declared = {
-      'js/queue.js': [
+      queue: [
         "playNowBtn.dataset.perm = 'queue.playNow'",
         "deleteBtn.dataset.perm = 'queue.remove'",
         "deleteBtn.dataset.perm = 'queue.history'",
         "switchLabel.dataset.perm = 'volume.ducking'",
       ],
-      'js/playlists.js': [
+      playlists: [
         "nameInput.dataset.perm = 'playlists.rename'",
         "deleteBtn.dataset.perm = 'playlists.delete'",
         "playBtn.dataset.perm = 'playback.source'",
         "removeBtn.dataset.perm = 'playlists.removeTrack'",
       ],
-      'js/transitions.js': ["remove.dataset.perm = dansLaFile ? 'queue.remove' : 'playlists.removeTrack'"],
-      'js/qualityMenu.js': [
+      transitions: ["remove.dataset.perm = dansLaFile ? 'queue.remove' : 'playlists.removeTrack'"],
+      qualityMenu: [
         "btn.dataset.perm = 'volume.quality'",
         "btn.dataset.perm = 'playlists.transitions'",
         "btn.dataset.perm = 'volume.trackGain'",
         "menuEl.dataset.perm = 'playlists.transitions'",
       ],
-      'js/settingsModal.js': ["trashBtn.dataset.perm = 'master'"],
+      settingsModal: ["trashBtn.dataset.perm = 'master'"],
     };
     const missing = [];
     for (const [file, needles] of Object.entries(declared)) {
-      const source = read(...file.split('/'));
+      const source = clientSource(file);
       for (const needle of needles) if (!source.includes(needle)) missing.push(`${file} : ${needle}`);
     }
     check('les lignes, onglets, menus et réglages déclarent leur droit', missing.length === 0, missing.join(' | '));

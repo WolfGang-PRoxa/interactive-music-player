@@ -44,7 +44,7 @@
  * restait sa petite boîte de 440 px, coins arrondis compris.
  *
  * Les trois pseudo-classes n'apportaient rien que les classes n'aient déjà :
- * js/video.js les pose à l'entrée et écoute `fullscreenchange` dans ses trois
+ * client/video.ts les pose à l'entrée et écoute `fullscreenchange` dans ses trois
  * orthographes, si bien qu'un plein écran déclenché par le navigateur lui-même
  * les met à jour aussi. Le reste du fichier sépare d'ailleurs chaque variante
  * dans son propre bloc, précisément pour qu'aucune n'emporte les autres.
@@ -505,7 +505,7 @@ body.video-fullscreen-active #video-floating-window .video-custom-controls {
      * où ses onze commandes se replient sur trois rangées. Il ne restait que
      * 91 px au-dessus d'elle, et un cluster centré à mi-hauteur du corps —
      * 115 px — se retrouvait dessous, invisible et hors d'atteinte. Sa hauteur
-     * n'est pas devinable en CSS puisqu'elle dépend du repli ; js/video.js la
+     * n'est pas devinable en CSS puisqu'elle dépend du repli ; client/video.ts la
      * mesure et la dépose ici, comme il le fait déjà pour le ruban de la doc.
      */
   top: calc((100% - var(--video-controls-height, 0px)) / 2);
@@ -557,7 +557,7 @@ body.video-fullscreen-active #video-floating-window .video-custom-controls {
  * Et retirées quand la barre ne laisse plus la place : au plus petit format
  * autorisé, 300 × 200, elle occupe 139 px des 142 du corps. Trois pixels ne
  * reçoivent pas un cluster ; il vaut mieux ne rien montrer qu'un rang de
- * boutons écrasé contre le bord. La classe est posée par js/video.js, seul à
+ * boutons écrasé contre le bord. La classe est posée par client/video.ts, seul à
  * connaître la hauteur réelle de la barre.
  */
 #video-floating-window.center-controls-cramped .video-center-controls {

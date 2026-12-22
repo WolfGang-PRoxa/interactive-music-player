@@ -417,7 +417,7 @@ Die Anwendung unterscheidet sich je nach Audioweg:
   Eine Änderung wird über zehn Frames (200 ms) verteilt, sonst wäre jede Raste
   des Reglers als Knacken zu hören.
 - **Browser** —
-  [`loudnessGain.js`](../../../src/web/public/js/loudnessGain.js) umhüllt die
+  [`loudnessGain.ts`](../../../src/web/client/loudnessGain.ts) umhüllt die
   Eigenschaft `volume` beider `<audio>`-Elemente. Der Rest des Dashboards
   schreibt weiterhin die *gewollte* Lautstärke — Blendenrampen, Ducking,
   Herunterfahren — und die Hülle legt das Produkt ab. Ein `<audio>`

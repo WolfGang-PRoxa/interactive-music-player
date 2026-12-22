@@ -65,6 +65,7 @@ const CWD = process.cwd();
 process.chdir(SANDBOX);
 
 const guests = require(path.join(ROOT, 'src', 'web', 'guests.ts'));
+const { clientScript, clientSource } = require('./support/clientModule');
 
 {
   const marie = { id: '111', username: 'marie', global_name: 'Marie', avatar: 'abc' };
@@ -125,7 +126,7 @@ fs.rmSync(SANDBOX, { recursive: true, force: true });
 /* ════════════════════ 2. Un DOM juste assez vrai ════════════════════ */
 
 /**
- * Le strict nécessaire pour faire tourner js/sharedControl.js.
+ * Le strict nécessaire pour faire tourner client/sharedControl.ts.
  *
  * Ni jsdom ni navigateur : ce qu'on veut éprouver est la charge utile émise au
  * clic, et elle ne dépend que de l'arbre que le module construit lui-même.
@@ -262,13 +263,11 @@ function makeDom() {
 }
 
 /**
- * Monte le vrai js/sharedControl.js dans ce DOM, fenêtre de partage ouverte.
+ * Monte le vrai client/sharedControl.ts dans ce DOM, fenêtre de partage ouverte.
  *
  * @returns {{ apply: Function, sent: Array, list: object, dom: object }}
  */
 function mountShare() {
-  const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
-
   const dom = makeDom();
   for (const id of [
     'share-modal',
@@ -294,7 +293,7 @@ function mountShare() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('sharedControl'), sandbox);
 
   // La fenêtre ne se peint que si elle est ouverte : le module s'arrête net
   // sur `classList.contains('hidden')`.
@@ -570,8 +569,8 @@ console.log('\nCe qui tient les deux bouts\n');
 
 {
   const SHARE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'websocket', 'handlers', 'shareHandlers.ts'), 'utf8');
-  const CLIENT = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'sharedControl.js'), 'utf8');
-  const GATE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'loginGate.js'), 'utf8');
+  const CLIENT = clientSource('sharedControl');
+  const GATE = clientSource('loginGate');
 
   check(
     'congédier oublie aussi la fiche du carnet',

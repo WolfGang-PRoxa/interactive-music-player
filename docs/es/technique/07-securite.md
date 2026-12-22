@@ -49,7 +49,7 @@ Una petición que presenta el token sin sesión obtiene acceso a la página — 
 que servir la que lleva la ventana de conexión — y nada más: `identify()`
 devuelve `master: false` y levanta `pendingLogin`, que el panel traduce en una
 ventana que no se cierra
-([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
+([`loginGate.ts`](../../../src/web/client/loginGate.ts)).
 
 La persona propietaria es la primera cuenta que vuelve de Discord **presentando
 el token** ([`owner.ts`](../../../src/web/owner.ts)). No es un atajo: el token

@@ -2,7 +2,7 @@
 
 [← Índice](README.md)
 
-Cincuenta baterías viven en [`tests/`](../../../tests/), todas lanzadas por
+Más de ochenta baterías viven en [`tests/`](../../../tests/), todas lanzadas por
 `npm test`. No siguen ningún marco de pruebas: son scripts Node corrientes, que
 se ejecutan y devuelven un código de salida.
 
@@ -28,12 +28,12 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-Es coherente con el panel — ni transpilado ni ensamblado — y
-responde a una restricción real: lo esencial de lo que hay que comprobar aquí es
-JavaScript de navegador servido sin módulos, que se comunica mediante
-`window.MusicPlayer`. Un marco que supone importaciones ES no tendría nada que
-hacer con ello. Las baterías de frontend cargan por tanto el archivo, lo evalúan
-en un contexto preparado a mano y miran lo que deja.
+Es una elección de sencillez: nada que instalar, nada que configurar, y una batería
+se lanza sola. Las baterías de frontend cargan un módulo del panel, lo evalúan en
+un contexto preparado a mano y miran lo que deja.
+[`tests/support/clientModule.js`](../../../tests/support/clientModule.js) le quita
+los tipos y las importaciones: lo que el módulo pide a los demás se lee en un
+objeto que la batería llena de dobles.
 
 **Las baterías siguen en JavaScript.** `npm test` las lanza a través de tsx
 (`node --import tsx tests/<nombre>.js`), lo que les permite hacer `require()` de
@@ -55,7 +55,7 @@ romper.
 |---|---|---|
 | **Unitarias** | Una función, sin nada alrededor | `loudness`, `downloadFormats`, `historyOrder`, `rangeStream` |
 | **De comportamiento** | Un módulo del lado servidor, con dobles | `channelQueue`, `transitions`, `pilotElection`, `shareGrant` |
-| **Frontend** | Un script de `public/js/`, evaluado en un contexto ficticio | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
+| **Frontend** | Un módulo de `src/web/client/`, evaluado en un contexto ficticio | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
 
 A lo que se añaden dos baterías que no versan sobre el código de la aplicación:
 `docsIntegrity` y `docsLanguages`, descritas más abajo.
@@ -98,7 +98,7 @@ rompen en silencio y que ninguna relectura de una traducción muestra:
 - **Las anclas.** Un enlace hacia `05-tableau-de-bord.md#robustez` designa un
   título. Traducir el título sin traducir el ancla, o al revés, da un enlace que
   no lleva a ninguna parte — solo en ese idioma. El cálculo del ancla reproduce
-  el de `js/docs.js`, que sigue la convención de GitHub.
+  el de `client/docs.ts`, que sigue la convención de GitHub.
 - **La armazón.** Una traducción debe tener **tantos títulos, bloques de código y
   filas de tabla** como su original francés. Una diferencia señala una sección
   olvidada o una tabla truncada, cosa que un archivo de 15 KB no muestra.
@@ -123,7 +123,7 @@ francesa sin añadirla a las otras tres hace caer `docsIntegrity`.
 
 | Orden | Efecto |
 |---|---|
-| `npm test` | Las cincuenta baterías, en fila. Se detiene en la primera que falla. |
+| `npm test` | Todas las baterías, en fila. Se detiene en la primera que falla. |
 | `npm run smoke` | Solo la prueba de humo |
 | `npm run test:<nombre>` | Una batería concreta — un script por batería en `package.json` |
 

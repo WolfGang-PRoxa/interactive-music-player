@@ -18,7 +18,7 @@
 
    Ces règles ne valent que pour les modes tactiles ; au bureau, les fenêtres
    restent flottantes et rien de ce fichier ne s'active. La même bascule est
-   reprise côté script par js/touchDrawers.js, qui pose le voile et ferme au
+   reprise côté script par client/touchDrawers.ts, qui pose le voile et ferme au
    voile.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -92,7 +92,7 @@
  * (20 000) et sous le tiroir d'activité (9999), qui se serait peint par-dessus.
  * En plein écran natif le navigateur élève la fenêtre dans son calque de tête
  * et le défaut ne se voit pas — mais Safari sur iPhone refuse le plein écran
- * natif sur autre chose qu'un `<video>`, et js/video.js se rabat alors sur un
+ * natif sur autre chose qu'un `<video>`, et client/video.ts se rabat alors sur un
  * plein écran de pure CSS, où seul le z-index décide.
  */
 [data-touch-mode='true'] body:not(.video-fullscreen-active) .floating-video-window:not(.is-fullscreen) {
@@ -105,7 +105,7 @@
 
 /*
  * Le voile des deux tiroirs. Il reprend la classe `.drawer-backdrop` — donc son
- * apparence, sa transition, et le gel du défilement que js/scrollLock.js
+ * apparence, sa transition, et le gel du défilement que client/scrollLock.ts
  * accroche à `.drawer-backdrop.active` — mais se range sous les panneaux.
  */
 .touch-drawer-backdrop {

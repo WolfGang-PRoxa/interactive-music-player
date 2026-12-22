@@ -24,9 +24,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'headerButtonAnimations.js'), 'utf8');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 
 /** Le tracé d'origine, tel qu'il était avant d'être coupé en deux. */
@@ -170,7 +170,7 @@ function mountTail({ reduced = false, seed = 20260829 } = {}) {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('headerButtonAnimations'), sandbox);
 
   let clock = 0;
   /** Joue n images de 16 ms et rend la suite des tracés produits. */

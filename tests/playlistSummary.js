@@ -26,9 +26,11 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
+const { clientScript, clientSource } = require('./support/clientModule');
+
 const ROOT = path.join(__dirname, '..');
 const QUEUE_CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'queue.css'), 'utf8');
-const PLAYLISTS_JS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'playlists.js'), 'utf8');
+const PLAYLISTS_JS = clientSource('playlists');
 const { parseDurationToMs } = require(path.join(ROOT, 'src', 'utils', 'duration.ts'));
 
 let failed = 0;
@@ -83,7 +85,7 @@ const sandbox = {
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 for (const mod of ['transitions', 'player', 'playlists']) {
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', `${mod}.js`), 'utf8'), sandbox);
+  vm.runInContext(clientScript(mod), sandbox);
 }
 const MP = sandbox.window.MusicPlayer;
 
@@ -215,7 +217,7 @@ check(
  */
 check(
   '  … et il est repeint à chaque passage, pas au seul changement de playlist',
-  PLAYLISTS_JS.indexOf('window.MusicPlayer.paintPlaylistSummary(') >
+  PLAYLISTS_JS.indexOf('  MusicPlayer.paintPlaylistSummary(') >
     PLAYLISTS_JS.indexOf("tracksListDiv = activePlaylistContent.querySelector('#playlist-tracks-list')"),
   'un morceau ajouté ne change pas la playlist affichée',
 );

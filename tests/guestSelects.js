@@ -4,8 +4,8 @@
  * ## Ce qui n'allait pas
  *
  * Le voile des commandes refusées — `.perm-denied`, posé par
- * js/sharedControl.js — visait le `<select>` que désigne sa carte. Or ce
- * `<select>` est masqué : js/customSelect.js insère à côté de lui le menu qu'on
+ * client/sharedControl.ts — visait le `<select>` que désigne sa carte. Or ce
+ * `<select>` est masqué : client/customSelect.ts insère à côté de lui le menu qu'on
  * voit et qu'on clique. Le voile ne se voyait donc pas, et ne retenait rien,
  * puisque le blocage cherche `.perm-denied` parmi les *ancêtres* de la cible et
  * que le menu visible est un voisin. Un invité sans le moindre droit ouvrait la
@@ -30,6 +30,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'src', 'web', 'public');
@@ -61,7 +62,7 @@ const MENUS = {
 async function main() {
   console.log('\n=== Les menus déroulants refusés à un invité ===\n');
 
-  const SHARED = read('js', 'sharedControl.js');
+  const SHARED = clientSource('sharedControl');
   for (const [id, right] of Object.entries(MENUS)) {
     check(
       `#${id} figure dans la carte des commandes, sous « ${right} »`,
@@ -88,10 +89,10 @@ async function main() {
     const win = dom.window;
     const toasts = [];
 
-    win.eval(read('js', 'customSelect.js'));
+    win.eval(clientScript('customSelect'));
     win.MusicPlayer.showToast = (message) => toasts.push(message);
     win.MusicPlayer.sendWS = () => {};
-    win.eval(read('js', 'sharedControl.js'));
+    win.eval(clientScript('sharedControl'));
 
     // Le module s'installe à `DOMContentLoaded`, que jsdom émet après la
     // construction : sans cette attente, le blocage des gestes n'est pas
@@ -107,7 +108,7 @@ async function main() {
     });
 
     // Le voile arrive avec l'état : les menus existent déjà, ou pas encore —
-    // app.js les construit après le premier passage de sharedControl.js.
+    // app.ts les construit après le premier passage de sharedControl.js.
     win.MusicPlayer.applyShareState({ role: 'guest', permissions: {} });
 
     const click = (menu) =>

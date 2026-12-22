@@ -6,7 +6,7 @@ versionnage sémantique. Avant la version 0.0.1, les changements étaient notés
 au jour de leur livraison : ces entrées gardent leur date et leur titre.
 
 <!--
-    Format — lu par src/web/changelog.ts, affiché par js/changelog.js.
+    Format — lu par src/web/changelog.ts, affiché par src/web/client/changelog.ts.
 
     ## [Unreleased]
     ## [X.Y.Z] - AAAA-MM-JJ
@@ -19,6 +19,13 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     d'entrées dans chaque rubrique. Les autres langues du tableau de bord
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.ts.
 -->
+
+## [Unreleased]
+
+### Améliorations
+
+- Le tableau de bord est désormais écrit en TypeScript, comme le bot, et vérifié comme tel avant chaque version. Rien ne change à l'écran ni dans les commandes.
+- Le tableau de bord se charge en 31 fichiers au lieu de 82.
 
 ## [0.6.0] - 2026-12-22
 

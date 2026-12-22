@@ -9,6 +9,7 @@ import playbackStateManager from '../../../database/PlaybackStateManager';
 import log from '../../../utils/logger';
 import * as supervisor from '../../../utils/supervisor';
 import type { HandlerContext, WebServer } from '../../../types/web';
+import { serverMessage } from '../../serverMessage';
 
 function handleRequestState(ctx: HandlerContext) {
   const { webServer, currentGuildId } = ctx;
@@ -126,7 +127,7 @@ function handleRestartBot(ctx: HandlerContext) {
 
   log.info('[WebServer] Restart request received. Instant state save (the music keeps going, no fade-out)...');
 
-  const payload = JSON.stringify({ type: 'status', data: { status: 'restarting' } });
+  const payload = serverMessage({ type: 'status', data: { status: 'restarting' } });
   webServer.wss.clients.forEach((client) => {
     if (client.readyState === 1) {
       client.send(payload);
@@ -160,7 +161,7 @@ async function handleShutdownBot(ctx: HandlerContext) {
 
   log.info(`[WebServer] Shutdown request received. Starting the ${fadeDurationMs / 1000}s fade-out...`);
 
-  const payload = JSON.stringify({
+  const payload = serverMessage({
     type: 'status',
     data: {
       status: 'shutting_down',

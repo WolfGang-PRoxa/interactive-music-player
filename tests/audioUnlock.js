@@ -34,9 +34,10 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const APP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'app.js'), 'utf8');
+const APP = clientSource('app');
 const LOCALES = path.join(ROOT, 'src', 'web', 'public', 'locales');
 
 let failed = 0;

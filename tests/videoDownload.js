@@ -45,6 +45,7 @@ const check = (label, ok, detail = '') => {
 };
 
 const ffmpeg = require('ffmpeg-static');
+const { clientSource } = require('./support/clientModule');
 const box = fs.mkdtempSync(path.join(os.tmpdir(), 'video-dl-'));
 
 /** Lance ffmpeg et rend son code de sortie. */
@@ -454,7 +455,7 @@ console.log("\nCe que la recherche d'image répond\n");
     'une taille fixe ignorerait le menu',
   );
 
-  const APP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'app.js'), 'utf8');
+  const APP = clientSource('app');
 
   /*
    * Le menu « Vidéo » restait grisé pour toute écriture sur le disque, et à

@@ -521,7 +521,7 @@ function handleSetPlayMode(ctx: HandlerContext) {
        *
        * Comme les trois autres, son bouton allume et n'éteint pas :
        * recliquer dessus ne fait que refermer le menu qu'il ouvre (voir
-       * js/shuffleHint.js). On le quitte par « lecture suivie », qui
+       * client/shuffleHint.ts). On le quitte par « lecture suivie », qui
        * remet tout à plat, ou par la répétition de la piste.
        *
        * Il reste incompatible avec la répétition de la piste : celle-ci

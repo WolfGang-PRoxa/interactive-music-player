@@ -9,7 +9,7 @@
  *  - **Le bot** (`PreloadManager.progressSnapshot`, `WebServer._onPreloadProgress`)
  *    envoie un état complet quand un téléchargement commence, finit ou échoue,
  *    et le seul message `preloadProgress` quand des pourcentages ont bougé.
- *  - **Le tableau de bord** (js/preloadProgress.js) reporte ces pourcentages
+ *  - **Le tableau de bord** (client/preloadProgress.ts) reporte ces pourcentages
  *    sur toutes les copies de la piste dans son dernier état, sans toucher à
  *    une piste déjà préchargée, et fait avancer la barre d'une requalification.
  */
@@ -38,6 +38,7 @@ for (const level of ['info', 'debug', 'warn', 'success']) if (typeof log[level] 
 const preloadManager = require(path.join(SRC, 'audio', 'PreloadManager')).default;
 const database = require(path.join(SRC, 'database', 'Database')).default;
 const webServer = require(path.join(SRC, 'web', 'WebServer')).default;
+const { clientScript, clientSource, loadedByPage } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -147,7 +148,7 @@ console.log('\n=== Côté tableau de bord ===\n');
 
 const context = { window: {} };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(SRC, 'web', 'public', 'js', 'preloadProgress.js'), 'utf8'), context);
+vm.runInContext(clientScript('preloadProgress'), context);
 const apply = context.window.MusicPlayer.applyPreloadProgress;
 
 const fresh = () => ({
@@ -187,15 +188,10 @@ check('une piste déjà préchargée garde son état', state.history[0].preloadP
 check('sans état, rien ne se passe', apply(null, [{ url: URL_A, progress: 1 }]) === 0);
 check('un message vide ne change rien', apply(fresh(), []) === 0);
 
+check('le module est chargé par la page', loadedByPage('preloadProgress'));
 check(
-  'le module est chargé par la page',
-  fs.readFileSync(path.join(SRC, 'web', 'public', 'index.html'), 'utf8').includes('js/preloadProgress.js'),
-);
-check(
-  'et app.js lui passe le message',
-  /type === 'preloadProgress'[\s\S]{0,400}applyPreloadProgress\(state/.test(
-    fs.readFileSync(path.join(SRC, 'web', 'public', 'app.js'), 'utf8'),
-  ),
+  'et app.ts lui passe le message',
+  /type === 'preloadProgress'[\s\S]{0,400}applyPreloadProgress\(MusicPlayer\.state/.test(clientSource('app')),
 );
 
 try {

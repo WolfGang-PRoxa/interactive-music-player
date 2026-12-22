@@ -10,7 +10,7 @@
   box-shadow: var(--shadow-card);
   /*
      * Ni `translate`, ni `scale`, ni `all` dans cette liste : ce sont les
-     * propriétés par lesquelles js/layoutPersistence.js anime le déplacement des
+     * propriétés par lesquelles client/layoutPersistence.ts anime le déplacement des
      * boîtes. Une transition CSS l'emporte sur une animation, et ce
      * `!important` sur toute transition posée en ligne — les boîtes
      * sauteraient de nouveau d'une place à l'autre. tests/cardLayout.js y veille.
@@ -1187,7 +1187,7 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
  * liste se trouvait coupée à la hauteur d'une ligne, et seul le premier format
  * était atteignable.
  *
- * La classe est posée par app.js à la fin de l'animation, et retirée avant le
+ * La classe est posée par app.ts à la fin de l'animation, et retirée avant le
  * repli suivant : le rognage n'est levé qu'une fois qu'il n'a plus rien à
  * faire.
  */

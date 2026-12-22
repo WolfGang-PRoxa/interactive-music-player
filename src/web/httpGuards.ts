@@ -53,7 +53,7 @@ import type { Requester, WebServer } from '../types/web';
  * Refus, en JSON et jamais en HTML.
  *
  * Le tableau de bord lit `res.json()` avant même de regarder le code de
- * statut — voir `js/downloadTarget.js`. Une page d'erreur HTML y lèverait une
+ * statut — voir `client/downloadTarget.ts`. Une page d'erreur HTML y lèverait une
  * exception au lieu d'un refus lisible.
  */
 function deny(res: Response, what: string) {

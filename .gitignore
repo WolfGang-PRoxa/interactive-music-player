@@ -13,3 +13,4 @@ desktop/.staging/
 desktop/*.tsbuildinfo
 cloudflare/.dev.vars
 cloudflare/.wrangler/
+src/web/public/build/

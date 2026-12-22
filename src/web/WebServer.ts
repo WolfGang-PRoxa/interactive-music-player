@@ -16,6 +16,7 @@ import { applyLoudness } from '../audio/playbackSettings';
 import { activeEngine } from '../audio/mix';
 import { foldVirtualElapsed } from '../audio/PlaybackSession';
 import * as auth from './auth';
+import { clientBuild } from './clientBuild';
 import * as logVisibility from './logVisibility';
 import { arePathsOrUrlsEqual } from '../utils/paths';
 import { readSetAsideQueue } from '../utils/setAsideQueue';
@@ -34,6 +35,20 @@ import type { GuildQueue, Track } from 'discord-player';
 import type { PreloadTrack } from '../audio/PreloadManager';
 import type { GuildSettings, SavedTrack, StoredTrack, TrackInit, TransitionMarker } from '../types/data';
 import type { ClientData, DashboardSocket, Identity } from '../types/web';
+import { serverMessage } from './serverMessage';
+import type {
+  ClientState,
+  Crossfade,
+  CrossfadePart,
+  DashboardState,
+  DashboardTrack,
+  MemorySample,
+  PlaybackPosition,
+  PreloadDownload,
+  ServerMessage,
+  ServerNotice,
+  ShareState,
+} from '../types/dashboard';
 
 /** Le dashboard n'échange que de petits messages JSON ; les fichiers passent par POST /api/upload. */
 const WS_MAX_PAYLOAD_BYTES = 1024 * 1024;
@@ -121,7 +136,7 @@ class WebServer {
   _memorySampleTimer: NodeJS.Timeout | null;
   _memorySendTimer: NodeJS.Timeout | null;
   /** Échantillons en attente d'envoi : [instant, rss, heapUsed, heapTotal]. */
-  _memoryBuffer: number[][];
+  _memoryBuffer: MemorySample[];
   /** Forme de la file de préchargement au dernier envoi (voir broadcastProgress). */
   _preloadStructure?: string;
 
@@ -204,7 +219,7 @@ class WebServer {
         const visible = logVisibility.forClient(client, entry);
         if (!visible) return;
         try {
-          client.send(JSON.stringify({ type: 'log', data: visible }));
+          client.send(serverMessage({ type: 'log', data: visible }));
         } catch (e) {}
       });
     });
@@ -456,7 +471,7 @@ class WebServer {
         this.wss?.clients?.forEach((c) => {
           if (c.readyState !== 1 || !c.selectedGuildId) return;
           const state = this.getState(c.selectedGuildId, c.selectedVoiceChannelId);
-          c.send(JSON.stringify({ type: 'state', data: state }));
+          c.send(serverMessage({ type: 'state', data: state }));
         });
       } catch (e) {
         log.error('[WebServer] Loudness broadcast error:', (e as Error).message);
@@ -565,7 +580,7 @@ class WebServer {
     for (const ws of waiting) {
       if (ws.readyState !== 1) continue;
       try {
-        ws.send(JSON.stringify({ type: 'status', data: { status: 'ready' } }));
+        ws.send(serverMessage({ type: 'status', data: { status: 'ready' } }));
         this._selectForClient(ws);
       } catch (err) {
         log.error('[WebServer] Could not serve a dashboard opened during startup:', (err as Error).message);
@@ -739,6 +754,7 @@ class WebServer {
     });
 
     // Servir les fichiers statiques du dashboard
+    this.app.use('/build', clientBuild());
     this.app.use(express.static(path.join(__dirname, 'public')));
     // Les corps JSON du dashboard sont petits ; les fichiers passent par /api/upload
     // qui lit le flux brut sans jamais le bufferiser en mémoire.
@@ -821,14 +837,14 @@ class WebServer {
           // Le bot n'est pas encore connecté à Discord : pas de serveur à
           // sélectionner, pas d'état à envoyer. L'onglet le dit, et sera
           // servi par `_serveStartupClients`.
-          ws.send(JSON.stringify({ type: 'status', data: { status: 'starting' } }));
+          ws.send(serverMessage({ type: 'status', data: { status: 'starting' } }));
           this._startupClients.add(ws);
         }
       } catch (err) {
         log.error('[WebServer] WebSocket client initialisation failed:', err);
         try {
           ws.send(
-            JSON.stringify({
+            serverMessage({
               type: 'error',
               data: { message: 'Initialisation impossible, réessayez dans un instant.' },
             }),
@@ -865,7 +881,7 @@ class WebServer {
     // serveur elle regarde.
     try {
       ws.send(
-        JSON.stringify({
+        serverMessage({
           type: 'logsHistory',
           data: logVisibility.historyForClient(ws, log.getHistory()),
         }),
@@ -889,7 +905,7 @@ class WebServer {
         if (this.ready && ws.readyState === 1 && ws.selectedGuildId) {
           try {
             ws.send(
-              JSON.stringify({
+              serverMessage({
                 type: 'state',
                 data: this.getState(ws.selectedGuildId, ws.selectedVoiceChannelId),
               }),
@@ -970,7 +986,7 @@ class WebServer {
     // Envoyer l'état actuel lors de la connexion
     if (selectedGuildId) {
       ws.send(
-        JSON.stringify({
+        serverMessage({
           type: 'state',
           data: {
             ...this.getState(selectedGuildId, ws.selectedVoiceChannelId),
@@ -1014,18 +1030,18 @@ class WebServer {
 
     this.wss.clients.forEach((client) => {
       if (client.readyState === 1 && client.selectedGuildId === guildId) {
-        const state: ClientData = this.getState(guildId, client.selectedVoiceChannelId);
-
-        // Chaque tableau de bord doit savoir s'il pilote : lui seul mène
-        // les enchaînements et annonce les fins de piste. La valeur entre
-        // dans la signature ci-dessous, de sorte qu'une réélection soit
-        // transmise même si rien d'autre n'a bougé.
-        state.pilot = this.isPilot(client, guildId);
-
-        // Les droits varient d'un tableau de bord à l'autre : ils entrent
-        // dans la signature ci-dessous, de sorte qu'une révocation parte
-        // même quand rien d'autre n'a bougé.
-        Object.assign(state, this._shareStateFor(client, guildId));
+        const state: ClientState = {
+          ...this.getState(guildId, client.selectedVoiceChannelId),
+          // Chaque tableau de bord doit savoir s'il pilote : lui seul mène
+          // les enchaînements et annonce les fins de piste. La valeur entre
+          // dans la signature ci-dessous, de sorte qu'une réélection soit
+          // transmise même si rien d'autre n'a bougé.
+          pilot: this.isPilot(client, guildId),
+          // Les droits varient d'un tableau de bord à l'autre : ils entrent
+          // dans la signature ci-dessous, de sorte qu'une révocation parte
+          // même quand rien d'autre n'a bougé.
+          ...this._shareStateFor(client, guildId),
+        };
 
         // Mettre à jour le canal vocal sélectionné sur le client pour rester synchronisé avec l'état réel du bot
         if (state.selectedVoiceChannelId) {
@@ -1039,7 +1055,7 @@ class WebServer {
         if (client._lastStateSignature === signature) return;
         client._lastStateSignature = signature;
 
-        client.send(JSON.stringify({ type: 'state', data: state }));
+        client.send(serverMessage({ type: 'state', data: state }));
       }
     });
   }
@@ -1063,14 +1079,14 @@ class WebServer {
           if (c.readyState === 1 && c.selectedGuildId) {
             try {
               const state = this.getState(c.selectedGuildId, c.selectedVoiceChannelId);
-              c.send(JSON.stringify({ type: 'state', data: state }));
+              c.send(serverMessage({ type: 'state', data: state }));
             } catch (e) {}
           }
         });
         return;
       }
       if (snapshot.downloads.length === 0) return;
-      const message = JSON.stringify(this.progressMessage(snapshot));
+      const message = serverMessage(this.progressMessage(snapshot));
       this.wss.clients.forEach((c) => {
         if (c.readyState === 1 && c.selectedGuildId) {
           try {
@@ -1086,11 +1102,11 @@ class WebServer {
   /**
    * Le message léger d'un téléchargement qui avance : l'adresse de chaque
    * piste en cours et son pourcentage. Le tableau de bord le reporte sur son
-   * dernier état (js/preloadProgress.js).
+   * dernier état (client/preloadProgress.ts).
    *
    * @param snapshot - `preloadManager.progressSnapshot()`
    */
-  progressMessage(snapshot: { downloads: object[] } = preloadManager.progressSnapshot()) {
+  progressMessage(snapshot: { downloads: PreloadDownload[] } = preloadManager.progressSnapshot()): ServerMessage {
     return { type: 'preloadProgress', data: { downloads: snapshot.downloads } };
   }
 
@@ -1136,7 +1152,7 @@ class WebServer {
       const matches = !!listeningChannel && client.selectedVoiceChannelId === listeningChannel;
       try {
         client.send(
-          JSON.stringify({
+          serverMessage({
             type: 'speakers',
             data: { speakers: matches ? speakerList : [] },
           }),
@@ -1157,7 +1173,7 @@ class WebServer {
    * @param ws
    * @param guildId
    */
-  _shareStateFor(ws: DashboardSocket, guildId: string): object {
+  _shareStateFor(ws: DashboardSocket, guildId: string): ShareState {
     const permissions = require('./permissions') as typeof import('./permissions');
     const oauth = require('./oauth') as typeof import('./oauth');
 
@@ -1595,7 +1611,7 @@ class WebServer {
       }
       const batch = this._memoryBuffer;
       this._memoryBuffer = [];
-      const payload = JSON.stringify({ type: 'memory', data: { samples: batch } });
+      const payload = serverMessage({ type: 'memory', data: { samples: batch } });
 
       for (const ws of Array.from(this._memorySubscribers)) {
         if (ws.readyState !== 1) {
@@ -1611,7 +1627,7 @@ class WebServer {
          * tour ; l'historique d'une seconde, porté par `progress`,
          * comble le trou. Et on le dit : c'est la signature d'une
          * liaison qui ne suit pas, à distinguer d'un navigateur qui
-         * reçoit bien mais peint mal (voir js/drawer.js).
+         * reçoit bien mais peint mal (voir client/drawer.ts).
          */
         if (ws.bufferedAmount > MEM_BACKLOG_BYTES) {
           const now = Date.now();
@@ -1683,7 +1699,7 @@ class WebServer {
       if (client.readyState !== 1 || client.selectedGuildId !== guildId) return;
       const position = this.getPlaybackPosition(queue, client.selectedVoiceChannelId, settings);
       try {
-        client.send(JSON.stringify({ type: 'progress', data: { ...position, botStats } }));
+        client.send(serverMessage({ type: 'progress', data: { ...position, botStats } }));
       } catch (e) {}
     });
   }
@@ -1702,13 +1718,7 @@ class WebServer {
     queue: GuildQueue | null | undefined,
     channelId: string | null | undefined,
     settings: GuildSettings,
-  ): {
-    progress: Progress | null;
-    isPlaying: boolean;
-    isPaused: boolean;
-    listenerWait?: object | null;
-    mixTransition?: ReturnType<typeof crossfadeState>;
-  } {
+  ): PlaybackPosition {
     const isPersonal = settings.broadcastMode === 'personal';
     const activeChannelId = queue?.activeChannelId || queue?.channel?.id;
 
@@ -1840,7 +1850,7 @@ class WebServer {
          */
         queue: channelQueue
           .read(settings)
-          .map(formatTrackWithPreload)
+          .map((t) => formatTrackWithPreload(t))
           .filter(
             (t) =>
               !t || !queue.transitioningToEveryone || !queue.transitionTrack || t.url !== queue.transitionTrack.url,
@@ -1849,9 +1859,9 @@ class WebServer {
         // C'est l'ordre naturel de `history.tracks`, une file LIFO — et celui
         // que `virtualHistory` respecte désormais aussi.
         history: isPersonal
-          ? (queue.virtualHistory || []).map(formatTrackWithPreload)
+          ? (queue.virtualHistory || []).map((t) => formatTrackWithPreload(t))
           : queue.history
-            ? queue.history.tracks.toArray().map(formatTrackWithPreload)
+            ? queue.history.tracks.toArray().map((t) => formatTrackWithPreload(t))
             : [],
       };
     } else {
@@ -1861,8 +1871,8 @@ class WebServer {
         return {
           currentTrack: savedState.currentTrack ? formatTrackWithPreload(savedState.currentTrack) : null,
           ...position,
-          queue: (savedState.queue || []).map(formatTrackWithPreload),
-          history: (savedState.history || []).map(formatTrackWithPreload),
+          queue: (savedState.queue || []).map((t) => formatTrackWithPreload(t)),
+          history: (savedState.history || []).map((t) => formatTrackWithPreload(t)),
         };
       }
     }
@@ -1880,7 +1890,7 @@ class WebServer {
    * @param guildId
    * @param selectedVoiceChannelId
    */
-  getState(guildId: string, selectedVoiceChannelId: string | null = null): object {
+  getState(guildId: string, selectedVoiceChannelId: string | null = null): DashboardState {
     const settings = database.getSettings(guildId);
     const { useMainPlayer } = require('discord-player') as typeof import('discord-player');
     const player = useMainPlayer();
@@ -2003,7 +2013,7 @@ class WebServer {
       history: channelPlaybackState.history,
       playlists: (database.getGlobalPlaylists() || []).map((p) => ({
         ...p,
-        tracks: (p.tracks || []).map(formatTrackWithPreload),
+        tracks: (p.tracks || []).map((t) => formatTrackWithPreload(t)),
       })),
       // Fade-in de démarrage laissé en attente parce que le son sort du
       // navigateur : le client le joue à sa connexion, puis le consomme.
@@ -2329,7 +2339,7 @@ class WebServer {
 
       try {
         client.send(
-          JSON.stringify({
+          serverMessage({
             type: 'state',
             data: {
               ...this.getState(stateId, client.selectedVoiceChannelId),
@@ -2370,14 +2380,14 @@ class WebServer {
    *   ligne, sans chemins, pour un invité. Le journal l'a déjà reçue de
    *   l'appelant.
    */
-  _sendError(notice: string | { key?: string; text: string; vars?: object }, error?: unknown) {
+  _sendError(notice: string | { key?: string; text: string; vars?: ServerNotice['vars'] }, error?: unknown) {
     const { key = null, text = '', vars = null } = typeof notice === 'string' ? { text: notice } : notice || {};
-    const base: ClientData = { message: text, key, vars, failure: Boolean(error), at: new Date().toISOString() };
-    if (error) base.version = currentVersion().packageVersion;
+    const base: ServerNotice = { message: text, key, vars, failure: Boolean(error), at: new Date().toISOString() };
+    if (error) base.version = currentVersion().packageVersion || undefined;
     const technical = error ? log.redact(describeError(error)) : null;
-    const forOwner = JSON.stringify({ type: 'error', data: technical ? { ...base, details: technical } : base });
+    const forOwner = serverMessage({ type: 'error', data: technical ? { ...base, details: technical } : base });
     const forGuest = technical
-      ? JSON.stringify({
+      ? serverMessage({
           type: 'error',
           data: { ...base, details: logVisibility.redact(technical.split('\n')[0]) },
         })
@@ -3029,18 +3039,17 @@ export default webServer;
  *
  * @param queue
  */
-function crossfadeState(queue: GuildQueue) {
+function crossfadeState(queue: GuildQueue): Crossfade | null {
   const engine = activeEngine(queue);
   const fade = engine?.fadeState();
   if (!fade) return null;
 
-  const describe = (part: { url: string | null; positionMs: number; durationMs: number; ratio: number }) =>
-    ({
-      url: part.url,
-      positionMs: part.positionMs,
-      durationMs: part.durationMs,
-      ratio: part.ratio,
-    }) as TrackInit;
+  const describe = ({ url, positionMs, durationMs, ratio }: CrossfadePart): CrossfadePart => ({
+    url,
+    positionMs,
+    durationMs,
+    ratio,
+  });
 
   return {
     outgoing: describe(fade.outgoing),
@@ -3135,7 +3144,9 @@ function isElsewhereFile(track: { url?: string | null } | null | undefined): boo
   return value;
 }
 
-function formatTrackWithPreload(t: PreloadTrack | TransitionMarker | null | undefined) {
+function formatTrackWithPreload(t: PreloadTrack | TransitionMarker): DashboardTrack;
+function formatTrackWithPreload(t: PreloadTrack | TransitionMarker | null | undefined): DashboardTrack | null;
+function formatTrackWithPreload(t: PreloadTrack | TransitionMarker | null | undefined): DashboardTrack | null {
   if (!t) return null;
 
   /*

@@ -51,7 +51,7 @@ requête qui présente le jeton sans session obtient l'accès à la page — il 
 bien servir celle qui porte la fenêtre de connexion — et rien d'autre :
 `identify()` rend `master: false` et lève `pendingLogin`, que le tableau de bord
 traduit par une fenêtre qui ne se ferme pas
-([`loginGate.js`](../../../src/web/public/js/loginGate.js)).
+([`loginGate.ts`](../../../src/web/client/loginGate.ts)).
 
 Le propriétaire est le premier compte revenu de Discord **en présentant le
 jeton** ([`owner.ts`](../../../src/web/owner.ts)). Ce n'est pas un raccourci :

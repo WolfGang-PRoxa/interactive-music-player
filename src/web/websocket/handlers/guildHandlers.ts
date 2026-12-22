@@ -19,6 +19,7 @@ import type { Guild, VoiceBasedChannel } from 'discord.js';
 import type { QueueRepeatMode } from 'discord-player';
 import type { HandlerContext } from '../../../types/web';
 import type { TrackInit } from '../../../types/data';
+import { serverMessage } from '../../serverMessage';
 
 /**
  * Destinations du champ d'ajout, dans l'ordre du menu déroulant.
@@ -411,7 +412,7 @@ async function handleLeaveGuild(ctx: HandlerContext) {
 
   const fail = (message: string) => {
     try {
-      ws.send(JSON.stringify({ type: 'error', data: { message } }));
+      ws.send(serverMessage({ type: 'error', data: { message } }));
     } catch (e) {}
   };
 

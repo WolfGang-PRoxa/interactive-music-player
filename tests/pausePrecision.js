@@ -53,6 +53,7 @@ stub('discord-player', { GuildQueue: function GuildQueue() {} });
 stub(path.join(__dirname, '..', 'src', 'database', 'Database.ts'), { getSettings: () => ({}) });
 
 const { foldVirtualElapsed } = require('../src/audio/PlaybackSession');
+const { clientSource } = require('./support/clientModule');
 
 /**
  * Une horloge que le test avance à la main.
@@ -274,16 +275,15 @@ check('une file absente ne fait pas tomber le serveur', foldVirtualElapsed(null)
  * passait de la position réelle à une estimation plus ancienne, et reculait
  * d'une fraction de seconde sans que rien n'ait bougé dans le morceau.
  *
- * La fonction est extraite de app.js et exécutée telle quelle : c'est celle qui
+ * La fonction est extraite de app.ts et exécutée telle quelle : c'est celle qui
  * tourne en production, et non une copie qui pourrait en diverger.
  */
-const fs = require('fs');
 const vm = require('vm');
 
-/** Extrait une fonction de app.js, par équilibrage des accolades. */
+/** Extrait une fonction de app.ts, par équilibrage des accolades. */
 function extractFunction(source, name) {
   const start = source.indexOf(`function ${name}(`);
-  if (start === -1) throw new Error(`${name} introuvable dans app.js`);
+  if (start === -1) throw new Error(`${name} introuvable dans app.ts`);
 
   let depth = 0;
   for (let end = source.indexOf('{', start); end < source.length; end++) {
@@ -293,7 +293,7 @@ function extractFunction(source, name) {
   throw new Error(`accolades non refermées pour ${name}`);
 }
 
-const appSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'app.js'), 'utf8');
+const appSource = clientSource('app');
 
 const SERVER_RATIO = 99400 / 200000;
 
@@ -342,30 +342,34 @@ function mountRenderer({ personal = true, totalMs = 200000 } = {}) {
     baseTotalMs: totalMs,
     lastProgressTimestamp: 1000,
     isTrackPlaying: true,
-    window: { MusicPlayer: { currentSpeed: '1.0' } },
+    MusicPlayer: {
+      currentSpeed: '1.0',
+      formatMs: (ms) => String(Math.round(ms)),
+      syncVideoProgress: () => {},
+      updateActivePlaylistTrackProgress: () => {},
+    },
     // Figée : l'extrapolation de la branche serveur doit être reproductible.
     performance: { now: () => 1000 },
-    formatMs: (ms) => String(Math.round(ms)),
-    syncVideoProgress: () => {},
   };
   context.globalThis = context;
+  context.MusicPlayer.state = context.state;
   vm.createContext(context);
   // La règle « l'élément fait-il foi ? » vit à part depuis que la vidéo la
   // partage (voir `heardPositionMs`) : elle entre au banc avec la fonction.
-  vm.runInContext(extractFunction(appSource, 'audioHoldsPosition'), context, { filename: 'app.js:audioHoldsPosition' });
+  vm.runInContext(extractFunction(appSource, 'audioHoldsPosition'), context, { filename: 'app.ts:audioHoldsPosition' });
   // De même pour la durée et son affichage, qui tiennent compte d'un flux
   // dont la fin n'est pas encore connue.
-  vm.runInContext(extractFunction(appSource, 'heardDurationSecs'), context, { filename: 'app.js:heardDurationSecs' });
-  vm.runInContext(extractFunction(appSource, 'paintTotal'), context, { filename: 'app.js:paintTotal' });
+  vm.runInContext(extractFunction(appSource, 'heardDurationSecs'), context, { filename: 'app.ts:heardDurationSecs' });
+  vm.runInContext(extractFunction(appSource, 'paintTotal'), context, { filename: 'app.ts:paintTotal' });
   vm.runInContext(extractFunction(appSource, 'renderSmoothProgress'), context, {
-    filename: 'app.js:renderSmoothProgress',
+    filename: 'app.ts:renderSmoothProgress',
   });
 
   return {
     context,
     render() {
       vm.runInContext('renderSmoothProgress()', context);
-      return context.window.MusicPlayer.currentProgressRatio;
+      return context.MusicPlayer.currentProgressRatio;
     },
     /** Ce que devient l'affichage une fois la pause confirmée par le serveur. */
     pause() {
@@ -431,7 +435,7 @@ console.log('\n=== La durée d’un flux dont la fin est inconnue ===\n');
  */
 {
   const bench = mountRenderer();
-  bench.context.formatMs = (ms) => `${Math.round(ms)} ms`;
+  bench.context.MusicPlayer.formatMs = (ms) => `${Math.round(ms)} ms`;
   bench.context.personalAudio.duration = Infinity;
   const ratio = bench.render();
   check('la barre avance sur la durée des métadonnées', ratio === 100 / 200, String(ratio));
@@ -468,15 +472,7 @@ console.log('\n=== La durée d’un flux dont la fin est inconnue ===\n');
 
 {
   // Le formateur lui-même ne doit plus rien écrire d'illisible.
-  const context = { window: { MusicPlayer: {} } };
-  vm.createContext(context);
-  vm.runInContext(
-    fs
-      .readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'player.js'), 'utf8')
-      .split('window.MusicPlayer.parseDurationMs')[0],
-    context,
-  );
-  const format = context.window.MusicPlayer.formatMs;
+  const format = vm.runInNewContext(`(${extractFunction(clientSource('player'), 'formatMs')})`);
   const { formatMs: serverFormat } = require(path.join(__dirname, '..', 'src', 'utils', 'duration.ts'));
   check('formatMs écrit « 0:00 » pour l’infini, côté navigateur', format(Infinity) === '0:00', format(Infinity));
   check('  … comme côté serveur', serverFormat(Infinity) === '0:00', serverFormat(Infinity));

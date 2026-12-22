@@ -82,7 +82,8 @@ src/
     │   ├── wsHandler.ts      WebSocket message router
     │   ├── handlerUtils.ts   Helpers shared by the handlers
     │   └── handlers/         One module per domain + routing table
-    └── public/               Frontend served as-is (HTML, CSS, JS)
+    ├── client/                Dashboard, in TypeScript
+    └── public/               Page, styles, languages and images
 ```
 
 The `data/` folder, created at runtime, is not versioned:
@@ -348,7 +349,7 @@ protection against collisions) is already secured.
 **Adding a Discord command** — create a file in `src/commands/` exporting
 `{ data, execute }`, then run `npm run deploy` again. The loader in
 [`index.ts`](../../../src/index.ts) contains a hard-coded special case for
-`queue.js`, which exports five commands.
+`queue.ts`, which exports five commands.
 
 **Adding a WebSocket message** — see
 [05 — Dashboard](05-tableau-de-bord.md#adding-a-message).

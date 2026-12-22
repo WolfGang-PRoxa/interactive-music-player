@@ -142,7 +142,7 @@ notification went out. The dashboard only learnt who was speaking at the next
 state broadcast for some other reason, hence a "Voice activity" box that almost
 never animated. In personal broadcasting, the consequence went further: ducking
 there is applied **by the browser** on its own audio element (`clientDucking`, in
-`app.js`), on the strength of `state.speakers`. Without these messages, no
+`app.ts`), on the strength of `state.speakers`. Without these messages, no
 attenuation was possible in that mode.
 
 ### Ghost speakers

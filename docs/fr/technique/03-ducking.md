@@ -143,7 +143,7 @@ notification ne partait. Le tableau de bord n'apprenait qui parlait qu'au
 prochain état diffusé pour une autre raison, d'où une boîte « Activité vocale »
 qui n'animait presque jamais. En diffusion personnelle, la conséquence allait
 plus loin : le ducking y est appliqué **par le navigateur** sur son propre
-élément audio (`clientDucking`, dans `app.js`), sur la foi de `state.speakers`.
+élément audio (`clientDucking`, dans `app.ts`), sur la foi de `state.speakers`.
 Sans ces messages, aucune atténuation n'était possible dans ce mode.
 
 ### Locuteurs fantômes

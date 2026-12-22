@@ -39,6 +39,7 @@
  */
 
 import * as envFile from '../utils/envFile';
+import type { ConfigField } from '../types/dashboard';
 
 /** Un réglage du fichier .env, tel que la page de configuration le présente. */
 interface Field {
@@ -236,7 +237,7 @@ function snapshot({ fromThisMachine }: { fromThisMachine: boolean }) {
     const raw = values[field.key] ?? '';
     if (raw !== (process.env[field.key] ?? '')) restartNeeded = true;
     const value = raw === PLACEHOLDERS[field.key] ? '' : raw;
-    const out: Record<string, unknown> = {
+    const out: ConfigField = {
       key: field.key,
       group: field.group,
       kind: field.kind,

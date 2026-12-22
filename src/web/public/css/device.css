@@ -3,7 +3,7 @@
  * glisser-déposer au doigt.
  *
  * Toutes les règles sont cantonnées sous `[data-device-mode]` ou
- * `[data-touch-mode]`, posés sur `<html>` par js/deviceMode.js. Le mode
+ * `[data-touch-mode]`, posés sur `<html>` par client/deviceMode.ts. Le mode
  * ordinateur ne peut donc pas être affecté par ce fichier : c'est ce qui rend
  * l'ajout sûr sur une interface déjà en place.
  *
@@ -17,7 +17,7 @@
 
 /*
  * Commun aux deux modes : au doigt il suit le contact, à la souris il sert de
- * vignette à `setDragImage`. Voir js/dragPreview.js.
+ * vignette à `setDragImage`. Voir client/dragPreview.ts.
  *
  * L'élément resté en place est estompé par `.is-dragging` ; l'aperçu, lui,
  * montre ce qui sera déposé, et doit donc rester net.
@@ -279,7 +279,7 @@ body.touch-dragging * {
  * chiffres de la roulette de vitesse manquaient après un aller-retour vers le
  * bas de la page. Le pad avait déjà, de son côté, un observateur qui le
  * recentre quand il revient dans la fenêtre — voir `initSpeedPad` dans
- * js/speedPad.js. Il replaçait la roulette ; il ne pouvait pas la repeindre.
+ * client/speedPad.ts. Il replaçait la roulette ; il ne pouvait pas la repeindre.
  */
 [data-touch-mode='true'] .speed-pad-track,
 [data-touch-mode='true'] .progress-fill,
@@ -400,7 +400,7 @@ body.touch-dragging * {
  * Le défilement lui-même vient de queue.css et vaut pour tous les supports ;
  * il n'y a donc rien à rétablir ici, seulement à ne plus le neutraliser. Les
  * repères de bord et le défilement à la molette sont dans
- * js/playlistTabsScroll.js.
+ * client/playlistTabsScroll.ts.
  */
 
 /* --- Repli en une colonne, piloté par le mode -------------------------- */

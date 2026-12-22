@@ -14,11 +14,11 @@
  * Une même implémentation sert l'affichage de progression et la durée des
  * pistes importées : un film de 90 minutes s'affiche « 1:30:00 » partout.
  *
- * Le pendant côté client se trouve dans public/js/player.js et doit rester
+ * Le pendant côté client se trouve dans client/player.ts et doit rester
  * aligné : c'est lui qui rend la timeline à partir des millisecondes.
  */
 function formatMs(ms: number): string {
-  // Aligné sur js/player.js : l'infini n'est pas une durée qu'on écrit.
+  // Aligné sur client/player.ts : l'infini n'est pas une durée qu'on écrit.
   if (!Number.isFinite(ms) || ms <= 0) return '0:00';
   const totalSeconds = Math.floor(ms / 1000);
   const hours = Math.floor(totalSeconds / 3600);

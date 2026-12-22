@@ -27,9 +27,10 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
+const SOURCE = clientSource('qualityMenu');
 
 let failed = 0;
 let passed = 0;
@@ -339,7 +340,7 @@ console.log('\nLe débit inscrit dans le cache\n');
     "l'appelant avait vérifié l'autre clé",
   );
 
-  const MENU = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'qualityMenu.js'), 'utf8');
+  const MENU = clientSource('qualityMenu');
 
   check(
     'le menu annonce la définition obtenue, pas celle demandée',

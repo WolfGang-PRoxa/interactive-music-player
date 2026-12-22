@@ -41,7 +41,7 @@
   /*
      * Le geste appartient à la notification, pas à la page.
      *
-     * Le balayage qui la chasse (js/settingsModal.js) n'annule le défilement
+     * Le balayage qui la chasse (client/settingsModal.ts) n'annule le défilement
      * qu'une fois sa direction établie, une dizaine de pixels plus loin. Sans
      * cette ligne, le navigateur a déjà pris le geste pour lui à cet instant :
      * l'événement n'est plus annulable, la page défile et la notification reste
@@ -77,7 +77,7 @@
 }
 
 /*
- * Balayage du doigt (js/settingsModal.js).
+ * Balayage du doigt (client/settingsModal.ts).
  *
  * Pendant le geste, la notification suit le doigt au pixel : toute animation et
  * toute transition sont coupées, sans quoi elle traînerait derrière lui. Les
@@ -471,7 +471,7 @@
  *
  * Dessiné plutôt qu'écrit en émoji : un drapeau Unicode est une paire
  * d'indicateurs régionaux que Windows ne sait pas rendre, et le menu de langue
- * y affichait « FR Français ». Voir `buildFlag` dans js/customSelect.js.
+ * y affichait « FR Français ». Voir `buildFlag` dans client/customSelect.ts.
  *
  * La ligne est en `space-between` — elle réserve sa droite à l'étoile du salon
  * favori. La marge automatique sur le libellé ramène donc le drapeau et le
@@ -1047,7 +1047,7 @@
 
 /*
  * Les invités connectés, dans le prolongement du bouton — renderPresence(),
- * dans js/sharedControl.js.
+ * dans client/sharedControl.ts.
  *
  * C'est la largeur de la rangée qui transitionne, calculée d'après son nombre
  * de cercles : un `width: auto` ne s'anime pas, une longueur si. Le bouton, lui,
@@ -2173,7 +2173,7 @@
  *
  * Poser « pointer-events: none » ici empêcherait l'infobulle d'apparaître, qui
  * est précisément ce qui explique le refus. Le clic est donc arrêté en
- * JavaScript, en phase de capture — voir js/sharedControl.js. Cette règle-ci ne
+ * JavaScript, en phase de capture — voir client/sharedControl.ts. Cette règle-ci ne
  * fait que l'annoncer à l'œil.
  */
 .perm-denied {
@@ -2462,7 +2462,7 @@
  * l'enchaînement, seul un préchargement sans limite le rend immédiat — l'onde
  * signale qu'il reste un geste à faire, et l'infobulle le propose.
  *
- * Voir js/shuffleHint.js, qui pose la classe et retire l'invitation dès que le
+ * Voir client/shuffleHint.ts, qui pose la classe et retire l'invitation dès que le
  * réglage est fait.
  */
 .mode-switch-btn.needs-preload.active {
@@ -3146,7 +3146,7 @@
  *
  * Il naît du clic qui allume le mode, sous le bouton qu'on vient de toucher, et
  * porte un bouton par liste dont le préchargement est encore borné. Voir
- * js/shuffleHint.js, qui décide quand, et ce qu'il contient.
+ * client/shuffleHint.ts, qui décide quand, et ce qu'il contient.
  *
  * Il emprunte les couleurs de l'infobulle — même fond, même flou, même bordure —
  * parce qu'il sort du même geste et du même bouton ; ce qui l'en distingue est
@@ -3710,7 +3710,7 @@ input[type='range']::-moz-range-thumb:hover {
    Le curseur armé.
 
    La molette ne règle un curseur qu'une fois qu'il a le focus, et les flèches
-   du clavier ne s'adressent qu'à lui — voir js/settingsModal.js, qui explique
+   du clavier ne s'adressent qu'à lui — voir client/settingsModal.ts, qui explique
    pourquoi. Encore faut-il que cet état se voie : `outline: none` plus haut le
    rendait invisible, et une règle dont rien ne dit à quoi elle s'applique passe
    pour une panne.
@@ -3892,7 +3892,7 @@ input[type='range']::-moz-range-thumb:hover {
 
 /*
  * Lien d'invitation dont l'adresse n'est pas encore connue : elle est posée par
- * app.js au premier état reçu du bot. Le rendre inerte d'ici là évite un clic
+ * app.ts au premier état reçu du bot. Le rendre inerte d'ici là évite un clic
  * qui n'irait nulle part, le temps de l'aller-retour WebSocket.
  */
 .external-link-btn.is-unavailable {
@@ -3940,7 +3940,7 @@ input[type='range']::-moz-range-thumb:hover {
 }
 
 /*
- * Mises à jour de l'application de bureau (js/desktop.js). Les boutons passent
+ * Mises à jour de l'application de bureau (client/desktop.ts). Les boutons passent
  * sous le libellé quand la fenêtre est étroite, plutôt que de déborder.
  */
 .desktop-update-actions {
@@ -3970,7 +3970,7 @@ input[type='range']::-moz-range-thumb:hover {
   gap: 0.5rem;
 }
 
-/* Chemin d'un dossier (js/desktop.js) : long, il se coupe n'importe où
+/* Chemin d'un dossier (client/desktop.ts) : long, il se coupe n'importe où
    plutôt que d'élargir la ligne. */
 .desktop-path {
   font-family: var(--font-mono, monospace);
@@ -4796,7 +4796,7 @@ body.login-gate-open {
   }
 }
 
-/* ═══════════════ Configuration du bot (js/botConfig.js) ═══════════════ */
+/* ═══════════════ Configuration du bot (client/botConfig.ts) ═══════════════ */
 
 /* Le propriétaire seul : un invité n'a rien à lire dans le .env, et le serveur
    refuserait de toute façon de le lui montrer. */
@@ -4992,7 +4992,7 @@ html[data-role]:not([data-role='master']) #config-section {
   }
 }
 
-/* ═══════════════ Compte et synchronisation, soutien (js/syncAccount.js) ═══════════════ */
+/* ═══════════════ Compte et synchronisation, soutien (client/syncAccount.ts) ═══════════════ */
 
 /* Le maître seul : le compte est celui de l'installation, et le serveur le refuse aux invités. */
 html[data-role]:not([data-role='master']) #sync-section,

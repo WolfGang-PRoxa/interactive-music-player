@@ -29,6 +29,9 @@
  *  - les modules laissés hors du regroupement (EXTERNAL) se chargent comme
  *    avant.
  *
+ * Le tableau de bord (src/web/client/) est construit au même moment, dans
+ * `src/web/public/build/` : l'application n'en livre pas le source.
+ *
  * Dans un fichier unique, `__dirname` vaudrait partout le dossier du fichier
  * regroupé : `src/web/WebServer.ts` chercherait sa page dans `src/public`.
  * Chaque module reçoit donc son propre `__dirname` (et `__filename`,
@@ -42,6 +45,8 @@
 
 const fs = require('fs');
 const path = require('path');
+
+const { clientOptions } = require('../../tools/build-client');
 
 const REPO = path.resolve(__dirname, '..', '..');
 
@@ -198,6 +203,10 @@ async function bundleBot(botDir) {
     });
     built.push({ name, entry, outfile, inputs: Object.keys(result.metafile.inputs).length });
   }
+
+  const webDir = path.join(srcDir, 'web');
+  await esbuild.build(clientOptions(webDir));
+  fs.rmSync(path.join(webDir, 'client'), { recursive: true });
 
   // L'application lance toujours src/index.js et src/deploy-commands.js.
   removeTypeScript(srcDir);

@@ -20,7 +20,7 @@
         réserve autour de la page sur un écran à découpe, quand il refuse de la
         prolonger dessous malgré `viewport-fit=cover`.
 
-        La valeur ci-dessous n'est qu'un défaut, celui du thème sombre : app.js
+        La valeur ci-dessous n'est qu'un défaut, celui du thème sombre : app.ts
         la réaligne sur `--bg-main` à chaque changement de thème ou de style,
         les huit combinaisons n'ayant pas le même fond.
     -->
@@ -57,20 +57,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
     <!--
-        En tout premier : il écoute les erreurs, et une exception levée pendant
-        le chargement d'un script arriverait sinon avant qu'on écoute. Or c'est
-        le cas le plus destructeur, puisqu'elle interrompt le reste du fichier
-        qui la lève. Voir js/clientErrors.js.
+        Dans l'en-tête, et non en pied de page avec le reste : il écoute les
+        erreurs des scripts suivants, et pose le mode d'affichage et le thème
+        avant le premier rendu. Voir src/web/client/head.ts.
     -->
-    <script src="js/clientErrors.js"></script>
-    <!--
-        Chargé dans l'en-tête, et non en pied de page avec les autres : il pose
-        le mode de support sur <html> avant le premier rendu. Plus bas, on
-        verrait la mise en page bureau s'afficher puis se replier.
-    -->
-    <script src="js/deviceMode.js"></script>
-    <!-- Même raison : le thème est posé avant le premier rendu. Voir js/theme.js. -->
-    <script src="js/theme.js"></script>
+    <script src="build/head.js"></script>
   </head>
   <body>
     <div class="background-decor">
@@ -81,7 +72,7 @@
     <!--
       Bandeau du démarrage : le serveur s'ouvre avant la connexion à Discord,
       et le tableau de bord s'affiche donc avant que le bot soit prêt. Montré
-      sur le statut « starting », retiré au statut « ready » (voir app.js).
+      sur le statut « starting », retiré au statut « ready » (voir app.ts).
     -->
     <div id="startup-banner" class="startup-banner hidden" role="status" aria-live="polite">
       <svg class="startup-banner-spinner" viewBox="0 0 50 50" aria-hidden="true">
@@ -183,7 +174,7 @@
 
             <!--
                          Le réglage fin, ouvert par un appui long — voir
-                         js/themeBlend.js. `hidden` au repos : il ne doit ni
+                         client/themeBlend.ts. `hidden` au repos : il ne doit ni
                          s'afficher, ni prendre le focus au clavier, ni être lu
                          tant qu'on ne l'a pas demandé.
                     -->
@@ -207,7 +198,7 @@
 
           <!--
                      Le cadenas qu'on soupèse, au survol — voir
-                     js/headerButtonAnimations.js.
+                     client/headerButtonAnimations.ts.
 
                      Rien à ajouter au glyphe : l'anse est déjà le seul morceau
                      mobile d'un cadenas, et c'est elle qu'on fait jouer. Les
@@ -274,7 +265,7 @@
               <polyline points="7 3 7 8 15 8"></polyline>
               <!--
                              Le relevé de la disposition, au survol — voir
-                             js/headerButtonAnimations.js.
+                             client/headerButtonAnimations.ts.
 
                              Ce bouton ne sauvegarde pas un fichier : il prend
                              le plan des boîtes tel qu'il est à cet instant et
@@ -344,7 +335,7 @@
               <!--
                              Les deux mêmes tracés, en clair, par-dessus : c'est
                              le courant qui les parcourt au survol — voir
-                             js/headerButtonAnimations.js.
+                             client/headerButtonAnimations.ts.
 
                              Ce sont des copies au caractère près, et il le faut :
                              la lueur suit le glyphe, elle ne dessine pas une
@@ -398,7 +389,7 @@
                                  Le logo tenait en un seul tracé : la queue, puis le
                                  contour du chat rejoint par un « m » relatif. Le
                                  voici en trois morceaux, parce que trois choses
-                                 bougent séparément — voir js/headerButtonAnimations.js.
+                                 bougent séparément — voir client/headerButtonAnimations.ts.
 
                                  Les points de coupe ne sont pas choisis : ce sont
                                  les sommets que le tracé d'origine traversait déjà.
@@ -431,7 +422,7 @@
 
             <!--
                          Les trois gestes qui tournent autour du dépôt — voir
-                         js/githubMenu.js. `hidden` au repos : ni affiché, ni
+                         client/githubMenu.ts. `hidden` au repos : ni affiché, ni
                          focalisable, ni lu tant qu'on ne l'a pas demandé.
 
                          Aucune adresse ici : le script les déduit toutes les
@@ -517,7 +508,7 @@
                              n'est plus dessinée ici — trois courbes ne savent
                              pas tourbillonner. Elle est simulée sur un canevas
                              posé au-dessus du bouton, voir
-                             js/headerButtonAnimations.js.
+                             client/headerButtonAnimations.ts.
                         -->
             </svg>
           </a>
@@ -527,7 +518,7 @@
                  Partage du contrôle. Sa propre section : les deux précédentes
                  mènent ailleurs — dépôt et don —, celle-ci agit sur le bot.
                  Le bouton n'apparaît que sur le tableau de bord du maître ;
-                 js/sharedControl.js le retire chez les invités, qui n'ont
+                 client/sharedControl.ts le retire chez les invités, qui n'ont
                  personne à qui accorder quoi que ce soit.
             -->
         <div class="theme-controls-wrapper" id="share-controls-wrapper" hidden>
@@ -551,7 +542,7 @@
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               <!--
                              La remise du contrôle, au survol — voir
-                             js/headerButtonAnimations.js.
+                             client/headerButtonAnimations.ts.
 
                              Le glyphe porte déjà tout le propos : une personne
                              entière devant, et derrière une seconde réduite à
@@ -586,7 +577,7 @@
                          leurs photos, trois au plus, puis un cercle qui dit
                          combien d'autres. Vide, la rangée ne prend aucune place
                          et le bouton garde sa forme carrée. Voir
-                         renderPresence() dans js/sharedControl.js.
+                         renderPresence() dans client/sharedControl.ts.
 
                          Le point, lui, respire quand quelqu'un attend une
                          réponse sans avoir de tableau de bord ouvert — celui-là
@@ -829,7 +820,7 @@
             </div>
             <!--
                          Le navigateur retient le son, faute de connaître encore
-                         cette adresse — voir announceBlockedPlayback dans app.js.
+                         cette adresse — voir announceBlockedPlayback dans app.ts.
 
                          Sœur de la note ci-dessus : toutes deux expliquent un
                          lecteur qui ne sonne pas alors que l'état le dit en
@@ -1120,7 +1111,7 @@
                      contrainte : « required » reste sur le champ, et les
                      lecteurs d'écran continuent de l'annoncer comme obligatoire.
                      Le formulaire, lui, écartait déjà les envois vides — voir
-                     le « if (query) » de son écouteur dans app.js.
+                     le « if (query) » de son écouteur dans app.ts.
                 -->
           <form id="search-form" class="search-box" novalidate>
             <input
@@ -1197,11 +1188,11 @@
                              droite de sa ligne dans le menu déroulant : le
                              dossier appartient à cette option-là, et à aucune
                              autre. `data-action` est le mécanisme générique de
-                             js/customSelect.js — le même qui pose la corbeille
+                             client/customSelect.ts — le même qui pose la corbeille
                              des versions —, qui émet `option-action` sur le
                              <select> et laisse l'appelant décider de la suite.
 
-                             Le libellé est réécrit par js/downloadTarget.js dès
+                             Le libellé est réécrit par client/downloadTarget.ts dès
                              que le dossier est connu : « Vers data/downloads/ »
                              tant qu'aucun n'a été choisi, « Vers <chemin> »
                              ensuite. Le texte ci-dessous n'est qu'un repli, le
@@ -1270,7 +1261,7 @@
                          N'a de sens que pour la destination « Vers <dossier> » :
                          les trois autres n'écrivent aucun fichier. Il se replie
                          donc avec elle — voir `is-collapsed` dans
-                         css/components.css, et app.js qui pose la classe.
+                         css/components.css, et app.ts qui pose la classe.
 
                          Le débit n'est pas ici : il reste celui du menu
                          « Audio » à gauche. Ce menu-ci ne choisit qu'une
@@ -1386,7 +1377,7 @@
               <!--
                              La sonie mesurée du fichier en cours, et le gain
                              que son réglage lui applique — voir
-                             js/outputLevel.js.
+                             client/outputLevel.ts.
 
                              À droite du libellé et non près du curseur : le
                              curseur porte une consigne, ces deux-là rendent
@@ -2056,7 +2047,7 @@
          Elle est écrite dans le balisage plutôt que fabriquée en JavaScript, et
          posée *avant* le reste : c'est ce qui la fait apparaître avec la page
          plutôt qu'une seconde après, le temps qu'un script décide de la créer.
-         La feuille de style la laisse masquée ; js/loginGate.js la découvre dès
+         La feuille de style la laisse masquée ; client/loginGate.ts la découvre dès
          qu'il a demandé au serveur où l'on en est.
     -->
       <div id="login-gate" class="login-gate hidden" role="dialog" aria-modal="true" aria-labelledby="login-gate-title">
@@ -2178,7 +2169,7 @@
       <!--
         Lecteur de documentation — ouvert depuis les Paramètres Généraux, il se
         superpose à eux. Le contenu vient de /api/docs ; la pagination en
-        double page et la tourne de feuille sont dans js/docs.js, qui explique
+        double page et la tourne de feuille sont dans client/docs.ts, qui explique
         pourquoi quatre fenêtres regardent le même ruban de colonnes.
     -->
       <div id="docs-modal" class="docs-overlay hidden">
@@ -2401,7 +2392,7 @@
         la forme du contenu : une frise de livraisons datées plutôt qu'un
         document, d'où le sommaire par mois, les filtres par catégorie et la
         recherche. Le contenu vient de /api/changelog déjà découpé ; voir
-        js/changelog.js.
+        client/changelog.ts.
     -->
       <div id="changelog-modal" class="changelog-overlay hidden">
         <div class="changelog-window">
@@ -2428,7 +2419,7 @@
             <!--
                      La recherche porte sur les entrées, pas sur les dates : on
                      cherche « sonie » ou « aiguillage », jamais « 9 ». C'est
-                     js/changelog.js qui filtre, sans rien redemander au
+                     client/changelog.ts qui filtre, sans rien redemander au
                      serveur — le journal entier est déjà en mémoire.
 
                      Frère de l'en-tête et non membre du groupe de boutons : en
@@ -2707,7 +2698,7 @@
 
               <!--
                          Texte nu, sans <code> : les traductions sont posées par
-                         « textContent » (js/state.js), qui balaie tout balisage
+                         « textContent » (client/state.ts), qui balaie tout balisage
                          dès qu'une langue s'applique. Le repli du fichier doit
                          donc dire exactement ce que l'utilisateur verra.
                     -->
@@ -2767,7 +2758,7 @@
                      de C:, dont le parent est elle-même — et D: reste hors
                      d'atteinte, quel que soit le nombre de fois qu'on remonte.
 
-                     Remplies par js/downloadTarget.js, et masquées quand il n'y
+                     Remplies par client/downloadTarget.ts, et masquées quand il n'y
                      a qu'une racine : sur un système de fichiers unique, les
                      montrer n'apprendrait rien.
                 -->
@@ -2863,7 +2854,7 @@
             <!--
                     Le compte Discord, avant tout réglage : c'est l'identité de
                     celui qui règle, et depuis peu quelque chose qui se change.
-                    Voir js/account.js.
+                    Voir client/account.ts.
 
                     Le bouton se maintient au lieu de se cliquer, comme la
                     réinitialisation générale plus bas : c'est l'idiome de la
@@ -2933,7 +2924,7 @@
                     les playlists et les réglages sur chaque PC. Réservé au
                     maître (voir css/modals.css), et refusé aux invités par le
                     serveur (src/sync/engine.js, garde « local »). Peint par
-                    js/syncAccount.js à l'ouverture des paramètres.
+                    client/syncAccount.ts à l'ouverture des paramètres.
                 -->
             <div class="settings-section sync-section hidden" id="sync-section">
               <h3 class="settings-section-title">
@@ -3009,7 +3000,7 @@
                     Bouton « Buy Me a Coffee » : le propriétaire des applications
                     peut le cacher dans sa vue, pour toutes ses applications de
                     ce PC. Section absente pour tout autre (src/utils/support.js,
-                    js/syncAccount.js).
+                    client/syncAccount.ts).
                 -->
             <div class="settings-section hidden" id="support-section">
               <h3 class="settings-section-title">
@@ -3061,7 +3052,7 @@
                         a plus de bascule entre versions : l'application de
                         bureau se met à jour d'un bloc, et ses réglages de mise
                         à jour s'affichent juste dessous, dans sa fenêtre
-                        seulement. Voir js/versions.js.
+                        seulement. Voir client/versions.ts.
                     -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
@@ -3075,7 +3066,7 @@
                         « New issue » du dépôt, déjà remplie (version, système,
                         fin du journal pour le propriétaire). « Ouvrir le
                         journal » n'existe que dans la fenêtre de l'application
-                        de bureau. Voir js/problems.js.
+                        de bureau. Voir client/problems.ts.
                     -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
@@ -3099,7 +3090,7 @@
                         fenêtre de l'application de bureau, qui expose
                         `window.impDesktop` ; ailleurs (navigateur, téléphone)
                         le bloc reste caché et seule la version s'affiche.
-                        Voir js/desktop.js et desktop/src/preload/dashboard.ts.
+                        Voir client/desktop.ts et desktop/src/preload/dashboard.ts.
                     -->
               <div class="setting-item-group desktop-updates hidden" id="desktop-updates">
                 <div class="setting-item-row desktop-update-row">
@@ -3166,7 +3157,7 @@
                 <!--
                         Raccourcis vers l'application, au nom de l'installeur :
                         seulement dans l'application installée. Voir
-                        js/desktop.js et desktop/src/main/shortcuts.ts.
+                        client/desktop.ts et desktop/src/main/shortcuts.ts.
                     -->
                 <div class="setting-item-row hidden" id="desktop-shortcut-desktop-row">
                   <div class="setting-item-label">
@@ -3193,7 +3184,7 @@
                         dossier des données (`.env`, playlists, journal) s'ouvre ;
                         le dossier des fichiers (imports, téléchargements, cache)
                         s'ouvre et se déplace, au prochain démarrage du bot.
-                        Voir js/desktop.js et desktop/src/main/filesFolder.ts.
+                        Voir client/desktop.ts et desktop/src/main/filesFolder.ts.
                     -->
                 <div class="setting-item-row" id="desktop-data-row">
                   <div class="setting-item-label">
@@ -3256,7 +3247,7 @@
                         « qu'est-ce qui a changé depuis ? ». Rangé plus bas, à
                         côté des réglages d'affichage ou de la documentation, il
                         aurait perdu ce voisinage qui l'explique.
-                        Voir js/changelog.js.
+                        Voir client/changelog.ts.
                     -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
@@ -3284,7 +3275,7 @@
 
               <!--
                         Documentation embarquée — le dossier docs/ de la version
-                        qui tourne, lu dans une fenêtre à part ; voir js/docs.js.
+                        qui tourne, lu dans une fenêtre à part ; voir client/docs.ts.
                     -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
@@ -3334,7 +3325,7 @@
               <!--
                         Mode de support — pilote à la fois la mise en page et
                         l'adaptateur qui rend le glisser-déposer utilisable au
-                        doigt ; voir js/deviceMode.js et js/touchDragDrop.js.
+                        doigt ; voir client/deviceMode.ts et client/touchDragDrop.ts.
                         Le choix est propre à cet appareil : il vit dans le
                         localStorage, pas dans les réglages du bot.
                     -->
@@ -3351,7 +3342,7 @@
                 </select>
               </div>
 
-              <!-- Thème : propre à cet appareil, comme le mode d'affichage ; voir js/theme.js. -->
+              <!-- Thème : propre à cet appareil, comme le mode d'affichage ; voir client/theme.ts. -->
               <div class="setting-item-row">
                 <div class="setting-item-label">
                   <span data-i18n="select_theme">Thème :</span>
@@ -3373,7 +3364,7 @@
                   <span data-i18n="add_bot_server">Ajouter le bot à un serveur :</span>
                   <!--
                                 L'adresse est posée à l'exécution par
-                                js/settingsModal.js, depuis `GET /api/invite` :
+                                client/settingsModal.ts, depuis `GET /api/invite` :
                                 elle porte l'identifiant de l'application
                                 réellement connectée. Écrite en dur ici, elle
                                 désignait une autre application et Discord
@@ -3906,7 +3897,7 @@
                   <span data-i18n="in_queue_label">En file d'attente :</span>
                   <div class="scroll-input-wrapper" data-perm="master">
                     <!-- Le dernier cran ne compte plus : il prend tout. Le dégradé au
-                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir js/settingsModal.js et audio/PreloadManager.js. -->
+                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir client/settingsModal.ts et audio/PreloadManager.js. -->
                     <input
                       type="range"
                       id="preload-queue-count"
@@ -3933,7 +3924,7 @@
                   <span data-i18n="in_history_label">Dans l'historique :</span>
                   <div class="scroll-input-wrapper" data-perm="master">
                     <!-- Le dernier cran ne compte plus : il prend tout. Le dégradé au
-                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir js/settingsModal.js et audio/PreloadManager.js. -->
+                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir client/settingsModal.ts et audio/PreloadManager.js. -->
                     <input
                       type="range"
                       id="preload-history-count"
@@ -3960,7 +3951,7 @@
                   <span data-i18n="in_playlists_label">Dans les playlists :</span>
                   <div class="scroll-input-wrapper" data-perm="master">
                     <!-- Le dernier cran ne compte plus : il prend tout. Le dégradé au
-                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir js/settingsModal.js et audio/PreloadManager.js. -->
+                                     bout de la piste le signale, la pastille de valeur le dessine en symbole d'infini. Voir client/settingsModal.ts et audio/PreloadManager.js. -->
                     <input
                       type="range"
                       id="preload-playlist-count"
@@ -3985,7 +3976,7 @@
               </div>
             </div>
 
-            <!-- Raccourcis clavier : voir js/shortcuts.js. Ceux marqués
+            <!-- Raccourcis clavier : voir client/shortcuts.ts. Ceux marqués
                  `data-app-shortcut` n'existent que dans l'application. -->
             <div class="settings-section" id="shortcuts-section">
               <h3 class="settings-section-title">
@@ -4062,7 +4053,7 @@
                      fichier .env. Réservée au propriétaire : masquée aux
                      invités (voir css/modals.css), et refusée par le serveur
                      de toute façon (permissions.js). Peinte par
-                     js/botConfig.js, qui demande l'état à l'ouverture des
+                     client/botConfig.ts, qui demande l'état à l'ouverture des
                      paramètres. Hors du bouton de réinitialisation ci-dessous,
                      qui ne touche qu'aux réglages du tableau de bord.
                 -->
@@ -4187,7 +4178,7 @@
 
                      Placée avant l'invitation, parce qu'inviter quelqu'un sur
                      une adresse injoignable ne mène nulle part. Le contenu est
-                     peint par js/shareTunnel.js : il dépend de l'état de la
+                     peint par client/shareTunnel.ts : il dépend de l'état de la
                      machine, que le balisage ne peut pas connaître.
                 -->
             <div class="settings-section" id="share-tunnel-section">
@@ -5274,7 +5265,7 @@
             Version en cours d'exécution. Délibérément hors du corps du tiroir :
             les sections qu'il contient sont réordonnables à la souris, et la
             version doit rester ancrée tout en bas quel que soit l'agencement
-            choisi. Alimentée par js/versions.js.
+            choisi. Alimentée par client/versions.ts.
         -->
         <div class="drawer-footer" id="drawer-footer">
           <svg
@@ -5299,7 +5290,7 @@
                  dans un formulaire.
 
                  Désactivé tant que la version n'est pas connue : le tiret qu'il
-                 affiche alors ne se copie pas. Voir js/versions.js.
+                 affiche alors ne se copie pas. Voir client/versions.ts.
             -->
           <button
             type="button"
@@ -5370,63 +5361,8 @@
         </div>
       </div>
 
-      <script src="locales/translations.js"></script>
-      <script src="js/tooltipSystem.js"></script>
-      <script src="js/state.js"></script>
-      <script src="js/websocket.js"></script>
-      <script src="js/player.js"></script>
-      <script src="js/mediaSession.js"></script>
-      <!-- Avant les modules qui portent des curseurs — les réglages, le tiroir, le
-         journal, la vidéo : tous appellent `armRange` à leur mise en place. -->
-      <script src="js/rangeArm.js"></script>
-      <script src="js/customSelect.js"></script>
-      <script src="js/layoutPersistence.js"></script>
-      <script src="js/speedPad.js"></script>
-      <script src="js/sharedControl.js"></script>
-      <script src="js/settingsModal.js"></script>
-      <script src="js/qualityMenu.js"></script>
-      <script src="js/transitions.js"></script>
-      <script src="js/loudnessGain.js"></script>
-      <script src="js/loginGate.js"></script>
-      <script src="js/outputLevel.js"></script>
-      <script src="js/queue.js"></script>
-      <script src="js/playlists.js"></script>
-      <script src="js/playlistTabsScroll.js"></script>
-      <script src="js/scrollFade.js"></script>
-      <script src="js/account.js"></script>
-      <script src="js/syncAccount.js"></script>
-      <script src="js/shareTunnel.js"></script>
-      <script src="js/botConfig.js"></script>
-      <script src="js/scrollLock.js"></script>
-      <script src="js/video.js"></script>
-      <script src="js/logs.js"></script>
-      <script src="js/particlePath.js"></script>
-      <script src="js/faviconAnimator.js"></script>
-      <script src="js/headerButtonAnimations.js"></script>
-      <script src="js/themeBlend.js"></script>
-      <script src="js/githubMenu.js"></script>
-      <script src="js/drawer.js"></script>
-      <script src="js/drawerWidgets.js"></script>
-      <script src="js/touchDrawers.js"></script>
-      <script src="js/versions.js"></script>
-      <script src="js/docs.js"></script>
-      <!-- Après docs.js : il emprunte son rendu du Markdown pour les entrées. -->
-      <script src="js/changelog.js"></script>
-      <script src="js/desktop.js"></script>
-      <script src="js/problems.js"></script>
-      <!-- Après les fenêtres qu'il ouvre et ferme. -->
-      <script src="js/shortcuts.js"></script>
-      <script src="js/memoryBreakdown.js"></script>
-      <!-- Après queue.js et playlists.js : ils traduisent les gestes vers leurs
-         gestionnaires de glisser-déposer, qui doivent donc être en place.
-         dragPreview vient en premier, touchDragDrop s'appuyant dessus. -->
-      <script src="js/dragPreview.js"></script>
-      <script src="js/touchDragDrop.js"></script>
-      <script src="js/searchHistory.js"></script>
-      <script src="js/preloadProgress.js"></script>
-      <script src="js/downloadTarget.js"></script>
-      <script src="js/shuffleHint.js"></script>
-      <script src="app.js"></script>
+      <!-- Le reste du tableau de bord : src/web/client/main.ts et ce qu'il importe. -->
+      <script src="build/app.js"></script>
       <!--
         Closes .app-container, opened at the top of the page. Everything
         between it and here, modals and scripts included, has always been

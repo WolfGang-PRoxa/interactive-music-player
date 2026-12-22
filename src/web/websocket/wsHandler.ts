@@ -12,6 +12,7 @@ import * as permissions from '../permissions';
 import database from '../../database/Database';
 import type { Player } from 'discord-player';
 import type { DashboardSocket, Payload, Requester, WebServer } from '../../types/web';
+import { serverMessage } from '../serverMessage';
 
 /**
  * Messages qui ne visent aucun serveur Discord en particulier.
@@ -77,7 +78,7 @@ function denied(ws: DashboardSocket, type: string, identity: Requester, refusedF
   log.warn(`[WebServer] Message « ${type} » refused to guest ${identity.userId || '?'}: right not granted.`);
   try {
     ws.send(
-      JSON.stringify({
+      serverMessage({
         type: 'permissionDenied',
         data: { action: type, right: permissions.rightOf(type, refusedFields) },
       }),

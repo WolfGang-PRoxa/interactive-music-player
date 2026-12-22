@@ -5,7 +5,7 @@
  * ## Pourquoi une structure, et non du Markdown brut
  *
  * La documentation embarquée est servie telle qu'elle est écrite : le tableau
- * de bord en rend le Markdown (voir `/api/docs/content` et js/docs.js). Ici
+ * de bord en rend le Markdown (voir `/api/docs/content` et client/docs.ts). Ici
  * c'est l'inverse qui est utile. Le journal n'est pas un texte à lire d'un
  * bout à l'autre : c'est une suite de livraisons datées, chacune découpée en
  * catégories, et ce sont ces deux axes que la fenêtre de lecture donne à

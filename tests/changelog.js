@@ -44,6 +44,7 @@ function longDate(iso, locale) {
   });
 }
 const changelog = require(path.join(__dirname, '..', 'src', 'web', 'changelog.ts'));
+const { clientScript } = require('./support/clientModule');
 
 /** Langues dans lesquelles le journal est écrit à la main. */
 const WRITTEN = ['fr', 'en'];
@@ -436,7 +437,7 @@ async function checkRendering() {
 
   win.MusicPlayer = {
     dashboardSettings: { language: 'fr' },
-    // Même résolution que `window.MusicPlayer.t` de js/state.js : la clé
+    // Même résolution que `window.MusicPlayer.t` de client/state.ts : la clé
     // elle-même quand la traduction manque.
     t: (key) => dictionary[key] || key,
   };
@@ -448,8 +449,8 @@ async function checkRendering() {
     json: async () => ({ ...changelog.read(servedLang), langs: changelog.availableLangs() }),
   });
 
-  for (const file of ['docs.js', 'changelog.js']) {
-    const source = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', file), 'utf8');
+  for (const file of ['docs', 'changelog']) {
+    const source = clientScript(file);
     vm.runInContext(source, dom.getInternalVMContext(), { filename: file });
   }
 
@@ -727,7 +728,7 @@ async function checkRendering() {
    *
    * Ce qui est mesuré est la seule chose qui compte pour l'utilisateur : la
    * touche est-elle parvenue au gestionnaire global du tableau de bord, celui
-   * d'app.js qui décide quelle fenêtre se referme ? Interroger `cancelBubble`
+   * d'app.ts qui décide quelle fenêtre se referme ? Interroger `cancelBubble`
    * sur l'événement aurait mesuré autre chose — jsdom ne l'expose pas après
    * la distribution, et le tableau de bord ne le consulte pas.
    */

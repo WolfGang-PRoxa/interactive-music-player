@@ -130,8 +130,8 @@ function stageLoading() {
 
   for (const relative of modules) {
     if (ENTRY_POINTS.includes(relative)) continue;
-    // Le code du navigateur n'est pas du CommonJS : il n'a rien à faire ici.
-    if (relative.startsWith('src/web/public/')) continue;
+    // Le code du navigateur attend une page : il n'a rien à faire ici.
+    if (relative.startsWith('src/web/client/') || relative.startsWith('src/web/public/')) continue;
 
     try {
       const mod = require(path.join(ROOT, relative));

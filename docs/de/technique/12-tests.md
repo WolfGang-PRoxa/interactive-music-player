@@ -2,7 +2,7 @@
 
 [← Inhalt](README.md)
 
-Fünfzig Suiten leben in [`tests/`](../../../tests/), alle von `npm test`
+Mehr als achtzig Suiten leben in [`tests/`](../../../tests/), alle von `npm test`
 gestartet. Sie folgen keinem Test-Rahmenwerk: es sind gewöhnliche Node-Skripte,
 die laufen und einen Beendigungscode zurückgeben.
 
@@ -28,12 +28,13 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-Das passt zum Dashboard — weder übersetzt noch gebündelt — und
-folgt einem wirklichen Zwang: das Wesentliche dessen, was hier zu erproben ist,
-ist Browser-JavaScript, das ohne Module ausgeliefert wird und über
-`window.MusicPlayer` verkehrt. Ein Rahmenwerk, das ES-Importe voraussetzt, hätte
-damit nichts zu schaffen. Die Frontend-Suiten laden die Datei daher, werten sie
-in einem von Hand vorbereiteten Kontext aus und schauen, was sie ablegt.
+Das ist eine Entscheidung für die Einfachheit: nichts zu installieren, nichts zu
+konfigurieren, und eine Suite läuft für sich allein. Die Frontend-Suiten laden ein
+Modul des Dashboards, werten es in einem von Hand vorbereiteten Kontext aus und
+schauen, was es ablegt.
+[`tests/support/clientModule.js`](../../../tests/support/clientModule.js) entfernt
+seine Typen und Importe: Was das Modul von den anderen verlangt, wird an einem
+Objekt gelesen, das die Suite mit Doubles füllt.
 
 **Die Suiten bleiben in JavaScript.** `npm test` startet sie über tsx
 (`node --import tsx tests/<Name>.js`), sodass sie die TypeScript-Module des Bots
@@ -55,7 +56,7 @@ eben zerbrochen wurde.
 |---|---|---|
 | **Einheiten** | Eine Funktion, ohne etwas darum herum | `loudness`, `downloadFormats`, `historyOrder`, `rangeStream` |
 | **Verhalten** | Ein serverseitiges Modul, mit Doubles | `channelQueue`, `transitions`, `pilotElection`, `shareGrant` |
-| **Frontend** | Ein Skript aus `public/js/`, in einem künstlichen Kontext ausgewertet | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
+| **Frontend** | Ein Modul aus `src/web/client/`, in einem künstlichen Kontext ausgewertet | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
 
 Dazu kommen zwei Suiten, die nicht den Anwendungscode betreffen:
 `docsIntegrity` und `docsLanguages`, weiter unten beschrieben.
@@ -98,7 +99,7 @@ lautlos zerbrechen und die kein Gegenlesen einer Übersetzung zeigt:
 - **Die Anker.** Ein Verweis auf `05-tableau-de-bord.md#robustheit` bezeichnet
   eine Überschrift. Die Überschrift zu übersetzen, ohne den Anker zu übersetzen,
   oder umgekehrt, ergibt einen Verweis, der nirgendwohin führt — allein in dieser
-  Sprache. Die Berechnung des Ankers greift die von `js/docs.js` auf, die der
+  Sprache. Die Berechnung des Ankers greift die von `client/docs.ts` auf, die der
   Übereinkunft von GitHub folgt.
 - **Das Gerüst.** Eine Übersetzung muss **ebenso viele Überschriften, Codeblöcke
   und Tabellenzeilen** haben wie ihr französisches Original. Eine Abweichung
@@ -126,7 +127,7 @@ Tabelle hinzuzufügen, ohne sie den drei anderen hinzuzufügen, lässt
 
 | Befehl | Wirkung |
 |---|---|
-| `npm test` | Die fünfzig Suiten, der Reihe nach. Hält bei der ersten an, die scheitert. |
+| `npm test` | Alle Suiten, der Reihe nach. Hält bei der ersten an, die scheitert. |
 | `npm run smoke` | Nur der Rauchtest |
 | `npm run test:<Name>` | Eine bestimmte Suite — ein Skript je Suite in `package.json` |
 

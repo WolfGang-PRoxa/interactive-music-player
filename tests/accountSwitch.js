@@ -67,6 +67,7 @@ process.env.PUBLIC_URL = 'https://exemple.test';
 const sessions = require(path.join(ROOT, 'src', 'web', 'sessions.ts'));
 const owner = require(path.join(ROOT, 'src', 'web', 'owner.ts'));
 const oauth = require(path.join(ROOT, 'src', 'web', 'oauth.ts'));
+const { clientScript } = require('./support/clientModule');
 
 console.log('\n=== Entrer une fois, puis changer de compte ===\n');
 
@@ -245,8 +246,6 @@ fs.rmSync(SANDBOX, { recursive: true, force: true });
 
 console.log("\nCe que fait le bouton, et ce qu'il refuse de faire\n");
 
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'account.js'), 'utf8');
-
 function makeElement(id) {
   const classes = new Set(['hidden']);
   const attrs = new Map();
@@ -321,7 +320,7 @@ function mount() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('account'), sandbox);
 
   return {
     els,

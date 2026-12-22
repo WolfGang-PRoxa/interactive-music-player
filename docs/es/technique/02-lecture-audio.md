@@ -403,7 +403,7 @@ La aplicación difiere según la cadena de audio:
   se oye la pista. Ambos se multiplican por trama. Un cambio se reparte en diez
   tramas (200 ms), sin lo cual cada paso del deslizador se oiría como un chasquido.
 - **Navegador** —
-  [`loudnessGain.js`](../../../src/web/public/js/loudnessGain.js) envuelve la
+  [`loudnessGain.ts`](../../../src/web/client/loudnessGain.ts) envuelve la
   propiedad `volume` de los dos elementos `<audio>`. El resto del panel sigue
   escribiendo el volumen *deseado* — rampas de fundido, ducking, apagado — y la
   envoltura coloca el producto. Un `<audio>` no supera el volumen 1: la

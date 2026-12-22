@@ -601,7 +601,7 @@ input:checked + .switch-slider:before {
  *
  * `position: relative` sans autre effet : la rangée reste la même, mais le
  * champ et le panneau se lisent désormais dans le même système de coordonnées,
- * ce qui permet à js/searchHistory.js de poser le second sous le premier à
+ * ce qui permet à client/searchHistory.ts de poser le second sous le premier à
  * partir des décalages du premier. Le repli sur téléphone change la largeur du
  * champ, et cette mesure-là suit toute seule.
  */

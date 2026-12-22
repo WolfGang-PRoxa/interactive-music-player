@@ -33,11 +33,12 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { stripTypes } = require('./support/stripTypes');
+const { clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
-const SETTINGS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'settingsModal.js'), 'utf8');
+const SETTINGS = clientSource('settingsModal');
 const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'PreloadManager.ts'), 'utf8');
 
 let failed = 0;

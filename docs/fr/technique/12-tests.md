@@ -2,7 +2,7 @@
 
 [← Sommaire](README.md)
 
-Cinquante suites vivent dans [`tests/`](../../../tests/), toutes lancées par
+Plus de quatre-vingts suites vivent dans [`tests/`](../../../tests/), toutes lancées par
 `npm test`. Elles ne suivent aucun cadre de test : ce sont des scripts Node
 ordinaires, qui s'exécutent et rendent un code de sortie.
 
@@ -28,11 +28,12 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-C'est cohérent avec le tableau de bord — ni transpilé, ni assemblé — et cela tient à une contrainte réelle : l'essentiel de ce qu'il y a à
-éprouver ici est du JavaScript de navigateur servi sans module, communiquant par
-`window.MusicPlayer`. Un cadre qui suppose des imports ES n'aurait rien à en
-faire. Les suites frontend chargent donc le fichier, l'évaluent dans un contexte
-préparé à la main, et regardent ce qu'il pose.
+C'est un choix de simplicité : rien à installer, rien à configurer, et une suite
+se lance seule. Les suites frontend chargent un module du tableau de bord,
+l'évaluent dans un contexte préparé à la main, et regardent ce qu'il pose.
+[`tests/support/clientModule.js`](../../../tests/support/clientModule.js) en
+retire les types et les imports : ce que le module demande aux autres se lit sur
+un objet que la suite remplit de doublures.
 
 **Les suites restent en JavaScript.** `npm test` les lance à travers tsx
 (`node --import tsx tests/<nom>.js`), ce qui leur permet de `require()` les
@@ -54,7 +55,7 @@ directement ce qui vient d'être cassé.
 |---|---|---|
 | **Unitaires** | Une fonction, sans rien autour | `loudness`, `downloadFormats`, `historyOrder`, `rangeStream` |
 | **Comportementales** | Un module côté serveur, avec des doublures | `channelQueue`, `transitions`, `pilotElection`, `shareGrant` |
-| **Frontend** | Un script de `public/js/`, évalué dans un contexte factice | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
+| **Frontend** | Un module de `src/web/client/`, évalué dans un contexte factice | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
 
 À quoi s'ajoutent deux suites qui ne portent pas sur le code applicatif :
 `docsIntegrity` et `docsLanguages`, décrites plus bas.
@@ -97,7 +98,7 @@ casse en silence et qu'aucune relecture de traduction ne montre :
 - **Les ancres.** Un lien vers `05-tableau-de-bord.md#robustesse` désigne un
   titre. Traduire le titre sans traduire l'ancre, ou l'inverse, donne un lien
   qui ne mène nulle part — dans cette langue-là seulement. Le calcul de l'ancre
-  reprend celui de `js/docs.js`, qui suit la convention de GitHub.
+  reprend celui de `client/docs.ts`, qui suit la convention de GitHub.
 - **La charpente.** Une traduction doit avoir **autant de titres, de blocs de
   code et de lignes de tableau** que son original français. Un écart signale une
   section oubliée ou un tableau tronqué, ce qu'un fichier de 15 Ko ne montre
@@ -123,7 +124,7 @@ un tableau français sans l'ajouter aux trois autres fait tomber `docsIntegrity`
 
 | Commande | Effet |
 |---|---|
-| `npm test` | Les cinquante suites, à la file. S'arrête à la première qui échoue. |
+| `npm test` | Toutes les suites, à la file. S'arrête à la première qui échoue. |
 | `npm run smoke` | Le seul test de fumée |
 | `npm run test:<nom>` | Une suite précise — un script par suite dans `package.json` |
 

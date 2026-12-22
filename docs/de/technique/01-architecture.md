@@ -82,7 +82,8 @@ src/
     │   ├── wsHandler.ts      Router der WebSocket-Nachrichten
     │   ├── handlerUtils.ts   Von den Handlern gemeinsam genutzte Helfer
     │   └── handlers/         Ein Modul je Bereich + Routing-Tabelle
-    └── public/               Unverändert ausgeliefertes Frontend (HTML, CSS, JS)
+    ├── client/                Dashboard, in TypeScript
+    └── public/               Seite, Stile, Sprachen und Bilder
 ```
 
 Der zur Laufzeit angelegte Ordner `data/` ist nicht versioniert:
@@ -359,7 +360,7 @@ bereits eingefahren.
 **Einen Discord-Befehl hinzufügen** — eine Datei in `src/commands/` anlegen, die
 `{ data, execute }` exportiert, und anschließend `npm run deploy` erneut
 ausführen. Der Lader von [`index.ts`](../../../src/index.ts) enthält einen fest
-verdrahteten Sonderfall für `queue.js`, das fünf Befehle exportiert.
+verdrahteten Sonderfall für `queue.ts`, das fünf Befehle exportiert.
 
 **Eine WebSocket-Nachricht hinzufügen** — siehe
 [05 — Dashboard](05-tableau-de-bord.md#eine-nachricht-hinzufügen).

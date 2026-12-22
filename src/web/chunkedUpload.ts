@@ -12,7 +12,7 @@
  *
  * ## L'approche
  *
- * Le navigateur découpe le fichier (voir `handleFileUpload`, js/queue.js) et
+ * Le navigateur découpe le fichier (voir `handleFileUpload`, client/queue.ts) et
  * envoie les morceaux l'un après l'autre, chacun bien sous le plafond. Le
  * serveur les ajoute au même fichier provisoire, dans l'ordre, et ne lui donne
  * son nom qu'une fois le dernier arrivé — exactement comme l'envoi d'un seul

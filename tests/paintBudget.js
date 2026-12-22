@@ -38,6 +38,7 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const CSS_DIR = path.join(ROOT, 'src', 'web', 'public', 'css');
@@ -134,7 +135,7 @@ function loadDevice({ gestures = false } = {}) {
   };
   context.globalThis = context;
   vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'deviceMode.js'), 'utf8'), context);
+  vm.runInContext(clientScript('deviceMode'), context);
 
   return attrs;
 }
@@ -153,7 +154,7 @@ console.log('Le moteur est nommé sur la racine\n');
   check('  … et lui seul', other['data-engine'] === undefined, String(other['data-engine']));
   check(
     "  … sans lire la chaîne d'agent",
-    !fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'deviceMode.js'), 'utf8').includes('userAgent'),
+    !clientSource('deviceMode').includes('userAgent'),
     "elle se déguise, l'interface non",
   );
   check(

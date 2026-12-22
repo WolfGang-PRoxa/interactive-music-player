@@ -184,7 +184,7 @@ function guardLinks(contents: WebContents): void {
 /**
  * Les pannes d'une fenêtre vont au journal : processus d'affichage perdu,
  * pont qui ne se charge pas, erreur dans une page embarquée. Les erreurs du
- * tableau de bord, elles, passent déjà par le bot (js/clientErrors.js).
+ * tableau de bord, elles, passent déjà par le bot (client/clientErrors.ts).
  */
 function watchWindow(contents: WebContents, name: string, consoleErrors: boolean): void {
   contents.on('render-process-gone', (_event, details) => {

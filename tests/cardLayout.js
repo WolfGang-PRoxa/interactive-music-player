@@ -28,10 +28,11 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'src', 'web', 'public');
-const SOURCE = fs.readFileSync(path.join(PUBLIC, 'js', 'layoutPersistence.js'), 'utf8');
+const SOURCE = clientSource('layoutPersistence');
 
 let failed = 0;
 let passed = 0;
@@ -56,7 +57,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-vm.runInContext(SOURCE, sandbox);
+vm.runInContext(clientScript('layoutPersistence'), sandbox);
 
 const engine = sandbox.MusicPlayer.layoutEngine;
 const { COLUMNS, MIN_COL_SPAN, MIN_ROW_SPAN } = engine;

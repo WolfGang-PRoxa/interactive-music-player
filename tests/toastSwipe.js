@@ -27,8 +27,8 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'settingsModal.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 const VIDEO_CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'css', 'video.css'), 'utf8');
 
@@ -146,7 +146,7 @@ function mountToast({ touch = true } = {}) {
   sandbox.globalThis = sandbox;
   fakeWindow.document = fakeDocument;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('settingsModal'), sandbox);
 
   const MP = fakeWindow.MusicPlayer;
   MP.deviceMode = { isTouch: () => touch };

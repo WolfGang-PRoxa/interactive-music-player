@@ -1,5 +1,5 @@
 /**
- * Vérifie l'historique du champ d'ajout — le vrai js/searchHistory.js, exécuté
+ * Vérifie l'historique du champ d'ajout — le vrai client/searchHistory.ts, exécuté
  * dans un DOM simulé.
  *
  * Ce module remplace une liste que le navigateur rendait lui-même. La
@@ -22,11 +22,8 @@
  * contenu — on retrouve un lien par le nom du morceau qu'il porte, ce qu'un
  * filtre par préfixe interdirait sur une URL, qui commence toujours pareil.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
-
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'searchHistory.js'), 'utf8');
+const { clientScript } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -178,7 +175,7 @@ function mount({ stored = null, clearsFieldFirst = false } = {}) {
 
   /*
    * L'écouteur concurrent est posé AVANT le module, et c'est indispensable :
-   * c'est ainsi que les choses se passent dans la page, app.js se branchant
+   * c'est ainsi que les choses se passent dans la page, app.ts se branchant
    * dès son exécution quand le module attend `DOMContentLoaded`. Le poser
    * après reviendrait à tester l'ordre inverse — celui qui ne pose problème
    * à personne.
@@ -189,7 +186,7 @@ function mount({ stored = null, clearsFieldFirst = false } = {}) {
     });
   }
 
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('searchHistory'), sandbox);
 
   // Le panneau est le premier élément que le module ait créé et attaché.
   const panel = box.children[0];
@@ -288,7 +285,7 @@ console.log('Ce qui est retenu\n');
   /*
    * Le champ vidé par un autre écouteur, et l'entrée retenue tout de même.
    *
-   * C'est la panne qu'a connue la première version : app.js pose son écouteur
+   * C'est la panne qu'a connue la première version : app.ts pose son écouteur
    * de soumission dès son exécution, quand ce module attendait
    * `DOMContentLoaded` pour poser le sien. Le sien passait donc en premier, et
    * il vide le champ après envoi — on lisait une chaîne vide, et l'historique

@@ -1,5 +1,5 @@
 /**
- * Vérifie la copie du numéro de version — le vrai js/versions.js, exécuté dans
+ * Vérifie la copie du numéro de version — le vrai client/versions.ts, exécuté dans
  * un DOM simulé.
  *
  * Le numéro affiché en pied de tiroir finit toujours par être recopié à la
@@ -33,9 +33,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'versions.js'), 'utf8');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'drawer.css'), 'utf8');
 
@@ -250,7 +250,7 @@ function mount(options = {}) {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('versions'), sandbox);
 
   /** Laisse les promesses en attente se résoudre. */
   const settle = async () => {

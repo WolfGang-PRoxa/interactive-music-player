@@ -34,9 +34,10 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'customSelect.js'), 'utf8');
+const SOURCE = clientSource('customSelect');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
@@ -65,8 +66,8 @@ function load() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
-  return sandbox;
+  vm.runInContext(clientScript('customSelect', { reveal: ['buildFlag'] }), sandbox);
+  return sandbox.window.MusicPlayer;
 }
 
 const loaded = load();

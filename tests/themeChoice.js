@@ -1,5 +1,5 @@
 /**
- * Vérifie le choix du thème — le vrai js/theme.js, exécuté dans un DOM simulé.
+ * Vérifie le choix du thème — le vrai client/theme.ts, exécuté dans un DOM simulé.
  *
  * Quatre choses ne se voient pas dans un diff :
  *
@@ -12,9 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { clientScript, clientText } = require('./support/clientModule');
 
 const PUBLIC = path.join(__dirname, '..', 'src', 'web', 'public');
-const SOURCE = fs.readFileSync(path.join(PUBLIC, 'js', 'theme.js'), 'utf8');
 const MARKUP = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
 
 let failed = 0;
@@ -41,7 +41,6 @@ function mount({ stored = {}, systemLight = false, storageRefused = false, app =
     throw new Error('refused');
   };
   const window = {
-    MusicPlayer: { applyThemeAppearance: (theme) => shown.push(theme) },
     matchMedia: () => media,
   };
   if (app) window.impDesktop = { setTheme: (choice) => told.push(choice) };
@@ -56,7 +55,8 @@ function mount({ stored = {}, systemLight = false, storageRefused = false, app =
           removeItem: (k) => store.delete(k),
         },
   });
-  vm.runInContext(SOURCE, context);
+  vm.runInContext(clientScript('theme'), context);
+  window.MusicPlayer.theme.paintWith({ applyAppearance: (theme) => shown.push(theme), clearBlend() {} });
   return {
     theme: window.MusicPlayer.theme,
     shown: () => attrs['data-theme'],
@@ -109,7 +109,11 @@ console.log('\n=== Le choix du thème ===\n');
 }
 
 const head = MARKUP.slice(0, MARKUP.indexOf('</head>'));
-check('le thème est posé avant le premier rendu', head.includes('js/theme.js'), "chargé dans l'en-tête");
+check(
+  'le thème est posé avant le premier rendu',
+  head.includes('<script src="build/head.js"></script>') && /^startTheme\(\);/m.test(clientText('head')),
+  "chargé dans l'en-tête",
+);
 for (const lang of ['fr', 'en', 'es', 'de']) {
   const words = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'locales', `${lang}.json`), 'utf8'));
   const missing = ['select_theme', 'theme_system', 'theme_system_windows', 'theme_light', 'theme_dark'].filter(

@@ -26,12 +26,13 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript, clientSource, clientText, loadedByPage } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
-const SETTINGS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'settingsModal.js'), 'utf8');
-const ARM = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'rangeArm.js'), 'utf8');
+const SETTINGS = clientSource('settingsModal');
+const ARM = clientSource('rangeArm');
 
 /** Langues du tableau de bord, dans l'ordre du sélecteur des réglages. */
 const LANGS = ['fr', 'en', 'es', 'de'];
@@ -114,7 +115,7 @@ check(
 console.log('\nCe qui arme la molette\n');
 
 /*
- * Les deux gestes vivent dans js/rangeArm.js, et ensemble : ils doivent
+ * Les deux gestes vivent dans client/rangeArm.ts, et ensemble : ils doivent
  * s'accorder sur ce qu'est la zone. Écrits séparément, l'un pourrait armer
  * depuis un endroit que l'autre ignore, et le curseur se retrouverait armé sans
  * répondre.
@@ -192,14 +193,14 @@ console.log('\nLes quatre curseurs hors du panneau\n');
  * annonçant une commande qui répondrait déjà sans lui.
  */
 const OUTSIDE = [
-  ['js/logs.js', 'opacitySlider', 'setting-logs-opacity'],
-  ['js/video.js', 'videoOpacitySlider', 'setting-video-opacity'],
-  ['js/drawer.js', 'blurRange', 'drawer-blur-range'],
-  ['js/drawer.js', 'durationRange', 'graph-duration-range'],
+  ['logs', 'opacitySlider', 'setting-logs-opacity'],
+  ['video', 'videoOpacitySlider', 'setting-video-opacity'],
+  ['drawer', 'blurRange', 'drawer-blur-range'],
+  ['drawer', 'durationRange', 'graph-duration-range'],
 ];
 
 for (const [file, variable, id] of OUTSIDE) {
-  const source = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', ...file.split('/')), 'utf8');
+  const source = clientSource(file);
 
   // Le curseur doit être celui qu'on croit : l'appel nomme une variable, et
   // c'est l'identifiant du balisage qui dit de quel curseur il s'agit.
@@ -218,22 +219,17 @@ for (const [file, variable, id] of OUTSIDE) {
 }
 
 /*
- * Le module de l'armement doit être chargé avant ceux qui l'appellent : ils
+ * Le module de l'armement doit arriver avec ceux qui l'appellent : ils
  * l'invoquent à leur mise en place, et un appel manquant ne casse rien de
  * visible — le curseur retomberait simplement sur le geste natif, qui règle en
- * armant.
+ * armant. L'import le garantit : sans lui, `armRange` n'existe pas.
  */
-const scriptOrder = (file) => MARKUP.indexOf(`src="js/${file}"`);
+const imports = (name) => /import \{ armRange \} from '\.\/rangeArm';/.test(clientText(name));
 check(
-  "la page charge le module d'armement avant le panneau des réglages",
-  scriptOrder('rangeArm.js') > 0 && scriptOrder('rangeArm.js') < scriptOrder('settingsModal.js'),
+  "le panneau des réglages reçoit le module d'armement",
+  loadedByPage('rangeArm') && loadedByPage('settingsModal') && imports('settingsModal'),
 );
-check(
-  '  … et avant le tiroir, le journal et la vidéo',
-  scriptOrder('rangeArm.js') < scriptOrder('drawer.js') &&
-    scriptOrder('rangeArm.js') < scriptOrder('logs.js') &&
-    scriptOrder('rangeArm.js') < scriptOrder('video.js'),
-);
+check('  … et le tiroir, le journal et la vidéo aussi', ['drawer', 'logs', 'video'].every(imports));
 
 // Le compte, pour que l'ajout d'un curseur ne passe pas inaperçu : dix-sept dans
 // le panneau, quatre au-dehors.
@@ -292,7 +288,7 @@ console.log("\nCe qui l'annonce\n");
 
 check(
   "l'infobulle est posée sur chaque curseur",
-  /range\.dataset\.tooltip = window\.MusicPlayer\.t\('settings_range_hint'\)/.test(SETTINGS),
+  /range\.dataset\.tooltip = MusicPlayer\.t\('settings_range_hint'\)/.test(SETTINGS),
 );
 
 // Sans la clé portée par l'élément, `applyLanguage()` n'a aucun moyen de
@@ -350,8 +346,8 @@ if (JSDOM) {
 
   // Les deux modules, dans l'ordre de la page : le panneau appelle
   // `armRange`, qui doit donc être en place avant lui.
-  for (const file of ['rangeArm.js', 'settingsModal.js']) {
-    const source = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', file), 'utf8');
+  for (const file of ['rangeArm', 'settingsModal']) {
+    const source = clientScript(file);
     vm.runInContext(source, dom.getInternalVMContext(), { filename: file });
   }
   win.MusicPlayer.initSettingsModal();

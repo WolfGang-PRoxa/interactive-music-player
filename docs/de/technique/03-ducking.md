@@ -146,7 +146,7 @@ ist — also stets `undefined`. Es ging keinerlei Benachrichtigung hinaus. Das
 Dashboard erfuhr erst beim nächsten aus anderem Grund gesendeten Zustand, wer
 sprach, daher eine Fläche „Sprachaktivität", die sich fast nie regte. Bei
 persönlicher Übertragung ging die Folge weiter: dort wendet **der Browser** das
-Ducking auf sein eigenes Audioelement an (`clientDucking`, in `app.js`), gestützt
+Ducking auf sein eigenes Audioelement an (`clientDucking`, in `app.ts`), gestützt
 auf `state.speakers`. Ohne diese Nachrichten war in jenem Modus keinerlei
 Absenkung möglich.
 

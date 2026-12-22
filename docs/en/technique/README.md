@@ -48,8 +48,8 @@ The bot is a **single Node.js process** running three things in parallel:
                     └─────────────────────────────┘
 ```
 
-There is **no external database, no side service, no build step**: `npm start`
-is enough. The trade-off is that all state lives in memory inside this process,
+There is **no external database, no side service, no build to launch**:
+`npm start` is enough. The trade-off is that all state lives in memory inside this process,
 with snapshots on disk (see [06 — Persistence](06-persistance.md)).
 
 ---
@@ -75,12 +75,11 @@ The server broadcasts a complete state; the client displays it. Every client
 action is a WebSocket message that modifies the server state, which then
 rebroadcasts.
 
-**The bot is TypeScript, the dashboard plain JavaScript.**
-The server (`src/`, apart from `web/public/`) is written in strict TypeScript.
-In development, `npm start` runs it through tsx, with no build step; the
-desktop app ships it bundled into a single JavaScript file by esbuild
-(`desktop/scripts/bundle-bot.js`). The dashboard stays as global scripts in the
-browser, served as-is by Express, with no bundler.
+**The bot and the dashboard are strict TypeScript.**
+In development, `npm start` runs the server (`src/`) through tsx, with no build
+step, and builds the dashboard (`src/web/client/`) the first time it is opened.
+The desktop app ships everything already bundled by esbuild
+(`desktop/scripts/bundle-bot.js`).
 
 ---
 
@@ -112,4 +111,4 @@ These are identified debts, not bugs to report.
 | 1 s broadcast loop | The interval is never stopped — there is no `stop()` on `WebServer`. The periodic payload itself has been brought down to ~200 bytes. | [05](05-tableau-de-bord.md#the-refresh-loop) |
 | Dual playback model | Shared and personal modes are interleaved by `isPersonal ? … : …` ternaries throughout the state code. | [04](04-diffusion.md#the-cost-of-the-dual-model) |
 | Stopping on an unexpected error | `uncaughtException` and `unhandledRejection` log, then let the process die — that is intended, but nothing picks it back up. `SIGTERM` is still not handled. | [05](05-tableau-de-bord.md#robustness) |
-| Unfinished frontend split | `app.js` still concentrates 3,819 lines that the `js/` folder has started to extract. | [05](05-tableau-de-bord.md#unfinished-split) |
+| Unfinished frontend split | `app.ts` still concentrates 3,819 lines that the `js/` folder has started to extract. | [05](05-tableau-de-bord.md#unfinished-split) |

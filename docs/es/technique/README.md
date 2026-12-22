@@ -49,8 +49,8 @@ paralelo:
                     └─────────────────────────────┘
 ```
 
-**No hay base de datos externa, ni servicio anexo, ni build**: `npm start`
-basta. La contrapartida es que todo el estado vive en memoria dentro de este
+**No hay base de datos externa, ni servicio anexo, ni build que lanzar**:
+`npm start` basta. La contrapartida es que todo el estado vive en memoria dentro de este
 proceso, con instantáneas en disco (véase
 [06 — Persistencia](06-persistance.md)).
 
@@ -78,13 +78,11 @@ El servidor difunde un estado completo; el cliente lo muestra. Toda acción del
 cliente es un mensaje WebSocket que modifica el estado del servidor, el cual
 vuelve a difundir.
 
-**El bot está en TypeScript, el panel en JavaScript.**
-El servidor (`src/`, salvo `web/public/`) está escrito en TypeScript estricto.
-En desarrollo, `npm start` lo ejecuta a través de tsx, sin paso de compilación;
-la aplicación de escritorio lo entrega empaquetado por esbuild en un único
-archivo JavaScript (`desktop/scripts/bundle-bot.js`). El panel sigue hecho de
-scripts globales del lado del navegador, que Express sirve tal cual, sin
-bundler.
+**El bot y el panel están en TypeScript estricto.**
+En desarrollo, `npm start` ejecuta el servidor (`src/`) a través de tsx, sin paso
+de compilación, y construye el panel (`src/web/client/`) la primera vez que se
+abre. La aplicación de escritorio lo entrega todo ya empaquetado por esbuild
+(`desktop/scripts/bundle-bot.js`).
 
 ---
 
@@ -115,4 +113,4 @@ Estos puntos son deudas identificadas, no errores que haya que notificar.
 | Bucle de difusión de 1 s | El intervalo nunca se detiene — no existe un `stop()` en `WebServer`. La carga útil periódica, en cambio, se ha reducido a ~200 bytes. | [05](05-tableau-de-bord.md#el-bucle-de-actualización) |
 | Doble modelo de reproducción | Los modos común y personal están entrelazados por ternarios `isPersonal ? … : …` en todo el código de estado. | [04](04-diffusion.md#el-coste-del-doble-modelo) |
 | Parada ante un error inesperado | `uncaughtException` y `unhandledRejection` registran y luego dejan morir el proceso — es lo buscado, pero nada lo levanta de nuevo. `SIGTERM` sigue sin tratarse. | [05](05-tableau-de-bord.md#robustez) |
-| Troceado del frontend inacabado | `app.js` concentra todavía 3 819 líneas que la carpeta `js/` ha empezado a extraer. | [05](05-tableau-de-bord.md#troceado-inacabado) |
+| Troceado del frontend inacabado | `app.ts` concentra todavía 3 819 líneas que la carpeta `js/` ha empezado a extraer. | [05](05-tableau-de-bord.md#troceado-inacabado) |

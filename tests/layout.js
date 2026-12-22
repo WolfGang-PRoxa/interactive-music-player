@@ -11,7 +11,7 @@
  *  - la largeur sert : sur un grand écran, les réglages se rangent en colonnes.
  *
  * Une cellule de la grille suit la largeur de la fenêtre, le contenu d'une
- * boîte non : la grille s'étire là où il le faut (js/layoutPersistence.js). Le
+ * boîte non : la grille s'étire là où il le faut (client/layoutPersistence.ts). Le
  * test vérifie aussi que la disposition enregistrée n'en est pas touchée.
  *
  * Usage : npm run test:layout [-- --captures <dossier>]
@@ -171,11 +171,12 @@ async function checkSavedLayout(browser, url) {
     'player-card': { colStart: 17, colSpan: 18, rowStart: 1, rowSpan: 16 },
   };
   const page = await openPage(browser, url, SIZES[5], { dashboardLayout: JSON.stringify(layout) });
-  const read = () =>
-    page.evaluate(() => ({
-      saved: window.MusicPlayer.cardLayouts['search-card'].rowSpan,
-      shown: Number(document.getElementById('search-card').style.gridRow.split('span')[1]),
-    }));
+  /** La disposition enregistrée : une grille étirée qui la toucherait s'y verrait, au plus tard au geste final. */
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('dashboardLayout')));
+  const read = async () => ({
+    saved: (await stored())['search-card'].rowSpan,
+    shown: await page.evaluate(() => Number(document.getElementById('search-card').style.gridRow.split('span')[1])),
+  });
   /** Change la fenêtre, puis attend que la grille ait suivi. */
   const resize = async (width, height) => {
     const fitted = (w) => {
@@ -198,7 +199,7 @@ async function checkSavedLayout(browser, url) {
 
   // Déplacer une boîte sur une grille étirée : seule sa place change.
   await resize(1360, 860);
-  const before = await page.evaluate(() => JSON.parse(JSON.stringify(window.MusicPlayer.cardLayouts)));
+  const before = await stored();
   const box = await page.locator('#player-card .card-title').boundingBox();
   const target = await page.locator('#search-card').boundingBox();
   await page.mouse.move(box.x + 10, box.y + 10);
@@ -207,7 +208,7 @@ async function checkSavedLayout(browser, url) {
   await page.waitForTimeout(500);
   await page.mouse.up();
   await page.waitForTimeout(500);
-  const after = await page.evaluate(() => window.MusicPlayer.cardLayouts);
+  const after = await stored();
   const cut = (await page.evaluate(inspect, '.app-container')).cut;
   lines.push(["l'échange de deux boîtes passe par la grille étirée", after['player-card'].colStart === 1]);
   lines.push([

@@ -15,11 +15,8 @@
  * Elle se jouait pourtant à chaque bascule, y compris les trois sur quatre où
  * rien ne bouge. Elle annonçait alors un déplacement qui n'avait pas eu lieu.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
-
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'speedPad.js'), 'utf8');
+const { clientScript } = require('./support/clientModule');
 
 let failed = 0;
 let passed = 0;
@@ -137,7 +134,7 @@ function mount() {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('speedPad'), sandbox);
 
   const MP = fakeWindow.MusicPlayer;
   // Le recalage de l'aiguille touche un DOM que ce test ne simule pas, et

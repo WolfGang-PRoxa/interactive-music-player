@@ -49,8 +49,8 @@ parallèle :
                     └─────────────────────────────┘
 ```
 
-Il n'y a **ni base de données externe, ni service annexe, ni build** : `npm start`
-suffit. La contrepartie est que tout l'état vit en mémoire dans ce processus,
+Il n'y a **ni base de données externe, ni service annexe, ni build à lancer** :
+`npm start` suffit. La contrepartie est que tout l'état vit en mémoire dans ce processus,
 avec des instantanés sur disque (voir [06 — Persistance](06-persistance.md)).
 
 ---
@@ -76,12 +76,11 @@ sans schéma sur l'objet `GuildQueue` de discord-player. Voir
 Le serveur diffuse un état complet ; le client l'affiche. Toute action du client
 est un message WebSocket qui modifie l'état serveur, lequel rediffuse.
 
-**Le bot est en TypeScript, le tableau de bord en JavaScript.**
-Le serveur (`src/`, hors `web/public/`) est écrit en TypeScript strict. En
-développement, `npm start` l'exécute à travers tsx, sans étape de compilation ;
-l'application de bureau le livre regroupé en un seul fichier JavaScript par
-esbuild (`desktop/scripts/bundle-bot.js`). Le tableau de bord reste fait de
-scripts globaux côté navigateur, servis tels quels par Express, sans bundler.
+**Le bot et le tableau de bord sont en TypeScript strict.**
+En développement, `npm start` exécute le serveur (`src/`) à travers tsx, sans
+étape de compilation, et construit le tableau de bord (`src/web/client/`) à sa
+première ouverture. L'application de bureau livre le tout déjà regroupé par
+esbuild (`desktop/scripts/bundle-bot.js`).
 
 ---
 
@@ -112,4 +111,4 @@ Ces points sont des dettes identifiées, pas des bugs à signaler.
 | Boucle de diffusion 1 s | L'intervalle n'est jamais arrêté — il n'existe pas de `stop()` sur `WebServer`. La charge utile périodique, elle, a été ramenée à ~200 octets. | [05](05-tableau-de-bord.md#la-boucle-de-rafraîchissement) |
 | Double modèle de lecture | Les modes commun et personnel sont entrelacés par des ternaires `isPersonal ? … : …` dans tout le code d'état. | [04](04-diffusion.md#le-coût-du-double-modèle) |
 | Arrêt sur erreur inattendue | `uncaughtException` et `unhandledRejection` journalisent puis laissent mourir le processus — c'est voulu, mais rien ne le relève. `SIGTERM` reste non traité. | [05](05-tableau-de-bord.md#robustesse) |
-| Découpage frontend inachevé | `app.js` concentre encore 3 819 lignes que le dossier `js/` a commencé à extraire. | [05](05-tableau-de-bord.md#découpage-inachevé) |
+| Découpage frontend inachevé | `app.ts` concentre encore 3 819 lignes que le dossier `js/` a commencé à extraire. | [05](05-tableau-de-bord.md#découpage-inachevé) |

@@ -4,7 +4,7 @@
  *
  * ## Ce qui n'allait pas
  *
- *  - **La vidéo tirée entre deux horloges.** La boucle d'affichage d'app.js la
+ *  - **La vidéo tirée entre deux horloges.** La boucle d'affichage d'app.ts la
  *    recalait sur l'élément audio de la page ; `updateVideoPlayer`, à chaque
  *    message `progress`, sur la position du serveur — celle du tableau de bord
  *    pilote. Chez un invité, les deux s'écartent de près d'une seconde, et
@@ -20,10 +20,9 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { clientSource } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const PUBLIC = path.join(ROOT, 'src', 'web', 'public');
-const read = (...parts) => fs.readFileSync(path.join(PUBLIC, ...parts), 'utf8');
 
 let failed = 0;
 let passed = 0;
@@ -44,9 +43,9 @@ async function main() {
 
   console.log("La vidéo suit ce qu'on entend\n");
 
-  const VIDEO = read('js', 'video.js');
-  const APP = read('app.js');
-  const player = VIDEO.slice(VIDEO.indexOf('window.MusicPlayer.updateVideoPlayer = '));
+  const VIDEO = clientSource('video');
+  const APP = clientSource('app');
+  const player = VIDEO.slice(VIDEO.indexOf('function updateVideoPlayer('));
 
   check(
     'updateVideoPlayer ne recale plus sur la position du serveur',
@@ -57,7 +56,7 @@ async function main() {
     '  … mais sur la référence commune, à ses deux passages',
     (player.match(/syncVideoProgress\(referenceMs\(state\)/g) || []).length === 2,
   );
-  check('app.js expose la position entendue', /window\.MusicPlayer\.heardPositionMs = heardPositionMs;/.test(APP));
+  check('app.ts expose la position entendue', /MusicPlayer\.heardPositionMs = heardPositionMs;/.test(APP));
   check('  … que la barre de progression lit elle aussi', /if \(isPersonal && audioHoldsPosition\(\)\)/.test(APP));
 
   let JSDOM;
@@ -93,7 +92,7 @@ async function main() {
     check('à défaut, le serveur fait foi', referenceMs(state) === 10000, `${referenceMs(state)} ms`);
 
     delete win.MusicPlayer.heardPositionMs;
-    check('  … et sans app.js non plus', referenceMs(state) === 10000);
+    check('  … et sans app.ts non plus', referenceMs(state) === 10000);
     check('  … et sans position du tout, zéro', referenceMs({}) === 0);
     win.close();
   }
@@ -160,7 +159,7 @@ async function main() {
 
   console.log("\nLe tiroir dit ce qu'il reçoit\n");
 
-  const DRAWER = read('js', 'drawer.js');
+  const DRAWER = clientSource('drawer');
   check(
     'la mesure est rapportée par clientLog, sous « Drawer »',
     /type: 'clientLog'[\s\S]{0,80}source: 'Drawer'/.test(DRAWER),

@@ -1,5 +1,5 @@
 {
-  // Le bot (src/, hors tableau de bord). Vérification seule : tsx exécute le
+  // Le bot (src/, hors tableau de bord : voir src/web/client/tsconfig.json). Vérification seule : tsx exécute le
   // source en développement, esbuild le regroupe pour l'application
   // (desktop/scripts/bundle-bot.js). Les deux compilent un fichier à la fois,
   // d'où isolatedModules.
@@ -19,5 +19,5 @@
     "noEmit": true
   },
   "include": ["src/**/*"],
-  "exclude": ["src/web/public/**"]
+  "exclude": ["src/web/public/**", "src/web/client/**"]
 }

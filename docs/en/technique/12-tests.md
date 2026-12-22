@@ -2,7 +2,7 @@
 
 [← Contents](README.md)
 
-Fifty suites live in [`tests/`](../../../tests/), all launched by `npm test`.
+More than eighty suites live in [`tests/`](../../../tests/), all launched by `npm test`.
 They follow no test framework: they are ordinary Node scripts that run and
 return an exit code.
 
@@ -28,12 +28,12 @@ console.log(`=== ${passed} passed, ${failed} failed ===`);
 process.exit(failed === 0 ? 0 : 1);
 ```
 
-That is consistent with the dashboard — neither transpiled nor bundled — and it
-follows from a real constraint: most of what there is to
-exercise here is browser JavaScript served without modules, communicating through
-`window.MusicPlayer`. A framework that assumes ES imports would have nothing to
-do with it. The frontend suites therefore load the file, evaluate it in a
-hand-prepared context, and look at what it puts there.
+That is a choice of simplicity: nothing to install, nothing to configure, and a
+suite runs on its own. The frontend suites load one dashboard module, evaluate it
+in a hand-prepared context, and look at what it puts there.
+[`tests/support/clientModule.js`](../../../tests/support/clientModule.js) removes
+its types and imports: what the module asks of the others is read from an object
+that the suite fills with stand-ins.
 
 **The suites stay in JavaScript.** `npm test` runs them through tsx
 (`node --import tsx tests/<name>.js`), which lets them `require()` the bot's
@@ -53,7 +53,7 @@ suite falls: it often says directly what has just been broken.
 |---|---|---|
 | **Unit** | One function, with nothing around it | `loudness`, `downloadFormats`, `historyOrder`, `rangeStream` |
 | **Behavioural** | A server-side module, with stand-ins | `channelQueue`, `transitions`, `pilotElection`, `shareGrant` |
-| **Frontend** | A script from `public/js/`, evaluated in a fake context | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
+| **Frontend** | A module from `src/web/client/`, evaluated in a fake context | `speedPadPointer`, `toastSwipe`, `scrollFade`, `themeBlend` |
 
 To which are added two suites that do not bear on the application code:
 `docsIntegrity` and `docsLanguages`, described below.
@@ -95,7 +95,7 @@ break silently and that no proofreading of a translation shows:
 - **Anchors.** A link to `05-tableau-de-bord.md#robustness` designates a heading.
   Translating the heading without translating the anchor, or the reverse, gives a
   link that leads nowhere — in that language only. The anchor computation
-  reproduces the one in `js/docs.js`, which follows GitHub's convention.
+  reproduces the one in `client/docs.ts`, which follows GitHub's convention.
 - **The frame.** A translation must have **as many headings, code blocks and
   table rows** as its French original. A discrepancy signals a forgotten section
   or a truncated table, which a 15 KB file does not show.
@@ -120,7 +120,7 @@ the other three makes `docsIntegrity` fall.
 
 | Command | Effect |
 |---|---|
-| `npm test` | The fifty suites, in sequence. Stops at the first one that fails. |
+| `npm test` | All the suites, in sequence. Stops at the first one that fails. |
 | `npm run smoke` | The smoke test alone |
 | `npm run test:<name>` | One specific suite — one script per suite in `package.json` |
 

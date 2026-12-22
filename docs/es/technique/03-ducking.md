@@ -143,7 +143,7 @@ control solo se enteraba de quién hablaba en la siguiente difusión de estado
 motivada por otra razón, de ahí una caja «Actividad vocal» que casi nunca se
 animaba. En difusión personal, la consecuencia iba más lejos: allí el ducking lo
 aplica **el navegador** sobre su propio elemento de audio (`clientDucking`, en
-`app.js`), a partir de `state.speakers`. Sin estos mensajes, ninguna atenuación
+`app.ts`), a partir de `state.speakers`. Sin estos mensajes, ninguna atenuación
 era posible en ese modo.
 
 ### Hablantes fantasma

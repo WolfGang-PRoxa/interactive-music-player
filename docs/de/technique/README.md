@@ -50,7 +50,7 @@ betreibt:
 ```
 
 Es gibt **weder eine externe Datenbank noch einen Nebendienst noch einen
-Build**: `npm start` genügt. Der Preis dafür ist, dass der gesamte Zustand im
+Build, der zu starten wäre**: `npm start` genügt. Der Preis dafür ist, dass der gesamte Zustand im
 Arbeitsspeicher dieses Prozesses lebt, mit Momentaufnahmen auf der Festplatte
 (siehe [06 — Persistenz](06-persistance.md)).
 
@@ -78,12 +78,11 @@ Der Server sendet einen vollständigen Zustand; der Client zeigt ihn an. Jede
 Aktion des Clients ist eine WebSocket-Nachricht, die den Serverzustand ändert,
 der daraufhin erneut sendet.
 
-**Der Bot ist in TypeScript, das Dashboard in JavaScript.**
-Der Server (`src/`, ohne `web/public/`) ist in striktem TypeScript geschrieben.
-In der Entwicklung führt `npm start` ihn über tsx aus, ohne Build-Schritt; die
-Desktop-App liefert ihn von esbuild zu einer einzigen JavaScript-Datei gebündelt
-aus (`desktop/scripts/bundle-bot.js`). Das Dashboard bleibt bei globalen
-Skripten im Browser, die Express unverändert und ohne Bundler ausliefert.
+**Der Bot und das Dashboard sind in striktem TypeScript.**
+In der Entwicklung führt `npm start` den Server (`src/`) über tsx aus, ohne
+Build-Schritt, und baut das Dashboard (`src/web/client/`) bei dessen erstem
+Öffnen. Die Desktop-App liefert alles bereits von esbuild gebündelt aus
+(`desktop/scripts/bundle-bot.js`).
 
 ---
 
@@ -116,4 +115,4 @@ Diese Punkte sind erkannte Altlasten, keine zu meldenden Fehler.
 | 1-s-Sendeschleife | Das Intervall wird nie gestoppt — es gibt kein `stop()` auf `WebServer`. Die periodische Nutzlast selbst wurde auf ~200 Byte verkleinert. | [05](05-tableau-de-bord.md#die-aktualisierungsschleife) |
 | Doppeltes Wiedergabemodell | Der gemeinsame und der persönliche Modus sind im gesamten Zustandscode durch `isPersonal ? … : …`-Ternäroperatoren verflochten. | [04](04-diffusion.md#der-preis-des-doppelten-modells) |
 | Halt bei unerwartetem Fehler | `uncaughtException` und `unhandledRejection` protokollieren und lassen den Prozess dann sterben — das ist gewollt, doch nichts hebt ihn wieder auf. `SIGTERM` bleibt unbehandelt. | [05](05-tableau-de-bord.md#robustheit) |
-| Unvollendete Frontend-Aufteilung | `app.js` bündelt noch 3 819 Zeilen, die der Ordner `js/` auszulagern begonnen hat. | [05](05-tableau-de-bord.md#unvollendete-aufteilung) |
+| Unvollendete Frontend-Aufteilung | `app.ts` bündelt noch 3 819 Zeilen, die der Ordner `js/` auszulagern begonnen hat. | [05](05-tableau-de-bord.md#unvollendete-aufteilung) |

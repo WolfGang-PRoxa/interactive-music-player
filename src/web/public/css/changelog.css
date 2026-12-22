@@ -1,5 +1,5 @@
 /*
-   Journal des modifications — voir js/changelog.js pour la mécanique, et
+   Journal des modifications — voir client/changelog.ts pour la mécanique, et
    src/web/changelog.js pour le format du fichier lu.
 
    Deux principes, les mêmes que pour le lecteur de documentation :
@@ -26,7 +26,7 @@
 .changelog-overlay {
   /*
      * `--docs-rule` n'est pas une coquille : les entrées sont rendues par
-     * `renderInline()` de js/docs.js, qui produit des `.docs-code-inline`, et
+     * `renderInline()` de client/docs.ts, qui produit des `.docs-code-inline`, et
      * cette classe lit cette variable pour sa bordure. Le rendu est emprunté,
      * la variable qu'il attend doit l'être aussi — sans quoi la déclaration de
      * bordure est invalide et le code littéral perd son cadre.
@@ -630,7 +630,7 @@
 }
 
 /* Ce que la recherche a trouvé. Posé sur les nœuds de texte seulement — voir
-   `highlight()` dans js/changelog.js —, jamais à l'intérieur d'une balise. */
+   `highlight()` dans client/changelog.ts —, jamais à l'intérieur d'une balise. */
 .changelog-mark {
   background: color-mix(in srgb, var(--c-primary) 30%, transparent);
   color: var(--text-main);

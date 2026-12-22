@@ -32,9 +32,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCE = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'js', 'headerButtonAnimations.js'), 'utf8');
 const MARKUP = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'index.html'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'css', 'modals.css'), 'utf8');
 
@@ -161,7 +161,7 @@ function mountShare({ reduced = false } = {}) {
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('headerButtonAnimations'), sandbox);
 
   /** Avance l'horloge de `ms` et exécute la trame en attente. */
   const advance = (ms) => {

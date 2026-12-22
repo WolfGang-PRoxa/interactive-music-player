@@ -58,7 +58,7 @@ else if (u.includes('WARN') || u.includes('WARNING') || u.includes('ATTENTION'))
 
 A perfectly ordinary French message containing "attention" was therefore
 classified as a warning. The same heuristic existed **twice over** on the client
-side, in `logs.js`, where it rewrote the level of every `INFO` entry.
+side, in `logs.ts`, where it rewrote the level of every `INFO` entry.
 
 The level is now fixed at the call site, and both heuristics have been removed.
 
@@ -181,7 +181,7 @@ the notification's copy button becomes "Copy details" (time, version, message,
 technical error without secrets; only its first line, without paths, for a
 guest), and the notification offers "Open the log" in the app's window,
 "Report a problem" elsewhere. See
-[`js/problems.js`](../../../src/web/public/js/problems.js).
+[`client/problems.ts`](../../../src/web/client/problems.ts).
 
 "Report a problem", in the settings and on the app's failure screens, opens the
 repository's "New issue" page filled with the version, the system and — for the
@@ -192,7 +192,7 @@ Unexpected errors are all caught: the bot's
 ([`index.ts`](../../../src/index.ts), which writes them and then stops), those
 of the app's main process and windows
 ([`journal.ts`](../../../desktop/src/main/journal.ts)), the browser's
-(`clientErrors.js`).
+(`clientErrors.ts`).
 
 ---
 
@@ -202,7 +202,7 @@ The dashboard can send its own messages back to the server through the
 `clientLog` WebSocket message:
 
 ```js
-window.MusicPlayer.sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
+sendWS({ type: 'clientLog', data: { source: 'Video', message: '…' } });
 ```
 
 They are logged at `info` level with the prefix supplied, then rebroadcast like

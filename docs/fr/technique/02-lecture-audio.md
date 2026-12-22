@@ -404,7 +404,7 @@ L'application diffère selon le chemin audio :
   est étalé sur dix trames (200 ms), sans quoi chaque cran du curseur
   s'entendrait comme un craquement.
 - **Navigateur** —
-  [`loudnessGain.js`](../../../src/web/public/js/loudnessGain.js) enveloppe la
+  [`loudnessGain.ts`](../../../src/web/client/loudnessGain.ts) enveloppe la
   propriété `volume` des deux éléments `<audio>`. Le reste du tableau de bord
   continue d'écrire le volume *voulu* — rampes de fondu, ducking, extinction —
   et l'enveloppe pose le produit. Un `<audio>` ne dépasse pas le volume 1 :

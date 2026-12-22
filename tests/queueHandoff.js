@@ -17,9 +17,7 @@
  * vide laisse la lecture s'arrêter comme avant, et la bascule n'a lieu que
  * depuis une playlist.
  */
-const fs = require('fs');
 const vm = require('vm');
-const path = require('path');
 
 let failed = 0;
 let passed = 0;
@@ -112,6 +110,7 @@ stub('discord-player', {
 });
 
 const webServer = require('../src/web/WebServer').default;
+const { clientScript } = require('./support/clientModule');
 webServer.broadcastState = () => {};
 
 /** Réinitialise les réglages et la file avant chaque cas. */
@@ -296,9 +295,7 @@ function testClearQueue() {
  * sans l'autre monterait un tableau de bord qui n'existe pas.
  */
 function loadState() {
-  const source = ['transitions', 'state']
-    .map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', `${f}.js`), 'utf8'))
-    .join('\n;\n');
+  const source = ['transitions', 'state'].map((f) => clientScript(f)).join('\n;\n');
 
   const fakeWindow = { addEventListener() {} };
   const context = {

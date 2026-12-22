@@ -19,6 +19,7 @@ module.exports = [
       'desktop/dist/',
       'desktop/.bot/',
       'desktop/.staging/',
+      'src/web/public/build/',
     ],
   },
   js.configs.recommended,
@@ -52,32 +53,9 @@ module.exports = [
       '@typescript-eslint/no-require-imports': 'off',
     },
   },
-  {
-    files: ['src/web/public/**/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        ...globals.browser,
-        // Classic scripts share one global scope: these are declared at the
-        // top level of one file of the dashboard and used by the others (see
-        // the <script> order in index.html).
-        CustomSelect: 'readonly',
-        TooltipSystem: 'readonly',
-        loadLocale: 'readonly',
-      },
-    },
-    rules: {
-      // A top-level declaration in a classic script is a global that another
-      // script or the page may use: only locals are checked.
-      'no-unused-vars': [
-        'error',
-        { vars: 'local', caughtErrors: 'none', ignoreRestSiblings: true, destructuredArrayIgnorePattern: '^_' },
-      ],
-      // The shared globals above are declared by the very files that define
-      // them: that declaration is not a redeclaration.
-      'no-redeclare': ['error', { builtinGlobals: false }],
-    },
-  },
+  // Le tableau de bord : du code de navigateur. Les noms globaux sont l'affaire
+  // du compilateur (src/web/client/tsconfig.json).
+  { files: ['src/web/client/**/*.ts'], rules: { 'no-undef': 'off' } },
   {
     files: ['tools/oauth-relay/**/*.js'],
     languageOptions: {

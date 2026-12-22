@@ -9,11 +9,13 @@
 
 import * as botConfig from '../../botConfig';
 import log from '../../../utils/logger';
+import type { BotConfigState } from '../../../types/dashboard';
 import type { DashboardSocket, HandlerContext } from '../../../types/web';
+import { serverMessage } from '../../serverMessage';
 
-function send(ws: DashboardSocket, data: unknown) {
+function send(ws: DashboardSocket, data: BotConfigState) {
   try {
-    ws.send(JSON.stringify({ type: 'configState', data }));
+    ws.send(serverMessage({ type: 'configState', data }));
   } catch (e) {
     // Socket fermée entre-temps : rien à sauver.
   }

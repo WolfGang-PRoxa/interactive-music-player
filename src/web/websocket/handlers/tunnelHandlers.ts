@@ -15,6 +15,7 @@
 import * as cloudflare from '../../cloudflare';
 import log from '../../../utils/logger';
 import type { DashboardSocket, HandlerContext, WebServer } from '../../../types/web';
+import { serverMessage } from '../../serverMessage';
 
 /**
  * Renvoie l'état du tunnel à celui qui l'a demandé.
@@ -23,9 +24,9 @@ import type { DashboardSocket, HandlerContext, WebServer } from '../../../types/
  * @param state - Ce que rend `cloudflare.inspect`.
  * @param error - Ce qui vient d'échouer, le cas échéant.
  */
-function send(ws: DashboardSocket, state: object, error: string | null = null) {
+function send(ws: DashboardSocket, state: ReturnType<typeof cloudflare.inspect>, error: string | null = null) {
   try {
-    ws.send(JSON.stringify({ type: 'tunnelState', data: { ...state, ...discord(), error } }));
+    ws.send(serverMessage({ type: 'tunnelState', data: { ...state, ...discord(), error } }));
   } catch (e) {
     // Socket fermée entre-temps : rien à sauver.
   }

@@ -77,6 +77,7 @@ console.log('Ce qui déclenche une élection\n');
  * son algorithme qui pourrait s'en écarter sans que rien ne le dise.
  */
 const webServer = require(path.join(ROOT, 'src', 'web', 'WebServer.ts')).default;
+const { clientSource } = require('./support/clientModule');
 
 function makeServer() {
   const clients = new Set();
@@ -237,14 +238,14 @@ console.log('\nQui fait foi pour la position\n');
     `${queue.virtualProgressMs} ms`,
   );
 
-  const app = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'app.js'), 'utf8');
+  const app = clientSource('app');
   check(
     "le navigateur ne la remonte plus s'il se sait non pilote",
-    /if \(state\.pilot !== false && !audio\.pendingInitialPosition/.test(app),
+    /if \(MusicPlayer\.state\.pilot !== false && !audio\.pendingInitialPosition/.test(app),
   );
   check(
     '  … pas même pour se déclarer prioritaire après une coupure',
-    /if \(clientPositionWins\) \{[\s\S]{0,900}if \(state\.pilot !== false\) \{\s*sendWS\(\{\s*type: 'syncProgress'/.test(
+    /if \(clientPositionWins\) \{[\s\S]{0,900}if \(MusicPlayer\.state\.pilot !== false\) \{\s*sendForGuild\(\{\s*type: 'syncProgress'/.test(
       app,
     ),
   );
@@ -287,7 +288,7 @@ console.log("\nCe qui l'appelle\n");
 console.log('\nCe que le navigateur écrit dans le journal\n');
 
 {
-  const app = fs.readFileSync(path.join(ROOT, 'src', 'web', 'public', 'app.js'), 'utf8');
+  const app = clientSource('app');
   const block = app.slice(
     app.indexOf("audio.addEventListener('ended'"),
     app.indexOf("audio.addEventListener('ended'") + 2600,
@@ -295,7 +296,7 @@ console.log('\nCe que le navigateur écrit dans le journal\n');
 
   check(
     'la condition est calculée une seule fois',
-    /const announces = /.test(block),
+    /const announces =\s/.test(block),
     "le libellé et l'envoi ne peuvent plus diverger",
   );
   check("et le libellé s'en sert", /saut \$\{announces \? 'ENVOYE' : 'ecarte'\}/.test(block));
@@ -303,12 +304,15 @@ console.log('\nCe que le navigateur écrit dans le journal\n');
 
   // La clause qui manquait au libellé. Elle doit rester dans la condition
   // commune, et n'y figurer qu'une fois.
-  const pilotClauses = (block.match(/state\.pilot !== false/g) || []).length;
+  const pilotClauses = (block.match(/MusicPlayer\.state\.pilot !== false/g) || []).length;
   check('la clause du pilote y est, une seule fois', pilotClauses === 1, `${pilotClauses} occurrence(s)`);
 
   // Et le journal dit désormais si ce tableau de bord pilote : c'est ce qui
   // aurait mis sur la voie du premier coup.
-  check("le journal annonce s'il est pilote", /pilote \$\{state\.pilot === false \? 'non' : 'oui'\}/.test(block));
+  check(
+    "le journal annonce s'il est pilote",
+    /pilote \$\{MusicPlayer\.state\.pilot === false \? 'non' : 'oui'\}/.test(block),
+  );
 }
 
 console.log(`\n=== ${passed} passed, ${failed} failed ===\n`);

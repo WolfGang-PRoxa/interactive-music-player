@@ -20,8 +20,8 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { clientScript } = require('./support/clientModule');
 
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'js', 'speedPad.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'public', 'css', 'components.css'), 'utf8');
 
 let failed = 0;
@@ -93,7 +93,7 @@ function mountPad() {
   sandbox.globalThis = sandbox;
   fakeWindow.document = fakeDocument;
   vm.createContext(sandbox);
-  vm.runInContext(SOURCE, sandbox);
+  vm.runInContext(clientScript('speedPad'), sandbox);
 
   const MP = fakeWindow.MusicPlayer;
   const sends = [];

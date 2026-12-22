@@ -670,7 +670,7 @@ function createApiRouter(webServer: WebServer) {
 
   /**
    * Sommaire de la documentation embarquée, pour le lecteur du tableau de
-   * bord (voir js/docs.js).
+   * bord (voir client/docs.ts).
    */
   router.get('/docs', (req, res) => {
     const lang = resolveDocsLang(req.query.lang);
@@ -716,7 +716,7 @@ function createApiRouter(webServer: WebServer) {
 
   /**
    * Journal des modifications, pour sa fenêtre de lecture (voir
-   * js/changelog.js).
+   * client/changelog.ts).
    *
    * Le Markdown n'est pas servi tel quel comme celui de la documentation : il
    * arrive découpé en livraisons datées et en catégories, parce que c'est cela

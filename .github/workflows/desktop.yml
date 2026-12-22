@@ -28,6 +28,8 @@ on:
     branches: [main]
     paths:
       - 'desktop/**'
+      - 'src/web/client/**'
+      - 'tools/build-client.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop.yml'
