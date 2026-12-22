@@ -69,6 +69,8 @@
         verrait la mise en page bureau s'afficher puis se replier.
     -->
     <script src="js/deviceMode.js"></script>
+    <!-- Même raison : le thème est posé avant le premier rendu. Voir js/theme.js. -->
+    <script src="js/theme.js"></script>
   </head>
   <body>
     <div class="background-decor">
@@ -3346,6 +3348,21 @@
                   <option value="desktop" data-i18n="device_mode_desktop">Ordinateur</option>
                   <option value="tablet" data-i18n="device_mode_tablet">Tablette</option>
                   <option value="phone" data-i18n="device_mode_phone">Téléphone</option>
+                </select>
+              </div>
+
+              <!-- Thème : propre à cet appareil, comme le mode d'affichage ; voir js/theme.js. -->
+              <div class="setting-item-row">
+                <div class="setting-item-label">
+                  <span data-i18n="select_theme">Thème :</span>
+                  <span class="setting-item-hint" data-i18n="select_theme_hint"
+                    >Le bouton jour/nuit de l'en-tête le change aussi</span
+                  >
+                </div>
+                <select id="setting-theme-select" class="styled-select header-select">
+                  <option value="system" selected data-i18n="theme_system">Selon le système</option>
+                  <option value="light" data-i18n="theme_light">Clair</option>
+                  <option value="dark" data-i18n="theme_dark">Sombre</option>
                 </select>
               </div>
 

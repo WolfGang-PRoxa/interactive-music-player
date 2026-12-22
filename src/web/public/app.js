@@ -425,15 +425,14 @@
   const svgMoon = document.getElementById('svg-moon');
 
   let currentStyle = localStorage.getItem('appStyle') || 'glassmorphism';
-  let currentTheme = localStorage.getItem('appTheme') || 'dark';
 
   // Apply theme and style settings immediately on startup
   document.documentElement.setAttribute('data-style', currentStyle);
-  document.documentElement.setAttribute('data-theme', currentTheme);
   if (styleSelect) {
     styleSelect.value = currentStyle;
   }
-  updateThemeIcons(currentTheme);
+  // Le thème, lui, est déjà posé : js/theme.js, chargé dans l'en-tête.
+  updateThemeIcons(document.documentElement.getAttribute('data-theme'));
   updateFavicon(currentStyle);
   updateThemeColor();
 
@@ -1531,11 +1530,10 @@
 
   if (btnThemeToggle) {
     btnThemeToggle.addEventListener('click', () => {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('appTheme', currentTheme);
-      document.documentElement.setAttribute('data-theme', currentTheme);
-      updateThemeIcons(currentTheme);
-      updateThemeColor();
+      // D'après ce qui est affiché : en « selon le système » ou après un
+      // réglage fin, le clic donne l'autre thème, et le fixe.
+      const shown = document.documentElement.getAttribute('data-theme');
+      window.MusicPlayer.theme.set(shown === 'light' ? 'dark' : 'light');
       triggerCardsBounce('theme');
     });
   }
@@ -3639,6 +3637,12 @@
     settingDeviceModeSelect.dataset.customSelectInit = 'true';
     new CustomSelect(settingDeviceModeSelect);
     window.MusicPlayer.initDeviceModeSetting(settingDeviceModeSelect);
+  }
+  const settingThemeSelect = document.getElementById('setting-theme-select');
+  if (settingThemeSelect && !settingThemeSelect.dataset.customSelectInit) {
+    settingThemeSelect.dataset.customSelectInit = 'true';
+    new CustomSelect(settingThemeSelect);
+    window.MusicPlayer.initThemeSetting(settingThemeSelect);
   }
   const addTargetSelect = document.getElementById('add-target-select');
   if (addTargetSelect && !addTargetSelect.dataset.customSelectInit) {

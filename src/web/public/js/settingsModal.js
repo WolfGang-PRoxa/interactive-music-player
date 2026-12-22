@@ -1478,3 +1478,31 @@ window.MusicPlayer.initDeviceModeSetting = function (select) {
   // toucher au choix : l'indication doit suivre.
   deviceMode.onChange(refreshHint);
 };
+
+/**
+ * Câble le choix du thème des paramètres généraux — js/theme.js.
+ *
+ * Le menu suit aussi le bouton de l'en-tête : les deux règlent la même chose.
+ *
+ * @param {HTMLSelectElement} select
+ */
+window.MusicPlayer.initThemeSetting = function (select) {
+  const theme = window.MusicPlayer.theme;
+  if (!select || !theme) return;
+
+  // « Selon Windows » sur un PC Windows, « Selon le système » ailleurs.
+  const system = select.querySelector('option[value="system"]');
+  if (system && /Windows/.test(navigator.userAgent)) {
+    system.dataset.i18n = 'theme_system_windows';
+    const label = window.MusicPlayer.t('theme_system_windows');
+    system.textContent = label === 'theme_system_windows' ? 'Selon Windows' : label;
+  }
+
+  const refresh = () => {
+    select.value = theme.getChoice();
+    if (select._customSelect) select._customSelect._lastSignature = null;
+  };
+  refresh();
+  theme.onChange(refresh);
+  select.addEventListener('change', () => theme.set(select.value));
+};

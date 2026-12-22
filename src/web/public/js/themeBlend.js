@@ -279,6 +279,12 @@ window.MusicPlayer = window.MusicPlayer || {};
     paintReadout(value);
   });
 
+  // Le curseur relâché : le menu des paramètres et la fenêtre de
+  // l'application suivent (js/theme.js). Pas à chaque pas du curseur.
+  range.addEventListener('change', () => {
+    if (window.MusicPlayer.theme) window.MusicPlayer.theme.blendChanged();
+  });
+
   // Fermer en cliquant ailleurs, sans compter le geste qui vient d'ouvrir.
   document.addEventListener('pointerdown', (e) => {
     if (pop.hidden) return;
