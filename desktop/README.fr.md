@@ -15,15 +15,15 @@ un autre poste, un invité, exactement comme avant.
 
 ## Ce qu'elle fait
 
-|                               |                                                                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Aucun prérequis**           | Le bot tourne avec le Node de l'application (Electron) ; l'installeur l'apporte avec toutes ses dépendances      |
-| **Première configuration**    | Coller le jeton suffit : il est vérifié auprès de Discord, `.env` est écrit, l'invitation préparée               |
-| **Ouverture immédiate**       | La fenêtre du tableau de bord paraît dès le lancement ; ce qui attend Discord le dit jusqu'à la fin du démarrage |
-| **Zone de notification**      | Fermer la fenêtre n'arrête rien : le bot continue, l'icône permet de rouvrir, redémarrer, éteindre               |
-| **Mise à jour automatique**   | Consulte les releases au démarrage puis toutes les heures, télécharge en arrière-plan, installe à la fermeture   |
-| **Démarrage avec la session** | Une case dans le menu de l'icône : le bot démarre en arrière-plan, sans fenêtre                                  |
-| **Une seule instance**        | Rouvrir l'application montre celle qui tourne déjà                                                               |
+|                               |                                                                                                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Aucun prérequis**           | Le bot tourne avec le Node de l'application (Electron) ; l'installeur l'apporte avec toutes ses dépendances                                                |
+| **Première configuration**    | Coller le jeton suffit : il est vérifié auprès de Discord, `.env` est écrit, l'invitation préparée                                                         |
+| **Ouverture immédiate**       | La fenêtre du tableau de bord paraît dès le lancement ; ce qui attend Discord le dit jusqu'à la fin du démarrage                                           |
+| **Zone de notification**      | Une icône permet de rouvrir, redémarrer, éteindre. Fermer la fenêtre quitte l'application et éteint le bot ; un réglage le garde en marche, fenêtre cachée |
+| **Mise à jour automatique**   | Consulte les releases au démarrage puis toutes les heures, télécharge en arrière-plan, installe à la fermeture                                             |
+| **Démarrage avec la session** | Une case dans le menu de l'icône : le bot démarre en arrière-plan, sans fenêtre                                                                            |
+| **Une seule instance**        | Rouvrir l'application montre celle qui tourne déjà                                                                                                         |
 
 Il n'y a pas de fenêtre de démarrage : l'application s'ouvre directement sur le
 tableau de bord. Le temps que le serveur du bot réponde, la fenêtre montre une
@@ -68,14 +68,30 @@ proposait d'effacer les données. Au premier lancement, l'application :
    nouveaux dossiers, vérifie chaque fichier copié, et déplace le cache, les
    fichiers envoyés et les téléchargements ; rien de ce qui existe déjà n'est
    écrasé ;
-2. reprend le dossier choisi dans l'ancien assistant et le démarrage avec la
-   session ;
+2. reprend le démarrage avec la session ;
 3. supprime ce qui se reconstruit : l'ancien code, `node_modules`, les versions
    téléchargées et le Node embarqué.
 
 L'ancien `.env` et l'ancien `data\` restent en sauvegarde jusqu'à _Supprimer
 l'ancienne copie_, dans les paramètres généraux. Une copie qui échoue ne
 supprime rien et se retente au lancement suivant.
+
+---
+
+## Fermer la fenêtre
+
+Sur une nouvelle installation, fermer la fenêtre quitte l'application : le bot
+s'éteint en douceur, fondu et état de lecture sauvegardé. Le réglage
+_Fermer la fenêtre la garde dans la zone de notification_, dans les paramètres généraux, cache la fenêtre à
+la place, et la musique continue. Une installation d'avant ce changement garde
+le réglage qu'elle avait.
+
+## Thème
+
+_Selon Windows_ par défaut : la fenêtre d'état, la page d'attente et le tableau
+de bord suivent le thème du système, sans redémarrer. _Clair_ et _Sombre_ se
+choisissent dans les paramètres généraux du tableau de bord, qui le transmet à
+l'application (`desktop.json`, clé `theme`).
 
 ---
 
@@ -127,16 +143,14 @@ des fichiers : « Déplacer… » choisit la nouvelle place, et les fichiers y v
 prochain démarrage du bot (copiés et vérifiés d'abord s'il s'agit d'un autre
 disque ; rien n'est supprimé si quoi que ce soit échoue).
 
-### Garder une installation existante
+### Le bot livré, et lui seul
 
-Un clone du dépôt, avec son `.env` et son `data/`, peut être lancé tel quel :
-dans l'assistant, _Utiliser une installation existante…_, puis choisir le
-dossier qui contient `src` et `package.json`. L'application lance alors ce
-dossier avec le Node de la machine s'il y en a un — celui qui a installé ses
-`node_modules` —, et installe les dépendances si elles manquent. Un tel dossier
-n'est pas mis à jour par l'application : c'est le rôle de `git pull`.
-
-_Revenir au dossier de l'application_, en bas de la fenêtre, annule ce choix.
+L'application ne lance que le bot qu'elle apporte. Jusqu'à la 0.5.0, elle savait
+aussi lancer une copie du code (_Utiliser une installation existante…_). Ce
+choix n'existe plus : au premier lancement, `.env`, `data/` et les fichiers
+d'une telle copie sont repris dans les dossiers de l'application, chaque fichier
+vérifié, et le dossier d'origine reste intact. Si des données de l'application
+existaient déjà, elles sont mises de côté dans `before-adoption-…`, à côté.
 
 ### Un bot qui tourne déjà
 
@@ -181,8 +195,10 @@ npm run typecheck
 ```
 
 En développement, l'application lance le dépôt lui-même, avec le Node de la
-machine. `IMP_BOT_ROOT` désigne un autre dossier de bot. Les mises à jour et la
-reprise de la 0.0.7 ne concernent que l'application installée.
+machine, et le tableau de bord affiche « DEV » pour ne pas le confondre avec
+l'application installée. `IMP_BOT_ROOT` désigne un autre dossier de bot. Les
+mises à jour et les reprises de données ne concernent que l'application
+installée.
 
 ---
 
@@ -200,6 +216,7 @@ desktop/
 │   │   ├── botLayout.ts    Quel dossier de bot, quel Node, quel environnement
 │   │   ├── updater.ts      Vérification, téléchargement, installation
 │   │   ├── migration.ts    Reprise des données de la 0.0.7
+│   │   ├── cloneAdoption.ts Reprise des données d'une copie du code
 │   │   ├── settings.ts     desktop.json
 │   │   ├── paths.ts        Dossiers des données légères et lourdes
 │   │   ├── endpoint.ts     Port, adresse et commandes du tableau de bord

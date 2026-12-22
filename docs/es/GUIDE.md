@@ -23,57 +23,33 @@ Para la documentación de ingeniería, véase
 
 ### 1. Arranque del bot
 
-El bot debe estar funcionando en su máquina para responder a los comandos. En
-Windows, basta con hacer doble clic en `Start bot.vbs`, en la raíz del proyecto.
+El bot debe estar funcionando en su máquina para responder a los comandos: abra
+**Interactive Music Player**, instalado desde las
+[releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases).
+Su ventana se abre en el panel de control, y el bot arranca con ella.
 
-Para no tener que abrir esa carpeta nunca más, créese un acceso directo de una
-vez por todas: haga doble clic en `Create shortcut.vbs` en la raíz del proyecto,
-elija la ubicación deseada en el asistente, y el acceso directo se instala ahí.
-Un doble clic en él arranca después el bot y abre el panel de control.
-
-El bot arranca **en segundo plano**: no se abre ninguna ventana de terminal y
-nada aparece en la barra de tareas. Una pequeña ventana le muestra por dónde va
-el lanzamiento, marca las etapas a medida que avanzan, y luego desaparece sola
-en cuanto el bot está listo — el panel de control se abre justo después en su
-navegador. Si algo se atasca, la ventana permanece visible y le dice qué hacer:
-instalar Node.js, rehacer la configuración, o consultar los
-registros. El primer lanzamiento es más largo que los siguientes: instala las
-dependencias.
-
-**En el primer lanzamiento**, esa ventana no arranca nada: le acompaña. El bot
-necesita su propia aplicación de Discord, y nadie puede crearla en su lugar — un
-testigo designa una aplicación, y no se comparte. De todo lo demás se encarga
-ella:
+**En el primer lanzamiento**, la aplicación le acompaña. El bot necesita su
+propia aplicación de Discord, y nadie puede crearla en su lugar — un testigo
+designa una aplicación, y no se comparte. De todo lo demás se encarga ella:
 
 - un botón abre el portal de desarrolladores de Discord, donde usted crea la
   aplicación (*New Application*) y luego, en la pestaña *Bot*, pulsa *Reset
   Token* y *Copy*;
-- no hay nada que pegar: en cuanto el testigo está en su portapapeles, la
-  ventana lo reconoce, lo somete a Discord y le devuelve el nombre de la
-  aplicación. El campo sigue ahí para los casos en que esa detección no llega a
-  buen puerto;
+- pegue el testigo: se comprueba con Discord, que devuelve el nombre de la
+  aplicación;
 - el identificador de la aplicación **no** se pide — se deduce del testigo. El
   archivo `.env` se escribe por usted, sin que tenga que abrirlo;
-- un último botón invita al bot a su servidor, con los permisos ya marcados. El
-  bot arranca mientras tanto, sin esperar a que usted termine.
+- un último botón invita al bot a su servidor, con los permisos ya marcados.
 
-Un testigo que Discord rechaza se señala en el acto, con su motivo — en lugar de
-en el arranque siguiente, en forma de un bot que se detiene sin decir nada. Y si
-el testigo registrado deja de ser aceptado, porque se ha regenerado desde
-entonces en el portal, la ventana propone rehacer esta configuración.
+Un testigo que Discord rechaza se señala en el acto, con su motivo. Y si el
+testigo registrado deja de ser aceptado, porque se ha regenerado desde entonces
+en el portal, la aplicación propone rehacer esta configuración.
 
-**Para detener el bot**, use el botón de apagado del panel de control: es él
-quien sustituye al cierre de la consola. El botón de reinicio también está
-disponible ahí.
-
-Si el bot ya está funcionando cuando lo relanza, la pequeña ventana se lo dice
-en lugar de arrancar un segundo, y le propone allí mismo abrir el panel de
-control, reiniciar o apagar. La apertura del panel de control comprueba primero
-que no haya ya una pestaña conectada a él, para no apilar una más; el apagado,
-por su parte, pide confirmación.
-
-En línea de comandos, el equivalente del arranque es `npm start` desde la
-carpeta del proyecto — con, esta vez, una consola y sus registros en directo.
+**Para detener el bot**, cierre la ventana: se apaga con suavidad. Para que la
+música continúe con la ventana cerrada, active
+**Cerrar la ventana mantiene la aplicación en el área de notificación**, en la configuración general; el icono permite entonces
+reabrir, reiniciar o apagar. El botón de apagado del panel de control hace lo
+mismo, desde cualquier dispositivo.
 
 ### 2. Conexión a un canal de voz
 
@@ -141,7 +117,7 @@ Se crea en el primer arranque y se le ofrece de tres maneras:
 - el bot **abre automáticamente su navegador** en la dirección correcta, testigo
   incluido, cinco segundos después del arranque;
 - la dirección completa se muestra en la consola al arrancar, si el bot se ha
-  lanzado desde un terminal — el acceso directo, en cambio, arranca sin consola;
+  lanzado desde un terminal;
 - el testigo se guarda en el archivo `data/dashboard-token`.
 
 Una vez abierta la página con el testigo, este se memoriza en una cookie: las
@@ -587,15 +563,38 @@ que toca y conserva los comentarios.
 - **Estilos** — *Glassmorphism* (paneles translúcidos), *Neon Cyberpunk* (bordes
   de neón), *Minimalist* (colores planos y sobrios), *Retro Synthwave*
   (degradados cálidos).
-- **Modo claro / oscuro** — el conjunto de los estilos se adapta.
+- **Tema** — *Según Windows* de forma predeterminada (según el sistema en los
+  demás casos), *Claro* u *Oscuro*, en la configuración general. El botón
+  día/noche del encabezado también lo cambia; una pulsación larga lo gradúa. El
+  conjunto de los estilos se adapta.
 - **Idiomas** — francés, inglés, español, alemán.
 - **Disposición** — agarre un panel por su título para moverlo: un hueco
   punteado muestra dónde se posará. Soltado sobre otro panel, ambos intercambian
   su sitio; nada más se mueve, y un espacio vacío sigue vacío. La esquina
   inferior derecha redimensiona, Escape cancela el gesto en curso, y el candado
-  fija un panel en su sitio. La disposición puede guardarse.
+  fija un panel en su sitio. La disposición puede guardarse. En una ventana
+  estrecha, un panel demasiado bajo para su contenido crece, y recupera su tamaño
+  cuando vuelve a haber sitio.
 
 Estas preferencias se conservan en su navegador.
+
+### Atajos de teclado
+
+| Atajo | Efecto |
+|---|---|
+| `Ctrl` + `,` | Abrir o cerrar la configuración |
+| `F1` | Abrir o cerrar la documentación |
+| `Ctrl` + `F` | Ir al campo de búsqueda *(aplicación)* |
+| `Ctrl` + `W` | Cerrar la ventana *(aplicación)* |
+| `Ctrl` + `=`, `Ctrl` + `-`, `Ctrl` + `0` | Agrandar, reducir o restablecer la interfaz *(aplicación)* |
+| `Esc` | Cerrar la ventana superior |
+
+Cuando se muestra el vídeo: `Espacio` para reproducir o pausar, `←` y `→` para
+moverse 10 segundos, `↑` y `↓` para el volumen, `F` para la pantalla completa,
+`M` para silenciar.
+
+Los atajos marcados *(aplicación)* solo existen en la aplicación: un navegador
+conserva los suyos. La lista también está en la configuración.
 
 ---
 

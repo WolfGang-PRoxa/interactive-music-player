@@ -107,112 +107,26 @@ L'application de bureau range ces données ailleurs : `.env` et `data/` dans
 ses réglages), le journal dans `%APPDATA%\Interactive Music Player\logs`. Voir
 [10 — Versions](10-versions.md).
 
-Le dossier `tools/` porte l'outillage Windows, sans lien avec le processus du
-bot — aucun module de `src/` ne le référence :
+Le dossier `tools/` ne porte rien que le bot charge : `keep-voice-receiver.js`,
+branché sur l'installation des dépendances (voir [03](03-ducking.md)), et
+`oauth-relay/`, le relais de connexion Discord (voir
+[11](11-acces-distant.md)).
 
-```
-Create shortcut.vbs       Point d'entrée double-cliquable, à la racine
-Start bot.vbs             Démarrage direct, sans passer par un raccourci
-tools/
-├── create-shortcut.ps1   Assistant WPF : choix de l'emplacement, écriture du .lnk
-├── start-bot.vbs         Cible du raccourci : appelle le .ps1 sans fenêtre
-├── start-bot.ps1         Vérifications, installation, démarrage du bot
-└── icon.ico              Icône du raccourci, redessinée si absente, non versionnée
-```
+**Qui lance le bot.** L'application de bureau, et elle seule : elle vérifie la
+configuration, choisit le Node, surveille le processus et l'arrête. Son
+fonctionnement est décrit dans
+[`desktop/README.fr.md`](../../../desktop/README.fr.md). Elle considère le bot
+prêt dès que le port du tableau de bord répond, le bot l'ouvrant avant sa
+connexion à Discord (`webServer.listen` dans `src/index.ts`), et se rattache à un
+bot déjà en marche plutôt que d'en lancer un second.
 
-**Pourquoi des `.vbs`.** Le raccourci lance `wscript.exe start-bot.vbs`, qui
-appelle PowerShell avec un style de fenêtre `0`. C'est le seul moyen sous
-Windows de démarrer un script sans qu'aucune console n'existe : un `.bat`, ou
-un `.lnk` pointant sur `powershell.exe -WindowStyle Hidden`, fait toujours
-clignoter un terminal — visible à l'écran et dans la barre des tâches — avant
-de le masquer. Le `.lnk` vise `wscript.exe` explicitement, et non le `.vbs`,
-car certaines machines associent les `.vbs` à `cscript.exe`, qui lui ouvrirait
-une console.
+`GET /api/clients` lui donne le nombre de tableaux de bord connectés et l'adresse
+où ouvrir le sien, celle de `oauth.publicUrl()`, où vit la session Discord. Le
+redémarrage et l'extinction empruntent le canal du tableau de bord, une WebSocket
+authentifiée (`src/web/websocket/handlers/systemHandlers.ts`) : les exposer une
+seconde fois, en HTTP, aurait élargi la surface d'attaque sans rien apporter.
 
-`Start bot.vbs` et `tools/start-bot.vbs` sont volontairement le même appel, à
-un chemin relatif près : le premier est le point d'entrée que l'on double-clique
-dans le dossier du projet, le second la cible stable du `.lnk`. Les garder
-distincts évite qu'un raccourci existant dépende d'un fichier de la racine, où
-l'utilisateur est le plus susceptible de renommer ou déplacer quelque chose.
-Aucun des deux ne porte de logique : tout est dans `start-bot.ps1`.
-
-**La fenêtre de lancement.** Le bot tournant sans console, ce que celle-ci
-portait est repris ailleurs : le déroulé du démarrage et les erreurs par la
-fenêtre WPF de `start-bot.ps1`, le détail par `data/logs/`, l'arrêt par le
-bouton d'extinction du tableau de bord (`shutdownBot`, voir
-[05](05-tableau-de-bord.md)).
-
-Cette fenêtre s'affiche à **chaque** lancement, et non plus à la seule première
-utilisation. Elle liste les étapes réellement à faire — les dépendances et
-l'enregistrement des commandes n'apparaissent que si `node_modules` manque — et
-marque chacune d'un point en attente, d'un anneau qui tourne, d'une coche verte,
-d'une coche ambre pour un échec non bloquant, ou d'une croix rouge. Sur une
-croix, le déroulé s'arrête et le pied de la fenêtre porte le motif, un extrait
-du journal et le bouton qui débloque : télécharger Node.js, ouvrir `.env`,
-ouvrir les journaux.
-
-Trois points méritent d'être connus avant d'y toucher :
-
-- **Le signal de « prêt » est le port du tableau de bord.** Le bot l'ouvre dès
-  le lancement de son processus, avant la connexion à Discord
-  (`webServer.listen` dans `src/index.ts`) : une simple connexion TCP sur
-  `127.0.0.1:PORT` prouve donc que le tableau de bord peut s'afficher, ce que
-  l'existence du processus ne prouve pas. Le tableau de bord dit ensuite
-  lui-même ce qui attend la fin du démarrage. La fenêtre s'efface dès que le
-  port répond, et le navigateur est ouvert par le bot lui-même
-  (`WebServer.start`), jamais par le script.
-- **Un port déjà ouvert arrête le lancement.** Sans cette vérification
-  préalable, un second démarrage mourrait sur un port occupé pendant que
-  l'attente ci-dessus réussirait aussitôt — un faux succès. La fenêtre annonce
-  alors que le bot tourne déjà et offre trois cartes : ouvrir le tableau de
-  bord, redémarrer, éteindre.
-- **La configuration est vérifiée avant l'installation.** L'ordre n'est pas
-  indifférent : `npm run deploy` a besoin du jeton Discord, et il n'est rejoué
-  que lorsque `node_modules` manque. Le vérifier après aurait condamné les
-  commandes slash à n'être jamais enregistrées sur un dossier fraîchement
-  récupéré.
-
-Un échec immédiat — jeton refusé, module cassé — resterait invisible : l'étape
-de démarrage surveille donc le processus, et celle du tableau de bord rend la
-main au bout de quatre-vingt-dix secondes plutôt que d'attendre sans fin.
-
-**Piloter un bot déjà lancé.** Les cartes « Redémarrer » et « Éteindre »
-n'ajoutent aucun point d'accès : elles empruntent le canal du tableau de bord,
-une WebSocket authentifiée sur laquelle transitent `restartBot` et
-`shutdownBot` (`src/web/websocket/handlers/systemHandlers.ts`). Exposer
-l'extinction du process une seconde fois, en HTTP, aurait élargi la surface
-d'attaque sans rien apporter. Le jeton voyage en query — forme acceptée par
-`auth.extractToken` aussi bien pour `/api` que pour la poignée de main
-WebSocket.
-
-L'extinction demande confirmation, comme la fenêtre de maintenance du tableau
-de bord : couper la lecture d'un serveur entier ne doit pas tenir à un clic de
-travers. Le redémarrage, lui, part directement — la lecture reprend où elle en
-était. Les deux rendent compte d'eux-mêmes en rejouant le moteur d'étapes : le
-port qui tombe, puis qui revient.
-
-Une seule addition côté bot : `GET /api/clients`, qui rend le nombre de
-tableaux de bord connectés et l'adresse où en ouvrir un. Le clic ouvre toujours
-un onglet : le compte, qui ne distingue pas cette machine d'un invité ou d'un
-téléphone, ne fait que renseigner la carte. L'adresse est celle de
-`oauth.publicUrl()`, où vit la session Discord — ouvert sur l'interface
-d'écoute, l'onglet redemandait la connexion à un propriétaire déjà connecté. Le
-jeton voyage en en-tête `Authorization` : passé en query, il vaut une
-redirection vers l'adresse nettoyée, dont `Invoke-RestMethod` perd le cookie.
-
-Quatre pièges de Windows PowerShell 5.1 et de GDI+ sont désamorcés dans ces
-scripts, et doivent le rester :
-
-| Piège | Conséquence | Parade en place |
-|---|---|---|
-| Un `.ps1` sans BOM est lu en page de codes ANSI | Toute l'interface perd ses accents | Les deux `.ps1` sont en **UTF-8 avec BOM** ; les `.vbs`, en ASCII pur |
-| `Start-Process -PassThru -RedirectStandardOutput` renvoie un `ExitCode` toujours nul | Une commande réussie est lue comme un échec | Aucune redirection .NET : `cmd` redirige lui-même (`1> … 2>&1`) |
-| Un scriptblock invoqué par `&` s'exécute dans la portée de l'appelant, pas dans celle de sa définition | Les blocs `Start`/`Poll` d'une étape ne voient pas les paramètres de la fonction qui les a créés | Ils lisent leurs données dans l'étape courante (`CurrentStep`) et n'écrivent que dans des variables `$script:` |
-| `GraphicsPath` et `GeometryGroup` remplissent en pair-impair par défaut | Les recouvrements de la note de musique se percent mutuellement | `FillMode = Winding` côté GDI+, `FillRule="Nonzero"` côté XAML |
-
-Deux noms sont également à éviter dans ces scripts : `$host`, variable réservée
-en lecture seule, et tout paramètre qui reprendrait le nom d'un élément de
-l'interface — PowerShell ne distingue pas la casse, et le paramètre l'emporte.
+En développement, `npm start` lance le bot seul, dans un terminal.
 
 ---
 

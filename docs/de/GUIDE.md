@@ -23,63 +23,37 @@ Für die Entwicklerdokumentation siehe
 
 ### 1. Start des Bots
 
-Der Bot muss auf Ihrem Rechner laufen, um auf Befehle zu antworten. Unter
-Windows genügt ein Doppelklick auf `Start bot.vbs` im Stammverzeichnis des
-Projekts.
+Der Bot muss auf Ihrem Rechner laufen, um auf Befehle zu antworten: Starten Sie
+**Interactive Music Player**, installiert aus den
+[Releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases).
+Das Fenster öffnet sich mit dem Dashboard, und der Bot startet mit ihm.
 
-Damit Sie diesen Ordner nie wieder öffnen müssen, legen Sie sich ein für alle
-Mal eine Verknüpfung an: Doppelklicken Sie auf `Create shortcut.vbs` im
-Stammverzeichnis des Projekts, wählen Sie im Assistenten den gewünschten Ort,
-und die Verknüpfung wird dort eingerichtet. Ein Doppelklick darauf startet
-anschließend den Bot und öffnet das Dashboard.
-
-Der Bot startet **im Hintergrund**: es öffnet sich kein Terminalfenster und in
-der Taskleiste erscheint nichts. Ein kleines Fenster zeigt Ihnen, wie weit der
-Start gediehen ist, hakt die Schritte nach und nach ab und verschwindet dann von
-selbst, sobald der Bot bereit ist — das Dashboard öffnet sich gleich darauf in
-Ihrem Browser. Hakt etwas, bleibt das Fenster stehen und sagt Ihnen, was zu tun
-ist: Node.js installieren, die Einrichtung erneut durchlaufen oder die
-Protokolle einsehen. Der erste Start dauert länger als die folgenden: er
-installiert die Abhängigkeiten.
-
-**Beim allerersten Start** startet dieses Fenster nichts, sondern begleitet Sie.
-Der Bot braucht seine eigene Discord-Anwendung, und niemand kann sie an Ihrer
-Stelle anlegen — ein Token bezeichnet eine Anwendung und wird nicht geteilt. Um
-alles Übrige kümmert sich das Fenster:
+**Beim allerersten Start** begleitet Sie die Anwendung. Der Bot braucht seine
+eigene Discord-Anwendung, und niemand kann sie an Ihrer Stelle anlegen — ein
+Token bezeichnet eine Anwendung und wird nicht geteilt. Um alles Übrige kümmert
+sie sich:
 
 - eine Schaltfläche öffnet Discords Entwicklerportal, wo Sie die Anwendung
   anlegen (*New Application*) und dann im Reiter *Bot* auf *Reset Token* und
   *Copy* klicken;
-- es gibt nichts einzufügen: sobald das Token in Ihrer Zwischenablage liegt,
-  erkennt das Fenster es, legt es Discord vor und zeigt Ihnen den Namen der
-  Anwendung zurück. Das Feld bleibt für die Fälle, in denen diese Erkennung
-  nicht durchkommt;
+- fügen Sie das Token ein: es wird bei Discord geprüft, das den Namen der
+  Anwendung zurückgibt;
 - nach der Anwendungskennung wird **nicht** gefragt — sie ergibt sich aus dem
   Token. Die Datei `.env` wird für Sie geschrieben, ohne dass Sie sie öffnen
   müssten;
 - eine letzte Schaltfläche lädt den Bot auf Ihren Server ein, die Berechtigungen
-  bereits angehakt. Der Bot startet unterdessen, ohne zu warten, bis Sie fertig
-  sind.
+  bereits angehakt.
 
-Ein Token, das Discord ablehnt, wird auf der Stelle gemeldet, mit dem Grund —
-statt beim nächsten Start, in Gestalt eines Bots, der wortlos stehen bleibt. Und
+Ein Token, das Discord ablehnt, wird auf der Stelle gemeldet, mit dem Grund. Und
 wenn das gespeicherte Token nicht mehr angenommen wird, weil es seither im
-Portal neu erzeugt wurde, bietet das Fenster an, diese Einrichtung zu
+Portal neu erzeugt wurde, bietet die Anwendung an, diese Einrichtung zu
 wiederholen.
 
-**Zum Anhalten des Bots** verwenden Sie die Ausschaltschaltfläche des
-Dashboards: sie ersetzt das Schließen der Konsole. Die Schaltfläche zum Neustart
-steht dort ebenfalls bereit.
-
-Läuft der Bot bereits, wenn Sie ihn erneut starten, sagt das kleine Fenster
-Ihnen das, statt einen zweiten zu starten, und bietet Ihnen an Ort und Stelle
-an, das Dashboard zu öffnen, neu zu starten oder auszuschalten. Das Öffnen des
-Dashboards prüft zuerst, ob nicht bereits ein Tab damit verbunden ist, um nicht
-noch einen weiteren aufzuschichten; das Ausschalten wiederum verlangt eine
-Bestätigung.
-
-Auf der Kommandozeile entspricht dem Start `npm start` aus dem Projektordner —
-diesmal mit einer Konsole und ihren Protokollen in Echtzeit.
+**Zum Anhalten des Bots** schließen Sie das Fenster: er schaltet sich sanft aus.
+Soll die Musik bei geschlossenem Fenster weiterlaufen, aktivieren Sie in den
+allgemeinen Einstellungen **Beim Schließen bleibt die App im Infobereich**; über das Symbol lässt
+sich das Fenster dann wieder öffnen, der Bot neu starten oder ausschalten. Die
+Ausschaltschaltfläche des Dashboards tut dasselbe, von jedem Gerät aus.
 
 ### 2. Verbindung mit einem Sprachkanal
 
@@ -148,7 +122,7 @@ Es wird beim ersten Start erzeugt und Ihnen auf drei Wegen angeboten:
 - der Bot **öffnet automatisch Ihren Browser** unter der richtigen Adresse,
   Token inklusive, fünf Sekunden nach dem Start;
 - die vollständige Adresse wird beim Start in der Konsole angezeigt, sofern der
-  Bot aus einem Terminal gestartet wurde — die Verknüpfung startet ohne Konsole;
+  Bot aus einem Terminal gestartet wurde;
 - das Token wird in der Datei `data/dashboard-token` gespeichert.
 
 Sobald die Seite mit dem Token geöffnet wurde, wird es in einem Cookie
@@ -603,16 +577,39 @@ die betroffenen Zeilen und behält die Kommentare.
 - **Stile** — *Glassmorphism* (lichtdurchlässige Flächen), *Neon Cyberpunk*
   (Neonränder), *Minimalist* (nüchterne Farbflächen), *Retro Synthwave* (warme
   Verläufe).
-- **Heller / dunkler Modus** — alle Stile passen sich an.
+- **Design** — standardmäßig *Wie Windows* (sonst wie das System), *Hell* oder
+  *Dunkel*, in den allgemeinen Einstellungen. Die Tag/Nacht-Schaltfläche in der
+  Kopfzeile ändert es ebenfalls; langes Drücken stuft es ab. Alle Stile passen
+  sich an.
 - **Sprachen** — Französisch, Englisch, Spanisch, Deutsch.
 - **Anordnung** — greifen Sie eine Fläche an ihrem Titel, um sie zu verschieben:
   Ein gestrichelter Platzhalter zeigt, wo sie landen wird. Auf einer anderen
   Fläche abgelegt, tauschen beide ihre Plätze; sonst bewegt sich nichts, und ein
   leerer Platz bleibt leer. Die untere rechte Ecke ändert die Größe, Escape
   bricht die laufende Geste ab, und das Vorhängeschloss hält eine Fläche an
-  ihrem Platz fest. Die Anordnung lässt sich speichern.
+  ihrem Platz fest. Die Anordnung lässt sich speichern. In einem schmalen Fenster
+  wächst eine Fläche, die für ihren Inhalt zu niedrig ist, und nimmt ihre Größe
+  wieder an, sobald Platz ist.
 
 Diese Vorlieben werden in Ihrem Browser aufbewahrt.
+
+### Tastenkürzel
+
+| Kürzel | Wirkung |
+|---|---|
+| `Strg` + `,` | Einstellungen öffnen oder schließen |
+| `F1` | Dokumentation öffnen oder schließen |
+| `Strg` + `F` | Zum Suchfeld springen *(Anwendung)* |
+| `Strg` + `W` | Fenster schließen *(Anwendung)* |
+| `Strg` + `=`, `Strg` + `-`, `Strg` + `0` | Oberfläche vergrößern, verkleinern oder zurücksetzen *(Anwendung)* |
+| `Esc` | Oberstes Fenster schließen |
+
+Wenn das Video angezeigt wird: `Leertaste` für Wiedergabe oder Pause, `←` und
+`→` für Sprünge von 10 Sekunden, `↑` und `↓` für die Lautstärke, `F` für
+Vollbild, `M` zum Stummschalten.
+
+Die mit *(Anwendung)* markierten Kürzel gibt es nur in der Anwendung: ein Browser
+behält seine eigenen. Die Liste steht auch in den Einstellungen.
 
 ---
 

@@ -54,10 +54,12 @@ pointed out by `IMP_HEAVY_DIR`, read by
 0.1.0 takes over the data of 0.0.7, kept under
 `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\`.
 
-## Launched from a clone
+## In development
 
-Outside the app, nothing changes: `.env` and `data/` stay at the root of the
-repository, and the bot updates with it (`git pull`, then `npm install`).
+Launched from the code (`npm start`, or `npm run dev` in `desktop/`), the bot
+keeps `.env` and `data/` at the root of the repository, and the dashboard shows
+"DEV". That is the only development version: what gets distributed is always the
+installed app, which only launches the bot it comes with.
 
 ## When changing things
 

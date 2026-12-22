@@ -107,106 +107,24 @@ The desktop app keeps this data elsewhere: `.env` and `data/` in
 settings), the log in `%APPDATA%\Interactive Music Player\logs`. See
 [10 — Versions](10-versions.md).
 
-The `tools/` folder carries the Windows tooling, unrelated to the bot's process
-— no module in `src/` references it:
+The `tools/` folder carries nothing the bot loads: `keep-voice-receiver.js`,
+hooked onto the installation of the dependencies (see [03](03-ducking.md)), and
+`oauth-relay/`, the Discord sign-in relay (see [11](11-acces-distant.md)).
 
-```
-Create shortcut.vbs       Double-clickable entry point, at the root
-Start bot.vbs             Direct startup, without going through a shortcut
-tools/
-├── create-shortcut.ps1   WPF wizard: choice of location, writing of the .lnk
-├── start-bot.vbs         Target of the shortcut: calls the .ps1 without a window
-├── start-bot.ps1         Checks, installation, startup of the bot
-└── icon.ico              Shortcut icon, redrawn if absent, not versioned
-```
+**What launches the bot.** The desktop app, and nothing else: it checks the
+configuration, picks the Node, watches the process and stops it. How it works is
+described in [`desktop/README.md`](../../../desktop/README.md). It considers the
+bot ready as soon as the dashboard's port answers, the bot opening it before
+connecting to Discord (`webServer.listen` in `src/index.ts`), and attaches to a
+bot already running rather than launching a second one.
 
-**Why `.vbs` files.** The shortcut launches `wscript.exe start-bot.vbs`, which
-calls PowerShell with a window style of `0`. That is the only way on Windows to
-start a script without any console existing at all: a `.bat`, or a `.lnk`
-pointing at `powershell.exe -WindowStyle Hidden`, always makes a terminal flash
-— visible on screen and in the taskbar — before hiding it. The `.lnk` targets
-`wscript.exe` explicitly, and not the `.vbs`, because some machines associate
-`.vbs` files with `cscript.exe`, which would open a console.
+`GET /api/clients` gives it the number of connected dashboards and the address at
+which to open its own, that of `oauth.publicUrl()`, where the Discord session
+lives. Restarting and shutting down go through the dashboard's channel, an
+authenticated WebSocket (`src/web/websocket/handlers/systemHandlers.ts`): exposing
+them a second time, over HTTP, would have widened the attack surface for nothing.
 
-`Start bot.vbs` and `tools/start-bot.vbs` are deliberately the same call, up to
-a relative path: the first is the entry point you double-click in the project
-folder, the second the stable target of the `.lnk`. Keeping them distinct avoids
-an existing shortcut depending on a file at the root, where the user is most
-likely to rename or move something. Neither carries any logic: everything is in
-`start-bot.ps1`.
-
-**The launch window.** Since the bot runs without a console, what the console
-used to carry is taken up elsewhere: the progress of startup and its errors by
-the WPF window of `start-bot.ps1`, the detail by `data/logs/`, shutdown by the
-dashboard's power button (`shutdownBot`, see [05](05-tableau-de-bord.md)).
-
-This window appears at **every** launch, and no longer only on first use. It
-lists the steps actually to be done — dependencies and command registration only
-appear if `node_modules` is missing — and marks each with a pending dot, a
-spinning ring, a green tick, an amber tick for a non-blocking failure, or a red
-cross. On a cross, the sequence stops and the foot of the window carries the
-reason, an excerpt from the log, and the button that unblocks: download Node.js,
-open `.env`, open the logs.
-
-Three points are worth knowing before touching any of it:
-
-- **The "ready" signal is the dashboard's port.** The bot opens it as soon as
-  its process starts, before connecting to Discord (`webServer.listen` in
-  `src/index.ts`): a simple TCP connection to `127.0.0.1:PORT` therefore proves
-  the dashboard can be shown, which the existence of the process does not. The
-  dashboard then says by itself what waits for the end of startup. The window disappears as soon as
-  the port answers, and the browser is opened by the bot itself
-  (`WebServer.start`), never by the script.
-- **An already open port halts the launch.** Without this preliminary check, a
-  second startup would die on an occupied port while the wait above succeeded
-  immediately — a false success. The window then announces that the bot is
-  already running and offers three cards: open the dashboard, restart, shut
-  down.
-- **Configuration is checked before installation.** The order is not
-  indifferent: `npm run deploy` needs the Discord token, and it is only replayed
-  when `node_modules` is missing. Checking afterwards would have condemned the
-  slash commands to never being registered on a freshly fetched folder.
-
-An immediate failure — token refused, module broken — would stay invisible: the
-startup step therefore watches the process, and the dashboard step hands back
-after ninety seconds rather than waiting forever.
-
-**Steering an already running bot.** The "Restart" and "Shut down" cards add no
-access point: they borrow the dashboard's channel, an authenticated WebSocket
-over which `restartBot` and `shutdownBot` travel
-(`src/web/websocket/handlers/systemHandlers.ts`). Exposing process shutdown a
-second time, over HTTP, would have widened the attack surface without bringing
-anything. The token travels in the query — a form accepted by
-`auth.extractToken` both for `/api` and for the WebSocket handshake.
-
-Shutting down asks for confirmation, like the dashboard's maintenance window:
-cutting off playback for an entire server must not hang on a stray click.
-Restarting, for its part, goes straight ahead — playback resumes where it was.
-Both account for themselves by replaying the step engine: the port going down,
-then coming back.
-
-Only one addition on the bot's side: `GET /api/clients`, which returns the
-number of connected dashboards and the address at which to open one. The click
-always opens a tab: the count, which cannot tell this machine from a guest or a
-phone, only informs the card. The address is that of `oauth.publicUrl()`, where
-the Discord session lives — opened on the listening interface, the tab asked an
-owner who was already signed in to sign in again. The token travels in the
-`Authorization` header: passed as a query, it earns a redirect to the cleaned
-address, whose cookie `Invoke-RestMethod` loses.
-
-Four traps of Windows PowerShell 5.1 and of GDI+ are defused in these scripts,
-and must remain so:
-
-| Trap | Consequence | Countermeasure in place |
-|---|---|---|
-| A `.ps1` without a BOM is read in the ANSI code page | The whole interface loses its accents | Both `.ps1` files are in **UTF-8 with BOM**; the `.vbs` files, in pure ASCII |
-| `Start-Process -PassThru -RedirectStandardOutput` returns an `ExitCode` that is always null | A successful command is read as a failure | No .NET redirection: `cmd` redirects by itself (`1> … 2>&1`) |
-| A script block invoked by `&` runs in the caller's scope, not in that of its definition | The `Start`/`Poll` blocks of a step do not see the parameters of the function that created them | They read their data from the current step (`CurrentStep`) and only write into `$script:` variables |
-| `GraphicsPath` and `GeometryGroup` fill using even-odd by default | The overlaps of the musical note punch holes in each other | `FillMode = Winding` on the GDI+ side, `FillRule="Nonzero"` on the XAML side |
-
-Two names are also to be avoided in these scripts: `$host`, a read-only reserved
-variable, and any parameter that would take up the name of an interface element
-— PowerShell does not distinguish case, and the parameter wins.
+In development, `npm start` launches the bot alone, in a terminal.
 
 ---
 

@@ -54,11 +54,12 @@ nennt ihm `IMP_HEAVY_DIR`, gelesen von
 übernimmt die 0.1.0 die Daten der 0.0.7 aus
 `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\`.
 
-## Aus einem Klon gestartet
+## In der Entwicklung
 
-Außerhalb der Anwendung ändert sich nichts: `.env` und `data/` bleiben im
-Wurzelverzeichnis des Repositorys, und der Bot aktualisiert sich mit ihm
-(`git pull`, dann `npm install`).
+Aus dem Code gestartet (`npm start`, oder `npm run dev` in `desktop/`), behält der
+Bot `.env` und `data/` im Wurzelverzeichnis des Repositorys, und das Dashboard
+zeigt „DEV“. Das ist die einzige Entwicklungsversion: verteilt wird immer die
+installierte Anwendung, die nur den mitgelieferten Bot startet.
 
 ## Bei Änderungen
 

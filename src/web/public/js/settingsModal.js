@@ -1445,6 +1445,9 @@ window.MusicPlayer.initDeviceModeSetting = function (select) {
     hint.textContent = `${detected} — ${size}`;
   };
 
+  // Rappelée par applyLanguage() : au chargement, la traduction arrive après.
+  window.MusicPlayer.refreshDeviceModeHint = refreshHint;
+
   select.value = deviceMode.getChoice();
   if (select._customSelect) select._customSelect._lastSignature = null;
   refreshHint();

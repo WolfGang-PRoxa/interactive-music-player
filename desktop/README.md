@@ -15,15 +15,15 @@ before.
 
 ## What it does
 
-|                            |                                                                                                                |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **No prerequisites**       | The bot runs on the app's own Node (Electron); the installer brings it with all its dependencies               |
-| **Guided first setup**     | Pasting the token is enough: it is checked with Discord, `.env` is written, the invite prepared                |
-| **Opens at once**          | The dashboard window appears as soon as the app starts; what needs Discord says to wait for the end of startup |
-| **Notification area**      | Closing the window stops nothing: the bot keeps running, the icon lets you reopen, restart, shut down          |
-| **Updates itself**         | Checks the releases at startup and every hour, downloads in the background, installs when the app closes       |
-| **Start with the session** | A checkbox in the icon's menu: the bot starts in the background, with no window                                |
-| **A single instance**      | Reopening the app shows the one already running                                                                |
+|                            |                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No prerequisites**       | The bot runs on the app's own Node (Electron); the installer brings it with all its dependencies                                                        |
+| **Guided first setup**     | Pasting the token is enough: it is checked with Discord, `.env` is written, the invite prepared                                                         |
+| **Opens at once**          | The dashboard window appears as soon as the app starts; what needs Discord says to wait for the end of startup                                          |
+| **Notification area**      | An icon lets you reopen, restart, shut down. Closing the window quits the app and shuts the bot down; a setting keeps it running with the window hidden |
+| **Updates itself**         | Checks the releases at startup and every hour, downloads in the background, installs when the app closes                                                |
+| **Start with the session** | A checkbox in the icon's menu: the bot starts in the background, with no window                                                                         |
+| **A single instance**      | Reopening the app shows the one already running                                                                                                         |
 
 There is no startup window: the app opens straight on the dashboard. For the
 moment before the bot's server answers, the window shows a waiting page; then
@@ -65,14 +65,29 @@ launch, the app then:
    `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\` to the new
    folders, checks every copied file, and moves the cache, uploads and
    downloads; nothing already there is overwritten;
-2. takes over the folder chosen in the old wizard and starting with the
-   session;
+2. takes over starting with the session;
 3. deletes what can be rebuilt: the old code, `node_modules`, the downloaded
    versions and the bundled Node.
 
 The old `.env` and `data\` stay as a backup until _Delete the old copy_, in the
 general settings. A copy that fails deletes nothing and is retried on the next
 launch.
+
+---
+
+## Closing the window
+
+On a new install, closing the window quits the app: the bot shuts down gently,
+with a fade-out and the playback state saved. The
+_Closing the window keeps the app in the notification area_ setting, in the general settings, hides the window instead, and the music
+goes on. An install from before this change keeps the setting it had.
+
+## Theme
+
+_Match Windows_ by default: the status window, the waiting page and the
+dashboard follow the system theme, without a restart. _Light_ and _Dark_ are
+chosen in the dashboard's general settings, which pass the choice on to the app
+(`desktop.json`, key `theme`).
 
 ---
 
@@ -121,16 +136,14 @@ The dashboard's general settings open the data folder and the files folder
 place, and the files go there the next time the bot starts (copied and checked
 first when it is another drive; nothing is deleted if anything fails).
 
-### Keeping an existing install
+### The bundled bot, and only that one
 
-A clone of the repository, with its `.env` and its `data/`, can be run as is:
-in the wizard, _Use an existing install…_, then pick the folder that contains
-`src` and `package.json`. The app then runs that folder with the machine's Node
-if it has one — the one that installed its `node_modules` —, and installs the
-dependencies if they are missing. Such a folder is not updated by the app:
-`git pull` does that.
-
-_Back to the app's folder_, at the bottom of the window, undoes this choice.
+The app only runs the bot it brings. Up to 0.5.0, it could also run a copy of
+the code (_Use an existing install…_). That choice is gone: on first launch, the
+`.env`, `data/` and files of such a copy are taken over into the app's folders,
+every file checked, and the original folder is left untouched. If the app
+already had data of its own, it is set aside next to it, in
+`before-adoption-…`.
 
 ### A bot already running
 
@@ -174,9 +187,10 @@ npm test              # vitest
 npm run typecheck
 ```
 
-In development, the app runs the repository itself, with the machine's Node.
-`IMP_BOT_ROOT` points to another bot folder. Updates and the 0.0.7 takeover
-only apply to the installed app.
+In development, the app runs the repository itself, with the machine's Node, and
+the dashboard shows "DEV" so that it is not mistaken for the installed app.
+`IMP_BOT_ROOT` points to another bot folder. Updates and data takeovers only
+apply to the installed app.
 
 ---
 
@@ -194,6 +208,7 @@ desktop/
 │   │   ├── botLayout.ts    Which bot folder, which Node, which environment
 │   │   ├── updater.ts      Update checks, download, install
 │   │   ├── migration.ts    Taking over the 0.0.7 data
+│   │   ├── cloneAdoption.ts Taking over the data of a copy of the code
 │   │   ├── settings.ts     desktop.json
 │   │   ├── paths.ts        Light and heavy data folders
 │   │   ├── endpoint.ts     Dashboard port, address and commands

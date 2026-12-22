@@ -22,54 +22,32 @@ For engineering documentation, see [docs/en/technique/](technique/README.md).
 
 ### 1. Starting the bot
 
-The bot must be running on your machine to answer commands. On Windows, just
-double-click `Start bot.vbs` at the root of the project.
+The bot must be running on your machine to answer commands: launch
+**Interactive Music Player**, installed from the
+[releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases).
+Its window opens on the dashboard, and the bot starts with it.
 
-So you never have to open that folder again, make yourself a shortcut once and
-for all: double-click `Create shortcut.vbs` at the root of the project, pick the
-location you want in the wizard, and the shortcut is installed there. A
-double-click on it then starts the bot and opens the dashboard.
-
-The bot starts **in the background**: no terminal window opens and nothing
-appears in the taskbar. A small window shows you how the launch is going, ticks
-off the steps as they complete, then disappears on its own as soon as the bot is
-ready — the dashboard opens right afterwards in your browser. If something gets
-stuck, the window stays up and tells you what to do: install Node.js, go through the
-configuration again, or check the logs. The first launch takes longer
-than the following ones: it installs the dependencies.
-
-**On the very first launch**, that window starts nothing: it walks you through.
-The bot needs its own Discord application, and nobody can create it for you — a
-token designates one application, and does not get shared. Everything else is
-taken care of:
+**On the very first launch**, the app walks you through. The bot needs its own
+Discord application, and nobody can create it for you — a token designates one
+application, and does not get shared. Everything else is taken care of:
 
 - a button opens Discord's developer portal, where you create the application
   (*New Application*), then, in the *Bot* tab, click *Reset Token* and *Copy*;
-- there is nothing to paste: as soon as the token is in your clipboard, the
-  window recognises it, submits it to Discord, and shows the application's name
-  back to you. The field stays there for the cases where that detection does
-  not come through;
+- paste the token: it is checked with Discord, which returns the application's
+  name;
 - the application id is **not** asked for — it is derived from the token. The
   `.env` file is written for you, without your having to open it;
 - one last button invites the bot to your server, permissions already ticked.
-  The bot boots meanwhile, without waiting for you to be done.
 
-A token Discord turns down is reported there and then, with the reason — rather
-than at the next launch, in the shape of a bot that stops without a word. And if
+A token Discord turns down is reported there and then, with the reason. And if
 the stored token stops being accepted, because it was regenerated on the portal
-since, the window offers to go through this configuration again.
+since, the app offers to go through this configuration again.
 
-**To stop the bot**, use the shutdown button on the dashboard: that is what
-replaces closing the console. The restart button is available there too.
-
-If the bot is already running when you launch it again, the small window says so
-instead of starting a second one, and offers you on the spot to open the
-dashboard, restart, or shut down. Opening the dashboard first checks that a tab
-is not already connected to it, so as not to stack up one more; shutting down,
-for its part, asks for confirmation.
-
-On the command line, the equivalent of starting up is `npm start` from the
-project folder — with, this time, a console and its live logs.
+**To stop the bot**, close the window: it shuts down gently. For the music to go
+on with the window closed, turn on
+**Closing the window keeps the app in the notification area** in the
+general settings; the icon then lets you reopen, restart or shut down. The
+shutdown button on the dashboard does the same, from any device.
 
 ### 2. Joining a voice channel
 
@@ -137,7 +115,7 @@ It is created on first startup and offered to you in three ways:
 - the bot **opens your browser automatically** at the right address, token
   included, five seconds after startup;
 - the full address is printed in the console at startup, if the bot was launched
-  from a terminal — the shortcut, for its part, starts without a console;
+  from a terminal;
 - the token is saved in the file `data/dashboard-token`.
 
 Once the page has been opened with the token, it is remembered in a cookie:
@@ -566,15 +544,35 @@ touches and keeps the comments.
 - **Styles** — *Glassmorphism* (translucent panels), *Neon Cyberpunk* (neon
   borders), *Minimalist* (plain flat colours), *Retro Synthwave* (warm
   gradients).
-- **Light / dark mode** — every style adapts.
+- **Theme** — *Match Windows* by default (*Match the system* elsewhere),
+  *Light* or *Dark*, in the general settings. The day/night button in the header
+  changes it too; a long press blends it. Every style adapts.
 - **Languages** — French, English, Spanish, German.
 - **Layout** — grab a panel by its title to move it: a dashed slot shows where it
   will land. Dropped on another panel, the two swap places; nothing else moves,
   and an empty space stays empty. The bottom-right corner resizes, Escape cancels
   the gesture in progress, and the padlock pins a panel in place. The layout can
-  be saved.
+  be saved. In a narrow window, a panel too short for its content grows; it goes
+  back to its size when there is room again.
 
 These preferences are kept in your browser.
+
+### Keyboard shortcuts
+
+| Shortcut | Effect |
+|---|---|
+| `Ctrl` + `,` | Open or close the settings |
+| `F1` | Open or close the documentation |
+| `Ctrl` + `F` | Go to the search field *(app)* |
+| `Ctrl` + `W` | Close the window *(app)* |
+| `Ctrl` + `=`, `Ctrl` + `-`, `Ctrl` + `0` | Enlarge, shrink or reset the interface *(app)* |
+| `Esc` | Close the topmost window |
+
+While the video is shown: `Space` to play or pause, `←` and `→` to move by 10
+seconds, `↑` and `↓` for the volume, `F` for full screen, `M` to mute.
+
+The shortcuts marked *(app)* only exist in the app: a browser keeps its own. The
+list is also in the settings.
 
 ---
 

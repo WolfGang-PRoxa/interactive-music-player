@@ -1107,6 +1107,8 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
 
 .import-quality-row {
   display: flex;
+  /* Dans une boîte étroite, un menu par ligne plutôt que des libellés coupés. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-top: 0.7rem;
@@ -1117,7 +1119,7 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
   display: flex;
   align-items: center;
   gap: 7px;
-  flex: 1 1 0;
+  flex: 1 1 165px;
   min-width: 0;
 }
 
@@ -1153,7 +1155,7 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
  *
  * `max-width` porte le repli, faute de mieux : une largeur `auto` ne
  * s'anime pas, et la valeur ici n'a qu'à dépasser la largeur réelle du champ —
- * `flex: 1 1 0` décide du reste. La marge négative annule l'écart de la
+ * la base commune des champs décide du reste. La marge négative annule l'écart de la
  * rangée, qui resterait sinon comme un blanc de 10 px une fois le champ réduit
  * à rien.
  */
@@ -1242,6 +1244,11 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
     gap: 7px;
   }
 
+  /* La rangée est une colonne : une base de 165 px y serait une hauteur. */
+  .import-quality-field {
+    flex: 0 0 auto;
+  }
+
   /*
      * La rangée est passée en colonne : le repli du champ « Format » doit
      * suivre et se jouer sur la hauteur. Une largeur nulle lui laisserait la
@@ -1252,14 +1259,6 @@ html[data-style='neon-cyberpunk'] .speed-pad-container::before {
   .import-format-field {
     max-width: none;
     max-height: 80px;
-    /*
-         * `flex: 0 0 auto` et non la base nulle des champs voisins : ceux-ci
-         * retrouvent leur hauteur par le `min-height: auto` d'un élément flex,
-         * que l'`overflow: hidden` du repli annule ici. Avec une base nulle et
-         * plus rien pour la relever, le champ restait haut de zéro même
-         * déployé.
-         */
-    flex: 0 0 auto;
     transition:
       max-height 0.28s ease,
       opacity 0.2s ease,

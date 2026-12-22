@@ -22,6 +22,31 @@ entries keep their date and their title.
     REFERENCE_LANG in src/web/changelog.ts.
 -->
 
+## [Unreleased]
+
+### Added
+
+- The "Match Windows" theme, in the general settings: the app follows the light or dark theme of Windows, without a restart. It is the default; a theme you already chose is kept, and "Light" and "Dark" are still there.
+- Common keyboard shortcuts: `Ctrl` + `,` for the settings, `F1` for the documentation, `Ctrl` + `F` for the search field (in the app). The full list is in the settings.
+
+### Changed
+
+- The settings and the control sharing window use the full width of the window, laid out in columns as space allows.
+- The light theme is easier to read: input fields, sliders, startup banner and empty frames.
+- On a new install, closing the window quits the app and shuts the bot down. The setting that keeps it in the notification area is still there, and an existing install keeps its own.
+- The app only runs the bot it brings. The data of an install that used a copy of the code is taken over on first launch; the original folder is left untouched.
+
+### Fixed
+
+- The dashboard's boxes no longer cut off their content: in a narrow window, "Add a file" hid the destination and the quality. The saved layout does not change.
+- In a narrow window, the header buttons wrap instead of leaving the screen.
+- `Ctrl` + `0` and `Ctrl` + `F` are no longer taken for the video's `0` and `F` keys.
+
+### Removed
+
+- The Windows launchers `Start bot.vbs` and `Create shortcut.vbs`, replaced by the app. A shortcut made with the old wizard no longer works.
+- "Use an existing install", in the first setup.
+
 ## [0.5.0] - 2026-12-19
 
 The bot rewritten in TypeScript, and two fixes: queue settings applied again, slash commands limited to servers.

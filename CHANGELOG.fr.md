@@ -20,6 +20,31 @@ au jour de leur livraison : ces entrées gardent leur date et leur titre.
     retombent sur l'anglais : voir REFERENCE_LANG dans src/web/changelog.ts.
 -->
 
+## [Unreleased]
+
+### Ajouts
+
+- Le thème « Selon Windows », dans les paramètres généraux : l'application suit le thème clair ou sombre de Windows, sans redémarrer. C'est le choix par défaut ; un thème déjà choisi est gardé, et « Clair » et « Sombre » restent possibles.
+- Des raccourcis clavier communs : `Ctrl` + `,` pour les paramètres, `F1` pour la documentation, `Ctrl` + `F` pour le champ de recherche (dans l'application). La liste complète est dans les paramètres.
+
+### Améliorations
+
+- Les paramètres et le partage du contrôle prennent toute la largeur de la fenêtre, rangés en colonnes selon la place.
+- Le thème clair est plus lisible : champs de saisie, curseurs, bandeau de démarrage et cadres vides.
+- Sur une nouvelle installation, fermer la fenêtre quitte l'application et éteint le bot. Le réglage qui la garde dans la zone de notification reste disponible, et une installation existante garde le sien.
+- L'application ne lance plus que le bot qu'elle apporte. Les données d'une installation qui utilisait une copie du code sont reprises au premier lancement ; le dossier d'origine reste intact.
+
+### Corrections
+
+- Les boîtes du tableau de bord ne coupent plus leur contenu : dans une fenêtre étroite, « Ajouter un fichier » cachait la destination et la qualité. La disposition enregistrée ne change pas.
+- Dans une fenêtre étroite, les boutons de l'en-tête passent à la ligne au lieu de sortir de l'écran.
+- `Ctrl` + `0` et `Ctrl` + `F` ne sont plus pris pour les touches `0` et `F` de la vidéo.
+
+### Suppressions
+
+- Les lanceurs Windows `Start bot.vbs` et `Create shortcut.vbs`, remplacés par l'application. Un raccourci créé avec l'ancien assistant ne marche plus.
+- « Utiliser une installation existante », dans la première configuration.
+
 ## [0.5.0] - 2026-12-19
 
 Le bot réécrit en TypeScript, et deux corrections : les réglages des files de nouveau appliqués, les commandes slash réservées aux serveurs.

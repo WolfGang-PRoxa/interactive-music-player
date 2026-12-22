@@ -56,7 +56,7 @@ Toutes sont protégées par le jeton ([07 — Sécurité](07-securite.md)).
 | `POST /api/download-dir` | Choix du dossier, validé avant d'être retenu ; corps vide pour revenir au défaut |
 | `GET /api/browse-dirs` | Sous-dossiers d'un chemin de la machine hôte, pour le sélecteur |
 | `GET /api/version` | Version en cours d'exécution — `dev` ou l'étiquette de la version publiée |
-| `GET /api/clients` | Nombre de tableaux de bord connectés, et adresse où ouvrir le tableau de bord ; consulté par la fenêtre de lancement |
+| `GET /api/clients` | Nombre de tableaux de bord connectés, et adresse où ouvrir le tableau de bord ; consulté par l'application de bureau |
 
 `/api/docs` inventorie `docs/` à chaque appel, depuis la **version en cours
 d'exécution** et non depuis la racine partagée : la documentation affichée est
@@ -332,8 +332,8 @@ Un *heartbeat* de 30 secondes (`ping`/`pong`) ferme les connexions mortes.
 ## Frontend
 
 Environ 28 000 lignes de JavaScript, servies sans transformation. Pas de modules
-ES, pas de bundler : 43 balises `<script>` chargées séquentiellement dans
-[`index.html`](../../../src/web/public/index.html) — 41 modules de `js/`, les
+ES, pas de bundler : 53 balises `<script>` chargées séquentiellement dans
+[`index.html`](../../../src/web/public/index.html) — 51 modules de `js/`, les
 traductions et `app.js` — communiquant par l'espace de noms global
 `window.MusicPlayer`.
 
@@ -351,10 +351,10 @@ traductions et `app.js` — communiquant par l'espace de noms global
 | `docs.js` | Lecteur de cette documentation, pagination en colonnes |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Connexion Discord, compte, partage du contrôle, tunnel |
 | `versions.js`, `githubMenu.js` | Version en cours et gestes GitHub |
-| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Contrôles d'interface |
+| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js`, `shortcuts.js` | Contrôles d'interface |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Adaptation au tactile et au petit écran |
 | `layoutPersistence.js` | Disposition des boîtes : déplacement, échange, redimensionnement, sauvegarde |
-| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `themeBlend.js` | Habillage |
+| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `theme.js`, `themeBlend.js` | Habillage, thème choisi |
 
 Les treize feuilles de style sont assemblées par `@import` dans
 [`style.css`](../../../src/web/public/style.css), seule feuille référencée par
@@ -399,6 +399,14 @@ feuilles de style, et aucun ne se voit dans un diff :
 - une boîte redimensionnée s'étire par des marges négatives, jamais par une
   largeur explicite. Celle-ci compterait dans la taille des colonnes `1fr`, qui
   s'élargiraient toutes le temps du geste et feraient déborder la grille.
+
+Une cellule suit la largeur de la fenêtre, le contenu d'une boîte non. Là où une
+boîte serait plus basse que son contenu, `stretchToFit` insère des rangées dans
+toute la largeur de la grille : les bords alignés le restent, et la disposition
+enregistrée n'est pas touchée. `savedAfterGesture` traduit ensuite un geste fait
+sur la grille étirée en positions à enregistrer.
+[`tests/layout.js`](../../../tests/layout.js) le vérifie dans un vrai navigateur,
+de 390 à 2560 px de large.
 
 ### Découpage inachevé
 

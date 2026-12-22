@@ -10,7 +10,7 @@ ordinaires, qui s'exécutent et rendent un code de sortie.
 
 ## Le parti pris
 
-**Aucune dépendance de test.** Ni Jest, ni Mocha, ni `node:test`. Chaque suite
+**Aucun cadre de test.** Ni Jest, ni Mocha, ni `node:test`. Chaque suite
 est un fichier qui compte ses succès et ses échecs, les imprime, puis sort en
 `0` ou en `1` :
 
@@ -131,6 +131,18 @@ L'enchaînement de `npm test` se fait par `&&` : la première suite qui sort en
 `1` interrompt le reste. C'est voulu — une régression transversale ferait tomber
 trente suites, et lire la première est plus utile que de faire défiler les
 autres.
+
+---
+
+## La mise en page
+
+`npm run test:layout` est à part : il lui faut un vrai navigateur (Chrome, Edge
+ou un Chromium), piloté par `playwright-core`, seule dépendance de test. Il
+démarre le bot sans Discord et ouvre le tableau de bord, les paramètres, le
+partage, la documentation et le journal des modifications à six largeurs, de 390
+à 2560 px. Rien ne doit déborder, aucun bouton sortir de l'écran, aucun contenu
+être coupé, et la largeur doit servir. `-- --captures <dossier>` garde les
+images. Il a son propre job d'intégration continue.
 
 ---
 

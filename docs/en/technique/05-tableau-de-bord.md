@@ -56,7 +56,7 @@ All are protected by the token ([07 — Security](07-securite.md)).
 | `POST /api/download-dir` | Choice of folder, validated before being kept; empty body returns to the default |
 | `GET /api/browse-dirs` | Sub-folders of a path on the host machine, for the picker |
 | `GET /api/version` | Running version — `dev` or the published version's tag |
-| `GET /api/clients` | Number of connected dashboards, and address at which to open the dashboard; consulted by the launch window |
+| `GET /api/clients` | Number of connected dashboards, and address at which to open the dashboard; consulted by the desktop app |
 
 `/api/docs` inventories `docs/` on every call, from the **version currently
 running** and not from the shared root: the documentation displayed is therefore
@@ -331,8 +331,8 @@ A 30-second *heartbeat* (`ping`/`pong`) closes dead connections.
 ## Frontend
 
 Around 28,000 lines of JavaScript, served without transformation. No ES modules,
-no bundler: 43 `<script>` tags loaded sequentially in
-[`index.html`](../../../src/web/public/index.html) — 41 modules from `js/`, the
+no bundler: 53 `<script>` tags loaded sequentially in
+[`index.html`](../../../src/web/public/index.html) — 51 modules from `js/`, the
 translations and `app.js` — communicating through the global `window.MusicPlayer`
 namespace.
 
@@ -350,10 +350,10 @@ namespace.
 | `docs.js` | Reader for this documentation, column pagination |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Discord sign-in, account, control sharing, tunnel |
 | `versions.js`, `githubMenu.js` | Running version and GitHub gestures |
-| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Interface controls |
+| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js`, `shortcuts.js` | Interface controls |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Adaptation to touch and small screens |
 | `layoutPersistence.js` | Box layout: moving, swapping, resizing, saving |
-| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `themeBlend.js` | Styling |
+| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `theme.js`, `themeBlend.js` | Styling, chosen theme |
 
 The thirteen style sheets are assembled by `@import` in
 [`style.css`](../../../src/web/public/style.css), the only sheet referenced by
@@ -398,6 +398,13 @@ and neither shows in a diff:
 - a resized box stretches through negative margins, never through an explicit
   width. That width would count towards the size of the `1fr` columns, which
   would all widen for the duration of the gesture and make the grid overflow.
+
+A cell follows the width of the window, the content of a box does not. Where a box
+would be shorter than its content, `stretchToFit` inserts rows across the whole
+grid: aligned edges stay aligned, and the saved layout is left alone.
+`savedAfterGesture` then turns a gesture made on the stretched grid into positions
+to save. [`tests/layout.js`](../../../tests/layout.js) checks it in a real browser,
+from 390 to 2560 px wide.
 
 ### Unfinished split
 

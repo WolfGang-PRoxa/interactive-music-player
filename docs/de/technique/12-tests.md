@@ -10,7 +10,7 @@ die laufen und einen Beendigungscode zurückgeben.
 
 ## Die Haltung
 
-**Keine Testabhängigkeit.** Weder Jest noch Mocha noch `node:test`. Jede Suite
+**Kein Testframework.** Weder Jest noch Mocha noch `node:test`. Jede Suite
 ist eine Datei, die ihre Erfolge und ihre Fehlschläge zählt, sie ausgibt und dann
 mit `0` oder `1` endet:
 
@@ -134,6 +134,18 @@ Die Verkettung von `npm test` erfolgt mit `&&`: die erste Suite, die mit `1`
 endet, bricht den Rest ab. Das ist gewollt — eine querliegende Regression ließe
 dreißig Suiten fallen, und die erste zu lesen ist nützlicher, als durch die
 übrigen zu blättern.
+
+---
+
+## Das Layout
+
+`npm run test:layout` steht für sich: es braucht einen echten Browser (Chrome,
+Edge oder ein Chromium), gesteuert von `playwright-core`, der einzigen
+Testabhängigkeit. Es startet den Bot ohne Discord und öffnet Dashboard,
+Einstellungen, Freigabe, Dokumentation und Änderungsprotokoll in sechs Breiten,
+von 390 bis 2560 px. Nichts darf überlaufen, keine Schaltfläche den Bildschirm
+verlassen, kein Inhalt abgeschnitten sein, und die Breite muss genutzt werden.
+`-- --captures <Ordner>` behält die Bilder. Es hat einen eigenen CI-Job.
 
 ---
 

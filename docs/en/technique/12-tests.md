@@ -10,7 +10,7 @@ return an exit code.
 
 ## The stance
 
-**No test dependency.** Neither Jest, nor Mocha, nor `node:test`. Each suite is
+**No test framework.** Neither Jest, nor Mocha, nor `node:test`. Each suite is
 a file that counts its successes and its failures, prints them, then exits with
 `0` or `1`:
 
@@ -127,6 +127,18 @@ the other three makes `docsIntegrity` fall.
 `npm test` chains with `&&`: the first suite that exits `1` interrupts the rest.
 That is intended — a cross-cutting regression would fell thirty suites, and
 reading the first is more useful than scrolling through the others.
+
+---
+
+## The layout
+
+`npm run test:layout` stands apart: it needs a real browser (Chrome, Edge or a
+Chromium), driven by `playwright-core`, the only test dependency. It starts the
+bot without Discord and opens the dashboard, the settings, the sharing window,
+the documentation and the changelog at six widths, from 390 to 2560 px. Nothing
+may overflow, no button may leave the screen, no content may be cut, and the
+width must be used. `-- --captures <folder>` keeps the pictures. It has its own
+continuous integration job.
 
 ---
 

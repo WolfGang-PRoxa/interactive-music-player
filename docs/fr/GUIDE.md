@@ -22,57 +22,34 @@ Pour la documentation d'ingénierie, voir [docs/fr/technique/](technique/README.
 
 ### 1. Démarrage du bot
 
-Le bot doit tourner sur votre machine pour répondre aux commandes. Sous Windows,
-il suffit de double-cliquer sur `Start bot.vbs`, à la racine du projet.
+Le bot doit tourner sur votre machine pour répondre aux commandes : lancez
+**Interactive Music Player**, installé depuis les
+[releases](https://github.com/WolfGang-PRoxa/interactive-music-player/releases).
+Sa fenêtre s'ouvre sur le tableau de bord, et le bot démarre avec elle.
 
-Pour ne plus avoir à ouvrir ce dossier, créez-vous un raccourci une fois pour
-toutes : double-cliquez sur `Create shortcut.vbs` à la racine du projet,
-choisissez l'emplacement voulu dans l'assistant, et le raccourci s'y installe.
-Un double-clic dessus démarre ensuite le bot et ouvre le tableau de bord.
-
-Le bot démarre **en tâche de fond** : aucune fenêtre de terminal ne s'ouvre et
-rien n'apparaît dans la barre des tâches. Une petite fenêtre vous montre où en
-est le lancement, coche les étapes au fur et à mesure, puis disparaît toute
-seule dès que le bot est prêt — le tableau de bord s'ouvre juste après dans
-votre navigateur. Si quelque chose bloque, elle reste affichée et vous dit quoi
-faire : installer Node.js, reprendre la configuration, ou consulter
-les journaux. Le premier lancement est plus long que les suivants :
-il installe les dépendances.
-
-**Au tout premier lancement**, cette fenêtre ne démarre rien : elle vous
-accompagne. Le bot a besoin de sa propre application Discord, et personne ne
-peut la créer à votre place — un jeton désigne une application, il ne se partage
-pas. Tout le reste est pris en charge :
+**Au tout premier lancement**, l'application vous accompagne. Le bot a besoin de
+sa propre application Discord, et personne ne peut la créer à votre place — un
+jeton désigne une application, il ne se partage pas. Tout le reste est pris en
+charge :
 
 - un bouton ouvre le portail développeur de Discord, où vous créez
   l'application (*New Application*), puis, dans l'onglet *Bot*, cliquez sur
   *Reset Token* puis *Copy* ;
-- il n'y a rien à coller : dès que le jeton est dans votre presse-papiers, la
-  fenêtre le reconnaît, le soumet à Discord et affiche en retour le nom de
-  l'application. Le champ reste là pour les cas où cette détection n'aboutit
-  pas ;
+- collez le jeton : il est vérifié auprès de Discord, qui rend le nom de
+  l'application ;
 - l'identifiant de l'application n'est **pas** demandé — il se déduit du jeton.
   Le fichier `.env` est écrit pour vous, sans que vous ayez à l'ouvrir ;
 - un dernier bouton invite le bot sur votre serveur, permissions déjà cochées.
-  Le bot démarre pendant ce temps, sans attendre que vous ayez fini.
 
-Un jeton que Discord refuse est signalé sur-le-champ, avec son motif — plutôt
-qu'au démarrage suivant, sous la forme d'un bot qui s'arrête sans rien dire. Et
-si le jeton enregistré cesse d'être accepté, parce qu'il a été régénéré depuis
-sur le portail, la fenêtre propose de refaire cette configuration.
+Un jeton que Discord refuse est signalé sur-le-champ, avec son motif. Et si le
+jeton enregistré cesse d'être accepté, parce qu'il a été régénéré depuis sur le
+portail, l'application propose de refaire cette configuration.
 
-**Pour arrêter le bot**, utilisez le bouton d'extinction du tableau de bord :
-c'est lui qui remplace la fermeture de la console. Le bouton de redémarrage y
-est également disponible.
-
-Si le bot tourne déjà lorsque vous le relancez, la petite fenêtre vous le dit
-au lieu d'en démarrer un second, et vous propose sur place d'ouvrir le tableau
-de bord, de redémarrer ou d'éteindre. L'ouverture du tableau de bord vérifie
-d'abord qu'un onglet n'y est pas déjà connecté, pour ne pas en empiler un de
-plus ; l'extinction, elle, demande confirmation.
-
-En ligne de commande, l'équivalent du démarrage est `npm start` depuis le
-dossier du projet — avec, cette fois, une console et ses journaux en direct.
+**Pour arrêter le bot**, fermez la fenêtre : il s'éteint en douceur. Pour que la
+musique continue fenêtre fermée, activez
+**Fermer la fenêtre la garde dans la zone de notification** dans les paramètres généraux ; l'icône permet alors de rouvrir, de redémarrer ou
+d'éteindre. Le bouton d'extinction du tableau de bord fait de même, depuis
+n'importe quel appareil.
 
 ### 2. Connexion à un salon vocal
 
@@ -140,7 +117,7 @@ Il est créé au premier démarrage et vous est proposé de trois façons :
 - le bot **ouvre automatiquement votre navigateur** sur la bonne adresse, jeton
   compris, cinq secondes après le démarrage ;
 - l'adresse complète est affichée dans la console au démarrage, si le bot a été
-  lancé depuis un terminal — le raccourci, lui, démarre sans console ;
+  lancé depuis un terminal ;
 - le jeton est enregistré dans le fichier `data/dashboard-token`.
 
 Une fois la page ouverte avec le jeton, celui-ci est mémorisé dans un cookie :
@@ -581,15 +558,37 @@ touchées et garde ses commentaires.
 - **Styles** — *Glassmorphism* (panneaux translucides), *Neon Cyberpunk*
   (bordures néon), *Minimalist* (aplats sobres), *Retro Synthwave* (dégradés
   chauds).
-- **Mode clair / sombre** — l'ensemble des styles s'adapte.
+- **Thème** — *Selon Windows* par défaut (selon le système ailleurs), *Clair* ou
+  *Sombre*, dans les paramètres généraux. Le bouton jour/nuit de l'en-tête le
+  change aussi ; un appui long le dose. L'ensemble des styles s'adapte.
 - **Langues** — français, anglais, espagnol, allemand.
 - **Disposition** — saisissez un panneau par son titre pour le déplacer : un
   emplacement en pointillés montre où il se posera. Lâché sur un autre panneau,
   les deux échangent leur place ; rien d'autre ne bouge, et un espace vide reste
   vide. Le coin inférieur droit redimensionne, Échap annule le geste en cours, et
   le cadenas fige un panneau à sa place. La disposition peut être enregistrée.
+  Dans une fenêtre étroite, un panneau trop bas pour son contenu s'agrandit ; il
+  reprend sa taille quand la place revient.
 
 Ces préférences sont conservées dans votre navigateur.
+
+### Raccourcis clavier
+
+| Raccourci | Effet |
+|---|---|
+| `Ctrl` + `,` | Ouvrir ou fermer les paramètres |
+| `F1` | Ouvrir ou fermer la documentation |
+| `Ctrl` + `F` | Aller au champ de recherche *(application)* |
+| `Ctrl` + `W` | Fermer la fenêtre *(application)* |
+| `Ctrl` + `=`, `Ctrl` + `-`, `Ctrl` + `0` | Agrandir, réduire ou rétablir l'interface *(application)* |
+| `Échap` | Fermer la fenêtre du dessus |
+
+Quand la vidéo est affichée : `Espace` pour lire ou mettre en pause, `←` et `→`
+pour se déplacer de 10 secondes, `↑` et `↓` pour le volume, `F` pour le plein
+écran, `M` pour couper le son.
+
+Les raccourcis marqués *(application)* n'existent que dans l'application : un
+navigateur garde les siens. La liste est aussi dans les paramètres.
 
 ---
 

@@ -82,135 +82,50 @@ Chaque fichier est produit par le workflow _Application de bureau_, et
 > **Informations complémentaires**, puis **Exécuter quand même**. Voir
 > [pourquoi](desktop/README.fr.md#installer--lavertissement-de-windows).
 
-La suite de ce document décrit l'installation depuis le code source.
-
 ---
 
-## Prérequis
+## Premier lancement
 
-- **Node.js 22.12** ou supérieur (la version LTS convient)
-- Un compte Discord — l'application du bot se crée à l'installation, sur le
-  [portail développeur](https://discord.com/developers/applications), et le
-  premier démarrage vous y conduit
-
-FFmpeg et yt-dlp sont fournis par les dépendances npm : rien à installer sur le
-système.
-
----
-
-## Installation
-
-### 1. Récupérer le projet
-
-```bash
-git clone https://github.com/WolfGang-PRoxa/interactive-music-player
-cd interactive-music-player
-```
-
-Sous Windows, les dépendances sont installées au premier démarrage par la
-fenêtre de lancement ; il n'y a rien d'autre à faire ici.
-
-### 2. Créer le bot Discord
-
-**Sous Windows, laissez-vous guider** : double-cliquez sur `Start bot.vbs`, à la
-racine du projet. Au premier lancement, la fenêtre qui s'ouvre ne démarre rien —
-elle vous accompagne, et se charge de tout ce qui suit.
-
-Il vous reste deux gestes : créer l'application sur le portail, que le bouton
-ouvre pour vous (**New Application**, puis onglet **Bot** → **Reset Token** →
-**Copy**), et cliquer sur _Inviter_. Le jeton copié est reconnu sans que vous
-ayez à le coller, l'identifiant de l'application en est déduit, `.env` est écrit,
-les dépendances installées, les commandes enregistrées, et l'URL d'invitation
-assemblée avec les bonnes portées et permissions.
-
-Cette même fenêtre sert ensuite à chaque démarrage, et propose de refaire cette
-configuration si Discord venait à refuser le jeton enregistré.
-
-<details>
-<summary>À la main, ou hors de Windows</summary>
-
-Commencez par `npm install`, puis :
+L'application vous guide : elle ne démarre rien tant que le bot n'a pas sa
+propre application Discord, que personne ne peut créer à votre place.
 
 1. Sur le [portail développeur](https://discord.com/developers/applications),
-   créez une application (**New Application**).
-2. Relevez l'**Application ID** → variable `DISCORD_CLIENT_ID`.
-3. Onglet **Bot** → **Reset Token** → variable `DISCORD_TOKEN`. Ce jeton est
-   confidentiel.
-4. Invitez le bot via **OAuth2 → URL Generator**, en cochant les portées `bot`
-   et `applications.commands`, puis les permissions :
-   _View Channels_, _Connect_, _Speak_, _Manage Channels_, _Move Members_.
+   que l'application ouvre pour vous, créez une application (**New
+   Application**), puis onglet **Bot** → **Reset Token** → **Copy**.
+2. Collez le jeton dans l'application. Il est vérifié auprès de Discord,
+   l'identifiant en est déduit, et la configuration est écrite.
+3. Cliquez sur _Inviter_ pour ajouter le bot à votre serveur, permissions déjà
+   cochées.
 
-Puis créez le fichier de configuration :
-
-```bash
-cp .env.example .env      # copy .env.example .env sous Windows
-```
-
-Le minimum à renseigner :
-
-```env
-DISCORD_TOKEN=votre_jeton
-DISCORD_CLIENT_ID=votre_application_id
-```
-
-Et enfin :
-
-```bash
-npm run deploy    # une fois, puis à chaque changement de commande
-npm start
-```
-
-</details>
+Si Discord venait à refuser le jeton enregistré, l'application propose de
+refaire cette configuration.
 
 > **Aucune intention privilégiée n'est requise.** Le bot n'utilise que
 > `Guilds`, `GuildVoiceStates` et `GuildMessages`, toutes trois non
 > privilégiées. Il est inutile d'activer _Presence_, _Server Members_ ou
 > _Message Content_.
 
-### 3. Aller plus loin dans la configuration
+Le reste est facultatif : le port, l'exposition réseau, les dossiers de musique
+locaux et la journalisation se règlent dans **Paramètres → Configuration du
+bot**, ou à la main dans `.env`. Voir la
+[référence complète des variables](docs/fr/technique/09-configuration.md#variables-denvironnement).
 
-Tout le reste est facultatif et se règle dans `.env`. Voir la
-[référence complète des variables](docs/fr/technique/09-configuration.md#variables-denvironnement)
-pour le port, l'exposition réseau, les dossiers de musique locaux et la
-journalisation.
-
-Définir `GUILD_ID` dans `.env` rend les commandes disponibles immédiatement sur
-ce serveur ; sans cette variable, le déploiement est global et peut prendre
-jusqu'à une heure.
-
-### 4. Le raccourci _(Windows, facultatif)_
-
-Pour avoir le bot sous la main ailleurs que dans le dossier du projet, double-cliquez
-plutôt sur **`Create shortcut.vbs`**, à la racine du projet. Un
-assistant s'ouvre : choisissez l'emplacement — bureau, menu Démarrer ou
-n'importe quel dossier de votre PC — et le raccourci y est posé. Une option
-permet aussi de lancer le bot à chaque ouverture de session Windows.
-
-Le bot démarre **sans aucune fenêtre de terminal** : rien ne s'ouvre à l'écran,
-rien n'apparaît dans la barre des tâches. Une petite fenêtre suit le lancement
-étape par étape — Node.js, configuration, installation des
-dépendances à la première utilisation, démarrage, tableau de bord — puis
-s'efface d'elle-même dès que le bot est prêt. Si une étape échoue, elle reste
-ouverte avec le motif, un extrait du journal et le bouton qui débloque.
-
-Le bot tournant désormais sans console, on l'**arrête depuis le tableau de
-bord** (bouton d'extinction), et ses journaux se lisent dans l'onglet dédié ou
-dans `data/logs/`.
-
-### 5. Ouvrir le tableau de bord
-
-Le navigateur s'ouvre automatiquement cinq secondes après le démarrage. Le
-tableau de bord est protégé par un **jeton d'accès**, enregistré dans
-`data/dashboard-token` — et affiché dans la console, quand le bot a été démarré
-depuis un terminal :
-
-```
-http://localhost:3000/?token=VOTRE_JETON
-```
-
-Par défaut, il n'écoute que sur la machine locale. Pour y accéder depuis un
+Le tableau de bord s'ouvre dans la fenêtre de l'application. Il n'écoute que sur
+la machine locale, et un **jeton d'accès** le protège ; pour l'ouvrir depuis un
 téléphone ou un autre poste, voir
 [Accès au tableau de bord](docs/fr/GUIDE.md#accès-au-tableau-de-bord).
+
+### Raccourcis clavier
+
+| Raccourci                                | Effet                                                     |
+| ---------------------------------------- | --------------------------------------------------------- |
+| `Ctrl` + `,`                             | Ouvrir ou fermer les paramètres                           |
+| `F1`                                     | Ouvrir ou fermer la documentation                         |
+| `Ctrl` + `F`                             | Aller au champ de recherche _(application)_               |
+| `Ctrl` + `W`                             | Fermer la fenêtre _(application)_                         |
+| `Ctrl` + `=`, `Ctrl` + `-`, `Ctrl` + `0` | Agrandir, réduire ou rétablir l'interface _(application)_ |
+
+La liste complète, touches de la vidéo comprises, est dans les paramètres.
 
 ---
 
@@ -230,28 +145,17 @@ Depuis la 0.0.7 (la première application de bureau, qui ne savait pas se mettre
 et reprend ses données au premier lancement ; l'ancienne copie reste en
 sauvegarde jusqu'à ce que vous la supprimiez depuis les paramètres généraux.
 
-**Depuis le code source** :
-
-```bash
-git pull
-npm install
-npm run deploy    # seulement si des commandes slash ont changé
-```
-
-Si YouTube refuse soudain de lire, `npm run update-ytdlp` met yt-dlp à jour
-sans attendre une nouvelle version du bot.
-
 ---
 
 ## Où sont les données
 
-| Quoi                                                           | Depuis le code source | Application de bureau (Windows)                   |
-| -------------------------------------------------------------- | --------------------- | ------------------------------------------------- |
-| Configuration (`.env`)                                         | racine du projet      | `%APPDATA%\Interactive Music Player\`             |
-| Réglages, état de lecture, playlists, jeton du tableau de bord | `data/`               | `%APPDATA%\Interactive Music Player\data\`        |
-| Journal (`interactive-music-player.log`, en rotation)          | `data/logs/`          | `%APPDATA%\Interactive Music Player\logs\`        |
-| Cache de préchargement, fichiers envoyés, téléchargements      | `data/`               | `%LOCALAPPDATA%\Interactive Music Player\`        |
-| Réglages de l'application (mises à jour, fenêtre)              | —                     | `%APPDATA%\Interactive Music Player\desktop.json` |
+| Quoi                                                           | Application de bureau (Windows)                   |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| Configuration (`.env`)                                         | `%APPDATA%\Interactive Music Player\`             |
+| Réglages, état de lecture, playlists, jeton du tableau de bord | `%APPDATA%\Interactive Music Player\data\`        |
+| Journal (`interactive-music-player.log`, en rotation)          | `%APPDATA%\Interactive Music Player\logs\`        |
+| Cache de préchargement, fichiers envoyés, téléchargements      | `%LOCALAPPDATA%\Interactive Music Player\`        |
+| Réglages de l'application (mises à jour, fenêtre)              | `%APPDATA%\Interactive Music Player\desktop.json` |
 
 Sous Linux, l'application de bureau utilise `~/.config/Interactive Music Player/`
 et `~/.local/share/Interactive Music Player/`. Le programme vit à part
@@ -313,13 +217,10 @@ src/
 ├── utils/            Journalisation, JSON atomique, chemins, durées
 └── web/              Serveur HTTP + WebSocket, API, tableau de bord
 
-tools/                Raccourci Windows : assistant graphique et lanceur
+tools/                Relais de connexion Discord, script d'installation des dépendances
 cloudflare/           Service de compte et de synchronisation (Worker Cloudflare, imp.romainpiau.dev)
 data/                 Créé à l'exécution, non versionné
 docs/<langue>/        Guide utilisateur et documentation technique (fr, en, es, de)
-
-Create shortcut.vbs   Ouvre l'assistant (Windows)
-Start bot.vbs         Démarre le bot sans console (Windows)
 ```
 
 Arborescence détaillée et carte des dépendances :
@@ -329,6 +230,9 @@ Arborescence détaillée et carte des dépendances :
 
 ## Développement
 
+Ces commandes servent à travailler sur le code. Pour se servir du bot, seul
+l'installeur est proposé.
+
 | Commande               | Effet                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `npm install`          | Installe les dépendances (FFmpeg et yt-dlp compris)                             |
@@ -336,15 +240,14 @@ Arborescence détaillée et carte des dépendances :
 | `npm run dev`          | Démarre avec redémarrage au changement de fichier                               |
 | `npm run deploy`       | Enregistre les commandes slash auprès de Discord                                |
 | `npm test`             | Lance tous les tests automatisés                                                |
+| `npm run test:layout`  | Ouvre le tableau de bord dans un navigateur, de 390 à 2560 px de large          |
 | `npm run check`        | Vérifie la mise en forme (Prettier), le code (ESLint) et les types (TypeScript) |
 | `npm run format`       | Met en forme tout le projet avec Prettier                                       |
 | `npm run lint`         | Lance ESLint seul                                                               |
 | `npm run update-ytdlp` | Met à jour yt-dlp                                                               |
-| `Start bot.vbs`        | _(Windows)_ Démarre le bot sans console, par double-clic                        |
-| `Create shortcut.vbs`  | _(Windows)_ Assistant de création du raccourci de lancement                     |
-| `tools/start-bot.vbs`  | _(Windows)_ Cible du raccourci : démarrage sans console                         |
 
-L'intégration continue lance `npm run check` et `npm test` à chaque push. Le
+L'intégration continue lance `npm run check`, `npm test` et
+`npm run test:layout` à chaque push. Le
 dernier étage du test de fumée démarre le vrai bot : il demande un
 `DISCORD_TOKEN` dans `.env` et se signale comme ignoré sans lui.
 
@@ -357,8 +260,7 @@ L'application de bureau a sa propre section
 ## Dépannage
 
 **Les commandes n'apparaissent pas sur Discord**
-Vérifiez que `npm run deploy` a été exécuté et que le bot a été invité avec la
-portée `applications.commands`. Sans `GUILD_ID`, la propagation globale peut
+Redémarrez le bot, et vérifiez qu'il a été invité avec la portée `applications.commands`. Sans `GUILD_ID`, la propagation globale peut
 prendre une heure.
 
 **Le bot ne rejoint pas le salon vocal**

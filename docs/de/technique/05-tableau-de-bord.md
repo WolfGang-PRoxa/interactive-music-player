@@ -58,7 +58,7 @@ Alle sind durch das Token geschützt ([07 — Sicherheit](07-securite.md)).
 | `POST /api/download-dir` | Wahl des Ordners, vor dem Merken geprüft; leerer Rumpf kehrt zum Standard zurück |
 | `GET /api/browse-dirs` | Unterordner eines Pfades der Host-Maschine, für die Auswahl |
 | `GET /api/version` | Laufende Version — `dev` oder die Kennzeichnung der veröffentlichten Version |
-| `GET /api/clients` | Zahl der verbundenen Dashboards und Adresse, unter der das Dashboard zu öffnen ist; vom Startfenster abgefragt |
+| `GET /api/clients` | Zahl der verbundenen Dashboards und Adresse, unter der das Dashboard zu öffnen ist; von der Desktop-Anwendung abgefragt |
 
 `/api/docs` erfasst `docs/` bei jedem Aufruf, und zwar aus der **gerade
 laufenden Fassung** und nicht aus dem gemeinsamen Stammverzeichnis: die
@@ -345,9 +345,9 @@ Ein *Heartbeat* von 30 Sekunden (`ping`/`pong`) schließt tote Verbindungen.
 ## Frontend
 
 Rund 28 000 Zeilen JavaScript, ohne Umwandlung ausgeliefert. Keine ES-Module, kein
-Bundler: 43 `<script>`-Elemente, die in
+Bundler: 53 `<script>`-Elemente, die in
 [`index.html`](../../../src/web/public/index.html) der Reihe nach geladen werden
-— 41 Module aus `js/`, die Übersetzungen und `app.js` —, die über den globalen
+— 51 Module aus `js/`, die Übersetzungen und `app.js` —, die über den globalen
 Namensraum `window.MusicPlayer` miteinander sprechen.
 
 | Datei | Rolle |
@@ -364,10 +364,10 @@ Namensraum `window.MusicPlayer` miteinander sprechen.
 | `docs.js` | Leser dieser Dokumentation, Seitenumbruch in Spalten |
 | `loginGate.js`, `account.js`, `sharedControl.js`, `shareTunnel.js` | Discord-Anmeldung, Konto, Teilung der Steuerung, Tunnel |
 | `versions.js`, `githubMenu.js` | Laufende Version und GitHub-Gesten |
-| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js` | Bedienelemente der Oberfläche |
+| `settingsModal.js`, `speedPad.js`, `customSelect.js`, `outputLevel.js`, `shortcuts.js` | Bedienelemente der Oberfläche |
 | `deviceMode.js`, `touchDrawers.js`, `touchDragDrop.js`, `dragPreview.js`, `scrollLock.js`, `scrollFade.js` | Anpassung an Touch und kleine Bildschirme |
 | `layoutPersistence.js` | Anordnung der Boxen: Verschieben, Tauschen, Größenänderung, Sicherung |
-| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `themeBlend.js` | Ausstattung |
+| `tooltipSystem.js`, `faviconAnimator.js`, `headerButtonAnimations.js`, `particlePath.js`, `theme.js`, `themeBlend.js` | Ausstattung, gewähltes Design |
 
 Die dreizehn Stilvorlagen werden per `@import` in
 [`style.css`](../../../src/web/public/style.css) zusammengefügt, der einzigen
@@ -413,6 +413,13 @@ Fallen stecken in den Stilvorlagen, und keine ist in einem Diff zu sehen:
 - eine vergrößerte Box dehnt sich über negative Ränder, nie über eine explizite
   Breite. Diese würde in die Größe der `1fr`-Spalten eingehen, die sich für die
   Dauer der Geste alle verbreitern und das Raster überlaufen ließen.
+
+Eine Zelle folgt der Fensterbreite, der Inhalt einer Box nicht. Wo eine Box
+niedriger wäre als ihr Inhalt, fügt `stretchToFit` Zeilen über die ganze Breite des
+Rasters ein: bündige Kanten bleiben bündig, und die gespeicherte Anordnung bleibt
+unberührt. `savedAfterGesture` übersetzt danach eine Geste auf dem gestreckten
+Raster in zu speichernde Positionen. [`tests/layout.js`](../../../tests/layout.js)
+prüft das in einem echten Browser, von 390 bis 2560 px Breite.
 
 ### Unvollendete Aufteilung
 

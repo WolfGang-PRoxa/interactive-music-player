@@ -54,10 +54,12 @@ est désigné par `IMP_HEAVY_DIR`, lu par
 la 0.1.0 reprend les données de la 0.0.7, rangées sous
 `%LOCALAPPDATA%\com.wolfgangproxa.interactive-music-player\bot\`.
 
-## Lancé depuis un clone
+## En développement
 
-Hors application, rien ne change : `.env` et `data/` restent à la racine du
-dépôt, et le bot se met à jour avec lui (`git pull`, puis `npm install`).
+Lancé depuis le code (`npm start`, ou `npm run dev` dans `desktop/`), le bot
+garde `.env` et `data/` à la racine du dépôt, et le tableau de bord affiche
+« DEV ». C'est la seule version de développement : ce qui se distribue est
+toujours l'application installée, qui ne lance que le bot livré avec elle.
 
 ## En cas de modification
 

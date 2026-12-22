@@ -80,129 +80,46 @@ Each file is built by the _Application de bureau_ workflow, and
 > your PC" on first launch: click **More info**, then **Run anyway**. See
 > [why](desktop/README.md#installing-the-windows-warning).
 
-The rest of this document describes installing from source.
-
 ---
 
-## Requirements
+## First launch
 
-- **Node.js 22.12** or later (the LTS release is fine)
-- A Discord account — the bot's application is created during setup, on the
-  [developer portal](https://discord.com/developers/applications), and the
-  first launch takes you there
-
-FFmpeg and yt-dlp come with the npm dependencies: nothing to install on the
-system.
-
----
-
-## Installation
-
-### 1. Get the project
-
-```bash
-git clone https://github.com/WolfGang-PRoxa/interactive-music-player
-cd interactive-music-player
-```
-
-On Windows, the dependencies are installed on first launch by the startup
-window; there is nothing else to do here.
-
-### 2. Create the Discord bot
-
-**On Windows, let it guide you**: double-click `Start bot.vbs`, at the root of
-the project. On first launch, the window that opens starts nothing — it walks
-you through the setup, and takes care of everything below.
-
-Two steps are left to you: create the application on the portal, which the
-button opens for you (**New Application**, then the **Bot** tab → **Reset
-Token** → **Copy**), and click _Invite_. The copied token is picked up without
-you having to paste it, the application ID is derived from it, `.env` is
-written, the dependencies installed, the commands registered, and the invite
-URL assembled with the right scopes and permissions.
-
-The same window is then used at every launch, and offers to redo this setup if
-Discord ever rejects the saved token.
-
-<details>
-<summary>By hand, or outside Windows</summary>
-
-Start with `npm install`, then:
+The app walks you through it: it starts nothing until the bot has its own
+Discord application, which nobody can create for you.
 
 1. On the [developer portal](https://discord.com/developers/applications),
-   create an application (**New Application**).
-2. Note the **Application ID** → variable `DISCORD_CLIENT_ID`.
-3. **Bot** tab → **Reset Token** → variable `DISCORD_TOKEN`. This token is
-   confidential.
-4. Invite the bot through **OAuth2 → URL Generator**, ticking the `bot` and
-   `applications.commands` scopes, then the permissions:
-   _View Channels_, _Connect_, _Speak_, _Manage Channels_, _Move Members_.
+   which the app opens for you, create an application (**New Application**),
+   then the **Bot** tab → **Reset Token** → **Copy**.
+2. Paste the token into the app. It is checked with Discord, the application ID
+   is derived from it, and the configuration is written.
+3. Click _Invite_ to add the bot to your server, permissions already ticked.
 
-Then create the configuration file:
-
-```bash
-cp .env.example .env      # copy .env.example .env on Windows
-```
-
-The minimum to fill in:
-
-```env
-DISCORD_TOKEN=your_token
-DISCORD_CLIENT_ID=your_application_id
-```
-
-And finally:
-
-```bash
-npm run deploy    # once, then whenever a command changes
-npm start
-```
-
-</details>
+If Discord ever rejects the saved token, the app offers to redo this setup.
 
 > **No privileged intent is required.** The bot only uses `Guilds`,
 > `GuildVoiceStates` and `GuildMessages`, none of which is privileged. There is
 > no need to enable _Presence_, _Server Members_ or _Message Content_.
 
-### 3. Going further with configuration
+Everything else is optional: the port, network exposure, local music folders and
+logging are set in **Settings → Bot configuration**, or by hand in `.env`. See
+the
+[full variable reference](docs/en/technique/09-configuration.md#environment-variables).
 
-Everything else is optional and set in `.env`. See the
-[full variable reference](docs/en/technique/09-configuration.md#environment-variables)
-for the port, network exposure, local music folders and logging.
+The dashboard opens in the app's window. It only listens on the local machine,
+and an **access token** protects it; to open it from a phone or another
+computer, see [Dashboard access](docs/en/GUIDE.md#dashboard-access).
 
-Setting `GUILD_ID` in `.env` makes the commands available immediately on that
-server; without it, deployment is global and can take up to an hour.
+### Keyboard shortcuts
 
-### 4. The shortcut _(Windows, optional)_
+| Shortcut                                 | Effect                                         |
+| ---------------------------------------- | ---------------------------------------------- |
+| `Ctrl` + `,`                             | Open or close the settings                     |
+| `F1`                                     | Open or close the documentation                |
+| `Ctrl` + `F`                             | Go to the search field _(app)_                 |
+| `Ctrl` + `W`                             | Close the window _(app)_                       |
+| `Ctrl` + `=`, `Ctrl` + `-`, `Ctrl` + `0` | Enlarge, shrink or reset the interface _(app)_ |
 
-To keep the bot at hand outside the project folder, double-click
-**`Create shortcut.vbs`** instead, at the root of the project. A wizard opens:
-choose the location — desktop, Start menu or any folder on your PC — and the
-shortcut is placed there. An option also starts the bot every time you sign in
-to Windows.
-
-The bot starts **without any terminal window**: nothing opens on screen,
-nothing shows in the taskbar. A small window follows the startup step by step —
-Node.js, configuration, installing the dependencies on first use, startup,
-dashboard — then closes by itself as soon as the bot is ready. If a step fails,
-it stays open with the reason, an excerpt of the log and the button that gets
-you unstuck.
-
-Since the bot now runs without a console, you **stop it from the dashboard**
-(power button), and its logs are read in the dedicated tab or in `data/logs/`.
-
-### 5. Open the dashboard
-
-The browser opens automatically five seconds after startup. The dashboard is
-protected by an **access token**, saved in `data/dashboard-token` — and shown
-in the console when the bot was started from a terminal:
-
-```
-http://localhost:3000/?token=YOUR_TOKEN
-```
-
-By default, it only listens on the local machine. To reach it from a phone or
-another computer, see [Dashboard access](docs/en/GUIDE.md#dashboard-access).
+The full list, video keys included, is in the settings.
 
 ---
 
@@ -221,28 +138,17 @@ install 0.1.0 once by hand. It removes the old program and takes over its data
 on first launch; the old copy stays as a backup until you delete it from the
 general settings.
 
-**From source**:
-
-```bash
-git pull
-npm install
-npm run deploy    # only if slash commands changed
-```
-
-If YouTube suddenly refuses to play, `npm run update-ytdlp` updates yt-dlp
-without waiting for a new version of the bot.
-
 ---
 
 ## Where the data lives
 
-| What                                                 | From source  | Desktop app (Windows)                             |
-| ---------------------------------------------------- | ------------ | ------------------------------------------------- |
-| Configuration (`.env`)                               | project root | `%APPDATA%\Interactive Music Player\`             |
-| Settings, playback state, playlists, dashboard token | `data/`      | `%APPDATA%\Interactive Music Player\data\`        |
-| Log (`interactive-music-player.log`, rotated)        | `data/logs/` | `%APPDATA%\Interactive Music Player\logs\`        |
-| Preload cache, uploaded files, downloads             | `data/`      | `%LOCALAPPDATA%\Interactive Music Player\`        |
-| App settings (updates, window)                       | —            | `%APPDATA%\Interactive Music Player\desktop.json` |
+| What                                                 | Desktop app (Windows)                             |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| Configuration (`.env`)                               | `%APPDATA%\Interactive Music Player\`             |
+| Settings, playback state, playlists, dashboard token | `%APPDATA%\Interactive Music Player\data\`        |
+| Log (`interactive-music-player.log`, rotated)        | `%APPDATA%\Interactive Music Player\logs\`        |
+| Preload cache, uploaded files, downloads             | `%LOCALAPPDATA%\Interactive Music Player\`        |
+| App settings (updates, window)                       | `%APPDATA%\Interactive Music Player\desktop.json` |
 
 On Linux, the desktop app uses `~/.config/Interactive Music Player/` and
 `~/.local/share/Interactive Music Player/`. The program itself lives apart
@@ -300,13 +206,10 @@ src/
 ├── utils/            Logging, atomic JSON, paths, durations
 └── web/              HTTP + WebSocket server, API, dashboard
 
-tools/                Windows shortcut: graphical wizard and launcher
+tools/                Discord sign-in relay, dependency install script
 cloudflare/           Account and sync service (Cloudflare Worker, imp.romainpiau.dev)
 data/                 Created at runtime, not versioned
 docs/<language>/      User guide and technical documentation (fr, en, es, de)
-
-Create shortcut.vbs   Opens the wizard (Windows)
-Start bot.vbs         Starts the bot without a console (Windows)
 ```
 
 Detailed tree and dependency map:
@@ -316,6 +219,9 @@ Detailed tree and dependency map:
 
 ## Development
 
+These commands are for working on the code. To use the bot, only the installer
+is offered.
+
 | Command                | Effect                                                             |
 | ---------------------- | ------------------------------------------------------------------ |
 | `npm install`          | Installs the dependencies (FFmpeg and yt-dlp included)             |
@@ -323,15 +229,14 @@ Detailed tree and dependency map:
 | `npm run dev`          | Starts with a restart on every file change                         |
 | `npm run deploy`       | Registers the slash commands with Discord                          |
 | `npm test`             | Runs all the automated tests                                       |
+| `npm run test:layout`  | Opens the dashboard in a browser, from 390 to 2560 px wide         |
 | `npm run check`        | Checks formatting (Prettier), code (ESLint) and types (TypeScript) |
 | `npm run format`       | Formats the whole project with Prettier                            |
 | `npm run lint`         | Runs ESLint alone                                                  |
 | `npm run update-ytdlp` | Updates yt-dlp                                                     |
-| `Start bot.vbs`        | _(Windows)_ Starts the bot without a console, by double-click      |
-| `Create shortcut.vbs`  | _(Windows)_ Wizard that creates the launch shortcut                |
-| `tools/start-bot.vbs`  | _(Windows)_ The shortcut's target: starts without a console        |
 
-Continuous integration runs `npm run check` and `npm test` on every push. The
+Continuous integration runs `npm run check`, `npm test` and
+`npm run test:layout` on every push. The
 last stage of the smoke test starts the real bot: it needs a `DISCORD_TOKEN` in
 `.env` and reports itself as skipped without one.
 
@@ -343,8 +248,7 @@ The version history is in [CHANGELOG.md](CHANGELOG.md).
 ## Troubleshooting
 
 **The commands don't show up on Discord**
-Check that `npm run deploy` was run and that the bot was invited with the
-`applications.commands` scope. Without `GUILD_ID`, global propagation can take
+Restart the bot, and check that it was invited with the `applications.commands` scope. Without `GUILD_ID`, global propagation can take
 an hour.
 
 **The bot doesn't join the voice channel**

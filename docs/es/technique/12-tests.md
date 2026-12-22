@@ -10,7 +10,7 @@ se ejecutan y devuelven un código de salida.
 
 ## El partido tomado
 
-**Ninguna dependencia de prueba.** Ni Jest, ni Mocha, ni `node:test`. Cada
+**Ningún marco de prueba.** Ni Jest, ni Mocha, ni `node:test`. Cada
 batería es un archivo que cuenta sus aciertos y sus fallos, los imprime y luego
 sale con `0` o con `1`:
 
@@ -130,6 +130,18 @@ francesa sin añadirla a las otras tres hace caer `docsIntegrity`.
 El encadenamiento de `npm test` se hace con `&&`: la primera batería que sale con
 `1` interrumpe el resto. Es lo querido — una regresión transversal haría caer
 treinta baterías, y leer la primera es más útil que desplazarse por las demás.
+
+---
+
+## La composición
+
+`npm run test:layout` va aparte: necesita un navegador real (Chrome, Edge o un
+Chromium), manejado por `playwright-core`, la única dependencia de prueba. Arranca
+el bot sin Discord y abre el panel de control, la configuración, el reparto del
+control, la documentación y el registro de cambios en seis anchos, de 390 a
+2560 px. Nada debe desbordarse, ningún botón salir de la pantalla, ningún
+contenido quedar cortado, y el ancho debe aprovecharse. `-- --captures <carpeta>`
+guarda las imágenes. Tiene su propio trabajo de integración continua.
 
 ---
 
