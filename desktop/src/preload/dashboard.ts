@@ -34,6 +34,8 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     setUpdates: (partial: Record<string, unknown>): Promise<unknown> =>
       ipcRenderer.invoke('desktop:set-updates', partial),
     setCloseToTray: (value: boolean): Promise<unknown> => ipcRenderer.invoke('desktop:set-close-to-tray', value),
+    /** Thème choisi : `system`, `light` ou `dark`. */
+    setTheme: (value: string): Promise<unknown> => ipcRenderer.invoke('desktop:set-theme', value),
     /** Raccourcis du Bureau et du menu Démarrer : état, puis mettre ou retirer. */
     getShortcuts: (): Promise<unknown> => ipcRenderer.invoke('desktop:shortcuts'),
     setShortcut: (place: 'desktop' | 'menu', enabled: boolean): Promise<unknown> =>

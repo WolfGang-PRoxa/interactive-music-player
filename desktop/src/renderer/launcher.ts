@@ -134,8 +134,6 @@ declare global {
     renderFooter(snapshot);
     $('root').textContent = snapshot.root ? `Bot : ${snapshot.root}` : '';
     $('root').title = snapshot.root;
-    $('change-root').hidden = !snapshot.idle || snapshot.screen === 'setup';
-    $('default-root').hidden = !snapshot.idle || !snapshot.chosenRoot;
   }
 
   // Boutons fixes de la page : leur action est écrite dans le balisage.

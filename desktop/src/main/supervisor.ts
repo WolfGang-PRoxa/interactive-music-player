@@ -25,7 +25,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { copyFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { botEnvironment, envFile, isBotRoot, logsDir, scriptArgs, type Layout } from './botLayout';
+import { botEnvironment, envFile, logsDir, scriptArgs, type Layout } from './botLayout';
 import { inviteUrl, looksLikeToken, PORTAL_URL, validateToken } from './discord';
 import { answers, dashboardUrl, endpointOf, send } from './endpoint';
 import { hasToken, readEnv, setEnvValues } from './envFile';
@@ -81,7 +81,6 @@ export interface Host {
   closeDashboard(): void;
   openExternal(url: string): void;
   openPath(path: string): void;
-  pickFolder(title: string): Promise<string | null>;
   exit(): void;
 }
 
@@ -93,8 +92,6 @@ export interface SupervisorOptions {
   background: boolean;
   /** Les commandes slash sont à réenregistrer : nouvelle version de l'application. */
   deployPending: boolean;
-  /** Enregistre le dossier choisi dans l'assistant (`null` : celui de l'application). */
-  saveChosenRoot(root: string | null): void;
   /** Avant un premier lancement : reprise des données d'une version précédente. */
   beforeLaunch?(layout: Layout, progress: (caption: string) => void): Promise<void>;
   /**
@@ -304,7 +301,6 @@ export class Supervisor {
     this.layout = layout;
     this.update((s) => {
       s.root = layout.workDir;
-      s.chosenRoot = layout.origin === 'chosen';
     });
 
     // Un bot répond déjà sur ce port : lancé par le raccourci, ou laissé par
@@ -334,7 +330,7 @@ export class Supervisor {
         await this.options.beforeLaunch!(layout, (caption) => this.update((s) => (s.steps[0].caption = caption)));
       } catch (err) {
         this.setStep(index, 'failed');
-        return this.fail('La reprise des données de la version précédente a échoué.', (err as Error).message, [
+        return this.fail('La reprise des données a échoué.', (err as Error).message, [
           primary('start', 'Réessayer'),
           secondary('quit', 'Quitter'),
         ]);
@@ -926,39 +922,6 @@ export class Supervisor {
 
   openPortal(): void {
     this.host.openExternal(PORTAL_URL);
-  }
-
-  /** « Utiliser une installation existante » : un clone du dépôt, avec son `.env` et ses `data/`. */
-  async chooseFolder(): Promise<void> {
-    const picked = await this.host.pickFolder('Dossier du bot (celui qui contient src et package.json)');
-    if (!picked) return;
-    if (!isBotRoot(picked)) {
-      return this.update((s) => {
-        s.setup.status = `${picked} ne contient pas le bot : choisissez le dossier où se trouvent src et package.json.`;
-        s.setup.tone = 'error';
-      });
-    }
-    try {
-      this.options.saveChosenRoot(picked);
-    } catch (err) {
-      return this.update((s) => {
-        s.setup.status = `Le réglage n'a pas pu être enregistré : ${(err as Error).message}`;
-        s.setup.tone = 'error';
-      });
-    }
-    this.phase = 'idle';
-    this.start();
-  }
-
-  /** Revient au bot de l'application. */
-  useDefaultFolder(): void {
-    try {
-      this.options.saveChosenRoot(null);
-    } catch {
-      // le réglage reste ; le prochain lancement le relira
-    }
-    this.phase = 'idle';
-    this.start();
   }
 
   /** Lance une commande jusqu'au bout, sa sortie dans un journal. */

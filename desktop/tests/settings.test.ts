@@ -14,7 +14,8 @@ describe('settings', () => {
       installOnQuit: true,
       showNotes: true,
     });
-    expect(s.closeToTray).toBe(true);
+    expect(s.closeToTray).toBe(false);
+    expect(s.theme).toBe('system');
     expect(s.filesDir).toBeNull();
     expect(s.pendingFilesDir).toBeNull();
   });
@@ -34,11 +35,21 @@ describe('settings', () => {
       window: { x: 0, y: 0, width: 50, height: 900 },
     });
     expect(s.botRoot).toBeNull();
-    expect(s.closeToTray).toBe(true);
+    expect(s.closeToTray).toBe(false);
     expect(s.updates.intervalHours).toBe(1);
     expect(s.updates.autoDownload).toBe(false);
     expect(s.window).toBeNull();
     expect(normalize('n’importe quoi')).toEqual(defaultSettings());
+  });
+
+  it('une installation existante garde la fermeture dans la zone de notification', () => {
+    // Les versions d'avant la 0.6.0 écrivaient toujours cette valeur au lancement.
+    expect(normalize({ closeToTray: true, lastVersion: '0.5.0' }).closeToTray).toBe(true);
+  });
+
+  it('le thème choisi, et rien d’autre', () => {
+    expect(normalize({ theme: 'light' }).theme).toBe('light');
+    expect(normalize({ theme: 'rose' }).theme).toBe('system');
   });
 
   it('écrit et relit, et survit à un fichier abîmé', () => {

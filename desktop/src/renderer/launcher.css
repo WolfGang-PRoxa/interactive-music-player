@@ -1,9 +1,9 @@
 /*
- * Fenêtre de lancement — palette du tableau de bord (src/web/public/css/base.css)
- * et du lanceur PowerShell : même ardoise, même bleu Discord, même note.
+ * Fenêtre de lancement — palette du tableau de bord (src/web/public/css/base.css) :
+ * même ardoise, même bleu Discord, même note.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --bg: #121019;
   --panel: rgba(255, 255, 255, 0.04);
   --line: rgba(255, 255, 255, 0.1);
@@ -17,7 +17,38 @@
   --ok: #57f287;
   --warn: #faa61a;
   --error: #ed4245;
+  --rail: rgba(255, 255, 255, 0.08);
+  --dot: rgba(255, 255, 255, 0.18);
+  --hover: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --well: rgba(0, 0, 0, 0.27);
   font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+/*
+ * Le jour du tableau de bord. La fenêtre suit le thème choisi dans ses
+ * paramètres, et Windows par défaut (nativeTheme, src/main/index.ts). Les
+ * couleurs d'état sont foncées : celles de la nuit ne se lisent pas sur clair.
+ */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f0edf6;
+    --panel: rgba(255, 255, 255, 0.6);
+    --line: rgba(0, 0, 0, 0.12);
+    --text: #1b1626;
+    --soft: #45415a;
+    --muted: #5c596c;
+    --faint: #6a677a;
+    --accent-text: #4450d6;
+    --ok: #1c7c3f;
+    --warn: #9a5b00;
+    --error: #c92a2f;
+    --rail: rgba(0, 0, 0, 0.08);
+    --dot: rgba(0, 0, 0, 0.2);
+    --hover: rgba(255, 255, 255, 0.9);
+    --line-strong: rgba(0, 0, 0, 0.22);
+    --well: rgba(255, 255, 255, 0.75);
+  }
 }
 
 * {
@@ -73,7 +104,7 @@ h1 {
 .track {
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--rail);
   overflow: hidden;
 }
 .bar {
@@ -137,13 +168,13 @@ h1 {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--dot);
 }
 .step.running .step-icon::before {
   width: 14px;
   height: 14px;
   background: none;
-  border: 2px solid rgba(165, 174, 255, 0.25);
+  border: 2px solid color-mix(in srgb, var(--accent-text) 25%, transparent);
   border-top-color: var(--accent-text);
   animation: spin 0.8s linear infinite;
 }
@@ -202,8 +233,8 @@ h1 {
     border-color 0.15s;
 }
 .card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--hover);
+  border-color: var(--line-strong);
 }
 .card svg {
   width: 20px;
@@ -249,7 +280,7 @@ h1 {
   line-height: 1.8;
 }
 .howto li::marker {
-  color: #7a85ff;
+  color: var(--accent-text);
   font-weight: 600;
 }
 .howto b {
@@ -268,7 +299,7 @@ h1 {
   padding: 0 13px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--well);
   color: var(--text);
   font:
     12.5px Consolas,
@@ -293,20 +324,15 @@ h1 {
 .status.error {
   color: var(--error);
 }
-.alternative {
-  margin: 10px 0 0;
-  color: var(--faint);
-  font-size: 11.5px;
-}
 .recognised {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 15px;
   padding: 13px 15px;
-  border: 1px solid rgba(87, 242, 135, 0.25);
+  border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
   border-radius: 12px;
-  background: rgba(87, 242, 135, 0.08);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
 }
 .tick::before {
   content: '✓';
@@ -360,7 +386,7 @@ h1 {
   padding: 10px 12px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--well);
   color: var(--muted);
   font:
     11px/1.5 Consolas,
@@ -409,14 +435,14 @@ h1 {
   filter: brightness(1.1);
 }
 .button.secondary {
-  color: #c9c6d6;
+  color: var(--soft);
   font-weight: 400;
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--line);
 }
 .button.secondary:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hover);
 }
 .button.wide {
   width: 100%;

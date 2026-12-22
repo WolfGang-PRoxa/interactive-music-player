@@ -7,7 +7,18 @@
  * navigateur, sur cette machine comme ailleurs.
  */
 
-import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, screen, shell, type WebContents } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  Notification,
+  screen,
+  shell,
+  type WebContents,
+} from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { existsSync, rmSync } from 'node:fs';
 import { release, type as osType } from 'node:os';
@@ -19,11 +30,12 @@ import { readEnv } from './envFile';
 import { checkTarget, moveFiles } from './filesFolder';
 import * as logCore from '../../../src/utils/logCore';
 import { issueUrl } from '../../../src/web/report';
+import { adoptClone } from './cloneAdoption';
 import { createJournal, type Journal } from './journal';
 import { isExternalLink } from './links';
 import { hasLegacyCopy, legacyBotRoot, MARKER, migrate, needsMigration, removeLegacyCopy } from './migration';
 import { folders } from './paths';
-import { INTERVAL_CHOICES, SettingsStore, type UpdateSettings } from './settings';
+import { INTERVAL_CHOICES, isThemeChoice, SettingsStore, type UpdateSettings } from './settings';
 import { describePlace, setShortcut, shortcutsState, type ShortcutPlace } from './shortcuts';
 import { Supervisor, type Host, type Phase } from './supervisor';
 import { AppTray } from './tray';
@@ -125,6 +137,16 @@ let lastSnapshot: Snapshot | null = null;
 let tray: AppTray | null = null;
 let exiting = false;
 
+/*
+ * Le thème choisi dans le tableau de bord vaut pour toute l'application : la
+ * page d'attente, la fenêtre d'état et la barre de titre le suivent. « system »
+ * rend la main à Windows.
+ */
+nativeTheme.themeSource = settings.get().theme;
+
+/** Fond d'une fenêtre avant son premier rendu : celui des pages embarquées. */
+const windowBackground = (): string => (nativeTheme.shouldUseDarkColors ? '#121019' : '#f0edf6');
+
 const iconPath = (): string => join(app.getAppPath(), 'build', 'icon.png');
 
 function pageUrl(page: string): { url?: string; file?: string } {
@@ -204,7 +226,7 @@ function createLauncher(): BrowserWindow {
     minHeight: 520,
     show: false,
     center: true,
-    backgroundColor: '#121019',
+    backgroundColor: windowBackground(),
     icon: iconPath(),
     autoHideMenuBar: true,
     webPreferences: {
@@ -257,7 +279,7 @@ function createDashboard(): BrowserWindow {
     minWidth: 420,
     minHeight: 560,
     show: false,
-    backgroundColor: '#121019',
+    backgroundColor: windowBackground(),
     icon: iconPath(),
     autoHideMenuBar: true,
     webPreferences: {
@@ -277,8 +299,8 @@ function createDashboard(): BrowserWindow {
   window.on('close', (event) => {
     rememberBounds(window);
     if (exiting) return;
-    // Fermer la fenêtre ne coupe rien : le bot continue, l'icône permet de
-    // la rouvrir. Réglable : sans la zone de notification, fermer quitte.
+    // Fermer quitte, et le bot s'éteint en douceur. Réglable : avec l'option
+    // de la zone de notification, la fenêtre se cache et le bot continue.
     event.preventDefault();
     if (settings.get().closeToTray) window.hide();
     else supervisor.quit();
@@ -352,11 +374,6 @@ const host: Host = {
   openPath(path: string) {
     void shell.openPath(path);
   },
-  async pickFolder(title: string) {
-    const options: Electron.OpenDialogOptions = { title, properties: ['openDirectory'] };
-    const result = launcher ? await dialog.showOpenDialog(launcher, options) : await dialog.showOpenDialog(options);
-    return result.canceled ? null : (result.filePaths[0] ?? null);
-  },
   exit() {
     exiting = true;
     app.quit();
@@ -373,6 +390,9 @@ const host: Host = {
 const migrationFolders = { legacy: dirs.legacy, light: dirs.light, heavy: dirs.heavy };
 const fromLegacy = app.isPackaged && existsSync(dirs.legacy) && !existsSync(join(dirs.light, MARKER));
 if (fromLegacy) {
+  // La 0.0.7 restait dans la zone de notification à la fermeture : sa reprise
+  // ne change pas cette habitude.
+  settings.update((s) => (s.closeToTray = true));
   const root = legacyBotRoot(dirs.legacy);
   if (root && !settings.get().botRoot && isBotRoot(root)) settings.update((s) => (s.botRoot = root));
   try {
@@ -380,6 +400,32 @@ if (fromLegacy) {
   } catch {
     // option perdue, rien de plus : elle se réactive depuis l'icône
   }
+}
+
+/*
+ * Jusqu'à la 0.5.0, l'assistant pouvait faire lancer un clone du dépôt à
+ * l'application installée (`botRoot`). Elle ne lance plus que le bot livré avec
+ * elle : les données du clone sont reprises une fois (cloneAdoption.ts). En
+ * développement, le réglage de la machine ne regarde pas le dépôt.
+ */
+const legacyPending = fromLegacy && needsMigration(migrationFolders);
+const clonePending = app.isPackaged && settings.get().botRoot !== null;
+
+async function takeOverData(_layout: Layout, progress: (caption: string) => void): Promise<void> {
+  if (legacyPending) migrate(migrationFolders, progress);
+  const clone = settings.get().botRoot;
+  if (!clonePending || !clone) return;
+  if (isBotRoot(clone)) {
+    const report = adoptClone({ clone, light: dirs.light, heavy: filesDir() }, progress);
+    journal.info(
+      'app',
+      `Data taken over from ${clone}: ${report.files} files` +
+        (report.backup ? `, previous data in ${report.backup}` : ''),
+    );
+  } else {
+    journal.info('app', `The chosen bot folder is gone, nothing to take over: ${clone}`);
+  }
+  settings.update((s) => (s.botRoot = null));
 }
 
 const supervisor = new Supervisor({
@@ -393,7 +439,6 @@ const supervisor = new Supervisor({
   resolveLayout: () =>
     resolveLayout({
       forcedRoot: process.env.IMP_BOT_ROOT?.trim() || null,
-      chosenRoot: settings.get().botRoot,
       packaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
       repoRoot,
@@ -403,17 +448,11 @@ const supervisor = new Supervisor({
       logDir,
       systemNode: findInPath('node'),
     }),
-  saveChosenRoot: (root) => settings.update((s) => (s.botRoot = root)),
   filesMove: {
     pending: () => app.isPackaged && settings.get().pendingFilesDir !== null,
     run: async (progress) => runFilesMove(progress),
   },
-  beforeLaunch:
-    fromLegacy && needsMigration(migrationFolders)
-      ? async (_layout, progress) => {
-          migrate(migrationFolders, progress);
-        }
-      : undefined,
+  beforeLaunch: legacyPending || clonePending ? takeOverData : undefined,
 });
 
 // ------------------------------------------------------------------
@@ -568,6 +607,11 @@ handleDashboard('desktop:set-close-to-tray', (value) => {
   if (typeof value === 'boolean') settings.update((s) => (s.closeToTray = value));
   return desktopState();
 });
+handleDashboard('desktop:set-theme', (value) => {
+  if (!isThemeChoice(value) || value === settings.get().theme) return;
+  settings.update((s) => (s.theme = value));
+  nativeTheme.themeSource = value;
+});
 handleDashboard('desktop:shortcuts', () => shortcutsState());
 handleDashboard('desktop:set-shortcut', async (place, enabled) => {
   const outcome = await setShortcut(place, enabled);
@@ -639,8 +683,6 @@ const ACTIONS: Record<string, (value: string | null) => unknown> = {
   'submit-token': (value) => supervisor.submitToken(value ?? ''),
   invite: () => supervisor.inviteAndStart(),
   later: () => supervisor.finishSetup(),
-  'choose-folder': () => supervisor.chooseFolder(),
-  'default-folder': () => supervisor.useDefaultFolder(),
   report: () => reportProblem(),
 };
 
@@ -671,8 +713,8 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => supervisor.showMain());
 
-  // Les fenêtres se cachent au lieu de se fermer ; l'application vit dans la
-  // zone de notification.
+  // La fin d'une fenêtre ne dit rien du bot : c'est le superviseur qui décide
+  // de quitter.
   app.on('window-all-closed', () => {});
 
   // Quitter par le système (fin de session, Alt+F4 sur la dernière fenêtre) :

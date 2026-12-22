@@ -42,10 +42,6 @@
             <button class="button primary" type="submit">Vérifier</button>
           </form>
           <p id="setup-status" class="status"></p>
-          <p class="alternative">
-            Le bot tourne déjà ailleurs sur ce PC ?
-            <button class="link" data-action="choose-folder">Utiliser une installation existante…</button>
-          </p>
         </div>
         <div id="setup-stage-2" hidden>
           <div class="recognised">
@@ -75,10 +71,6 @@
 
       <footer class="where">
         <span id="root" class="root"></span>
-        <button id="change-root" class="link" data-action="choose-folder" hidden>Changer de dossier…</button>
-        <button id="default-root" class="link" data-action="default-folder" hidden>
-          Revenir au dossier de l'application
-        </button>
       </footer>
     </main>
     <script type="module" src="./launcher.ts"></script>

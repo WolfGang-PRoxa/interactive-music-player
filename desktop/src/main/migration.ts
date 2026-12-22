@@ -81,7 +81,7 @@ export function legacyBotRoot(legacy: string): string | null {
 }
 
 /** Tous les fichiers sous un dossier, en chemins relatifs. */
-function walk(dir: string, base = dir): string[] {
+export function walk(dir: string, base = dir): string[] {
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
@@ -116,7 +116,7 @@ function copyTree(from: string, to: string, report: MigrationReport): string[] {
 }
 
 /** Chaque fichier copié est-il arrivé entier ? Lève une erreur lisible sinon. */
-function verify(from: string, to: string, files: string[]): void {
+export function verify(from: string, to: string, files: string[]): void {
   for (const file of files) {
     const source = statSync(join(from, file)).size;
     let target = -1;

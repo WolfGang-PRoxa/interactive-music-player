@@ -37,7 +37,7 @@ async function fakeBot(token = 'un-jeton'): Promise<Layout> {
   writeFileSync(join(dir, 'package.json'), '{"name":"interactive-music-player"}');
   writeFileSync(join(dir, '.env'), `DISCORD_TOKEN=${token}\nPORT=${await freePort()}\n`);
   return {
-    origin: 'chosen',
+    origin: 'development',
     codeRoot: dir,
     workDir: dir,
     heavyDir: null,
@@ -75,9 +75,6 @@ class FakeHost implements Host {
   closeDashboard(): void {}
   openExternal(): void {}
   openPath(): void {}
-  async pickFolder(): Promise<string | null> {
-    return null;
-  }
   exit(): void {
     this.exited = true;
   }
@@ -112,7 +109,6 @@ function supervise(layout: Layout, host: FakeHost): Supervisor {
     resolveLayout: () => layout,
     background: false,
     deployPending: false,
-    saveChosenRoot: () => {},
   });
   return running;
 }
@@ -151,7 +147,6 @@ describe('Supervisor', () => {
       resolveLayout: () => ({ ...layout, heavyDir: heavy }),
       background: false,
       deployPending: false,
-      saveChosenRoot: () => {},
       filesMove: {
         pending: () => pending,
         run: async (progress) => {
@@ -191,7 +186,6 @@ describe('Supervisor', () => {
       resolveLayout: () => layout,
       background: false,
       deployPending: false,
-      saveChosenRoot: () => {},
     });
     running.start();
     await until(() => running!.getPhase() === 'running');

@@ -1,17 +1,14 @@
 /**
  * Quel bot lancer, d'où, et avec quel Node.
  *
- * Trois provenances, dans l'ordre :
+ * Deux provenances :
  *
- *  1. **un dossier choisi** — `IMP_BOT_ROOT`, ou le dossier retenu dans
- *     l'assistant (« Utiliser une installation existante ») : un clone du
- *     dépôt, avec son `.env`, ses `data/` et ses `node_modules`. Il est lancé
- *     tel quel, depuis son propre dossier ;
- *  2. **le bot livré** — dans le dossier du programme (`resources/bot`), mis à
- *     jour avec l'application. Il tourne dans le dossier des données légères,
- *     et ses données lourdes vont dans `IMP_HEAVY_DIR` ;
- *  3. **le dépôt de développement** — en `electron-vite dev`, le dépôt dont
- *     l'application est issue.
+ *  1. **le bot livré** — l'application installée ne lance que lui : dans le
+ *     dossier du programme (`resources/bot`), mis à jour avec elle. Il tourne
+ *     dans le dossier des données légères, et ses données lourdes vont dans
+ *     `IMP_HEAVY_DIR` ;
+ *  2. **le dépôt de développement** — en `electron-vite dev`, le dépôt dont
+ *     l'application est issue, ou celui que désigne `IMP_BOT_ROOT`.
  *
  * Le bot livré tourne avec le Node d'Electron (`ELECTRON_RUN_AS_NODE`) : plus
  * de Node à télécharger à part. Ses modules natifs sont en Node-API, donc
@@ -21,7 +18,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 
-export type Origin = 'chosen' | 'packaged' | 'development';
+export type Origin = 'packaged' | 'development';
 
 export interface NodeCommand {
   command: string;
@@ -57,10 +54,9 @@ const isFile = (file: string): boolean => {
  * Les arguments de Node qui lancent un script du bot, `index` ou
  * `deploy-commands`.
  *
- * Le bot livré est compilé en JavaScript (`src/index.js`). Un clone porte le
+ * Le bot livré est compilé en JavaScript (`src/index.js`). Le dépôt porte le
  * source TypeScript (`src/index.ts`), que Node exécute à travers tsx,
- * dépendance du bot. Un clone d'avant la conversion n'a que du JavaScript : il
- * se lance comme avant.
+ * dépendance du bot.
  */
 export function scriptArgs(layout: Layout, name: 'index' | 'deploy-commands'): string[] {
   const js = join(layout.codeRoot, 'src', `${name}.js`);
@@ -70,7 +66,7 @@ export function scriptArgs(layout: Layout, name: 'index' | 'deploy-commands'): s
 
 /**
  * Ce dossier est-il un bot lançable ? `src/index.js` ou `src/index.ts` et un
- * `package.json` au nom du projet : assez pour écarter un dossier choisi par
+ * `package.json` au nom du projet : assez pour écarter un dossier désigné par
  * erreur, sans exiger `node_modules`, que l'application sait installer.
  */
 export function isBotRoot(dir: string): boolean {
@@ -102,10 +98,8 @@ export function electronNode(execPath: string): NodeCommand {
 }
 
 export interface ResolveInput {
-  /** `IMP_BOT_ROOT`, s'il est posé. */
+  /** `IMP_BOT_ROOT`, s'il est posé. Sans effet dans l'application installée. */
   forcedRoot: string | null;
-  /** Dossier choisi dans l'assistant. */
-  chosenRoot: string | null;
   packaged: boolean;
   /** `process.resourcesPath` de l'application empaquetée. */
   resourcesPath: string;
@@ -121,20 +115,6 @@ export interface ResolveInput {
 
 export function resolveLayout(input: ResolveInput): Layout {
   const electron = electronNode(input.execPath);
-  // Un clone a installé ses `node_modules` avec le Node de la machine : c'est
-  // donc lui qu'il faut, quand il existe.
-  const preferSystem: NodeCommand = input.systemNode ? { command: input.systemNode, env: {} } : electron;
-
-  if (input.forcedRoot) {
-    if (!isBotRoot(input.forcedRoot)) {
-      throw new Error(`IMP_BOT_ROOT désigne ${input.forcedRoot}, qui ne contient pas le bot.`);
-    }
-    return chosen(input.forcedRoot, preferSystem, input.logDir);
-  }
-  // Un dossier choisi qui a disparu ne bloque pas le démarrage : on retombe
-  // sur le bot de l'application.
-  if (input.chosenRoot && isBotRoot(input.chosenRoot)) return chosen(input.chosenRoot, preferSystem, input.logDir);
-
   if (input.packaged) {
     const codeRoot = join(input.resourcesPath, 'bot');
     if (!isBotRoot(codeRoot)) {
@@ -149,21 +129,23 @@ export function resolveLayout(input: ResolveInput): Layout {
       node: electron,
     };
   }
-  if (isBotRoot(input.repoRoot)) {
-    return {
-      origin: 'development',
-      codeRoot: input.repoRoot,
-      workDir: input.repoRoot,
-      heavyDir: null,
-      logDir: input.logDir,
-      node: preferSystem,
-    };
+  if (input.forcedRoot && !isBotRoot(input.forcedRoot)) {
+    throw new Error(`IMP_BOT_ROOT désigne ${input.forcedRoot}, qui ne contient pas le bot.`);
   }
-  throw new Error("Aucun bot à lancer : l'installation semble incomplète. Réinstallez l'application.");
-}
-
-function chosen(root: string, node: NodeCommand, logDir: string): Layout {
-  return { origin: 'chosen', codeRoot: root, workDir: root, heavyDir: null, logDir, node };
+  const root = input.forcedRoot ?? input.repoRoot;
+  if (!isBotRoot(root)) {
+    throw new Error("Aucun bot à lancer : l'installation semble incomplète. Réinstallez l'application.");
+  }
+  return {
+    origin: 'development',
+    codeRoot: root,
+    workDir: root,
+    heavyDir: null,
+    logDir: input.logDir,
+    // Le dépôt a installé ses `node_modules` avec le Node de la machine : c'est
+    // donc lui qu'il faut, quand il existe.
+    node: input.systemNode ? { command: input.systemNode, env: {} } : electron,
+  };
 }
 
 /**

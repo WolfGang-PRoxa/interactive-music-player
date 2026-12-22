@@ -53,7 +53,6 @@ export interface Snapshot {
   footer: Footer | null;
   setup: Setup;
   root: string;
-  chosenRoot: boolean;
   idle: boolean;
 }
 
@@ -75,7 +74,6 @@ export function defaultSnapshot(): Snapshot {
     footer: null,
     setup: defaultSetup(),
     root: '',
-    chosenRoot: false,
     idle: false,
   };
 }

@@ -15,7 +15,6 @@ function input(over: Partial<ResolveInput>): ResolveInput {
   const root = mkdtempSync(join(tmpdir(), 'imp-layout-'));
   return {
     forcedRoot: null,
-    chosenRoot: null,
     packaged: false,
     resourcesPath: join(root, 'resources'),
     repoRoot: join(root, 'repo'),
@@ -51,7 +50,7 @@ describe('botLayout', () => {
     expect(scriptArgs(layout, 'index')).toEqual([join(packaged, 'src', 'index.js')]);
 
     const clone = botAt(mkdtempSync(join(tmpdir(), 'imp-clone-')), 'interactive-music-player', 'index.ts');
-    const fromClone = resolveLayout({ ...i, chosenRoot: clone });
+    const fromClone = resolveLayout({ ...i, packaged: false, repoRoot: clone });
     expect(scriptArgs(fromClone, 'index')).toEqual(['--import', 'tsx', join(clone, 'src', 'index.ts')]);
     expect(scriptArgs(fromClone, 'deploy-commands')).toEqual([
       '--import',
@@ -74,18 +73,25 @@ describe('botLayout', () => {
     });
   });
 
-  it('un dossier choisi passe avant le bot livré, et retombe sur lui s’il a disparu', () => {
+  it('installée, l’application ne lance que son bot, même avec IMP_BOT_ROOT', () => {
     const i = input({ packaged: true, systemNode: '/usr/bin/node' });
     botAt(join(i.resourcesPath, 'bot'));
-    const chosen = botAt(mkdtempSync(join(tmpdir(), 'imp-chosen-')));
-    expect(resolveLayout({ ...i, chosenRoot: chosen })).toMatchObject({
-      origin: 'chosen',
-      workDir: chosen,
+    const clone = botAt(mkdtempSync(join(tmpdir(), 'imp-clone-')));
+    expect(resolveLayout({ ...i, forcedRoot: clone })).toMatchObject({ origin: 'packaged', workDir: i.light });
+  });
+
+  it('en développement, le dépôt ou IMP_BOT_ROOT, avec le Node de la machine', () => {
+    const i = input({ systemNode: '/usr/bin/node' });
+    botAt(i.repoRoot);
+    const other = botAt(mkdtempSync(join(tmpdir(), 'imp-other-')));
+    expect(resolveLayout(i)).toMatchObject({
+      origin: 'development',
+      workDir: i.repoRoot,
       heavyDir: null,
       logDir: i.logDir,
       node: { command: '/usr/bin/node', env: {} },
     });
-    expect(resolveLayout({ ...i, chosenRoot: '/nulle/part' }).origin).toBe('packaged');
+    expect(resolveLayout({ ...i, forcedRoot: other }).workDir).toBe(other);
   });
 
   it('IMP_BOT_ROOT invalide est une erreur, pas un repli', () => {

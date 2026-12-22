@@ -3,13 +3,24 @@
  * remplacement passe inaperçu.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --bg: #121019;
   --text: #f5f4f8;
   --muted: #8c899d;
   --accent: #5865f2;
   --accent-2: #8e44ad;
+  --rail: rgba(255, 255, 255, 0.08);
   font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Le jour du tableau de bord (css/base.css) : la fenêtre suit le thème choisi. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f0edf6;
+    --text: #1b1626;
+    --muted: #625f73;
+    --rail: rgba(0, 0, 0, 0.08);
+  }
 }
 
 html,
@@ -59,7 +70,7 @@ h1 {
   margin-top: 8px;
   overflow: hidden;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--rail);
 }
 
 .bar {

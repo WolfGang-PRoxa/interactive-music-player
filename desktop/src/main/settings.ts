@@ -21,6 +21,10 @@ export interface UpdateSettings {
   showNotes: boolean;
 }
 
+export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
+export type ThemeChoice = (typeof THEME_CHOICES)[number];
+export const isThemeChoice = (value: unknown): value is ThemeChoice => THEME_CHOICES.includes(value as ThemeChoice);
+
 export interface WindowBounds {
   x: number;
   y: number;
@@ -30,11 +34,17 @@ export interface WindowBounds {
 }
 
 export interface DesktopSettings {
-  /** Dossier d'un bot existant, choisi dans l'assistant. */
+  /** Clone du dépôt lancé jusqu'à la 0.5.0 : ses données sont reprises, puis la valeur effacée (cloneAdoption.ts). */
   botRoot: string | null;
-  /** Fermer la fenêtre la cache dans la zone de notification. */
+  /**
+   * Fermer la fenêtre la cache dans la zone de notification, au lieu de
+   * quitter. Désactivé par défaut depuis la 0.6.0 ; une installation plus
+   * ancienne a déjà sa valeur dans le fichier, et la garde.
+   */
   closeToTray: boolean;
   updates: UpdateSettings;
+  /** Thème choisi dans le tableau de bord : la page d'attente et la barre de titre s'y accordent. */
+  theme: ThemeChoice;
   /** Dernière version lancée : sert à repérer une mise à jour. */
   lastVersion: string | null;
   /** Version dont les nouveautés restent à montrer dans le tableau de bord. */
@@ -52,8 +62,9 @@ export const INTERVAL_CHOICES = [1, 3, 6, 12, 24];
 export function defaultSettings(): DesktopSettings {
   return {
     botRoot: null,
-    closeToTray: true,
+    closeToTray: false,
     updates: { autoCheck: true, intervalHours: 1, autoDownload: true, installOnQuit: true, showNotes: true },
+    theme: 'system',
     lastVersion: null,
     notesPending: null,
     window: null,
@@ -90,6 +101,7 @@ export function normalize(raw: unknown): DesktopSettings {
       installOnQuit: bool(u.installOnQuit, base.updates.installOnQuit),
       showNotes: bool(u.showNotes, base.updates.showNotes),
     },
+    theme: isThemeChoice(r.theme) ? r.theme : base.theme,
     lastVersion: typeof r.lastVersion === 'string' ? r.lastVersion : null,
     notesPending: typeof r.notesPending === 'string' ? r.notesPending : null,
     window: bounds(r.window),
