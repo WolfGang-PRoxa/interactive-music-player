@@ -109,7 +109,7 @@ const log = (require('./utils/logger') as typeof import('./utils/logger')).defau
  * Le bot tourne sans console : ce que Node écrit de lui-même sur stderr avant
  * de mourir ne se voit nulle part, et le journal — seule trace qui reste —
  * n'en garde rien. Un jeton refusé au login, par exemple, sortait ainsi sans
- * un mot dans data/logs/, et la fenêtre de lancement ne pouvait qu'annoncer un
+ * un mot dans data/logs/, et la fenêtre de l'application ne pouvait qu'annoncer un
  * arrêt sans motif.
  *
  * Les deux gestionnaires ne rattrapent rien : ils écrivent, puis laissent le

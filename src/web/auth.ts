@@ -571,12 +571,10 @@ function cookieOptions(maxAge?: number): CookieOptions {
  *
  * ## Pourquoi une origine absente est acceptée
  *
- * Seuls les navigateurs posent `Origin`. Le lanceur (`tools/start-bot.ps1`)
- * ouvre une WebSocket pour savoir si un tableau de bord est déjà là, et le test
- * de fumée en ouvre une pour s'assurer que l'état arrive : ni l'un ni l'autre
- * n'envoie cet en-tête. Les refuser reviendrait à casser le démarrage du bot
- * pour se prémunir d'une attaque qui, par définition, passe par un navigateur —
- * et un navigateur pose toujours `Origin`.
+ * Seuls les navigateurs posent `Origin`. Un programme de la machine — le test
+ * de fumée, qui s'assure que l'état arrive — n'envoie pas cet en-tête. Le
+ * refuser ne protégerait de rien : l'attaque visée passe, par définition, par
+ * un navigateur, et un navigateur pose toujours `Origin`.
  *
  * L'absence d'origine n'ouvre donc rien de plus : la requête doit de toute
  * façon avoir franchi `identify()` juste avant, donc porter le jeton ou une

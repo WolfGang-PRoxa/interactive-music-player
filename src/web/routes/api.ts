@@ -635,28 +635,27 @@ function createApiRouter(webServer: WebServer) {
    * Seul le serveur sait si une page est ouverte quelque part : le compte des
    * clients WebSocket est le même signal que celui utilisé au démarrage pour
    * décider d'ouvrir ou non le navigateur (voir WebServer.start). Il est
-   * exposé ici pour que la fenêtre de lancement (tools/start-bot.ps1) puisse
-   * poser la question avant d'ouvrir un onglet de plus.
+   * exposé ici pour que l'application de bureau (desktop/src/main/endpoint.ts)
+   * puisse poser la question.
    *
    * Un onglet dont la WebSocket est tombée n'est pas compté : c'est la même
    * approximation que celle du démarrage, et elle penche du bon côté — au
    * pire on ouvre un onglet, jamais on n'en cache un vivant.
    */
   /*
-   * Sans garde : elle ne rend qu'un nombre et une adresse, et le lanceur
+   * Sans garde : elle ne rend qu'un nombre et une adresse, et l'application
    * l'interroge avant qu'aucune session Discord n'existe (voir
-   * tools/start-bot.ps1). `auth.middleware` exige tout de même le jeton ou
+   * desktop/src/main/endpoint.ts). `auth.middleware` exige tout de même le jeton ou
    * une session, et l'adresse est celle que tout invité a déjà dans son lien.
    */
   /*
    * `entry` : l'adresse où ouvrir le tableau de bord.
    *
-   * Le lanceur l'ouvrait sur l'interface d'écoute, `127.0.0.1`, qu'il lisait
-   * dans `.env`. Or une session Discord n'existe que sur l'origine où Discord
-   * renvoie — `PUBLIC_URL` —, et l'onglet tombait donc sur la porte de
-   * connexion alors que le propriétaire était connecté, à un onglet de là.
-   * C'est le piège que `WebServer.start` a déjà déjoué pour l'ouverture
-   * automatique ; le lanceur y retombait par l'autre porte.
+   * Pas l'interface d'écoute, `127.0.0.1`, que l'application lit dans `.env` :
+   * une session Discord n'existe que sur l'origine où Discord renvoie —
+   * `PUBLIC_URL` —, et la page tomberait sur la porte de connexion alors que le
+   * propriétaire est connecté. C'est le piège que `WebServer.start` déjoue
+   * aussi pour l'ouverture automatique.
    *
    * Demandée au bot plutôt que relue dans `.env` : c'est lui qui sait si le
    * relais de retour OAuth est employé, et donc si `localhost` porte une
@@ -1693,7 +1692,7 @@ function createApiRouter(webServer: WebServer) {
    * le disque de l'hôte, alors que le message WebSocket équivalent lui aurait
    * été refusé.
    *
-   * Le jeton, et non la propriété : le lanceur interroge ces routes sans
+   * Le jeton, et non la propriété : l'application interroge ces routes sans
    * session Discord. Voir `httpGuards.ts`.
    */
 

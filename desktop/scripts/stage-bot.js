@@ -46,9 +46,9 @@ const OUTPUT = path.join(REPO, 'desktop', '.bot');
 const UNUSED = ['better-sqlite3', 'tsx', 'esbuild', '@esbuild', 'typescript', 'discord-player/node_modules/typescript'];
 
 /**
- * Ce que le bot n'emporte pas : les tests, l'application elle-même, les
- * lanceurs qu'elle remplace, et le service de compte (`cloudflare/`, déployé à part). `tools/keep-voice-receiver.js` reste : c'est le
- * `postinstall` du bot, que `npm ci` rejoue ici.
+ * Ce que le bot n'emporte pas : les tests, l'application elle-même et le
+ * service de compte (`cloudflare/`, déployé à part). `tools/keep-voice-receiver.js`
+ * reste : c'est le `postinstall` du bot, que `npm ci` rejoue ici.
  */
 function shipped(file) {
   if (file === 'tools/keep-voice-receiver.js') return true;
@@ -57,7 +57,7 @@ function shipped(file) {
   // tsconfig.json non plus : esbuild l'appliquerait aussi aux dépendances
   // regroupées (« use strict » ajouté partout). Sans lui, il compile le bot
   // comme tsx (cible ES2023 et plus : champs de classe standard).
-  const excludedFiles = ['Start bot.vbs', 'Create shortcut.vbs', 'TODO.md', '.gitignore', 'tsconfig.json'];
+  const excludedFiles = ['TODO.md', '.gitignore', 'tsconfig.json'];
   return !excludedFiles.includes(file);
 }
 

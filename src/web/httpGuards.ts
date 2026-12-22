@@ -33,10 +33,10 @@
  *
  * ## Ce que `local` n'est pas
  *
- * Ce n'est pas `master`. Le lanceur (`tools/start-bot.ps1`) interroge
+ * Ce n'est pas `master`. L'application (`desktop/`) interroge
  * `/api/clients` avec le jeton et sans session Discord : sur une installation
  * où l'application OAuth est configurée, `identify()` lui rend `master: false`
- * et `pendingLogin: true`. Exiger `master` l'aurait donc mis à la porte de son
+ * et `pendingLogin: true`. Exiger `master` l'aurait donc mise à la porte de son
  * propre bot. `holdsToken` est la question qu'on voulait poser depuis le
  * début — « est-ce quelqu'un qui est devant la machine ? » — et c'est celle-ci
  * qui y répond.

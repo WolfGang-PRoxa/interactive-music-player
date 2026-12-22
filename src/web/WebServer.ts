@@ -279,7 +279,7 @@ class WebServer {
        * d'invité.
        *
        * Rien n'est perdu au change : le navigateur ouvert juste après
-       * emporte le jeton, `tools/start-bot.ps1` le lit dans le fichier, et
+       * emporte le jeton, l'application de bureau le lit dans le fichier, et
        * celui qui en a besoin à la main sait désormais où le prendre.
        */
       const announceEntry = () => {

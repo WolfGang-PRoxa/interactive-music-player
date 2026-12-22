@@ -464,7 +464,7 @@ server.listen(0, '127.0.0.1', async () => {
     );
 
     /*
-     * Le lanceur, qui retombait dans le même piège par l'autre porte.
+     * L'application, qui tomberait dans le même piège par l'autre porte.
      *
      * « Ouvrir le tableau de bord », bot déjà lancé, ouvrait l'interface
      * d'écoute lue dans `.env` : la porte de connexion, pour un propriétaire
@@ -505,7 +505,7 @@ server.listen(0, '127.0.0.1', async () => {
         .on('error', reject);
     });
     check(
-      'le lanceur apprend du bot où ouvrir le tableau de bord',
+      "l'application apprend du bot où ouvrir le tableau de bord",
       launcher.status === 200 && launcher.json && launcher.json.entry === 'https://exemple.romainpiau.dev',
       launcher.json ? launcher.json.entry : String(launcher.status),
     );
@@ -518,14 +518,13 @@ server.listen(0, '127.0.0.1', async () => {
     check(
       '  … là où le jeton en query est redirigé',
       viaQuery.status === 302,
-      'Invoke-RestMethod en perdrait le cookie',
+      'un simple client HTTP en perdrait le cookie',
     );
 
-    const LAUNCHER = fs.readFileSync(path.join(ROOT, 'tools', 'start-bot.ps1'), 'utf8');
+    const ENDPOINT = fs.readFileSync(path.join(ROOT, 'desktop', 'src', 'main', 'endpoint.ts'), 'utf8');
     check(
-      "  … et le lanceur s'en sert",
-      /Start-Process \(DashboardUrl -Entry \$info\.Entry\)/.test(LAUNCHER) &&
-        /\$headers\.Authorization = "Bearer \$token"/.test(LAUNCHER),
+      "  … et l'application s'en sert",
+      ENDPOINT.includes('/api/clients') && /Authorization: `Bearer \$\{/.test(ENDPOINT),
     );
 
     if (previousLauncherUrl) process.env.PUBLIC_URL = previousLauncherUrl;

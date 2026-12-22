@@ -6,7 +6,7 @@
  * le dossier des téléchargements, deux gestes que le même invité se voyait
  * refuser sur la socket. Ces cas tiennent la règle des deux côtés — ce qui doit
  * passer passe, ce qui ne doit pas est refusé — et gardent surtout les deux
- * portes qu'il ne faut pas refermer par mégarde : le lanceur, qui interroge le
+ * portes qu'il ne faut pas refermer par mégarde : l'application, qui interroge le
  * bot avec le jeton et sans session Discord, et l'invité admis, qui doit garder
  * ce que le maître lui a accordé.
  */
@@ -58,7 +58,7 @@ app.use((req, res, next) => {
   if (role === 'master') {
     req.identity = { authorized: true, master: true, holdsToken: true, session: null };
   } else if (role === 'token') {
-    // Le lanceur : le jeton, aucune session Discord.
+    // L'application : le jeton, aucune session Discord.
     req.identity = {
       authorized: true,
       master: false,
@@ -116,7 +116,7 @@ server.listen(0, '127.0.0.1', async () => {
     assert.strictEqual((await call('/local', { 'x-role': 'master' })).status, 200);
   });
 
-  await test("le porteur du jeton passe — c'est le lanceur", async () => {
+  await test("le porteur du jeton passe — c'est l'application", async () => {
     assert.strictEqual((await call('/local', { 'x-role': 'token' })).status, 200);
   });
 
